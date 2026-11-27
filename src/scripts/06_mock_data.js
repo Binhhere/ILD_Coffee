@@ -12,7 +12,7 @@ function makeSeed() {
         }
       };
     });
-    const specs=[['ILD-009','2026-10-12','assigned','question'],['ILD-001','2026-10-23','assigned','question'],['ILD-001','2026-10-23','waiting','question'],['ILD-010','2026-10-29','progress','question'],['ILD-001','2026-11-02','assigned','question'],['ILD-001','2026-10-21','done','question'],['ILD-001','2026-10-26','progress','question'],[null,'2026-10-26','progress','complaint'],[null,'2026-11-02','new','complaint']];
+    const specs=[['ILD-009','2026-10-12','assigned','question'],['ILD-001','2026-10-23','new','question'],['ILD-001','2026-10-23','waiting','question'],['ILD-010','2026-10-29','progress','question'],['ILD-001','2026-11-02','assigned','question'],['ILD-001','2026-10-21','done','question'],['ILD-001','2026-10-26','progress','question'],[null,'2026-10-26','progress','complaint'],[null,'2026-11-02','new','complaint']];
     const ticketTypes=['request','request','request','request','request','request','request','report','complaint'];
     const priorities=['high','normal','normal','high','normal','normal','normal',null,null];
     const serviceTypes=['payroll','payroll','insurance','insurance','interdept','document','payroll','report','complaint'];
@@ -29,7 +29,7 @@ function makeSeed() {
     const primaryDepts=['HR','HR','TECHNICAL','HSE','PRODUCTION','HR','HR','HR','HR'];
     const tickets=specs.map((x,i)=>{
       const pDept=primaryDepts[i];
-      const hrRecv=i!==4 && i!==8 ? true : i===4;
+      const hrRecv=i!==1 && i!==8;
       const deptRecv=pDept==='HR' ? hrRecv : (i===2);
       return {
         id:`T${i+1}`,
@@ -57,7 +57,7 @@ function makeSeed() {
         serviceMeta:serviceMetas[i] || null,
         scope:i===7?2:0,
         location:i===2?1:2,
-        assignee:x[0]===null?'ILD-003':'ILD-002',
+        assignee:x[0]===null?'ILD-003':(hrRecv?'ILD-002':null),
         pauses:i===2?[{from:'2026-10-27',to:null}]:[],
         csat:i===5?5:null,
         csatComment:i===5?'Phòng Nhân sự đã hỗ trợ kiểm tra bảng công và bổ sung phụ cấp rất nhanh chóng, rõ ràng. Cảm ơn đội ngũ HR!':'',
@@ -68,7 +68,7 @@ function makeSeed() {
         attachments:[],
         messages:[],
         internalNotes:[],
-        history:[{date:x[1],event:'eventCreated',actor:x[0]},{date:x[1],event:'eventAssigned',actor:null}]
+        history: hrRecv ? [{date:x[1],event:'eventCreated',actor:x[0]},{date:x[1],event:'eventAssigned',actor:null}] : [{date:x[1],event:'eventCreated',actor:x[0]}]
       };
     });
     [[2,'waiting'],[3,'progress'],[5,'complete'],[6,'rating']].forEach(([i,k])=>tickets[i].messages.push({id:`M${i}`,sender:'ILD-002',text:S.seedReplies[k],date:i===2?'2026-10-27':i===5?'2026-10-27':ENV.businessDate}));
@@ -95,20 +95,20 @@ function makeSeed() {
     const cards=cardSpecs.map((x,i)=>({id:`C${i+1}`,sender:x[0],recipient:x[1],value:x[2],visibility:x[3],status:x[4],message:S.recognition.seedMessages[i],date:'2026-11-02',opened:[],hearts:i===0?['ILD-003','ILD-006']:[],claps:i===1?['ILD-001']:[],moderator:i<3?'ILD-003':null}));
     const applications=[
       {
-        id:'A1',job:0,type:'internal',owner:'ILD-001',candidate:people[0].name,status:'received',step:0,phone:'',cv:null,trialConfirmed:false,
+        id:'A1',job:0,type:'internal',owner:'ILD-001',candidate:people[0].name,specialty:'Kỹ sư vận hành · Phân xưởng Sấy lạnh',status:'received',step:0,phone:'',cv:null,trialConfirmed:false,
         history:[
           {at:'2026-10-28',by:'ILD-001',action:'create',from:null,to:'received',note:'Kỹ sư nộp đơn ứng tuyển nội bộ vị trí Vận hành máy sấy (Phân xưởng Sấy lạnh).'}
         ]
       },
       {
-        id:'A2',job:0,type:'external',owner:'ILD-001',candidate:S.recruitment.candidateNames[0],status:'screening',step:1,phone:'0901234567',cv:null,trialConfirmed:false,
+        id:'A2',job:0,type:'external',owner:'ILD-001',candidate:S.recruitment.candidateNames[0],specialty:'Vận hành dây chuyền sấy (3 năm KN)',status:'screening',step:1,phone:'0901234567',cv:null,trialConfirmed:false,
         history:[
           {at:'2026-10-28',by:'ILD-001',action:'create',from:null,to:'received',note:'Nộp hồ sơ ứng viên qua kênh giới thiệu đồng nghiệp.'},
           {at:'2026-10-29',by:'ILD-003',action:'change_status',from:'received',to:'screening',note:'Thẩm định hồ sơ: Ứng viên có 3 năm kinh nghiệm vận hành dây chuyền thực phẩm. Chuyển sang thẩm định chuyên môn.'}
         ]
       },
       {
-        id:'A3',job:1,type:'external',owner:'ILD-002',candidate:S.recruitment.candidateNames[1],status:'interview',step:2,phone:'0912345678',cv:null,trialConfirmed:false,
+        id:'A3',job:1,type:'external',owner:'ILD-002',candidate:S.recruitment.candidateNames[1],specialty:'Kỹ sư cơ điện công nghiệp & PLC',status:'interview',step:2,phone:'0912345678',cv:null,trialConfirmed:false,
         interviewDate:'30/10/2026 · 09:30',
         interviewLocation:'Phòng Kỹ thuật & Phân xưởng cơ điện',
         interviewPanel:'Trần Thị Mai Phương (HR), Nguyễn Minh Hoàng (Trưởng bộ phận Sản xuất)',
@@ -120,7 +120,7 @@ function makeSeed() {
         ]
       },
       {
-        id:'A4',job:2,type:'external',owner:'ILD-006',candidate:S.recruitment.candidateNames[2],status:'probation',step:3,phone:'0923456789',cv:null,trialConfirmed:false,
+        id:'A4',job:2,type:'external',owner:'ILD-006',candidate:S.recruitment.candidateNames[2],specialty:'Cử nhân Công nghệ thực phẩm · QA Lab',status:'probation',step:3,phone:'0923456789',cv:null,trialConfirmed:false,
         probationPeriod:'01/11/2026 – 31/12/2026 (60 ngày)',
         probationDept:'Phòng kiểm nghiệm QA lab',
         probationMentor:'Lê Thị Yến (HRM) & Giám sát QA Lab',
@@ -133,13 +133,13 @@ function makeSeed() {
         ]
       },
       {
-        id:'A5',job:0,type:'external',owner:'ILD-003',candidate:S.recruitment.candidateNames[3],status:'hired',step:3,phone:'0934567890',cv:null,trialConfirmed:true,
+        id:'A5',job:0,type:'external',owner:'ILD-003',candidate:S.recruitment.candidateNames[3],specialty:'Kỹ thuật viên sấy thăng hoa',status:'hired',step:3,phone:'0934567890',cv:null,trialConfirmed:true,
         history:[
           {at:'2026-10-15',by:'ILD-003',action:'create',from:null,to:'received',note:'Tiếp nhận hồ sơ ứng viên vận hành máy sấy qua kênh giới thiệu nội bộ.'},
           {at:'2026-10-18',by:'ILD-002',action:'change_status',from:'received',to:'screening',note:'Thẩm định hồ sơ đạt tiêu chuẩn kinh nghiệm và hồ sơ sức khỏe.'},
           {at:'2026-10-22',by:'ILD-002',action:'change_status',from:'screening',to:'interview',note:'Phỏng vấn trực tiếp tại xưởng đạt loại Giỏi.'},
           {at:'2026-10-25',by:'ILD-003',action:'change_status',from:'interview',to:'probation',note:'Bắt đầu giai đoạn thử việc tại phân xưởng sấy lạnh.'},
-          {at:'2026-11-02',by:'ILD-003',action:'confirm_success',from:'probation',to:'hired',note:'Đánh giá hoàn thành xuất sắc kỳ thử việc. Ký hợp đồng lao động chính thức và xác nhận đủ điều kiện thưởng referral.'}
+          {at:'2026-11-02',by:'ILD-003',action:'confirm_success',from:'probation',to:'hired',note:'Đánh giá hoàn thành xuất sắc kỳ thử việc và ký hợp đồng lao động chính thức.'}
         ]
       }
     ].map(a=>({
@@ -166,6 +166,7 @@ function makeSeed() {
       applications,
       wishes,
       notifications,
+      jobs: clone(S.jobs).map((j, idx) => ({ id: 'J' + (idx + 1), status: 'open', created: '2026-10-15', ...j })),
       documents:clone(S.documents),
       faqs:S.faqSeed.map((q,i)=>({id:`F${i+1}`,question:q,key:normalize(q),count:[3,2,1,2,1][i],resolved:false,date:ENV.businessDate})),
       chats:{},
@@ -178,6 +179,8 @@ function makeSeed() {
     const old=input.data&&typeof input.data==='object'?input.data:input;
     const data={...makeSeed(),...old,version:ENV.version};
     ['people','tickets','news','cards','applications','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=makeSeed()[k];});
+    if (!Array.isArray(data.jobs) || !data.jobs.length) data.jobs = makeSeed().jobs;
+    S.jobs = data.jobs;
     if (!data.cremaConversations || data.cremaConversations.length === 0) {
       const seed = makeCremaSeed();
       data.cremaConversations = seed.conversations;
@@ -233,7 +236,7 @@ function makeSeed() {
         deptReceived:deptRecv,
         deptReceivedAt:t.deptReceivedAt || (deptRecv ? t.created : null),
         deptReceivedBy:t.deptReceivedBy || (deptRecv ? (pDept==='HR' ? (t.assignee||'ILD-002') : 'ILD-006') : null),
-        assignee:isAnon?(data.people.find(p=>p.id===t.assignee&&['HR_MANAGER','GENERAL_DIRECTOR'].includes(p.role))?.id||'ILD-003'):(t.assignee||'ILD-002'),
+        assignee:isAnon?(data.people.find(p=>p.id===t.assignee&&['HR_MANAGER','GENERAL_DIRECTOR'].includes(p.role))?.id||'ILD-003'):(t.assignee!==undefined?t.assignee:(hrRecv?'ILD-002':null)),
         pauses:t.pauses||[],
         messages:t.messages||[],
         internalNotes:Array.isArray(t.internalNotes)?t.internalNotes:[],
@@ -253,8 +256,33 @@ function makeSeed() {
     return data;
   }
   const readStored = (key,fallback=null) => {try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
+  function readSession() {
+    try {
+      const raw = sessionStorage.getItem(STORAGE.session);
+      if (raw) return JSON.parse(raw);
+      const legacy = localStorage.getItem(STORAGE.session);
+      if (legacy) {
+        sessionStorage.setItem(STORAGE.session, legacy);
+        localStorage.removeItem(STORAGE.session);
+        return JSON.parse(legacy);
+      }
+    } catch {}
+    return null;
+  }
+  function writeSession(val, mode = state) {
+    if (!canPersist(mode)) return false;
+    try {
+      sessionStorage.setItem(STORAGE.session, JSON.stringify(val));
+      localStorage.removeItem(STORAGE.session);
+      return true;
+    } catch { return false; }
+  }
+  function clearSession() {
+    try { sessionStorage.removeItem(STORAGE.session); } catch {}
+    try { localStorage.removeItem(STORAGE.session); } catch {}
+  }
   let db=migrateData(readStored(STORAGE.data));
-  let state={userId:null,route:'home',kiosk:false,standby:false,drawer:false,popover:false,modal:null,pendingUserId:null,rememberAfterChange:false,settingsTab:'appearance',searchOpen:false,profileMenuOpen:false,ticketFilter:'all',ticketTypeFilter:'all',ticketPriorityFilter:'all',ticketSort:'sla',ticketDetailTab:'public',deptCoordOpen:false,justCreatedTicket:null,recognitionSendMenuOpen:false,ticketMine:false,ticketToken:null,currentTicket:null,ticketFiles:[],sendingTicket:false,newsTab:'current',recognitionTab:'wall',chatBusy:false,calendarMonth:10,calendarYear:2026,calendarDay:null,draft:null,tests:null,formContext:null,cardMode:'template',cardTemplate:'t1',drawColor:'#5D4037',drawWidth:4,drawHistory:[],manualBg:'bg1',manualStickers:[],recruitFilter:{search:'',job:'all',type:'all',status:'all',sort:'date-desc'}};
+  let state={userId:null,route:'home',kiosk:false,standby:false,drawer:false,popover:false,modal:null,pendingUserId:null,rememberAfterChange:false,settingsTab:'appearance',searchOpen:false,profileMenuOpen:false,headerCondensed:false,dragShelfOpen:false,ticketFilter:'all',ticketTypeFilter:'all',ticketPriorityFilter:'all',ticketSort:'sla',ticketDetailTab:'public',deptCoordOpen:false,justCreatedTicket:null,recognitionSendMenuOpen:false,ticketMine:false,ticketToken:null,currentTicket:null,ticketFiles:[],sendingTicket:false,newsTab:'current',recognitionTab:'wall',chatBusy:false,calendarMonth:10,calendarYear:2026,calendarDay:null,draft:null,tests:null,formContext:null,cardMode:'template',cardTemplate:'t1',drawColor:'#5D4037',drawWidth:4,drawHistory:[],manualBg:'bg1',manualStickers:[],recruitFilter:{search:'',job:'all',type:'all',status:'all',sort:'date-desc'},selectedJob:0,jobDetailTab:'pipeline',jobStageFilter:'all',recruitViewMode:'list',jobStatusFilter:'all',selectedApps:[],bulkActionMode:'advance',bulkTargetStatus:'interview',bulkNotifyUnselected:false};
   let epoch=0, audioContext=null, kioskTimer=null, cameraStream=null, cameraTimer=null, particleFrame=null, modalFocus=null, brandTimer=null;
   const timers=new Set();
   const blobUrls=new Set();

@@ -27,7 +27,7 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     .demo-roles select { min-height:44px; height:44px; padding:4px 20px 4px 8px; font-size:13px; width:170px; background:var(--clear); border:0; color:var(--primary); }
     .demo-date { font-size:12px; display:flex; align-items:center; gap:8px; white-space:nowrap; }
     #device { width:100%; height:100dvh; position:relative; overflow:hidden; background:var(--page); container-type:inline-size; container-name:device; }
-    #app { height:calc(100% - var(--demo-height)); position:relative; }
+    #app { height:100%; position:relative; }
     .shell { display:flex; flex-direction:column; height:100%; }
     .sidebar { display:none; flex-direction:column; width:var(--sidebar); background:var(--surface); border-right:1px solid var(--line); z-index:40; min-height:0; }
     .brand-logo { display:flex; flex-direction:column; align-items:flex-start; gap:8px; background:var(--deep); color:var(--white); padding:22px 20px; }

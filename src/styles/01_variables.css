@@ -11,7 +11,7 @@
       --st-red-bg:#FDE3E1; --st-red-fg:#A31616; --st-red-bd:#F3B1AC;
       --logo-ink:#000000; --logo-red:#E30613;
       --white:#FFFFFF; --clear:transparent; --scrim:rgba(15,23,42,.55); --glass:rgba(255,255,255,.85);
-      --demo-height:44px; --sidebar:226px; --header:76px; --r-input:4px; --r-panel:8px; --r-round:999px;
+      --demo-height:0px; --sidebar:0px; --header:64px; --r-input:4px; --r-panel:8px; --r-round:999px;
       /* Crema Warm Amber Tokens */
       --crema-50:#FFFBEB; --crema-100:#FEF3C7; --crema-200:#FDE68A; --crema-300:#FCD34D;
       --crema-400:#F59E0B; --crema-500:#D97706; --crema-600:#B45309; --crema-700:#92400E;

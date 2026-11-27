@@ -60,7 +60,7 @@ function parseRoute(hash = location.hash) {
     density: 'comfortable', // 'comfortable' | 'compact'
     motion: 'auto', // 'auto' | 'reduce' | 'full'
     deviceMode: 'auto', // 'auto' | 'desktop' | 'phone'
-    navStyle: 'side', // 'top' | 'side'
+    navStyle: 'top', // 'top' (Scroll-Morphing Pill Header)
     sound: {
       enabled: false,
       volume: 0.6,
@@ -84,13 +84,25 @@ function renderPage(keepScroll=false) {
     if (scroll) scroll.dataset.route = state.route;
     root.dataset.route = state.route;
     if (scroll) {
+      let scrollTicking = false;
       scroll.onscroll = () => {
-        const bar = $('#reading-bar');
-        if (bar) {
-          const max = scroll.scrollHeight - scroll.clientHeight;
-          const pct = max > 0 ? Math.min(100, Math.round((scroll.scrollTop / max) * 100)) : 100;
-          bar.style.width = pct + '%';
-        }
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+          scrollTicking = false;
+          const bar = $('#reading-bar');
+          if (bar) {
+            const max = scroll.scrollHeight - scroll.clientHeight;
+            const pct = max > 0 ? Math.min(100, Math.round((scroll.scrollTop / max) * 100)) : 100;
+            bar.style.width = pct + '%';
+          }
+          const condensed = scroll.scrollTop > 36;
+          if (state.headerCondensed !== condensed) {
+            state.headerCondensed = condensed;
+            const navEl = $('#topnav');
+            if (navEl) navEl.classList.toggle('is-condensed', condensed);
+          }
+        });
       };
     }
     const renderers = {
@@ -104,6 +116,7 @@ function renderPage(keepScroll=false) {
       recognition: renderRecognition,
       'ticket-new': renderTicketFormPage,
       'job-new': renderJobFormPage,
+      'job-detail': renderJobDetailPage,
       'application-new': renderApplicationFormPage,
       'news-compose': renderNewsComposePage,
       'card-new': renderCardFormPage,
@@ -133,6 +146,10 @@ function renderPage(keepScroll=false) {
     const fn = renderers[state.route] || renderHome;
     root.innerHTML = fn(state.routeParam);
     void root.offsetWidth; root.classList.add('entering'); scroll.scrollTop = top;
+    if (!keepScroll) {
+      state.headerCondensed = false;
+      $('#topnav')?.classList.remove('is-condensed');
+    }
     $$('.thank-card.frosted .frost-content',root).forEach(el=>el.inert=true);
     if(state.route==='chatbot')scrollChat();
     if(state.route==='ticket-new')renderTicketFiles();

@@ -31,7 +31,7 @@ function runLogicTests(data = db) {
         const pending = clone(data.tickets.find(t => t.pendingClosure));
         return closed.csat >= 1 && closed.csat <= 5 && ['reply', 'status', 'assign', 'rate'].every(op => !canMutateTicket(closed, hm, op)) && !completeWithRating(pending, factoryEmp, 0) && completeWithRating(pending, factoryEmp, 5) && pending.status === 'done' && !canMutateTicket(pending, factoryEmp, 'reply');
       },
-      // 9. Bài viết không tự duyệt; referral cần HR xác nhận
+      // 9. Bài viết không tự duyệt; kết quả thử việc cần HR xác nhận
       () => {
         const hrNews = data.news.find(n => n.id === 'N4');
         const production = data.news.find(n => n.id === 'N5');
@@ -122,7 +122,7 @@ function runLogicTests(data = db) {
       'SLA loại thứ Bảy và Chủ nhật',
       'Nguồn Crema loại văn bản đã hết hạn',
       'Phiếu hoàn thành có CSAT, bị khóa và không mở lại',
-      'Bài viết không tự duyệt; referral cần HR xác nhận',
+      'Bài viết không tự duyệt; kết quả thử việc cần HR xác nhận',
       'Kiosk chặn lưu dữ liệu và không ghi nhớ đăng nhập',
       'Bảo vệ sinh nhật bí mật: không rò rỉ danh tính, ngày sinh trước ngày kỷ niệm',
       'Migrate cấu hình Settings mượt mà và Kiosk chặn lưu prefs',
@@ -164,8 +164,8 @@ function runLogicTests(data = db) {
 function boot() {
     console.log('%c© 2026 EIU ICPC200 — iLD Together Prototype — Student Copyright','background:#5D4037;color:#fff;padding:6px 12px;border-radius:4px;font-weight:bold;font-size:12px;');
     Settings.init();
-    const session=readStored(STORAGE.session);
-    if(session?.remember&&person(session.userId)?.username){
+    const session = typeof readSession === 'function' ? readSession() : readStored(STORAGE.session);
+    if(session?.userId&&person(session.userId)?.username){
       const u=person(session.userId);
       if(u.mustChange){
         state.pendingUserId=u.id;
@@ -195,4 +195,18 @@ function boot() {
     document.documentElement.dataset.logicStatus=tests.every(t=>t.passed)?'pass':'fail';
   }
   window.addEventListener('resize', () => { Settings.applyTheme(); if (typeof fitTopnav === 'function') fitTopnav(); });
+  window.addEventListener('storage', e => {
+    if (e.key === STORAGE.data && e.newValue) {
+      try {
+        db = migrateData(JSON.parse(e.newValue));
+        if (Array.isArray(db.jobs)) S.jobs = db.jobs;
+        if (currentUser()) {
+          renderHeader();
+          const active = document.activeElement;
+          const typingInPage = active && active.closest?.('#page') && ['INPUT','TEXTAREA','SELECT'].includes(active.tagName);
+          if (!typingInPage) renderPage(true);
+        }
+      } catch (err) {}
+    }
+  });
   boot();

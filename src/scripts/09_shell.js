@@ -1,32 +1,58 @@
 // === APPLICATION SHELL: HEADER, SIDEBAR, TOPNAV, FOOTER ===
 function renderDemo() {
-    const root=$('#demo');if(!ENV.showDemo){root.innerHTML='';return;}
-    root.innerHTML=`<div class="demo-bar"><div class="demo-roles"><span class="demo-role-hint">Xem với vai trò:</span>${S.people.slice(0,4).map(p=>`<button class="demo-role ${state.userId===p.id?'active':''}" type="button" data-action="demo-role" data-id="${p.id}" aria-pressed="${state.userId===p.id}">${esc(p.short)}</button>`).join('')}<select id="demo-extra" aria-label="${S.moreRoles}"><option value="">${S.moreRoles}</option>${S.people.slice(4,8).map(p=>`<option value="${p.id}" ${state.userId===p.id?'selected':''}>${esc(p.short)}</option>`).join('')}</select></div></div>`;
+    const root=$('#demo'); if(root) root.innerHTML='';
   }
   function loginTools() {return `<div class="login-tools"><button type="button" class="icon-btn" data-action="settings" aria-label="Cài đặt" title="Cài đặt">${icon('settings')}</button><button type="button" class="icon-btn" data-action="help" aria-label="${S.common.help}" title="${S.common.help}">${icon('help')}</button></div>`;}
   function renderLogin() {
-    renderDemo();const accounts=(db||makeSeed()).people.filter(p=>p.username),selected=state.loginAccount||'ILD-001',chosen=accounts.find(p=>p.id===selected)||accounts[0];
+    renderDemo();
+    const coreAccounts = (db||makeSeed()).people.filter(p => ['ILD-001','ILD-002','ILD-003','ILD-004'].includes(p.id));
+    const selected = state.loginAccount || 'ILD-001';
+    const chosen = coreAccounts.find(p => p.id === selected) || coreAccounts[0];
+    const roleTags = {
+      EMPLOYEE_FACTORY: 'Kỹ sư nhà máy',
+      HR_HANDLER: 'Xử lý Nhân sự & Tuyển dụng',
+      HR_MANAGER: 'Quản lý HR & Bảo mật',
+      GENERAL_DIRECTOR: 'Ban Giám đốc'
+    };
     $('#app').innerHTML=`<main class="login">
       <div class="login-art">
         <img src="ild.png" class="login-art-photo" alt="Nhà máy iLD Coffee" onerror="if(!this.dataset.step){this.dataset.step=1;this.src='04_Assets/images/ild.png';}else if(this.dataset.step==='1'){this.dataset.step=2;this.src='../04_Assets/images/ild.png';}else{this.style.display='none';}">
         <div class="login-art-overlay"></div>
         <div class="login-brand">${wordmark()}<span class="brand-company">${S.brand.company}</span><span class="brand-vn">${S.brand.vn}</span><span class="login-address">${S.brand.address}</span></div>
       </div>
-      <div class="login-side"><div class="sheet-handle"></div>${loginTools()}<div class="login-form-wrap"><div class="login-eyebrow">${S.portal}</div><h1 class="login-title">${wordmark(null,'ink')}<span>${S.brandSecond}</span></h1><p class="login-description">${S.login.description}</p>
-      <form id="login-form" class="login-form" novalidate><div class="field"><label for="login-username">${S.login.username}</label><select name="username" id="login-username" autocomplete="username">${accounts.map(p=>`<option value="${p.id}" ${p.id===chosen.id?'selected':''}>${esc(p.username+S.common.dash+p.job)}</option>`).join('')}</select></div>
-      <div class="field"><label for="login-password">${S.login.password}</label><div class="input-wrap"><input type="text" id="login-password" name="password" autocomplete="off" placeholder="${S.login.passwordPlaceholder}" value="" style="cursor:default"></div></div>
-      <div class="login-options"><label class="check"><input type="checkbox" name="remember" ${state.kiosk?'disabled':''}>${S.login.remember}</label><button class="text-link" type="button" data-action="forgot">${S.login.forgot}</button></div><button type="submit" class="btn primary login-submit"><span>${S.login.title}</span>${icon('arrow')}</button><div id="login-hint" class="demo-hint">${icon('shield','sm')}<span>${S.login.hint}</span></div></form></div>
+      <div class="login-side"><div class="sheet-handle"></div>${loginTools()}<div class="login-form-wrap"><div class="login-eyebrow">${S.portal}</div><h1 class="login-title">${wordmark(null,'ink')}<span>${S.brandSecond}</span></h1><p class="login-description">Chọn 1 trong 4 vai trò nghiệp vụ để truy cập (mỗi tab trình duyệt đăng nhập độc lập).</p>
+      <form id="login-form" class="login-form" novalidate>
+        <input type="hidden" name="username" id="login-username" value="${esc(chosen.id)}">
+        <div class="login-role-grid" role="radiogroup" aria-label="Chọn tài khoản vai trò">
+          ${coreAccounts.map(p => {
+            const act = p.id === chosen.id;
+            return `
+              <button type="button" class="login-role-card ${act ? 'active' : ''}" data-action="pick-login-role" data-id="${p.id}" role="radio" aria-checked="${act}">
+                ${avatar(p.id)}
+                <div class="login-role-meta">
+                  <strong>${esc(p.name)}</strong>
+                  <small>${esc(p.job)} · ${esc(p.department)}</small>
+                  <span class="login-role-tag">${esc(roleTags[p.role] || p.role)}</span>
+                </div>
+                <span class="login-role-check">${act ? icon('checkCircle','sm') : ''}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div class="login-options"><span class="small muted">Mã nhân viên: <strong id="login-chosen-code" class="num">${esc(chosen.id)}</strong></span><button class="text-link" type="button" data-action="forgot">${S.login.forgot}</button></div>
+        <button type="submit" class="btn primary login-submit"><span>Đăng nhập với vai trò <strong id="login-submit-name">${esc(chosen.short)}</strong></span>${icon('arrow')}</button>
+        <div id="login-hint" class="demo-hint">${icon('shield','sm')}<span>Mở thêm tab mới để đăng nhập song song nhiều vai trò và đối chiếu real-time.</span></div>
+      </form></div>
       <div class="login-foot"><div>${S.company}</div><div>${S.prototype}</div><div class="footer-links"><button type="button" data-action="privacy">${S.common.privacy}</button><span class="footer-dot" aria-hidden="true">${S.common.dot}</span><span>${S.login.byIT}</span></div></div></div></main>`;
     updateStatusbar();
   }
   
-  function notificationPopover(items) {return `<section class="popover" aria-label="${S.header.notifications}"><div class="popover-heading between"><h3>${S.header.notifications}</h3>${ibtn(S.header.markRead,'notifications-read','check')}</div><button class="notification-item" data-action="open-news" data-id="N2">${icon('news')}<span><p>${S.notifications.sample1}</p><small class="muted">${S.notifications.sampleTime}</small></span></button><button class="notification-item" data-action="open-news" data-id="N3">${icon('shield')}<span><p>${S.notifications.sample2}</p><small class="muted">${S.notifications.sampleTime}</small></span></button>${items.map(n=>`<button class="notification-item" data-action="open-notification" data-id="${n.id}">${icon(n.type==='card'?'heart':n.type==='wish'?'cake':'bell')}<span><p>${esc(n.text)}</p><small class="muted">${dateLabel(n.date)}</small></span>${!n.read?'<span class="demo-dot"></span>':''}</button>`).join('')}</section>`;}
+  function notificationPopover(items) {return `<section class="popover morph-tray-panel" aria-label="${S.header.notifications}"><div class="popover-heading between"><h3>${S.header.notifications}</h3>${ibtn(S.header.markRead,'notifications-read','check')}</div><button class="notification-item" data-action="open-news" data-id="N2">${icon('news')}<span><p>${S.notifications.sample1}</p><small class="muted">${S.notifications.sampleTime}</small></span></button><button class="notification-item" data-action="open-news" data-id="N3">${icon('shield')}<span><p>${S.notifications.sample2}</p><small class="muted">${S.notifications.sampleTime}</small></span></button>${items.map(n=>`<button class="notification-item" data-action="open-notification" data-id="${n.id}">${icon(n.type==='card'?'heart':n.type==='wish'?'cake':'bell')}<span><p>${esc(n.text)}</p><small class="muted">${dateLabel(n.date)}</small></span>${!n.read?'<span class="demo-dot"></span>':''}</button>`).join('')}</section>`;}
   function brandLogo() {return `<div class="brand-logo">${wordmark()}<span class="brand-company">${S.brand.company}</span><span class="brand-vn">${S.brand.vn}</span></div>`;}
   function logoutWrap() {return `<div class="logout-wrap"><button type="button" class="logout-pill" data-action="logout-pill">${icon('door')}<span>${S.common.logout}</span></button><span class="logout-note" aria-hidden="false">${S.login.logout}</span></div>`;}
   
   function renderSidebar() {
-    const n=visibleTickets().filter(t=>t.status!=='done').length;renderTopnav(n);const root=$('#sidebar');if(!root)return;
-    root.innerHTML=`${brandLogo()}<div class="nav-caption">${S.menu}</div><nav class="side-nav" aria-label="${S.menu}">${ROUTES.map(r=>{const act=state.route===r||ROUTE_PARENTS[state.route]===r; return `<a href="#${r}" class="nav-item ${act?'active':''}" ${act?'aria-current="page"':''}>${icon(NAV_ICONS[r])}<span>${S.nav[r]}</span>${r==='tickets'&&n?`<span class="count-badge num">${n}</span>`:''}</a>`;}).join('')}</nav><div class="side-bottom"><button type="button" class="side-help mobile-only" data-action="account">${icon('user')}${S.common.account}</button><button type="button" class="side-help" data-action="help">${icon('help')}${S.common.help}</button>${logoutWrap()}</div>`;
+    renderHeader();
   }
   
   /* ---- Origin Ported: Photos, Brew Loader & Door Logout ---- */
@@ -90,29 +116,13 @@ function footerMarkup() {
   
   function renderHeader() {
     renderTopnav();
-    const root = $('#header'), u = currentUser();
-    if (!root) return;
-    if (!u) {
-      root.innerHTML = `<div class="breadcrumb"><strong>${esc(S.app)}</strong></div>`;
-      return;
-    }
-    const pageTitle = ROUTE_TITLES[state.route] || S.nav[state.route] || S.app;
-    const isSub = !!ROUTE_PARENTS[state.route];
-
-    root.innerHTML = `
-      ${isSub ? `<button type="button" class="icon-btn mobile-only" data-action="go-back" data-fallback="${ROUTE_PARENTS[state.route]}" aria-label="Quay lại">${icon('left')}</button>` : ibtn(S.mobile.menu,'drawer','menu','mobile-only')}
-      <div class="breadcrumb"><strong>${esc(pageTitle)}</strong></div>
-      <div class="header-tools">
-        <button type="button" class="icon-btn mobile-only" data-action="search" aria-label="${S.header.search}">${icon('search')}</button>
-      </div>
-    `;
   }
 
   function renderTopnav(n) {
     const root = $('#topnav'), u = currentUser();
     if (!root) return;
     if (!u) {
-      root.innerHTML = '';
+      root.innerHTML = `<a class="topnav-brand" href="#home" aria-label="${esc(S.app)}">${wordmark(24)}<span class="topnav-brand-text"><span class="brand-company">${S.brand.company}</span><span class="brand-vn">${S.brand.vn}</span></span></a>`;
       return;
     }
     if (n === undefined) {
@@ -121,50 +131,107 @@ function footerMarkup() {
     const notifications = db.notifications.filter(notif => notif.to === u.id);
     const unread = notifications.some(notif => !notif.read);
     const activeRoute = r => state.route === r || ROUTE_PARENTS[state.route] === r;
-
     const allTopRoutes = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recognition'];
+    const parentRoute = ROUTE_PARENTS[state.route] || 'home';
+    const isSub = !!ROUTE_PARENTS[state.route];
+    const currentLabel = ROUTE_TITLES[state.route] || S.nav[state.route] || S.app;
+    const currentIcon = NAV_ICONS[parentRoute] || NAV_ICONS[state.route] || 'home';
 
-    root.innerHTML = `
-      <a class="topnav-brand" href="#home" aria-label="${esc(S.app)}">
-        ${wordmark(26)}
-        <span class="topnav-brand-text">
-          <span class="brand-company">${S.brand.company}</span>
-          <span class="brand-vn">${S.brand.vn}</span>
-        </span>
-      </a>
-      <nav class="topnav-links" aria-label="${S.menu}">
-        ${allTopRoutes.map(r => `
-          <a href="#${r}" class="topnav-item ${activeRoute(r)?'active':''}" ${activeRoute(r)?'aria-current="page"':''}>
-            ${icon(NAV_ICONS[r],'sm')}<span>${S.nav[r]}</span>${r==='tickets'&&n?`<span class="count-badge num">${n}</span>`:''}
-          </a>
-        `).join('')}
-      </nav>
-      <div class="topnav-actions">
-        <button type="button" class="header-lock-btn icon-btn" data-action="rest-lock" aria-label="Khóa màn hình" title="Khóa màn hình (Chế độ nghỉ ngơi)"><span class="lock-icon-wrap" id="header-lock-icon">${icon('unlock','sm')}</span></button>
-        <button type="button" class="search-trigger" data-action="search" aria-label="${S.header.search}" title="${S.header.search}">${icon('search')}<kbd class="search-kbd">${/Mac|iPhone|iPad/.test(navigator.platform)?S.header.macShortcut:S.header.shortcut}</kbd></button>
-        <button type="button" class="icon-btn" data-action="settings" aria-label="Cài đặt" title="Cài đặt">${icon('settings','sm')}</button>
-        <div class="bell-wrap">
-          ${ibtn(S.header.notifications,'notifications','bell',state.popover?'active':'',`aria-expanded="${state.popover}"`)}
-          ${unread?'<span class="notification-dot"></span>':''}
-          ${state.popover?notificationPopover(notifications):''}
+    root.classList.toggle('is-condensed', !!state.headerCondensed);
+    root.classList.toggle('has-tray-open', !!(state.popover || state.profileMenuOpen || state.dragShelfOpen));
+
+    const dragTrayHtml = state.dragShelfOpen ? `
+      <div class="morph-tray morph-shelf-tray" role="region" aria-label="Khay thả tệp nhanh">
+        <div class="morph-shelf-head">
+          <div class="row gap8 items-center">
+            <span class="morph-shelf-dot"></span>
+            <strong>Thả tài liệu vào ngăn nghiệp vụ</strong>
+            <span class="small muted">Ảnh hiện trường hoặc PDF tối đa 1,5 MB</span>
+          </div>
+          <button type="button" class="icon-btn" data-action="close-drag-shelf" aria-label="Đóng">${icon('close','sm')}</button>
         </div>
-        <div style="position:relative">
-          <button type="button" class="profile" data-action="profile-menu" aria-label="${S.common.account}">
-            ${avatar(u.id)}
-            <span class="profile-copy"><strong>${esc(u.name.split(' ').slice(-2).join(' '))}</strong><small>${esc(u.job)}</small></span>
-            ${icon('chevron','sm')}
-          </button>
-          ${state.profileMenuOpen ? `
-            <div class="profile-popover" role="menu">
-              <button type="button" class="profile-popover-item" data-action="account">${icon('user','sm')}<span>${S.common.account}</span></button>
-              <button type="button" class="profile-popover-item" data-action="navigate" data-route="library">${icon('file','sm')}<span>Thư viện quy chế</span></button>
-              <button type="button" class="profile-popover-item" data-action="settings">${icon('settings','sm')}<span>Cài đặt</span></button>
-              <div class="profile-popover-divider"></div>
-              <button type="button" class="profile-popover-item danger" data-action="logout">${icon('door','sm')}<span>${S.common.logout}</span></button>
+        <div class="morph-shelf-zones">
+          <div class="morph-drop-zone" data-drop-zone="ticket">
+            <span class="morph-drop-ico">${icon('ticket','md')}</span>
+            <div class="morph-drop-copy">
+              <strong>Đính kèm tạo Phiếu HR</strong>
+              <small>Tự động mở biểu mẫu gửi yêu cầu / khiếu nại và gắn sẵn tệp</small>
             </div>
-          ` : ''}
+          </div>
+          <div class="morph-drop-zone is-crema" data-drop-zone="crema">
+            <span class="morph-drop-ico">${icon('bean','md')}</span>
+            <div class="morph-drop-copy">
+              <strong>Phân tích cùng Crema AI</strong>
+              <small>Tra cứu nhanh quy chuẩn an toàn HSE, PPE, PCCC từ ảnh</small>
+            </div>
+          </div>
         </div>
       </div>
+    ` : '';
+
+    const profileTrayHtml = !state.dragShelfOpen && state.profileMenuOpen ? `
+      <div class="profile-popover morph-tray-panel" role="menu">
+        <div class="morph-profile-card">
+          ${avatar(u.id)}
+          <div class="min-w-0">
+            <strong>${esc(u.name)}</strong>
+            <small>${esc(u.job)} · ${esc(u.department)}</small>
+            <span class="morph-profile-id num">${esc(u.id)}</span>
+          </div>
+        </div>
+        <div class="profile-popover-divider"></div>
+        <button type="button" class="profile-popover-item" data-action="account">${icon('user','sm')}<span>${S.common.account}</span></button>
+        <button type="button" class="profile-popover-item" data-action="navigate" data-route="library">${icon('file','sm')}<span>Thư viện quy chế</span></button>
+        <button type="button" class="profile-popover-item" data-action="settings">${icon('settings','sm')}<span>Cài đặt</span></button>
+        <div class="profile-popover-divider"></div>
+        <button type="button" class="profile-popover-item danger" data-action="logout">${icon('door','sm')}<span>${S.common.logout}</span></button>
+      </div>
+    ` : '';
+
+    root.innerHTML = `
+      <div class="morph-bar-row">
+        <div class="morph-left">
+          ${isSub ? `<button type="button" class="icon-btn mobile-only morph-back-btn" data-action="go-back" data-fallback="${parentRoute}" aria-label="Quay lại">${icon('left')}</button>` : ''}
+          <a class="topnav-brand" href="#home" aria-label="${esc(S.app)}">
+            ${wordmark(24)}
+            <span class="topnav-brand-text">
+              <span class="brand-company">${S.brand.company}</span>
+              <span class="brand-vn">${S.brand.vn}</span>
+            </span>
+          </a>
+          <div class="morph-context-pill" title="Rê chuột để mở đủ thanh điều hướng">
+            ${icon(currentIcon,'sm')}
+            <span class="morph-context-title">${esc(currentLabel)}</span>
+            ${n && activeRoute('tickets') ? `<span class="count-badge num">${n}</span>` : ''}
+            ${icon('chevron','sm')}
+          </div>
+        </div>
+        <nav class="topnav-links" aria-label="${S.menu}">
+          ${allTopRoutes.map(r => `
+            <a href="#${r}" class="topnav-item ${activeRoute(r)?'active':''}" ${activeRoute(r)?'aria-current="page"':''}>
+              ${icon(NAV_ICONS[r],'sm')}<span>${S.nav[r]}</span>${r==='tickets'&&n?`<span class="count-badge num">${n}</span>`:''}
+            </a>
+          `).join('')}
+        </nav>
+        <div class="topnav-actions">
+          <button type="button" class="header-lock-btn icon-btn" data-action="rest-lock" aria-label="Khóa màn hình" title="Khóa màn hình (Chế độ nghỉ ngơi)"><span class="lock-icon-wrap" id="header-lock-icon">${icon('unlock','sm')}</span></button>
+          <button type="button" class="search-trigger" data-action="search" aria-label="${S.header.search}" title="${S.header.search}">${icon('search')}<kbd class="search-kbd">${/Mac|iPhone|iPad/.test(navigator.platform)?S.header.macShortcut:S.header.shortcut}</kbd></button>
+          <div class="bell-wrap">
+            ${ibtn(S.header.notifications,'notifications','bell',state.popover?'active':'',`aria-expanded="${state.popover}"`)}
+            ${unread?'<span class="notification-dot"></span>':''}
+            ${!state.dragShelfOpen && state.popover?notificationPopover(notifications):''}
+          </div>
+          <div class="morph-profile-wrap">
+            <button type="button" class="profile" data-action="profile-menu" aria-label="${S.common.account}">
+              ${avatar(u.id)}
+              <span class="profile-copy"><strong>${esc(u.name.split(' ').slice(-2).join(' '))}</strong><small>${esc(u.job)}</small></span>
+              ${icon('chevron','sm')}
+            </button>
+            ${profileTrayHtml}
+          </div>
+        </div>
+      </div>
+      ${dragTrayHtml}
     `;
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fitTopnav);
   }
@@ -224,6 +291,6 @@ function footerMarkup() {
 
 function renderShell() {
     if(!currentUser()){state.standby?renderStandby():renderLogin();return;}
-    renderDemo();$('#app').innerHTML=`<div class="shell"><button class="drawer-scrim ${state.drawer?'open':''}" data-action="drawer-close" aria-label="${S.mobile.closeMenu}"></button><div id="topnav" class="topnav"></div><aside id="sidebar" class="sidebar ${state.drawer?'drawer-open':''}"></aside><div class="workspace"><header id="header" class="header"></header><div id="content-scroll" class="content-scroll"><main id="page" class="page"></main><div class="mobile-only footer-in-scroll">${footerMarkup()}</div></div><div class="desktop-only">${footerMarkup()}</div></div>${tabbarMarkup()}</div>`;
-    renderSidebar();renderHeader();renderPage();updateStatusbar();
+    renderDemo();$('#app').innerHTML=`<div class="shell no-sidebar"><header id="topnav" class="topnav morph-header ${state.headerCondensed?'is-condensed':''} ${(state.popover||state.profileMenuOpen||state.dragShelfOpen)?'has-tray-open':''}"></header><div class="workspace"><div id="content-scroll" class="content-scroll"><main id="page" class="page"></main><div class="mobile-only footer-in-scroll">${footerMarkup()}</div></div><div class="desktop-only">${footerMarkup()}</div></div>${tabbarMarkup()}</div>`;
+    renderHeader();renderPage();updateStatusbar();
   }

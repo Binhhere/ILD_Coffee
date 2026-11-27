@@ -189,6 +189,9 @@ function statusBadge(t) {
                       if (t.status === 'done' && t.autoClosed) {
                         return `<div class="csat-note caption muted">${S.tickets.closureAutoBadge}</div>`;
                       }
+                      if (t.status !== 'done' && (!t.received || t.status === 'new')) {
+                        return `<div class="csat-note caption muted">Chờ tiếp nhận &amp; phân loại</div>`;
+                      }
                       return '';
                     })()}
                   </div>
@@ -205,13 +208,36 @@ function statusBadge(t) {
     ` : empty(state.ticketMine ? 'Bạn chưa tạo phiếu yêu cầu nào. Hãy bấm nút "Gửi phiếu" bên trên để gửi yêu cầu đầu tiên.' : 'Không tìm thấy phiếu yêu cầu nào phù hợp với bộ lọc hiện tại. Thử chọn trạng thái khác.');
   }
   function renderTickets() {
-    let list = visibleTickets();
+    const baseVisible = visibleTickets();
     const u = currentUser();
     const showPrio = canViewPriority(u);
-    const stats = ticketStats(list);
-    if (state.ticketMine) list = list.filter(t => t.creator === state.userId);
+    const stats = ticketStats(baseVisible);
+    const stageSource = state.ticketMine ? baseVisible.filter(t => t.creator === state.userId) : baseVisible;
+    const stageCounts = {
+      all: stageSource.length,
+      triage: stageSource.filter(t => t.status === 'new' || (!t.received && t.status !== 'done')).length,
+      active: stageSource.filter(t => ['assigned', 'progress'].includes(t.status) && t.received && !t.pendingClosure).length,
+      waiting: stageSource.filter(t => t.status === 'waiting').length,
+      closing: stageSource.filter(t => !!t.pendingClosure && t.status !== 'done').length,
+      done: stageSource.filter(t => t.status === 'done').length
+    };
+    const stagePills = [
+      { key: 'all', label: 'Tất cả', dot: 'var(--muted)' },
+      { key: 'triage', label: 'Chờ phân loại', dot: '#2563EB' },
+      { key: 'active', label: 'Đang xử lý', dot: '#D97706' },
+      { key: 'waiting', label: 'Chờ bổ sung', dot: '#64748B' },
+      { key: 'closing', label: 'Chờ đánh giá', dot: '#7C3AED' },
+      { key: 'done', label: 'Đã giải quyết', dot: '#16A34A' }
+    ];
+
+    let list = stageSource.slice();
     if (state.ticketTypeFilter && state.ticketTypeFilter !== 'all') list = list.filter(t => (t.ticketType || 'request') === state.ticketTypeFilter);
-    if (state.ticketFilter !== 'all') list = list.filter(t => t.status === state.ticketFilter);
+    if (state.ticketFilter && state.ticketFilter !== 'all') {
+      if (state.ticketFilter === 'triage') list = list.filter(t => t.status === 'new' || (!t.received && t.status !== 'done'));
+      else if (state.ticketFilter === 'active') list = list.filter(t => ['assigned', 'progress'].includes(t.status) && t.received && !t.pendingClosure);
+      else if (state.ticketFilter === 'closing') list = list.filter(t => !!t.pendingClosure && t.status !== 'done');
+      else list = list.filter(t => t.status === state.ticketFilter);
+    }
     if (showPrio && state.ticketPriorityFilter && state.ticketPriorityFilter !== 'all') list = list.filter(t => (t.ticketType || 'request') === 'request' && (t.priority === 'high' ? 'high' : 'normal') === state.ticketPriorityFilter);
     const hrPills = u ? `
       <div class="subpage-nav-pills tickets-subnav mb20">
@@ -242,18 +268,24 @@ function statusBadge(t) {
         </div>
         ${hrPills}
         ${stats}
+        <div class="ticket-stage-pills mb16" role="tablist" aria-label="Lọc theo giai đoạn xử lý">
+          ${stagePills.map(sp => {
+            const act = (state.ticketFilter || 'all') === sp.key;
+            return `
+              <button type="button" class="stage-filter-pill ${act ? 'active' : ''}" data-action="set-ticket-stage" data-stage="${sp.key}" role="tab" aria-selected="${act}">
+                <span class="stage-dot" style="background:${sp.dot}"></span>
+                <span>${sp.label}</span>
+                <span class="stage-count num">${stageCounts[sp.key] ?? 0}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
         <div class="toolbar tickets-toolbar mb16">
           <div class="toolbar-left row gap12 items-center wrap">
             <div class="filter-select-wrap">
               <select id="ticket-type-filter" class="ticket-filter-select" aria-label="${S.tickets.ticketType}">
                 <option value="all">${S.tickets.ticketTypeFilterAll}</option>
                 ${Object.entries(S.tickets.ticketTypes).map(([k,v]) => `<option value="${k}" ${state.ticketTypeFilter === k ? 'selected' : ''}>${v}</option>`).join('')}
-              </select>
-            </div>
-            <div class="filter-select-wrap">
-              <select id="ticket-filter" class="ticket-filter-select" aria-label="${S.tickets.filter}">
-                <option value="all">${S.tickets.all}</option>
-                ${Object.entries(S.tickets.states).map(([k,v]) => `<option value="${k}" ${state.ticketFilter === k ? 'selected' : ''}>${v}</option>`).join('')}
               </select>
             </div>
             ${showPrio ? `
@@ -676,10 +708,26 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
                   </div>
                 ` : ''}
                 ${handler && t.status !== 'done' ? `
-                  ${!t.received ? `
-                    <div class="mb12">
-                      <button type="button" class="btn primary w100" data-action="receive-ticket" data-id="${t.id}">
-                        ${icon('checkCircle','sm')}<span>${S.tickets.receiveTicketBtn}</span>
+                  ${(!t.received || t.status === 'new') ? `
+                    <div class="triage-box mb16">
+                      <div class="triage-box-head">
+                        <span class="badge st-blue">${icon('filter','xs')} Chờ tiếp nhận &amp; phân loại</span>
+                      </div>
+                      <p class="small muted mt6 mb12">Xác nhận đơn vị chủ trì, mức ưu tiên và chuyên viên phụ trách để bắt đầu xử lý theo SLA.</p>
+                      <div class="field mb10">
+                        <label for="triage-primary-dept">${S.tickets.primaryDept}</label>
+                        <select id="triage-primary-dept" ${t.anonymous ? 'disabled' : ''}>
+                          ${Object.entries(S.tickets.depts).map(([k, lbl]) => `<option value="${k}" ${(t.primaryDept || 'HR') === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}
+                        </select>
+                      </div>
+                      <div class="field mb12">
+                        <label for="triage-assignee">${S.tickets.handler}</label>
+                        <select id="triage-assignee">
+                          ${db.people.filter(p => canAssignTicket(t, p.id)).map(p => `<option value="${p.id}" ${(t.assignee || u.id) === p.id ? 'selected' : ''}>${esc(p.name)} (${esc(p.job)})</option>`).join('')}
+                        </select>
+                      </div>
+                      <button type="button" class="btn primary w100" data-action="complete-triage" data-id="${t.id}">
+                        ${icon('checkCircle','sm')}<span>Tiếp nhận &amp; Hoàn tất phân loại</span>
                       </button>
                     </div>
                   ` : ''}
@@ -1129,8 +1177,12 @@ function renderTicketFormPage() {
     later(()=>{if(guard!==epoch||!currentUser())return;state.sendingTicket=false;
       const isAnon=fields.anonymous;
       const anonRec=isAnon?(fields.anonymousRecipient==='HR_MANAGER'?'HR_MANAGER':'HR_POOL'):null;
-      const t={...fields,id:uid('T'),code:ticketCode(),title:fields.title.trim(),body:fields.body.trim(),creator:isAnon?null:sender,anonymous:isAnon,anonymousRecipient:anonRec,primaryDept:'HR',supportingDepts:[],received:false,receivedAt:null,receivedBy:null,deptReceived:false,deptReceivedAt:null,deptReceivedBy:null,created:ENV.businessDate,status:'new',assignee:isAnon?'ILD-003':'ILD-002',pauses:[],csat:null,csatComment:'',lockedAt:null,pendingClosure:false,closureRequestedAt:null,autoClosed:false,attachments:files,messages:[],internalNotes:[],history:[{date:ENV.businessDate,event:'eventCreated',actor:isAnon?null:sender},{date:ENV.businessDate,event:'eventAssigned',actor:null}]};
-      db.tickets.push(t);notify(t.assignee,fmt(S.notifications.ticket,{code:t.code}),'tickets',t.id,'ticket');clearTicketDraft();persist();renderSidebar();
+      const initialAssignee = isAnon ? 'ILD-003' : null;
+      const t={...fields,id:uid('T'),code:ticketCode(),title:fields.title.trim(),body:fields.body.trim(),creator:isAnon?null:sender,anonymous:isAnon,anonymousRecipient:anonRec,primaryDept:'HR',supportingDepts:[],received:false,receivedAt:null,receivedBy:null,deptReceived:false,deptReceivedAt:null,deptReceivedBy:null,created:ENV.businessDate,status:'new',assignee:initialAssignee,pauses:[],csat:null,csatComment:'',lockedAt:null,pendingClosure:false,closureRequestedAt:null,autoClosed:false,attachments:files,messages:[],internalNotes:[],history:[{date:ENV.businessDate,event:'eventCreated',actor:isAnon?null:sender}]};
+      db.tickets.push(t);
+      if (isAnon) notify('ILD-003', fmt(S.notifications.ticket, { code: t.code }), 'tickets', t.id, 'ticket');
+      else ['ILD-002', 'ILD-003'].forEach(hid => notify(hid, fmt(S.notifications.ticket, { code: t.code }), 'tickets', t.id, 'ticket'));
+      clearTicketDraft();persist();renderSidebar();
       state.justCreatedTicket=t.id;
       state.ticketToken=isAnon?t.code:null;
       state.ticketDetailTab='public';

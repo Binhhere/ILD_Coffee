@@ -1,6 +1,6 @@
 const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recognition'];
   const PSEUDO_ROUTES = [
-    'hr', 'birthday', 'job-new',
+    'hr', 'birthday', 'job-new', 'job-detail',
     'ticket-new', 'application-new', 'news-compose', 'card-new', 'birthday-new', 'provision-new', 'recognition-report',
     'ticket', 'ticket-lookup', 'scan', 'application', 'news-article', 'doc', 'library', 'sla-report',
     'help', 'privacy', 'forgot', 'account', 'password', 'wish', 'more', 'settings', 'birthday-secret', 'plant-telemetry'
@@ -9,6 +9,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
   const ROUTES = MAIN_ROUTES;
   const ROUTE_PARENTS = {
     'job-new': 'recruitment',
+    'job-detail': 'recruitment',
     'hr': 'tickets',
     'birthday': 'recognition',
     'ticket-new': 'tickets',
@@ -40,6 +41,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
   const ROUTE_TITLES = {
     'plant-telemetry': 'Giám sát Phân xưởng & Kỷ lục An toàn',
     'job-new': 'Đăng thông báo tuyển dụng',
+    'job-detail': 'Quản lý vị trí tuyển dụng',
     'ticket-new': 'Gửi phiếu liên hệ',
     'ticket': 'Chi tiết sự vụ liên hệ',
     'ticket-lookup': 'Tra cứu phiếu sự vụ',

@@ -4,7 +4,7 @@
  * Bản mẫu học thuật (Academic Prototype), không dùng cho mục đích thương mại.
  */
 'use strict';
-const ENV = { showDemo:true, version:4, businessDate:'2026-11-02', kioskTimeout:60000, closureLimitDays:3 };
+const ENV = { showDemo:false, version:4, businessDate:'2026-11-02', kioskTimeout:60000, closureLimitDays:3 };
 const STORAGE = {data:'ild-together-demo-data',session:'ild-together-demo-session',prefs:'ild-together-demo-prefs',draft:'ild-together-demo-draft'};
   const DEMO_LOCK = false;
   const DEMO_BLOCKED_ACTIONS = new Set();

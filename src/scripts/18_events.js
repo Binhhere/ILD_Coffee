@@ -427,6 +427,29 @@ function resetKioskTimer() {
     if(action==='modal-scrim'){if(event.target===control)closeModal();return;}
     if(!['checkbox','radio','range'].includes(control.type)) event.preventDefault();
     switch(action){
+      case 'pick-login-role': {
+        const coreIds = ['ILD-001','ILD-002','ILD-003','ILD-004'];
+        if (!coreIds.includes(id)) break;
+        state.loginAccount = id;
+        const hidden = $('#login-username');
+        if (hidden) hidden.value = id;
+        $$('.login-role-card').forEach(btnEl => {
+          const isAct = btnEl.dataset.id === id;
+          btnEl.classList.toggle('active', isAct);
+          btnEl.setAttribute('aria-checked', String(isAct));
+          const chk = btnEl.querySelector('.login-role-check');
+          if (chk) chk.innerHTML = isAct ? icon('checkCircle','sm') : '';
+        });
+        const p = person(id);
+        const codeEl = $('#login-chosen-code'); if (codeEl && p) codeEl.textContent = p.id;
+        const nameEl = $('#login-submit-name'); if (nameEl && p) nameEl.textContent = p.short;
+        break;
+      }
+      case 'close-drag-shelf': {
+        state.dragShelfOpen = false;
+        renderHeader();
+        break;
+      }
       case 'demo-role':switchDemo(id);break;
       case 'open-plant-telemetry':go('plant-telemetry');break;
       case 'settings': {
@@ -558,6 +581,7 @@ function resetKioskTimer() {
       }
       case 'profile-menu': {
         state.profileMenuOpen = !state.profileMenuOpen;
+        if (state.profileMenuOpen) { state.popover = false; state.dragShelfOpen = false; }
         renderHeader();
         break;
       }
@@ -869,10 +893,10 @@ function resetKioskTimer() {
           if (id === 'create-ticket') openTicketForm();
           else if (id === 'lookup-anon') go('ticket-lookup');
           else if (id === 'send-kudo') { go('recognition'); renderSendCardView(); }
-          else if (id === 'ask-crema') go('crema');
+          else if (id === 'ask-crema') go('chatbot');
         }
         break;
-      case 'notifications':state.popover=!state.popover;renderHeader();break;
+      case 'notifications':state.popover=!state.popover;if(state.popover){state.profileMenuOpen=false;state.dragShelfOpen=false;}renderHeader();break;
       case 'notifications-read':db.notifications.filter(n=>n.to===state.userId).forEach(n=>n.read=true);persist();renderHeader();toast(S.notifications.allRead);break;
       case 'open-notification':openNotification(id);break;
       case 'new-ticket':openTicketForm();break;
@@ -966,6 +990,39 @@ function resetKioskTimer() {
       case 'export-sla':exportSla();break;
       case 'open-new-job':go('job-new');break;
       
+      case 'set-ticket-stage': {
+        state.ticketFilter = control.dataset.stage || 'all';
+        renderPage(true);
+        break;
+      }
+      case 'complete-triage': {
+        const t = db?.tickets.find(x => x.id === control.dataset.id);
+        const u = currentUser();
+        if (!t || !canProcessTicket(t, u)) return toast(S.common.denied, true);
+        const chosenAssignee = $('#triage-assignee')?.value || u.id;
+        const chosenDept = t.anonymous ? 'HR' : ($('#triage-primary-dept')?.value || t.primaryDept || 'HR');
+        if (!canAssignTicket(t, chosenAssignee)) return toast(S.common.denied, true);
+        t.received = true;
+        t.receivedAt = ENV.businessDate;
+        t.receivedBy = u.id;
+        t.assignee = chosenAssignee;
+        t.primaryDept = chosenDept;
+        t.deptReceived = chosenDept === 'HR';
+        t.status = chosenDept === 'HR' ? 'progress' : 'assigned';
+        t.history = t.history || [];
+        t.history.push({
+          date: ENV.businessDate,
+          event: 'eventReceived',
+          actor: u.id,
+          note: `${u.name} tiếp nhận & phân loại: Chủ trì [${S.tickets.depts[chosenDept] || chosenDept}], Phụ trách [${personName(chosenAssignee)}]`
+        });
+        if (t.creator) notify(t.creator, `Phiếu ${t.code} đã được tiếp nhận và phân loại xử lý.`, 'tickets', t.id, 'ticket');
+        persist();
+        renderHeader();
+        toast(`Đã tiếp nhận & phân loại phiếu ${t.code}`);
+        go('ticket', t.id);
+        break;
+      }
       case 'receive-ticket': {
         const t = db?.tickets.find(x => x.id === control.dataset.id);
         const u = currentUser();
@@ -1051,6 +1108,129 @@ function resetKioskTimer() {
       }
 
       case 'claim-ticket':claimTicket(id);break;
+      case 'open-job-detail': {
+        state.selectedJob = index;
+        state.jobDetailTab = 'pipeline';
+        state.jobStageFilter = 'all';
+        state.selectedApps = [];
+        go('job-detail', String(index));
+        break;
+      }
+      case 'open-job-stage': {
+        event.stopPropagation();
+        state.selectedJob = index;
+        state.jobDetailTab = 'pipeline';
+        state.jobStageFilter = control.dataset.stage || 'all';
+        state.selectedApps = [];
+        go('job-detail', String(index));
+        break;
+      }
+      case 'set-job-status-filter': {
+        state.jobStatusFilter = control.dataset.status || 'all';
+        renderPage(true);
+        break;
+      }
+      case 'set-job-detail-tab': {
+        state.jobDetailTab = control.dataset.tab === 'info' ? 'info' : 'pipeline';
+        renderPage(true);
+        break;
+      }
+      case 'set-job-stage-filter': {
+        state.jobStageFilter = control.dataset.stage || 'all';
+        renderPage(true);
+        break;
+      }
+      case 'set-recruit-view': {
+        const v = control.dataset.view;
+        state.recruitViewMode = (v === 'kanban' || v === 'card') ? v : 'list';
+        renderPage(true);
+        break;
+      }
+      case 'reset-job-filters': {
+        state.jobStageFilter = 'all';
+        state.recruitFilter = { job: 'all', type: 'all', status: 'all', search: '', sort: 'date-desc' };
+        renderPage(true);
+        break;
+      }
+      case 'cycle-job-sort': {
+        if (!state.recruitFilter) state.recruitFilter = { job: 'all', type: 'all', status: 'all', search: '', sort: 'date-desc' };
+        state.recruitFilter.sort = state.recruitFilter.sort === 'name-asc' ? 'date-desc' : 'name-asc';
+        renderPage(true);
+        break;
+      }
+      case 'clear-job-chip': {
+        const chip = control.dataset.chip;
+        if (chip === 'stage') state.jobStageFilter = 'all';
+        if (chip === 'type' && state.recruitFilter) state.recruitFilter.type = 'all';
+        if (chip === 'search' && state.recruitFilter) state.recruitFilter.search = '';
+        if (chip === 'sort' && state.recruitFilter) state.recruitFilter.sort = 'date-desc';
+        renderPage(true);
+        break;
+      }
+      case 'toggle-select-all-visible': {
+        let visibleApps = visibleApplications().filter(a => a.job === index);
+        if ((state.jobStageFilter || 'all') !== 'all') visibleApps = visibleApps.filter(a => getRecruitStatus(a).id === state.jobStageFilter);
+        if ((state.recruitFilter?.type || 'all') !== 'all') visibleApps = visibleApps.filter(a => a.type === state.recruitFilter.type);
+        const q = normalize(state.recruitFilter?.search || '');
+        if (q) visibleApps = visibleApps.filter(a => normalize(a.candidate + ' ' + personName(a.owner) + ' ' + (a.specialty || '') + ' ' + (a.id || '')).includes(q));
+        const ids = visibleApps.map(a => a.id);
+        const allChecked = ids.length > 0 && ids.every(id => (state.selectedApps || []).includes(id));
+        state.selectedApps = allChecked ? [] : ids;
+        renderPage(true);
+        break;
+      }
+      case 'focus-bulk-panel': {
+        if (!(state.selectedApps || []).length) {
+          const jobApps = visibleApplications().filter(a => a.job === index && !['hired','rejected'].includes(getRecruitStatus(a).id));
+          if (!jobApps.length) {
+            toast('Không có ứng viên đang xử lý để gửi phản hồi.', true);
+            break;
+          }
+          state.selectedApps = jobApps.map(a => a.id);
+          renderPage(true);
+        }
+        setTimeout(() => {
+          const panel = $('#bulk-recruit-panel');
+          if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 40);
+        break;
+      }
+      case 'toggle-job-status': {
+        const jobs = typeof getJobs === 'function' ? getJobs() : S.jobs;
+        const j = jobs[index];
+        if (!j || !recruiter(currentUser())) return toast(S.common.denied, true);
+        j.status = j.status === 'closed' ? 'open' : 'closed';
+        persist();
+        renderPage(true);
+        toast(j.status === 'closed' ? `Đã đóng vị trí "${j.title}"` : `Đã mở lại vị trí "${j.title}"`);
+        break;
+      }
+      case 'toggle-app-select': {
+        state.selectedApps = state.selectedApps || [];
+        if (control.checked) {
+          if (!state.selectedApps.includes(id)) state.selectedApps.push(id);
+        } else {
+          state.selectedApps = state.selectedApps.filter(x => x !== id);
+        }
+        renderPage(true);
+        break;
+      }
+      case 'select-all-job-apps': {
+        const jobApps = visibleApplications().filter(a => a.job === index && !['hired','rejected'].includes(getRecruitStatus(a).id));
+        state.selectedApps = jobApps.map(a => a.id);
+        renderPage(true);
+        break;
+      }
+      case 'clear-selected-apps': {
+        state.selectedApps = [];
+        renderPage(true);
+        break;
+      }
+      case 'set-bulk-mode': {
+        state.bulkActionMode = control.dataset.mode === 'reject' ? 'reject' : 'advance';
+        renderPage(true);
+        break;
+      }
       case 'apply-job':openApplicationForm(index,'internal');break;
       case 'refer-job':openApplicationForm(index,'external');break;
       case 'open-application':openApplication(id);break;
@@ -1315,7 +1495,7 @@ function resetKioskTimer() {
     }
   }
   document.addEventListener('click',handleClick);
-  document.addEventListener('submit',event=>{const form=event.target;if(!(form instanceof HTMLFormElement))return;event.preventDefault();if(DEMO_LOCK&&DEMO_BLOCKED_FORMS.has(form.id)){closeModal();toast(S.common.denied);return;}const handlers={'login-form':authenticate,'compose-news-form':submitNews,'password-form':submitPassword,'provision-form':submitProvision,'ticket-form':submitTicket,'ticket-reply-form':submitReply,'internal-note-form':submitInternalNote,'assign-dept-form':f=>submitAssignDept(f,f.dataset.id),'rating-form':submitRating,'application-form':submitApplication,'birthday-secret-form':submitBirthdaySecretWish,'recruit-change-status-form':submitRecruitChangeStatus,'recruit-req-info-form':submitRecruitRequestInfo,'recruit-reject-form':submitRecruitReject,'news-form':submitNews,'reject-news-form':submitRejectNews,'birthday-form':submitBirthdayWish,'new-job-form':submitNewJob,'card-form':submitCard};if(handlers[form.id])handlers[form.id](form);else if(form.id==='lookup-form')lookupTicket(new FormData(form).get('code'),form);else if(form.id==='qr-form')useQrValue(new FormData(form).get('code'),form.dataset.scope,form);else if(form.id==='crema-form')askCrema(new FormData(form).get('question'));});
+  document.addEventListener('submit',event=>{const form=event.target;if(!(form instanceof HTMLFormElement))return;event.preventDefault();if(DEMO_LOCK&&DEMO_BLOCKED_FORMS.has(form.id)){closeModal();toast(S.common.denied);return;}const handlers={'login-form':authenticate,'compose-news-form':submitNews,'password-form':submitPassword,'provision-form':submitProvision,'ticket-form':submitTicket,'ticket-reply-form':submitReply,'internal-note-form':submitInternalNote,'assign-dept-form':f=>submitAssignDept(f,f.dataset.id),'rating-form':submitRating,'application-form':submitApplication,'birthday-secret-form':submitBirthdaySecretWish,'recruit-change-status-form':submitRecruitChangeStatus,'recruit-req-info-form':submitRecruitRequestInfo,'recruit-reject-form':submitRecruitReject,'bulk-recruit-form':submitBulkRecruit,'news-form':submitNews,'reject-news-form':submitRejectNews,'birthday-form':submitBirthdayWish,'new-job-form':submitNewJob,'card-form':submitCard};if(handlers[form.id])handlers[form.id](form);else if(form.id==='lookup-form')lookupTicket(new FormData(form).get('code'),form);else if(form.id==='qr-form')useQrValue(new FormData(form).get('code'),form.dataset.scope,form);else if(form.id==='crema-form')askCrema(new FormData(form).get('question'));});
   document.addEventListener('input',event=>{
     const id=event.target.id;
     if(id==='global-search')updateSearch(event.target.value);
@@ -1404,6 +1584,25 @@ function resetKioskTimer() {
     if(el.id==='recruit-filter-type'){state.recruitFilter.type=el.value;renderPage(true);}
     if(el.id==='recruit-filter-status'){state.recruitFilter.status=el.value;renderPage(true);}
     if(el.id==='recruit-sort'){state.recruitFilter.sort=el.value;renderPage(true);}
+    if(el.id==='job-detail-switcher'){
+      state.selectedJob = Number(el.value) || 0;
+      state.jobStageFilter = 'all';
+      state.selectedApps = [];
+      go('job-detail', String(state.selectedJob));
+    }
+    if(el.id==='bulk-target-stage'){
+      state.bulkTargetStatus = el.value;
+      const ta = $('#bulk-approved-msg');
+      const job = (typeof getJobs === 'function' ? getJobs() : S.jobs)[state.selectedJob || 0];
+      if (ta && job && typeof defaultBulkApprovedMsg === 'function') {
+        ta.value = defaultBulkApprovedMsg(el.value, job.title);
+      }
+    }
+    if(el.id==='bulk-notify-unselected'){
+      state.bulkNotifyUnselected = el.checked;
+      const wrap = $('#bulk-unselected-msg-wrap');
+      if (wrap) wrap.classList.toggle('hidden', !el.checked);
+    }
     if(el.id==='card-recipient'||el.id==='wish-recipient'){
       const p=person(el.value);
       const recName = p?.name || '';
@@ -1447,6 +1646,7 @@ function resetKioskTimer() {
         renderPage(true);
         return;
       }
+      if(state.dragShelfOpen){state.dragShelfOpen=false;renderHeader();return;}
       if(state.profileMenuOpen){state.profileMenuOpen=false;renderHeader();}
       if(state.topnavMoreOpen){state.topnavMoreOpen=false;renderHeader();}
       if(state.modal)closeModal();
@@ -1579,11 +1779,33 @@ function resetKioskTimer() {
       }
     }
   });
+  let globalDragDepth = 0;
+  function hasDraggedFiles(event) {
+    const types = event.dataTransfer?.types;
+    return !!types && (Array.from(types).includes('Files'));
+  }
+  document.addEventListener('dragenter', event => {
+    if (!currentUser() || !hasDraggedFiles(event)) return;
+    if (event.target.closest?.('#crema-form')) return;
+    globalDragDepth++;
+    if (!state.dragShelfOpen) {
+      state.dragShelfOpen = true;
+      state.popover = false;
+      state.profileMenuOpen = false;
+      renderHeader();
+    }
+  });
   document.addEventListener('dragover', event => {
     const form = event.target.closest?.('#crema-form');
     if (form) {
       event.preventDefault();
       form.classList.add('drag-over');
+      return;
+    }
+    if (currentUser() && hasDraggedFiles(event)) {
+      event.preventDefault();
+      const zone = event.target.closest?.('[data-drop-zone]');
+      $$('[data-drop-zone]').forEach(z => z.classList.toggle('is-over', z === zone));
     }
   });
   document.addEventListener('dragleave', event => {
@@ -1591,21 +1813,62 @@ function resetKioskTimer() {
     if (form && (!event.relatedTarget || !form.contains(event.relatedTarget))) {
       form.classList.remove('drag-over');
     }
+    if (currentUser() && state.dragShelfOpen) {
+      globalDragDepth = Math.max(0, globalDragDepth - 1);
+      if (!event.relatedTarget || globalDragDepth === 0) {
+        globalDragDepth = 0;
+        state.dragShelfOpen = false;
+        renderHeader();
+      }
+    }
   });
-  document.addEventListener('drop', event => {
+  document.addEventListener('drop', async event => {
     const form = event.target.closest?.('#crema-form');
     if (form) {
       event.preventDefault();
       form.classList.remove('drag-over');
+      globalDragDepth = 0;
+      if (state.dragShelfOpen) { state.dragShelfOpen = false; renderHeader(); }
       if (event.dataTransfer?.files?.length && typeof handleCremaFiles === 'function') {
         handleCremaFiles(event.dataTransfer.files);
+      }
+      return;
+    }
+    if (!currentUser() || !hasDraggedFiles(event)) return;
+    const zone = event.target.closest?.('[data-drop-zone]');
+    event.preventDefault();
+    globalDragDepth = 0;
+    const files = Array.from(event.dataTransfer?.files || []);
+    state.dragShelfOpen = false;
+    renderHeader();
+    if (!zone || !files.length) return;
+    const targetKind = zone.dataset.dropZone;
+    if (targetKind === 'crema') {
+      go('chatbot');
+      later(() => {
+        if (typeof handleCremaFiles === 'function') handleCremaFiles(files);
+      }, 60);
+    } else if (targetKind === 'ticket') {
+      const valid = files.filter(f => allowedFileType(f.type) && f.size <= 1.5 * 1024 * 1024).slice(0, 3);
+      if (!valid.length) {
+        toast(S.tickets.fileLimit, true);
+        return;
+      }
+      try {
+        const readAll = await Promise.all(valid.map(readFile));
+        state.ticketFiles = [...(state.ticketFiles || []), ...readAll].slice(0, 3);
+        openTicketForm();
+        toast(`Đã đính kèm ${readAll.length} tệp vào biểu mẫu Phiếu liên hệ`);
+      } catch {
+        toast(S.common.fileError, true);
       }
     }
   });
   document.addEventListener('pointerdown',event=>{state.lastPointerType=event.pointerType;const card=event.target.closest('.thank-card.frosted');if(card&&event.pointerType!=='mouse')queueReveal(card,700);if(state.profileMenuOpen&&!event.target.closest('.profile')&&!event.target.closest('.profile-popover')){state.profileMenuOpen=false;renderHeader();}
     if(state.topnavMoreOpen&&!event.target.closest('.topnav-more-wrap')){state.topnavMoreOpen=false;renderHeader();}
     if(state.recognitionSendMenuOpen&&!event.target.closest('.dropdown-action-wrap')){state.recognitionSendMenuOpen=false;renderPage(true);}
-    if(state.popover&&!event.target.closest('.bell-wrap')){state.popover=false;$('.popover')?.remove();const bell=$('[data-action="notifications"]');bell?.setAttribute('aria-expanded','false');bell?.classList.remove('active');}});
+    if(state.dragShelfOpen&&!event.target.closest('.morph-tray')){state.dragShelfOpen=false;renderHeader();}
+    if(state.popover&&!event.target.closest('.bell-wrap')){state.popover=false;renderHeader();}});
   document.addEventListener('pointerover',event=>{const card=event.target.closest('.thank-card.frosted');if(card&&event.pointerType==='mouse'&&matchMedia('(hover:hover)').matches&&(!event.relatedTarget||!card.contains(event.relatedTarget)))queueReveal(card,500);});
   document.addEventListener('pointerout',event=>{const card=event.target.closest('.thank-card.frosted');if(card&&(!event.relatedTarget||!card.contains(event.relatedTarget)))cancelReveal(card);});
   ['pointerup','pointercancel'].forEach(type=>document.addEventListener(type,event=>{if(event.pointerType!=='mouse')cancelReveal(event.target.closest('.thank-card.frosted'));}));

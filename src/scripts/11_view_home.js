@@ -877,22 +877,22 @@ function renderHome() {
           </div>
         </div>
       `,
-      wApprovalsDept: () => `
-        <div class="dashboard-widget">
+      wApprovalsDept: (cls = '') => `
+        <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('shield','sm')} Duyệt tin & Thiệp bộ phận</h3></div>
           <div class="dashboard-widget-body"><p class="small muted">Không có bản tin nội bộ phòng ban đang chờ duyệt.</p></div>
         </div>
       `,
-      wDeptRecognition: () => `
-        <div class="dashboard-widget">
+      wDeptRecognition: (cls = '') => `
+        <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('award','sm')} Thiệp phòng ${esc(u.department)}</h3></div>
           <div class="dashboard-widget-body"><div class="stat"><div class="value num success">18 / 40</div><small>Hạt cà phê tích lũy tháng này</small></div></div>
         </div>
       `,
-      wMyReferrals: () => {
+      wMyReferrals: (cls = '') => {
         const refs = (db.applications || []).filter(a => a.owner === u.id);
         return `
-          <div class="dashboard-widget">
+          <div class="dashboard-widget ${cls}">
             <div class="dashboard-widget-header"><h3>${icon('users','sm')} Hồ sơ tôi đã giới thiệu (${refs.length})</h3></div>
             <div class="dashboard-widget-body stack gap6">
               ${refs.length ? refs.map(a => `<div class="between"><span class="small font-medium">${esc(a.candidate)}</span>${applicationStatusBadge(a)}</div>`).join('') : '<p class="small muted">Bạn chưa giới thiệu ứng viên nào.</p>'}
@@ -900,8 +900,8 @@ function renderHome() {
           </div>
         `;
       },
-      wNewsPipeline: () => `
-        <div class="dashboard-widget">
+      wNewsPipeline: (cls = '') => `
+        <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('news','sm')} Đường ống Bản tin Truyền thông</h3><button type="button" class="btn primary" style="min-height:28px;padding:2px 8px;font-size:11px" data-action="compose-news">Soạn tin</button></div>
           <div class="dashboard-widget-body row gap8 wrap">
             <div class="stat"><div class="value num">${db.news.filter(n=>n.status==='published').length}</div><small>Đã đăng</small></div>
@@ -910,32 +910,32 @@ function renderHome() {
           </div>
         </div>
       `,
-      wNewsReadRate: () => `
-        <div class="dashboard-widget">
+      wNewsReadRate: (cls = '') => `
+        <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('chart','sm')} Tỷ lệ đọc bản tin</h3></div>
           <div class="dashboard-widget-body"><div class="stat"><div class="value num success">84%</div><small>Nhân sự đã đọc các thông báo chính</small></div></div>
         </div>
       `,
-      wExpiringNews: () => `
-        <div class="dashboard-widget">
+      wExpiringNews: (cls = '') => `
+        <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('clock','sm')} Bản tin sắp hết hạn</h3></div>
           <div class="dashboard-widget-body"><p class="small muted">Không có bản tin nào sắp hết hạn trong 7 ngày tới.</p></div>
         </div>
       `,
-      wNewsReactions: () => `
-        <div class="dashboard-widget">
+      wNewsReactions: (cls = '') => `
+        <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('heart','sm')} Tương tác & Phản ứng</h3></div>
           <div class="dashboard-widget-body"><div class="stat"><div class="value num">42</div><small>Lượt thả tim và vỗ tay trong tuần</small></div></div>
         </div>
       `,
-      wComposeShortcut: () => `
-        <div class="dashboard-widget">
+      wComposeShortcut: (cls = '') => `
+        <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('file','sm')} Soạn thảo</h3></div>
           <div class="dashboard-widget-body"><button type="button" class="btn primary w100" data-action="compose-news">Soạn bản tin mới</button></div>
         </div>
       `,
-      wSystemAccounts: () => `
-        <div class="dashboard-widget">
+      wSystemAccounts: (cls = '') => `
+        <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('users','sm')} Quản lý tài khoản</h3></div>
           <div class="dashboard-widget-body stats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <div class="stat"><div class="value num">${db.people.length}</div><small>Tổng tài khoản</small></div>
@@ -943,14 +943,14 @@ function renderHome() {
           </div>
         </div>
       `,
-      wPasswordResetReq: () => `
-        <div class="dashboard-widget">
+      wPasswordResetReq: (cls = '') => `
+        <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('lock','sm')} Yêu cầu bảo mật</h3></div>
           <div class="dashboard-widget-body"><button type="button" class="btn ghost danger w100" data-action="reset-password-flag">Đặt cờ đổi mật khẩu</button></div>
         </div>
       `,
-      wAdminActions: () => `
-        <div class="dashboard-widget">
+      wAdminActions: (cls = '') => `
+        <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('tools','sm')} Thao tác quản trị</h3></div>
           <div class="dashboard-widget-body row gap8 wrap">
             <button type="button" class="btn primary" data-action="provision">${icon('plus','sm')} Cấp tài khoản</button>
@@ -958,8 +958,8 @@ function renderHome() {
           </div>
         </div>
       `,
-      wTestResultsWidget: () => `
-        <div class="dashboard-widget">
+      wTestResultsWidget: (cls = '') => `
+        <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('checkCircle','sm')} Logic Tests</h3><button type="button" class="text-link" data-action="run-tests">Chạy lại</button></div>
           <div class="dashboard-widget-body"><p class="small muted">13 / 13 kiểm tra logic nghiệp vụ đã sẵn sàng.</p></div>
         </div>

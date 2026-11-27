@@ -67,7 +67,16 @@
     .login-description { margin-top:16px; font-size:13px; color:var(--muted); }
     .login-form { margin-top:24px; }
     .login-form > .field + .field { margin-top:24px; }
-    .login-options { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:12px 0 24px; }
+    .login-options { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:16px 0 18px; }
+    .login-role-grid { display:grid; grid-template-columns:1fr; gap:10px; }
+    .login-role-card { display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--surface); text-align:left; cursor:pointer; transition:border-color .16s ease, background .16s ease, box-shadow .16s ease, transform .14s ease; }
+    .login-role-card:hover { border-color:var(--primary); background:var(--soft); }
+    .login-role-card.active { border-color:var(--primary); background:color-mix(in srgb,var(--primary) 6%,var(--surface)); box-shadow:0 4px 14px rgba(15,23,42,0.08); }
+    .login-role-meta { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+    .login-role-meta strong { font-size:14px; font-weight:700; color:var(--ink); }
+    .login-role-meta small { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .login-role-tag { display:inline-block; width:fit-content; margin-top:2px; font-size:11px; font-weight:600; color:var(--primary); background:var(--soft); padding:2px 8px; border-radius:999px; }
+    .login-role-check { width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; color:var(--primary); flex-shrink:0; }
     .login-submit { height:54px; width:100%; justify-content:space-between; padding:0 20px; font-size:15px; }
     .demo-hint { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:20px; font-size:12px; color:var(--muted); }
     .login-foot { padding:16px 32px; text-align:center; font-size:12px; color:var(--muted); line-height:1.8; }

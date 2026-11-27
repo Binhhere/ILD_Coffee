@@ -13,11 +13,12 @@ const Settings = {
           if (typeof parsed.sound === 'boolean') {
             parsed.sound = { ...PREFS_DEFAULTS.sound, enabled: parsed.sound };
           }
-          this.data = { ...PREFS_DEFAULTS, ...parsed, sound: { ...PREFS_DEFAULTS.sound, ...(parsed.sound || {}) } };
+          this.data = { ...PREFS_DEFAULTS, ...parsed, navStyle: 'top', sound: { ...PREFS_DEFAULTS.sound, ...(parsed.sound || {}) } };
         }
       } catch (e) {
         console.warn('Could not read prefs:', e);
       }
+      this.data.navStyle = 'top';
       this.applyTheme();
       if (window.matchMedia) {
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -89,7 +90,7 @@ const Settings = {
       const chosenFs = fontSizes[this.data.fontScale] || '16px';
       document.documentElement.style.setProperty('--root-fs', chosenFs);
       document.documentElement.style.fontSize = chosenFs;
-      document.documentElement.setAttribute('data-nav', this.data.navStyle || 'side');
+      document.documentElement.setAttribute('data-nav', 'top');
 
       const meta = $('meta[name="theme-color"]');
       if (meta) {
@@ -109,7 +110,7 @@ function switchDemo(id) {
     if(!ENV.showDemo)return;if(!db)db=makeSeed();const u=person(id);
     if(!u?.username)return;
     epoch++;timers.forEach(clearTimeout);timers.clear();frostTimers.forEach(clearTimeout);frostTimers.clear();blobUrls.forEach(url=>URL.revokeObjectURL(url));blobUrls.clear();stopCamera();if(typeof stopCremaSpeech==='function')stopCremaSpeech();closeModal(true);state.chatBusy=false;state.sendingTicket=false;state.ticketFiles=[];state.draft=null;state.ticketToken=null;state.popover=false;state.drawer=false;state.rememberAfterChange=false;if(!moderator(u))state.recognitionTab='wall';
-    try{localStorage.removeItem(STORAGE.session);}catch{}
+    if(typeof clearSession==='function')clearSession();else try{sessionStorage.removeItem(STORAGE.session);localStorage.removeItem(STORAGE.session);}catch{}
     state.userId=u.id;state.cremaActiveConvId=null;state.openConvMenuId=null;state.renamingConvId=null;state.standby=false;state.pendingUserId=null;state.route=ALL_ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';renderShell();resetKioskTimer();
   }
   function authenticate(form) {
@@ -120,7 +121,7 @@ function switchDemo(id) {
   }
   function completeLogin(id,remember=false) {
     const guard=++epoch;showLoadLine(1200);
-    later(()=>{if(guard!==epoch||!person(id))return;state.userId=id;state.pendingUserId=null;state.standby=false;state.chatBusy=false;state.route=ALL_ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(remember&&!state.kiosk)writeStored(STORAGE.session,{userId:id,remember:true});else try{localStorage.removeItem(STORAGE.session);}catch{}persist();renderShell();resetKioskTimer();resetRestLockTimer();},1300);
+    later(()=>{if(guard!==epoch||!person(id))return;state.userId=id;state.pendingUserId=null;state.standby=false;state.chatBusy=false;state.route=ALL_ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(!state.kiosk){if(typeof writeSession==='function')writeSession({userId:id,remember:true},state);else try{sessionStorage.setItem(STORAGE.session,JSON.stringify({userId:id,remember:true}));}catch{}}else if(typeof clearSession==='function')clearSession();persist();renderShell();resetKioskTimer();resetRestLockTimer();},1300);
   }
   function openPassword(first=false) {
     setModal(first?S.login.firstTitle:S.login.change,`<p class="modal-description">${first?S.login.firstBody:S.login.passwordRule}</p><form id="password-form" data-first="${first}" novalidate><div class="stack"><div class="field"><label for="new-password">${S.login.newPassword}</label><input id="new-password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="${S.login.passwordRule}"></div><div class="field"><label for="repeat-password">${S.login.repeatPassword}</label><input id="repeat-password" name="repeat" type="password" minlength="8" autocomplete="new-password"></div><p class="notice">${S.login.passwordDemo}</p></div><div class="modal-actions">${first?'':btn(S.common.cancel,'account')}<button type="submit" class="btn primary">${S.login.change}${icon('arrow')}</button></div></form>`,{type:'password',locked:first});
@@ -140,7 +141,7 @@ function switchDemo(id) {
   }
   function finishLogout() {
     const kiosk=state.kiosk;epoch++;timers.forEach(clearTimeout);timers.clear();frostTimers.forEach(clearTimeout);frostTimers.clear();blobUrls.forEach(url=>URL.revokeObjectURL(url));blobUrls.clear();clearTimeout(kioskTimer);clearTimeout(restLockTimer);isRestLocked=false;$('#rest-lock-curtain')?.remove();stopCamera();cancelAnimationFrame(particleFrame);state.sendingTicket=false;
-    try{localStorage.removeItem(STORAGE.session);}catch{}
+    if(typeof clearSession==='function')clearSession();else try{sessionStorage.removeItem(STORAGE.session);localStorage.removeItem(STORAGE.session);}catch{}
     closeModal(true);state.userId=null;state.pendingUserId=null;state.rememberAfterChange=false;state.popover=false;state.drawer=false;state.ticketToken=null;state.currentTicket=null;state.ticketFiles=[];state.chatBusy=false;state.draft=null;state.tests=null;state.loginAccount=null;state.calendarDay=null;state.calendarMonth=10;state.calendarYear=2026;state.route='home';state.ticketFilter='all';state.ticketMine=false;state.newsTab='current';state.recognitionTab='wall';
     $('#toast-root').innerHTML='';if(audioContext){audioContext.close().catch(()=>{});audioContext=null;}state.sound=false;
     if(kiosk){clearAppStorage();db=null;state.standby=true;state.night=false;state.concept='espresso';applyTheme();renderStandby();}else{state.standby=false;renderLogin();}
@@ -586,11 +587,10 @@ function renderSettingsPage(tabParam) {
 
         case 'device': {
           const mode = Settings.get('deviceMode');
-          const navStyle = Settings.get('navStyle');
           return `
             <div class="settings-group">
               <div class="settings-group-title">${icon('monitor','sm')}<span>Thiết bị & Hiển thị</span></div>
-              <p class="settings-group-desc">Tùy biến chế độ hiển thị thanh điều hướng và khung mô phỏng trải nghiệm.</p>
+              <p class="settings-group-desc">Tùy biến khung mô phỏng trải nghiệm và chế độ khóa nghỉ ngơi.</p>
 
               <div class="setting-row">
                 <div>
@@ -613,19 +613,6 @@ function renderSettingsPage(tabParam) {
                 </div>
                 <div class="setting-control">
                   <button type="button" class="btn" data-action="rest-lock">${icon('moon','sm')} Khóa ngay</button>
-                </div>
-              </div>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Thanh điều hướng Desktop</div>
-                  <div class="setting-desc">Lựa chọn thanh điều hướng nằm ngang trên cùng (Topnav) hoặc thanh bên trái (Sidebar).</div>
-                </div>
-                <div class="setting-control">
-                  <div class="mode-segmented">
-                    <button type="button" class="mode-tab ${navStyle==='side'?'active':''}" data-action="set-pref" data-key="navStyle" data-val="side">Thanh bên</button>
-                    <button type="button" class="mode-tab ${navStyle==='top'?'active':''}" data-action="set-pref" data-key="navStyle" data-val="top">Thanh ngang</button>
-                  </div>
                 </div>
               </div>
 
@@ -751,7 +738,7 @@ function renderSettingsPage(tabParam) {
               <div class="setting-row">
                 <div>
                   <div class="setting-label">Hồ sơ tuyển dụng giới thiệu</div>
-                  <div class="setting-desc">Cập nhật tiến độ hồ sơ người quen bạn giới thiệu và kích hoạt thưởng referral.</div>
+                  <div class="setting-desc">Cập nhật tiến độ hồ sơ ứng tuyển nội bộ và ứng viên bạn đã giới thiệu.</div>
                 </div>
                 <div class="setting-control">
                   <label class="check"><input type="checkbox" ${userSet.recruit?'checked':''} data-action="toggle-notify-pref" data-type="recruit"></label>
@@ -1060,7 +1047,7 @@ function renderSettingsPage(tabParam) {
           <div class="doc-card" data-action="navigate" data-route="recruitment">
             <div class="row between items-center"><span class="badge st-violet">${icon('users','sm')} Tuyển dụng</span>${icon('right','sm')}</div>
             <h4 class="doc-card-title">Cơ hội việc làm & Giới thiệu</h4>
-            <p class="small muted">Xem các vị trí tuyển dụng, giới thiệu bạn bè nhận thưởng referral.</p>
+            <p class="small muted">Xem các vị trí đang tuyển dụng, tự ứng tuyển hoặc giới thiệu ứng viên.</p>
           </div>
           <div class="doc-card" data-action="navigate" data-route="birthday">
             <div class="row between items-center"><span class="badge st-amber">${icon('cake','sm')} Sinh nhật</span>${icon('right','sm')}</div>

@@ -16,19 +16,19 @@ const clone = value => JSON.parse(JSON.stringify(value));
   const dateObj = value => new Date(String(value).slice(0,10)+'T00:00:00Z');
   const isoDate = value => value.toISOString().slice(0,10);
   const calendarDays = (from,to) => Math.max(0,Math.floor((dateObj(to)-dateObj(from))/DAY));
-  const dateLabel = value => new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(dateObj(value));
-  const shortDate = value => new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',timeZone:'UTC'}).format(dateObj(value));
+  const dateLabel = value => { if (!value) return '—'; const d = dateObj(value); return isNaN(d.getTime()) ? String(value) : new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(d); };
+  const shortDate = value => { if (!value) return '—'; const d = dateObj(value); return isNaN(d.getTime()) ? String(value) : new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',timeZone:'UTC'}).format(d); };
   const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim().replace(/\s+/g,' ');
   function workDays(from,to) { let n=0; for(let d=dateObj(from).getTime()+DAY;d<=dateObj(to).getTime();d+=DAY) { const day=new Date(d).getUTCDay(); if(day!==0&&day!==6)n++; } return n; }
   // Cấu hình Pipeline Tuyển dụng linh hoạt (Flexible Pipeline)
   const RECRUIT_STATUSES = [
-    { id: 'received',  label: 'Tiếp nhận',                   type: 'start',   hue: 'blue',   icon: 'inbox',     cls: 'st-blue' },
-    { id: 'screening', label: 'Thẩm định hồ sơ',             type: 'active',  hue: 'violet', icon: 'filter',    cls: 'st-violet' },
-    { id: 'waiting',   label: 'Chờ bổ sung',                 type: 'waiting', hue: 'slate',  icon: 'clock',     cls: 'st-slate' },
-    { id: 'interview', label: 'Hẹn phỏng vấn/thử tay nghề',  type: 'active',  hue: 'amber',  icon: 'users',     cls: 'st-amber' },
-    { id: 'probation', label: 'Chờ thử việc',                type: 'active',  hue: 'amber',  icon: 'briefcase', cls: 'st-amber' },
-    { id: 'hired',     label: 'Đã tuyển',                    type: 'success', hue: 'green',  icon: 'check',     cls: 'st-green' },
-    { id: 'rejected',  label: 'Từ chối',                     type: 'fail',    hue: 'red',    icon: 'close',     cls: 'st-red' }
+    { id: 'received',  label: 'Tiếp nhận',    type: 'start',   hue: 'blue',   icon: 'inbox',     cls: 'st-blue' },
+    { id: 'screening', label: 'Thẩm định',    type: 'active',  hue: 'violet', icon: 'filter',    cls: 'st-violet' },
+    { id: 'waiting',   label: 'Chờ bổ sung',  type: 'waiting', hue: 'slate',  icon: 'clock',     cls: 'st-slate' },
+    { id: 'interview', label: 'Hẹn phỏng vấn',type: 'active',  hue: 'amber',  icon: 'users',     cls: 'st-amber' },
+    { id: 'probation', label: 'Thử việc',     type: 'active',  hue: 'amber',  icon: 'briefcase', cls: 'st-amber' },
+    { id: 'hired',     label: 'Đã tuyển',     type: 'success', hue: 'green',  icon: 'check',     cls: 'st-green' },
+    { id: 'rejected',  label: 'Từ chối',      type: 'fail',    hue: 'red',    icon: 'close',     cls: 'st-red' }
   ];
 
   function getRecruitStatus(key) {

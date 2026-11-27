@@ -1,0 +1,1183 @@
+// === SOCIAL MODULE: BIRTHDAYS, RECOGNITION & THANK-YOU CARDS ===
+
+const ARTISAN_TEMPLATES = [
+  {
+    id: 'crema-gold',
+    name: 'Crema Hoàng Kim',
+    theme: 'espresso',
+    accent: 'bean',
+    badgeText: 'Bản sắc Cà phê iLD',
+    quotePrefix: 'Trân trọng gửi đến:',
+    bgGradient: 'radial-gradient(ellipse at 50% 25%, #382012 0%, #1E1008 65%, #100804 100%)',
+    borderColor: '#D4AF37',
+    borderInner: 'rgba(212, 175, 55, 0.4)',
+    textColor: '#FDFBF7',
+    accentColor: '#E6CA65',
+    subTextColor: '#D5C4A1',
+    watermark: 'iLD COFFEE VIETNAM LIMITED · EST. 2026',
+    defaultWish: 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, vững vàng bản lĩnh và gặt hái nhiều thành công rực rỡ cùng đại gia đình iLD!',
+    defaultWishBirthday: 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, vững vàng bản lĩnh và gặt hái nhiều thành công rực rỡ cùng đại gia đình iLD!',
+    defaultWishThanks: 'Trân trọng tri ân những đóng góp bền bỉ và tinh thần trách nhiệm tuyệt vời của bạn cùng đại gia đình iLD Coffee!'
+  },
+  {
+    id: 'safety-hse',
+    name: 'An Toàn & Bền Vững',
+    theme: 'emerald',
+    accent: 'shield',
+    badgeText: 'An toàn Lao động ISO 45001',
+    quotePrefix: 'Kính gửi Kỹ sư:',
+    bgGradient: 'radial-gradient(ellipse at 50% 25%, #133D2A 0%, #0D261A 65%, #05140D 100%)',
+    borderColor: '#4ADE80',
+    borderInner: 'rgba(74, 222, 128, 0.35)',
+    textColor: '#F0FDF4',
+    accentColor: '#86EFAC',
+    subTextColor: '#A7F3D0',
+    watermark: 'ZERO LTI · SAFETY FIRST · AN TOÀN LÀ SỐ 1',
+    defaultWish: 'Chúc người đồng đội kiên cường luôn bình an trên từng phiên máy, vững vàng tay nghề và tiếp tục lan tỏa văn hóa an toàn!',
+    defaultWishBirthday: 'Chúc người đồng đội kiên cường luôn bình an trên từng phiên máy, vững vàng tay nghề và tiếp tục lan tỏa văn hóa an toàn!',
+    defaultWishThanks: 'Ghi nhận tinh thần tuân thủ nghiêm ngặt chuẩn an toàn ISO 45001 và sự chủ động bảo vệ an toàn cho đồng đội trên từng phiên máy!'
+  },
+  {
+    id: 'kaizen-team',
+    name: 'Kaizen Đổi Mới',
+    theme: 'navy',
+    accent: 'award',
+    badgeText: 'Sấy lạnh Chân không & Kaizen',
+    quotePrefix: 'Vinh danh đồng đội:',
+    bgGradient: 'radial-gradient(ellipse at 50% 25%, #142850 0%, #0C1830 65%, #050B18 100%)',
+    borderColor: '#60A5FA',
+    borderInner: 'rgba(96, 165, 250, 0.35)',
+    textColor: '#F8FAFC',
+    accentColor: '#93C5FD',
+    subTextColor: '#BAE6FD',
+    watermark: 'KAIZEN EXCELLENCE · TINH THẦN ĐỒNG ĐỘI TIÊN PHONG',
+    defaultWish: 'Cảm ơn sự đóng góp bền bỉ và những sáng kiến Kaizen quý báu của bạn trong việc nâng tầm chất lượng mẻ cà phê sấy thăng hoa!',
+    defaultWishBirthday: 'Chúc bạn tuổi mới thêm nhiều ý tưởng sáng tạo đột phá, gặt hái nhiều thành công cùng tổ chuyền công nghệ!',
+    defaultWishThanks: 'Cảm ơn sự đóng góp bền bỉ và những sáng kiến Kaizen quý báu của bạn trong việc nâng tầm chất lượng mẻ cà phê sấy thăng hoa!'
+  },
+  {
+    id: 'birthday-warmth',
+    name: 'Gắn Kết & Sẻ Chia',
+    theme: 'latte',
+    accent: 'cake',
+    badgeText: 'Gắn kết Đồng đội',
+    quotePrefix: 'Thân gửi bạn:',
+    bgGradient: 'radial-gradient(ellipse at 50% 25%, #FAF4EB 0%, #EFE1D0 65%, #DFCBBA 100%)',
+    borderColor: '#8C6239',
+    borderInner: 'rgba(140, 98, 57, 0.35)',
+    textColor: '#2C1810',
+    accentColor: '#633917',
+    subTextColor: '#6B4226',
+    watermark: 'ILD TOGETHER · GẮN KẾT BỀN LÂU 2026',
+    defaultWish: 'Chúc bạn một ngày sinh nhật thật ấm áp, ngập tràn niềm vui bên người thân và đồng nghiệp, tuổi mới thêm nhiều bứt phá!',
+    defaultWishBirthday: 'Chúc bạn một ngày sinh nhật thật ấm áp, ngập tràn niềm vui bên người thân và đồng nghiệp, tuổi mới thêm nhiều bứt phá!',
+    defaultWishThanks: 'Cảm ơn sự gắn kết chân thành, tinh thần đồng đội nhiệt huyết và sự hỗ trợ hết mình của bạn trong mọi công việc!'
+  }
+];
+
+function getArtisanTemplate(id, kind = 'thanks') {
+  const tm = ARTISAN_TEMPLATES.find(t => t.id === id) || ARTISAN_TEMPLATES[0];
+  const defaultWish = (kind === 'birthday' ? tm.defaultWishBirthday : tm.defaultWishThanks) || tm.defaultWish;
+  return {
+    ...tm,
+    defaultWish
+  };
+}
+
+/* SHARED TEMPLATE HTML FOR PREVIEW & SENT CARDS */
+function artisanCardHtml({ tm, recipientName = '', wishMessage = '', senderName = '', date = '', isPreview = false }) {
+  const hasRecipient = !!recipientName && recipientName.trim().length > 0;
+  const displayRec = hasRecipient ? esc(recipientName) : 'Tên người nhận';
+  const recClass = hasRecipient ? '' : 'is-placeholder';
+  const displayWish = wishMessage || tm.defaultWish;
+  const displayDate = date || dateLabel(ENV.businessDate);
+  const cardId = isPreview ? 'id="artisan-live-card"' : '';
+  const recId = isPreview ? 'id="preview-artisan-recipient"' : '';
+  const msgId = isPreview ? 'id="preview-artisan-msg"' : '';
+
+  return `
+    <div ${cardId} class="artisan-card-display" 
+         style="background:${tm.bgGradient};border:2px solid ${tm.borderColor};box-shadow:0 12px 36px rgba(0,0,0,0.22);">
+      <div class="artisan-inner-frame" style="border:1px solid ${tm.borderInner}">
+        <div class="artisan-card-top between items-center">
+          <div class="row gap8 items-center">
+            <span class="artisan-badge" style="background:${tm.borderInner};color:${tm.accentColor}">
+              ${icon(tm.accent, 'sm')} ${tm.badgeText}
+            </span>
+          </div>
+          <span class="artisan-brand-seal" style="color:${tm.accentColor}">iLD COFFEE</span>
+        </div>
+
+        <div class="artisan-card-body">
+          <div class="artisan-recipient-line" style="color:${tm.subTextColor}">
+            <span class="artisan-prefix">${tm.quotePrefix}</span>
+            <strong class="artisan-recipient-name ${recClass}" ${recId} style="color:${tm.accentColor}">
+              ${displayRec}
+            </strong>
+          </div>
+          
+          <div class="artisan-quote-box">
+            <span class="artisan-quote-mark left" style="color:${tm.accentColor}">“</span>
+            <p class="artisan-message-text" ${msgId} style="color:${tm.textColor}">
+              ${esc(displayWish)}
+            </p>
+            <span class="artisan-quote-mark right" style="color:${tm.accentColor}">”</span>
+          </div>
+        </div>
+
+        <div class="artisan-card-bottom between items-center">
+          <div class="artisan-watermark-text" style="color:${tm.subTextColor};opacity:0.9">
+            ${tm.watermark}
+          </div>
+          <div class="artisan-date" style="color:${tm.subTextColor};opacity:0.9">
+            ${senderName ? `Từ: <strong>${esc(senderName)}</strong> · ` : ''}${displayDate}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+let cardDesignState = {
+  mode: 'canva',
+  currentKind: 'thanks',
+  templateId: 'crema-gold',
+  recipientName: '',
+  wishMessage: '',
+  exportedDataUrl: null,
+  exportedJson: null,
+  stickers: [],
+  texts: []
+};
+
+// Cầu nối giao tiếp hai chiều với vue-fabric-editor (Canva Clone)
+if (typeof window !== 'undefined' && !window.__ILD_CANVA_LISTENER_ATTACHED__) {
+  window.__ILD_CANVA_LISTENER_ATTACHED__ = true;
+  window.addEventListener('message', function (e) {
+    if (!e.data || typeof e.data !== 'object') return;
+    if (e.data.action === 'ILD_CARD_EXPORTED' && e.data.dataUrl) {
+      cardDesignState.exportedDataUrl = e.data.dataUrl;
+      cardDesignState.exportedJson = e.data.json;
+      
+      const badge = document.getElementById('card-exported-badge');
+      if (badge) {
+        badge.style.display = 'inline-flex';
+      }
+      
+      const cardForm = document.getElementById('card-form');
+      const bdayForm = document.getElementById('birthday-form');
+      if (cardForm) {
+        toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva! Đang lưu vào hệ thống...');
+        submitCard(cardForm);
+      } else if (bdayForm) {
+        toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva! Đang lưu vào hệ thống...');
+        submitBirthdayWish(bdayForm);
+      } else {
+        toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva thành công!');
+      }
+    } else if (e.data.action === 'ILD_CLOSE_EDITOR') {
+      const modal = document.getElementById('ild-canva-fullscreen-modal');
+      if (modal) modal.remove();
+    }
+  });
+}
+
+function renderCardDesigner({ kind = 'thanks', isSecret = false, defaultRecipient = '' } = {}) {
+  cardDesignState.currentKind = kind;
+  const targetId = state.formContext?.recipient;
+  const curPerson = person(targetId) || person(defaultRecipient);
+  const recName = cardDesignState.recipientName || curPerson?.name || defaultRecipient || 'Kỹ sư đồng nghiệp';
+  const recDept = curPerson?.department || 'Tổ chuyền công nghệ';
+  const defaultWish = kind === 'birthday' 
+    ? 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, sức khỏe dồi dào và gặt hái nhiều thắng lợi rực rỡ cùng đại gia đình iLD Coffee!'
+    : 'Cảm ơn sự đóng góp bền bỉ và những sáng kiến Kaizen quý báu của bạn trong việc nâng tầm chất lượng mẻ cà phê sấy thăng hoa!';
+  const wishMessage = cardDesignState.wishMessage || defaultWish;
+
+  const editorSrc = `./editor/index.html?kind=${kind}&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(wishMessage)}`;
+
+  return `
+    <div class="card-designer-wrap mt12">
+      <!-- HEADER THANH CÔNG CỤ THIẾT KẾ -->
+      <div class="between wrap gap12 mb12 items-center p12" style="background:linear-gradient(135deg, #1F385C, #2C1810);border-radius:10px;color:#fff;">
+        <div class="row gap8 items-center">
+          <span style="background:#FFD700;color:#1F385C;font-size:11px;font-weight:800;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:0.5px;">iLD Studio</span>
+          <span class="font-semibold" style="font-size:15px;color:#fff;">Trình Thiết Kế Thiệp Tự Do (Chuẩn Canva)</span>
+        </div>
+        <div class="row gap8 items-center">
+          <button type="button" class="btn ghost sm" style="color:#FFD700;border-color:rgba(255,215,0,0.4);" data-action="toggle-fullscreen-editor" title="Mở rộng toàn màn hình để vẽ">
+            ${icon('maximize', 'sm')} Phóng to toàn màn hình
+          </button>
+        </div>
+      </div>
+
+      <!-- IFRAME TRÌNH SOẠN THẢO VUE-FABRIC-EDITOR -->
+      <div id="canva-editor-frame-container" style="position:relative;width:100%;height:650px;border-radius:10px;overflow:hidden;border:1px solid #E6D7C3;box-shadow:0 4px 16px rgba(0,0,0,0.06);background:#f8f9fb;">
+        <iframe 
+          id="ild-canva-iframe" 
+          src="${editorSrc}" 
+          style="width:100%;height:100%;border:none;display:block;"
+          title="Trình thiết kế đồ họa iLD Studio"
+          allow="clipboard-write"
+        ></iframe>
+      </div>
+
+      <!-- HUY HIỆU & HƯỚNG DẪN THAO TÁC -->
+      <div class="row between wrap gap12 items-center mt12 p12" style="background:#FAF6F0;border-radius:8px;border:1px solid #EAE0D5;">
+        <div class="row gap8 items-center">
+          <span class="badge st-green" id="card-exported-badge" style="display:${cardDesignState.exportedDataUrl ? 'inline-flex' : 'none'};align-items:center;gap:4px;">
+            ${icon('checkCircle', 'sm')} Đã kết xuất ảnh PNG chất lượng cao
+          </span>
+          <span class="caption muted">💡 Mẹo: Nhấn nút <strong>"Hoàn Tất & Gửi Thiệp"</strong> góc phải trên thanh công cụ để tự động kết xuất ảnh và gửi thiệp ngay!</span>
+        </div>
+        <div class="row gap8 items-center">
+          <button type="button" class="btn ghost sm" data-action="refresh-editor-template" data-kind="${kind}">
+            ${icon('refresh', 'sm')} Đặt lại mẫu mặc định
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function initPaintStudio() {}
+function initDrawCanvas() {}
+function initManualBoard() {}
+
+function getTemplateObj(id) { 
+  return CARD_TEMPLATES.find(t=>t.id===id)||CARD_TEMPLATES[0]; 
+}
+function getManualBgObj(id) { 
+  return MANUAL_BACKGROUNDS.find(b=>b.id===id)||MANUAL_BACKGROUNDS[0]; 
+}
+
+function renderCardArtwork(design, fallbackMsg='', recipientName='', senderName='', valueIndex=0) {
+  if(!design) return `<p class="card-message">${esc(fallbackMsg)}</p>`;
+  
+  // 1. Paint studio artwork
+  if(design.mode === 'paint' || (design.stickers && design.stickers.length && design.texts)) {
+    return `
+      <div class="card-art-box paint-art-display" style="position:relative;overflow:hidden;border-radius:var(--r-input);border:1px solid var(--line);background:#FFF;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;">
+        ${design.canvasDataUrl || design.dataUrl ? `<img src="${design.canvasDataUrl || design.dataUrl}" alt="Nét vẽ" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">` : ''}
+        ${(design.stickers || []).map(st => `
+          <div style="position:absolute;left:${st.x}%;top:${st.y}%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;">
+            ${icon(st.icon, 'lg')}
+          </div>
+        `).join('')}
+        ${(design.texts || []).map(tx => `
+          <div style="position:absolute;left:${tx.x}%;top:${tx.y}%;transform:translate(-50%,-50%);z-index:3;color:${tx.color||'#4A2E18'};font-weight:700;font-size:14px;background:rgba(255,255,255,0.75);backdrop-filter:blur(4px);padding:4px 8px;border-radius:4px;border:1px solid rgba(0,0,0,0.06);white-space:nowrap;pointer-events:none;">
+            ${esc(tx.text)}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  
+  // 2. Image data URL
+  if(design.dataUrl) return `<div class="card-art-box"><img src="${design.dataUrl}" alt="Thiệp nghệ thuật" class="card-art-image"></div>`;
+  
+  // 3. Artisan Template Mode
+  if(design.mode === 'template') {
+    const tm = getArtisanTemplate(design.templateId);
+    const recName = design.recipientName || recipientName || '';
+    const msg = design.message || design.wishMessage || fallbackMsg || tm.defaultWish;
+    return artisanCardHtml({
+      tm,
+      recipientName: recName,
+      wishMessage: msg,
+      senderName: design.senderName || senderName || 'Đồng nghiệp',
+      date: shortDate(design.date || ENV.businessDate),
+      isPreview: false
+    });
+  }
+  
+  // Legacy manual mode fallback
+  if(design.mode==='manual') {
+    const bg = getManualBgObj(design.bg);
+    return `<div class="card-manual-display" style="background:${bg.css};color:${bg.textColor}">
+      <div class="between"><span class="badge neutral" style="background:rgba(255,255,255,.2);color:${bg.textColor};border:0">Thiệp tự phối</span></div>
+      <p class="card-stage-body" style="color:${bg.textColor}">${esc(design.message||fallbackMsg)}</p>
+      <div class="row gap8 wrap mt16">${(design.stickers||design.manualItems||[]).map(st=>icon(st.icon,'lg')).join('')}</div>
+    </div>`;
+  }
+  
+  return `<p class="card-message">${esc(fallbackMsg)}</p>`;
+}
+
+function renderBirthday() {
+    const u=currentUser();
+    const year=state.calendarYear,month=state.calendarMonth,days=new Date(Date.UTC(year,month+1,0)).getUTCDate(),start=(new Date(Date.UTC(year,month,1)).getUTCDay()+6)%7;
+    const selected=state.calendarDay;
+    const people=selected?db.people.filter(p=>p.birthday===selected.slice(5)&&(p.birthdayVisibility==='public'||p.id===u?.id)):weekBirthdays(u);
+    let cells='';for(let i=0;i<start;i++)cells+='<div class="calendar-day"></div>';
+    for(let day=1;day<=days;day++){
+      const date=`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      const isToday = date === ENV.businessDate;
+      const birthdays=db.people.filter(p=>p.birthday===date.slice(5)&&(p.birthdayVisibility==='public'||p.id===u?.id));
+      const hasSecretToday = isToday && db.people.some(p => p.birthday === date.slice(5) && p.birthdayVisibility === 'secret');
+      const active=selected===date;
+
+      if (hasSecretToday) {
+        cells += `<div class="calendar-day has-birthday ${isToday||active?'today':''}" style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">
+          <span class="num">${day}</span>
+          <button type="button" class="secret-cake-btn" data-action="birthday-secret" aria-label="Hôm nay có sinh nhật bí mật" title="Hôm nay có sinh nhật bí mật">${icon('cake','sm')}</button>
+        </div>`;
+      } else if (birthdays.length) {
+        cells += `<button type="button" class="calendar-day has-birthday ${isToday||active?'today':''}" data-action="birthday-day" data-date="${date}" aria-label="${esc(fmt(S.birthday.onDate,{date:shortDate(date)}))}"><span class="num">${day}</span><span class="calendar-dot"></span></button>`;
+      } else {
+        cells += `<div class="calendar-day ${isToday?'today':''}"><span class="num">${day}</span></div>`;
+      }
+    }
+    for(let i=(start+days)%7;i>0&&i<7;i++)cells+='<div class="calendar-day"></div>';
+    const wishes=db.wishes.filter(w=>w.sender===state.userId||w.recipient===state.userId||(w.secret&&db.people.find(p=>p.id===state.userId&&p.birthdayVisibility==='secret'&&p.birthday===ENV.businessDate.slice(5))));
+
+    const countWall = db.cards.filter(c => c.visibility === 'public' && c.status === 'approved').length;
+    const countMine = db.cards.filter(c => c.recipient === u.id && (c.visibility === 'private' || c.status === 'approved')).length;
+    const countSent = db.cards.filter(c => c.sender === u.id).length;
+    const countPending = db.cards.filter(c => c.visibility === 'public' && c.status === 'pending').length;
+    const bdayCount = db.people.filter(p => p.birthday && (p.birthdayVisibility === 'public' || p.id === u.id)).length;
+
+    return `
+      <div class="recognition-top between wrap gap16 mb20">
+        <div>
+          <div class="mb8">${btn('Quay lại Gắn kết', 'navigate', 'left', 'ghost', 'data-route="recognition"')}</div>
+          <h1 style="margin:0 0 6px 0">Lịch &amp; Sinh nhật đồng nghiệp</h1>
+          <p class="small muted" style="margin:0">Lịch kỷ niệm nhà máy, lời chúc và ngày sinh nhật của đồng nghiệp trong tháng.</p>
+        </div>
+        <div class="row gap12 items-center wrap">
+          ${renderSendCardDropdown()}
+        </div>
+      </div>
+
+      <div class="birthday-layout">
+        <section class="calendar">
+          <div class="calendar-head">
+            ${ibtn(S.birthday.prev,'birthday-prev','left')}
+            <h3>${fmt(S.birthday.month,{month:month+1,year})}</h3>
+            ${ibtn(S.birthday.next,'birthday-next','right')}
+          </div>
+          <div class="calendar-grid">
+            ${S.birthday.weekdays.map(d=>`<div class="day-name">${d}</div>`).join('')}
+            ${cells}
+          </div>
+        </section>
+        <section>
+          <div class="section-heading">
+            <h2>${selected?fmt(S.birthday.onDate,{date:shortDate(selected)}):S.birthday.week}</h2>
+            <span class="badge neutral num">${people.length}</span>
+          </div>
+          <p class="caption muted">${selected?dateLabel(selected):S.birthday.weekRange}</p>
+          ${people.length?people.map(p=>`
+            <div class="birthday-row">
+              ${avatar(p.id,'lg')}
+              <div class="grow">
+                <h3 style="font-size:14px">${esc(p.name)}</h3>
+                <small class="muted">${esc(p.department+S.common.dot+(p.job||'Kỹ sư'))}</small>
+                <div class="caption mt8">${shortDate('2026-'+p.birthday)}${'2026-'+p.birthday===ENV.businessDate?S.common.dot+S.common.today:''}</div>
+              </div>
+              ${ibtn(S.birthday.send,'birthday-wish','send','',`data-id="${p.id}" ${p.id===state.userId?'disabled':''}`)}
+            </div>
+          `).join(''):empty('Không có sinh nhật nào trong thời gian này.')}
+          ${selected?btn(S.birthday.week,'birthday-week','left','ghost mt16'):''}
+        </section>
+      </div>
+
+      <section class="mt48">
+        <div class="section-heading">
+          <h2>${S.birthday.history}</h2>
+        </div>
+        ${wishes.length?`
+          <div class="panel">
+            ${wishes.map(w=>{
+              const recText=w.secret?'Đồng nghiệp bí mật':personName(w.recipient);
+              const sendText=w.senderHidden?'Đồng nghiệp ẩn danh':personName(w.sender);
+              return `
+                <button class="notification-item" data-action="wish-detail" data-id="${w.id}">
+                  ${avatar(w.sender===state.userId?(w.secret?w.sender:w.recipient):w.sender)}
+                  <span class="grow">
+                    <p>${esc(sendText+S.common.dot+recText)}</p>
+                    <small class="muted">${esc(w.message)}</small>
+                  </span>
+                  ${icon(['coffee','sprout','book'][w.gift]||'cake')}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `:empty('Chưa có lời chúc nào được gửi hoặc nhận.')}
+      </section>
+    `;
+  }
+
+  function openBirthdayWish(recipient) {
+    const u = currentUser(); if (!u) return;
+    const targetId = recipient || (db.people.find(p => p.id !== u.id)?.id);
+    const recPerson = person(targetId);
+    state.formContext = { recipient: targetId };
+    cardDesignState.currentKind = 'birthday';
+    cardDesignState.mode = cardDesignState.mode || 'template';
+    cardDesignState.recipientName = recPerson ? recPerson.name : '';
+    cardDesignState.wishMessage = getArtisanTemplate(cardDesignState.templateId, 'birthday').defaultWish;
+    if (!cardDesignState.texts || !cardDesignState.texts.length) {
+      cardDesignState.texts = [{ id: 'tx_init_1', text: 'Chúc mừng sinh nhật!', x: 50, y: 22, color: '#4A2E18' }];
+    }
+    go('birthday-new');
+  }
+
+  function renderBirthdayWishPage() {
+    const u = currentUser(); if (!u) return empty();
+    const recipient = state.formContext?.recipient || db.people.find(p => p.id !== u.id)?.id;
+    const recPerson = person(recipient);
+    if (!cardDesignState.recipientName && recPerson) {
+      cardDesignState.recipientName = recPerson.name;
+    }
+    const recName = recPerson ? recPerson.name : 'Kỹ sư đồng nghiệp';
+    const recDept = recPerson ? recPerson.department : 'Phân xưởng sản xuất';
+    const wishMsg = 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, sức khỏe dồi dào và gặt hái nhiều thắng lợi rực rỡ cùng đại gia đình iLD Coffee!';
+    const editorSrc = `./editor/index.html?kind=birthday&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(wishMsg)}`;
+
+    return `
+      <div class="studio-page-layout" style="display:flex; flex-direction:column; width:100%; height:100%; flex:1 1 0%; min-height:0; overflow:hidden; gap:8px;">
+        <!-- TOP STUDIO COMMAND BAR -->
+        <form id="birthday-form" novalidate style="margin:0; display:flex; flex-direction:column; flex:1 1 0%; height:100%; min-height:0; overflow:hidden; gap:8px;">
+          <div class="studio-header-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
+            <div class="row gap12 items-center">
+              ${btn(S.common.back, 'back-to-birthday', 'left')}
+              <div class="row gap8 items-center">
+                <span style="background:linear-gradient(135deg, #1F385C, #2C1810); color:#FFD700; font-size:11px; font-weight:800; padding:4px 8px; border-radius:4px; text-transform:uppercase; letter-spacing:0.5px;">iLD Studio</span>
+                <span class="font-bold" style="font-size:16px; color:var(--ink);">Thiết Kế Thiệp Sinh Nhật (Chuẩn Canva)</span>
+              </div>
+            </div>
+
+            <!-- CONTROLS RIBBON -->
+            <div class="row gap16 items-center wrap">
+              <div class="row gap8 items-center">
+                <label for="wish-recipient" style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Người nhận:</label>
+                <select id="wish-recipient" name="recipient" data-action="sync-wish-recipient-select" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; min-width:240px; background:var(--page); font-weight:500;">
+                  ${db.people.filter(p => p.id !== u.id).map(p => `
+                    <option value="${p.id}" ${p.id === recipient ? 'selected' : ''}>
+                      ${esc(p.name + S.common.dot + p.department)}
+                    </option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div class="row gap8 items-center">
+                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Món quà:</label>
+                <select name="gift" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; background:var(--page); font-weight:500;">
+                  ${S.birthday.gifts.map((gift, i) => `
+                    <option value="${i}" ${i === 0 ? 'selected' : ''}>${esc(gift)}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div class="row gap8 items-center">
+                <button type="submit" class="btn primary sm" style="font-weight:700; background:#1F385C; border-color:#1F385C; display:flex; align-items:center; gap:6px;">
+                  ${icon('send', 'sm')} Gửi Lời Chúc
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- FULL-WIDTH CANVA CANVAS FRAME -->
+          <div id="canva-editor-frame-container" style="flex:1 1 0%; height:100%; min-height:0; width:100%; border-radius:10px; overflow:hidden; border:1px solid var(--line); box-shadow:0 4px 16px rgba(0,0,0,0.06); background:#f8f9fb; position:relative;">
+            <iframe 
+              id="ild-canva-iframe" 
+              src="${editorSrc}" 
+              style="width:100%; height:100%; border:none; display:block;"
+              title="Trình thiết kế đồ họa iLD Studio"
+              allow="clipboard-write"
+            ></iframe>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
+  function submitBirthdayWish(form) {
+    const u = currentUser();
+    const fd = new FormData(form);
+    const recipient = String(fd.get('recipient'));
+    const gift = Number(fd.get('gift'));
+    clearError(form);
+
+    if (!u || !person(recipient) || recipient === u.id) return formError(form, S.recognition.invalidRecipient);
+    if (!Number.isInteger(gift) || gift < 0 || gift > 2) return formError(form, S.common.required);
+
+    const recPerson = person(recipient);
+    const recipientName = cardDesignState.recipientName || recPerson?.name || 'Kỹ sư đồng nghiệp';
+    const wishMessage = cardDesignState.wishMessage || 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, sức khỏe dồi dào và gặt hái nhiều thắng lợi rực rỡ cùng đại gia đình iLD Coffee!';
+
+    if (!cardDesignState.exportedDataUrl) {
+      const iframe = document.getElementById('ild-canva-iframe');
+      if (iframe && iframe.contentWindow) {
+        toast('Đang kết xuất thiệp độ nét cao...');
+        iframe.contentWindow.postMessage({ action: 'ILD_REQUEST_EXPORT' }, '*');
+        return;
+      }
+    }
+
+    let design = {
+      mode: 'canva',
+      dataUrl: cardDesignState.exportedDataUrl,
+      canvasDataUrl: cardDesignState.exportedDataUrl,
+      recipientName,
+      message: wishMessage,
+      senderName: u.name,
+      date: ENV.businessDate
+    };
+
+    const w = {
+      id: uid('W'),
+      sender: u.id,
+      recipient,
+      message: wishMessage,
+      gift,
+      design,
+      date: ENV.businessDate
+    };
+    db.wishes.unshift(w);
+    notify(recipient, fmt(S.birthday.notification, { sender: u.name, gift: S.birthday.gifts[gift].toLowerCase() }), 'birthday', w.id, 'wish');
+    persist();
+    go('birthday');
+    renderHeader();
+    toast(S.birthday.sent);
+    playSound();
+    cardDesignState.exportedDataUrl = null;
+  }
+
+  function openWishDetail(id) { go("wish", id); return; 
+    const w=db.wishes.find(w=>w.id===id&&(w.sender===state.userId||w.recipient===state.userId));if(!w)return toast(S.common.notFound,true);
+    setModal(S.birthday.wishDetail,`<div class="row">${avatar(w.sender)}<span class="small">${esc(personName(w.sender))}</span>${icon('arrow','sm')}${avatar(w.recipient)}<span class="small">${esc(personName(w.recipient))}</span></div>
+    <div class="row mt24" style="justify-content:center;color:var(--primary)">${icon(['coffee','sprout','book'][w.gift],'lg')}<span>${S.birthday.gifts[w.gift]}</span></div>
+    ${w.design?renderCardArtwork(w.design,w.message,personName(w.recipient),personName(w.sender),0):`<p class="recognition-quote">${esc(w.message)}</p>`}
+    <p class="caption muted mt16">${dateLabel(w.date)}</p>`,{type:'wish',id});
+  }
+
+async function submitBirthdaySecretWish(form) {
+    const u = currentUser();
+    if (!u) return;
+    const fd = new FormData(form);
+    const senderHidden = fd.has('senderHidden');
+    const today = ENV.businessDate;
+    const secretPeople = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && p.birthdate === today.slice(5));
+
+    const isPaint = cardDesignState.mode === 'paint' || cardDesignState.mode === 'freestyle' || cardDesignState.mode === 'manual';
+    let design = { mode: isPaint ? 'paint' : 'template' };
+
+    const wishText = String(fd.get('designerWish') || cardDesignState.wishMessage || 'Chúc mừng sinh nhật bạn đồng nghiệp bí mật! Chúc bạn luôn an toàn và ngập tràn niềm vui!').trim();
+    const recipientText = String(fd.get('designerRecipient') || cardDesignState.recipientName || 'Bạn đồng nghiệp bí mật').trim();
+
+    if (!isPaint) {
+      design = {
+        mode: 'template',
+        templateId: cardDesignState.templateId,
+        recipientName: recipientText,
+        wishMessage: wishText,
+        message: wishText,
+        senderName: senderHidden ? 'Đồng nghiệp ẩn danh' : u.name
+      };
+    } else {
+      const canvas = $('#paint-canvas');
+      design = {
+        mode: 'paint',
+        canvasDataUrl: canvas ? canvas.toDataURL('image/png') : null,
+        dataUrl: canvas ? canvas.toDataURL('image/png') : null,
+        stickers: clone(cardDesignState.stickers || []),
+        texts: clone(cardDesignState.texts || []),
+        message: wishText,
+        senderName: senderHidden ? 'Đồng nghiệp ẩn danh' : u.name
+      };
+    }
+
+    const w = {
+      id: uid('W'),
+      sender: u.id,
+      recipient: 'SECRET_SLOT',
+      recipientSlot: today,
+      date: today,
+      message: wishText,
+      design,
+      secret: true,
+      senderHidden
+    };
+    db.wishes.push(w);
+
+    secretPeople.forEach(p => {
+      const noticeText = senderHidden ? 'Một đồng nghiệp đã gửi lời chúc sinh nhật đến bạn.' : fmt('{sender} đã gửi lời chúc sinh nhật đến bạn.', { sender: u.name });
+      notify(p.id, noticeText, 'birthday', w.id, 'wish');
+    });
+
+    persist();
+    toast('Đã gửi lời chúc sinh nhật thành công!');
+    playSound('success');
+    go('birthday');
+  }
+
+function renderSendCardDropdown() {
+    const open = !!state.recognitionSendMenuOpen;
+    return `
+      <div class="dropdown-action-wrap">
+        <button type="button" class="btn primary" data-action="toggle-send-card-menu" aria-expanded="${open}" aria-haspopup="menu">
+          ${icon('plus','sm')}<span>Gửi thiệp</span>${icon('chevron','sm')}
+        </button>
+        ${open ? `
+          <div class="action-dropdown-menu" role="menu">
+            <button type="button" class="action-dropdown-item" role="menuitem" data-action="new-card">
+              ${icon('award','sm')}
+              <strong>Gửi thiệp tri ân</strong>
+            </button>
+            <button type="button" class="action-dropdown-item" role="menuitem" data-action="go-birthday-from-menu">
+              ${icon('cake','sm')}
+              <strong>Gửi thiệp sinh nhật</strong>
+            </button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="0 0 76 96" fill="none" aria-hidden="true"><rect x="12" y="5" width="52" height="9" rx="4" stroke="currentColor" stroke-width="1.4"/><path d="M16 14c0 9-6 8-6 15v54a6 6 0 0 0 6 6h44a6 6 0 0 0 6-6V29c0-7-6-6-6-15" stroke="currentColor" stroke-width="1.4"/><path d="M16 34v46m44-46v46" stroke="currentColor" opacity=".15"/>${Array.from({length:beans},(_,i)=>{const x=17+(i%5)*10+(Math.floor(i/5)%2?1:0),y=80-Math.floor(i/5)*8;return `<g transform="translate(${x} ${y}) rotate(${i%2?25:-25})"><ellipse rx="3" ry="4" fill="var(--soft)" stroke="currentColor" stroke-width=".8"/><path d="M0-3C-2-1 2 1 0 3" stroke="currentColor" stroke-width=".7"/></g>`;}).join('')}</svg>`;}
+  function recognitionList(tab) {const u=currentUser();return visibleCards().filter(c=>tab==='wall'?c.visibility==='public'&&c.status==='approved':tab==='mine'?c.recipient===u.id&&(c.visibility==='private'||c.status==='approved'):tab==='pending'?moderator(u)&&c.visibility==='public'&&c.status==='pending':c.sender===u.id);}
+  function renderRecognition() {
+    const u = currentUser();
+    if (!['wall', 'mine', 'sent'].includes(state.recognitionTab)) state.recognitionTab = 'wall';
+    const count = db.cards.filter(c => person(c.sender)?.department === u.department).length;
+    const list = recognitionList(state.recognitionTab);
+    const pendingList = moderator(u) ? recognitionList('pending') : [];
+    const countWall = db.cards.filter(c => c.visibility === 'public' && c.status === 'approved').length;
+    const countMine = db.cards.filter(c => c.recipient === u.id && (c.visibility === 'private' || c.status === 'approved')).length;
+    const countSent = db.cards.filter(c => c.sender === u.id).length;
+
+    const leadActions = isLeadOrHead(u) ? `${btn('Báo cáo','recognition-report','chart')}${btn('Xuất CSV','export-recognition-csv','download')}` : '';
+
+    return `
+      <div class="recognition-top between wrap gap16 mb20">
+        <div>
+          <h1 style="margin:0">${S.nav.recognition}</h1>
+        </div>
+        <div class="row gap12 items-center wrap">
+          ${renderSendCardDropdown()}
+          ${leadActions}
+          <div class="bean-jar" title="${S.recognition.beanHelp}">
+            ${jarMarkup(count)}
+            <div>
+              <strong class="num">${fmt(S.recognition.beans, { n: Math.min(40, count) })}</strong>
+              <small>${esc(fmt(S.recognition.jar, { department: u.department }))}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab ${state.recognitionTab==='wall'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='wall'}" data-action="recognition-tab" data-tab="wall">
+          ${icon('heartHand','sm')} Thiệp công khai
+          <span class="caption num">${countWall}</span>
+        </button>
+        <button class="tab ${state.recognitionTab==='mine'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='mine'}" data-action="recognition-tab" data-tab="mine">
+          ${icon('user','sm')} Gửi đến tôi
+          <span class="caption num">${countMine}</span>
+        </button>
+        <button class="tab ${state.recognitionTab==='sent'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='sent'}" data-action="recognition-tab" data-tab="sent">
+          ${icon('send','sm')} Tôi đã gửi
+          <span class="caption num">${countSent}</span>
+        </button>
+      </div>
+
+      ${state.recognitionTab === 'wall' && pendingList.length ? `
+        <div class="pending-moderation-block mb24">
+          <div class="between items-center mb12">
+            <strong>${icon('clock','sm')} Chờ duyệt (${pendingList.length})</strong>
+          </div>
+          <div class="recognition-grid">${pendingList.map(thankCard).join('')}</div>
+        </div>
+      ` : ''}
+
+      ${list.length ? `<div class="recognition-grid">${list.map(thankCard).join('')}</div>` : empty('Chưa có thiệp tri ân nào trong mục này.')}
+    `;
+  }
+  function thankCard(c) {
+    const u=currentUser(),frost=c.recipient===u.id&&c.sender!==u.id&&!c.opened.includes(u.id),isPublic=c.visibility==='public'&&c.status==='approved';
+    return `<article id="card-${c.id}" class="thank-card ${frost?'frosted':''}" data-card="${c.id}">
+      <div class="frost-content" ${frost?'aria-hidden="true"':''}>
+        <div class="between">
+          <div class="card-value">${icon(['users','shield','sprout','heartHand'][c.value])}${S.recognition.values[c.value]}</div>
+          <span class="caption muted" style="margin-bottom:24px">${c.visibility==='private'?S.common.private:c.status==='pending'?S.recognition.pendingNote:c.status==='rejected'?S.common.rejected:S.common.public}</span>
+        </div>
+        <div class="card-people">${avatar(c.recipient)}<span><span class="caption muted">${S.common.to}</span><br><strong>${esc(personName(c.recipient))}</strong></span></div>
+        ${renderCardArtwork(c.design, c.message, personName(c.recipient), personName(c.sender), c.value)}
+        <div class="card-bottom">
+          <span class="row gap8">${avatar(c.sender,'sm')}<span>${esc(personName(c.sender))}<small class="muted" style="display:block;font-size:12px">${shortDate(c.date)}</small></span></span>
+          ${isPublic?`<div class="row gap8"><button type="button" class="reaction ${c.hearts.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="hearts" aria-label="${S.recognition.heart}" aria-pressed="${c.hearts.includes(u.id)}">${icon('heart','sm')}<span class="num">${c.hearts.length}</span></button><button type="button" class="reaction ${c.claps.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="claps" aria-label="${S.recognition.clap}" aria-pressed="${c.claps.includes(u.id)}">${icon('clap','sm')}<span class="num">${c.claps.length}</span></button></div>`:icon(c.visibility==='private'?'lock':'clock','sm')}
+        </div>
+        ${c.visibility==='public'&&c.status==='pending'&&moderator(u)?`<div class="row gap12 wrap mt24">${btn(S.recognition.reject,'moderate-card','close','danger',`data-id="${c.id}" data-status="rejected"`)}${btn(S.recognition.approve,'moderate-card','check','primary',`data-id="${c.id}" data-status="approved"`)}</div>`:''}
+      </div>
+      ${frost?`<button type="button" class="frost-overlay" data-action="reveal-card" data-id="${c.id}" aria-label="${S.recognition.open}">${icon('snow','lg')}<strong>${S.recognition.frost}</strong><span class="caption">${S.recognition.frostHelp}</span></button>`:''}
+    </article>`;
+  }
+  function openCardForm(recipient=null) {
+    const u = currentUser(); if (!u) return;
+    const targetId = recipient || (db.people.find(p => p.id !== u.id)?.id);
+    const recPerson = person(targetId);
+    state.formContext = { recipient: targetId };
+    cardDesignState.currentKind = 'thanks';
+    cardDesignState.mode = cardDesignState.mode || 'template';
+    cardDesignState.recipientName = recPerson ? recPerson.name : '';
+    cardDesignState.wishMessage = getArtisanTemplate(cardDesignState.templateId, 'thanks').defaultWish;
+    if (!cardDesignState.texts || !cardDesignState.texts.length) {
+      cardDesignState.texts = [{ id: 'tx_init_1', text: 'Trân trọng cảm ơn bạn!', x: 50, y: 22, color: '#4A2E18' }];
+    }
+    go('card-new');
+  }
+
+  function renderCardFormPage() {
+    const u = currentUser(); if (!u) return empty();
+    const recipient = state.formContext?.recipient || db.people.find(p => p.id !== u.id)?.id;
+    const recPerson = person(recipient);
+    if (!cardDesignState.recipientName && recPerson) {
+      cardDesignState.recipientName = recPerson.name;
+    }
+    const recName = recPerson ? recPerson.name : 'Kỹ sư đồng nghiệp';
+    const recDept = recPerson ? recPerson.department : 'Phân xưởng sản xuất';
+    const cardMsg = 'Cảm ơn sự đóng góp bền bỉ và những sáng kiến Kaizen quý báu của bạn trong việc nâng tầm chất lượng mẻ cà phê sấy thăng hoa!';
+    const editorSrc = `./editor/index.html?kind=thanks&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(cardMsg)}`;
+
+    return `
+      <div class="studio-page-layout" style="display:flex; flex-direction:column; width:100%; height:100%; flex:1 1 0%; min-height:0; overflow:hidden; gap:8px;">
+        <!-- TOP STUDIO COMMAND BAR -->
+        <form id="card-form" novalidate style="margin:0; display:flex; flex-direction:column; flex:1 1 0%; height:100%; min-height:0; overflow:hidden; gap:8px;">
+          <div class="studio-header-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
+            <div class="row gap12 items-center">
+              ${btn(S.common.back, 'back-to-recognition', 'left')}
+              <div class="row gap8 items-center">
+                <span style="background:linear-gradient(135deg, #1F385C, #2C1810); color:#FFD700; font-size:11px; font-weight:800; padding:4px 8px; border-radius:4px; text-transform:uppercase; letter-spacing:0.5px;">iLD Studio</span>
+                <span class="font-bold" style="font-size:16px; color:var(--ink);">Thiết Kế Thiệp Tri Ân Kaizen & HSE (Chuẩn Canva)</span>
+              </div>
+            </div>
+
+            <!-- CONTROLS RIBBON -->
+            <div class="row gap16 items-center wrap">
+              <div class="row gap8 items-center">
+                <label for="card-recipient" style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Người nhận:</label>
+                <select id="card-recipient" name="recipient" data-action="sync-card-recipient-select" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; min-width:240px; background:var(--page); font-weight:500;">
+                  ${db.people.filter(p => p.id !== u.id).map(p => `
+                    <option value="${p.id}" ${p.id === recipient ? 'selected' : ''}>
+                      ${esc(p.name + S.common.dot + p.department)}
+                    </option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div class="row gap8 items-center">
+                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Giá trị:</label>
+                <select name="value" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; background:var(--page); font-weight:500;">
+                  ${S.recognition.values.map((value, i) => `
+                    <option value="${i}" ${i === 0 ? 'selected' : ''}>${esc(value)}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div class="row gap8 items-center">
+                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Phạm vi:</label>
+                <select name="visibility" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; background:var(--page); font-weight:500;">
+                  <option value="private" selected>🔒 Riêng tư</option>
+                  <option value="public">🌐 Tường công khai</option>
+                </select>
+              </div>
+
+              <div class="row gap8 items-center">
+                <button type="submit" class="btn primary sm" style="font-weight:700; background:#1F385C; border-color:#1F385C; display:flex; align-items:center; gap:6px;">
+                  ${icon('send', 'sm')} Gửi Thiệp Tri Ân
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- FULL-WIDTH CANVA CANVAS FRAME -->
+          <div id="canva-editor-frame-container" style="flex:1 1 0%; height:100%; min-height:0; width:100%; border-radius:10px; overflow:hidden; border:1px solid var(--line); box-shadow:0 4px 16px rgba(0,0,0,0.06); background:#f8f9fb; position:relative;">
+            <iframe 
+              id="ild-canva-iframe" 
+              src="${editorSrc}" 
+              style="width:100%; height:100%; border:none; display:block;"
+              title="Trình thiết kế đồ họa iLD Studio"
+              allow="clipboard-write"
+            ></iframe>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
+  function submitCard(form) {
+    const u = currentUser();
+    const fd = new FormData(form);
+    const recipient = String(fd.get('recipient'));
+    const value = Number(fd.get('value'));
+    const visibility = fd.get('visibility');
+    clearError(form);
+
+    if (!u || !person(recipient) || recipient === u.id) return formError(form, S.recognition.invalidRecipient);
+    if (!Number.isInteger(value) || value < 0 || value > 3 || !['private', 'public'].includes(visibility)) return formError(form, S.common.required);
+
+    const recPerson = person(recipient);
+    const recipientName = cardDesignState.recipientName || recPerson?.name || 'Kỹ sư đồng nghiệp';
+    const wishMessage = cardDesignState.wishMessage || 'Cảm ơn sự đóng góp bền bỉ và những sáng kiến Kaizen quý báu của bạn!';
+
+    if (!cardDesignState.exportedDataUrl) {
+      const iframe = document.getElementById('ild-canva-iframe');
+      if (iframe && iframe.contentWindow) {
+        toast('Đang kết xuất thiệp độ nét cao...');
+        iframe.contentWindow.postMessage({ action: 'ILD_REQUEST_EXPORT' }, '*');
+        return;
+      }
+    }
+
+    let design = {
+      mode: 'canva',
+      dataUrl: cardDesignState.exportedDataUrl,
+      canvasDataUrl: cardDesignState.exportedDataUrl,
+      recipientName,
+      message: wishMessage,
+      senderName: u.name,
+      date: ENV.businessDate
+    };
+
+    const c = {
+      id: uid('C'),
+      sender: u.id,
+      recipient,
+      value,
+      message: wishMessage,
+      visibility,
+      status: visibility === 'private' ? 'approved' : 'pending',
+      design,
+      date: ENV.businessDate,
+      opened: [],
+      hearts: [],
+      claps: [],
+      moderator: null
+    };
+
+    db.cards.unshift(c);
+    if (visibility === 'private') notify(recipient, fmt(S.recognition.notification, { sender: u.name }), 'recognition', c.id, 'card');
+    persist();
+    go('recognition');
+    renderHeader();
+    toast(visibility === 'private' ? S.recognition.sent : S.recognition.queued);
+    playSound();
+    cardDesignState.exportedDataUrl = null;
+  }
+
+  // Management Recognition Analytics & Report
+  function renderRecognitionReportPage() {
+    const u=currentUser();
+    if(!isLeadOrHead(u)) return heading('Báo cáo Ghi nhận')+empty();
+    const cards = db.cards;
+    const sentCount = cards.length;
+    const publicCount = cards.filter(c=>c.visibility==='public').length;
+    const privateCount = cards.filter(c=>c.visibility==='private').length;
+
+    // Aggregate by Department
+    const deptStats = {};
+    db.people.forEach(p=>{
+      if(!deptStats[p.department]) deptStats[p.department] = { dept: p.department, sent: 0, received: 0 };
+    });
+    cards.forEach(c=>{
+      const s = person(c.sender), r = person(c.recipient);
+      if(s&&deptStats[s.department]) deptStats[s.department].sent++;
+      if(r&&deptStats[r.department]) deptStats[r.department].received++;
+    });
+    const depts = Object.values(deptStats).sort((a,b)=>(b.sent+b.received)-(a.sent+a.received));
+    const maxVal = Math.max(1, ...depts.map(d=>d.sent+d.received));
+
+    // Aggregate by Core Value
+    const valCounts = [0,0,0,0];
+    cards.forEach(c=>{ if(c.value>=0&&c.value<=3) valCounts[c.value]++; });
+    const totalVals = Math.max(1, valCounts.reduce((a,b)=>a+b, 0));
+    const valColors = ['#5D4037','#2E7D32','#C5A059','#C8102E'];
+
+    // Bar chart SVG
+    const barSvg = `<svg class="chart-svg" viewBox="0 0 500 ${depts.length*40+20}" aria-label="Biểu đồ số thiệp theo phòng ban">
+      ${depts.map((d,i)=>{
+        const y = i * 40 + 10;
+        const barW = Math.max(4, Math.round(((d.sent+d.received)/maxVal)*300));
+        return `<text x="120" y="${y+18}" text-anchor="end" font-size="12" fill="var(--ink)" font-family="inherit">${esc(d.dept)}</text>
+        <rect x="130" y="${y}" width="${barW}" height="24" rx="4" fill="var(--primary)" opacity=".85"/>
+        <text x="${138+barW}" y="${y+17}" font-size="12" font-weight="700" fill="var(--primary)" font-family="inherit">${d.sent+d.received} <tspan font-weight="400" font-size="11" fill="var(--muted)">(${d.sent} gửi / ${d.received} nhận)</tspan></text>`;
+      }).join('')}
+    </svg>`;
+
+    // Donut chart SVG
+    const circumference = 377; // 2 * PI * 60
+    let accum = 0;
+    const donutSlices = valCounts.map((count,i)=>{
+      const len = (count / totalVals) * circumference;
+      const slice = `<circle cx="100" cy="100" r="60" fill="none" stroke="${valColors[i]}" stroke-width="26" stroke-dasharray="${len} ${circumference}" stroke-dashoffset="${-accum}" transform="rotate(-90 100 100)"/>`;
+      accum += len;
+      return slice;
+    }).join('');
+
+    const donutSvg = `<div class="row gap24 wrap" style="align-items:center;justify-content:center">
+      <svg width="200" height="200" viewBox="0 0 200 200" aria-label="Biểu đồ tỷ lệ giá trị cốt lõi">
+        ${donutSlices}
+        <text x="100" y="96" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)" font-family="inherit">${sentCount}</text>
+        <text x="100" y="116" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="inherit">TỔNG THIỆP</text>
+      </svg>
+      <div class="stack-sm">
+        ${S.recognition.values.map((v,i)=>`<div class="row gap8">
+          <span style="width:12px;height:12px;border-radius:2px;background:${valColors[i]}"></span>
+          <span class="small ink"><strong>${v}</strong>: ${valCounts[i]} thiệp (${Math.round(valCounts[i]/totalVals*100)}%)</span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+
+    return `<div class="form-page-wrap" style="max-width:1080px">
+      <div class="nav-back-row">
+        <div>
+          <h1>Báo cáo Ghi nhận & Tri ân</h1>
+          <p class="small muted mt8">Thống kê văn hóa doanh nghiệp dành riêng cho Lead & Head quản trị.</p>
+        </div>
+        <div class="row gap12">
+          ${btn(S.common.back,'back-to-recognition','left')}
+          ${btn('Xuất CSV','export-recognition-csv','download','primary')}
+        </div>
+      </div>
+
+      <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+        <div class="stat"><div class="value num">${sentCount}</div><small>Tổng thiệp gửi</small></div>
+        <div class="stat"><div class="value num" style="color:var(--success)">${publicCount}</div><small>Thiệp công khai</small></div>
+        <div class="stat"><div class="value num" style="color:var(--warn-text)">${privateCount}</div><small>Thiệp riêng tư</small></div>
+        <div class="stat"><div class="value num">${depts[0]?.dept||'N/A'}</div><small>Phòng ban dẫn đầu</small></div>
+      </div>
+
+      <div class="report-grid">
+        <div class="report-panel">
+          <h3>Số lượng thiệp theo Phòng ban</h3>
+          ${barSvg}
+        </div>
+        <div class="report-panel">
+          <h3>Phân bổ theo Giá trị cốt lõi</h3>
+          ${donutSvg}
+        </div>
+      </div>
+
+      <section class="mt32">
+        <div class="section-heading"><h3>Danh sách chi tiết thiệp gần đây</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Thời gian</th><th>Người gửi</th><th>Người nhận</th><th>Giá trị</th><th>Chế độ</th><th>Hình thức</th></tr></thead>
+            <tbody>
+              ${cards.slice(0,10).map(c=>`<tr>
+                <td>${shortDate(c.date)}</td>
+                <td>${esc(personName(c.sender))} <small class="muted">(${esc(person(c.sender)?.department||'')})</small></td>
+                <td>${esc(personName(c.recipient))} <small class="muted">(${esc(person(c.recipient)?.department||'')})</small></td>
+                <td><span class="badge neutral">${S.recognition.values[c.value]}</span></td>
+                <td><span class="caption">${c.design?.mode==='freestyle'?'Tự vẽ':c.design?.mode==='manual'?'Tự phối':'Mẫu chuẩn'}</span></td>
+                <td><span class="badge ${c.visibility==='public'?'st-green':'neutral'}">${c.visibility==='public'?S.common.public:S.common.private}</span></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>`;
+  }
+
+  function exportRecognitionCsv() {
+    const u=currentUser();if(!isLeadOrHead(u))return toast(S.common.denied,true);
+    const rows=[
+      ['# iLD Coffee Vietnam - Bao cao Ghi nhan & Tri an'],
+      ['Ngay xuat', dateLabel(ENV.businessDate)],
+      ['Nguoi xuat', u.name + ' (' + u.job + ')'],
+      [],
+      ['=== THONG KE THEO PHONG BAN ==='],
+      ['Phong ban', 'So thiep gui', 'So thiep nhan', 'Tong cong']
+    ];
+
+    const deptStats = {};
+    db.people.forEach(p=>{ if(!deptStats[p.department]) deptStats[p.department] = { sent: 0, received: 0 }; });
+    db.cards.forEach(c=>{
+      const s = person(c.sender), r = person(c.recipient);
+      if(s&&deptStats[s.department]) deptStats[s.department].sent++;
+      if(r&&deptStats[r.department]) deptStats[r.department].received++;
+    });
+    Object.entries(deptStats).forEach(([dept, st])=>{
+      rows.push([dept, st.sent, st.received, st.sent + st.received]);
+    });
+
+    rows.push([], ['=== CHI TIET TUNG THIEP ==='], ['Ma thiep', 'Ngay gui', 'Nguoi gui', 'Phong ban gui', 'Nguoi nhan', 'Phong ban nhan', 'Gia tri cot loi', 'Che do thiet ke', 'Hinh thuc', 'Trang thai', 'Loi nhan']);
+    db.cards.forEach(c=>{
+      const s = person(c.sender), r = person(c.recipient);
+      rows.push([
+        c.id,
+        c.date,
+        s?.name||c.sender,
+        s?.department||'',
+        r?.name||c.recipient,
+        r?.department||'',
+        S.recognition.values[c.value]||'',
+        c.design?.mode||'template',
+        c.visibility==='public'?'Cong khai':'Rieng tu',
+        c.status,
+        c.message
+      ]);
+    });
+
+    const csv = rows.map(r=>r.map(v=>{
+      let str = String(v??'');
+      if(/^[=+@\-\t\r]/.test(str)) str = "'" + str;
+      return '"' + str.replace(/"/g, '""') + '"';
+    }).join(',')).join('\r\n');
+
+    downloadBlob(new Blob(['\ufeff', csv], {type:'text/csv;charset=utf-8'}), 'iLD_Bao-cao-Ghi-nhan_2026-11-02.csv');
+    toast('Đã xuất báo cáo CSV ghi nhận thành công.');
+  }
+  function moderateCard(id,status) {const c=db.cards.find(c=>c.id===id),u=currentUser();if(!c||!moderator(u)||c.visibility!=='public'||c.status!=='pending'||!['approved','rejected'].includes(status))return toast(S.common.denied,true);c.status=status;c.moderator=u.id;notify(c.sender,status==='approved'?S.recognition.approvedNotification:S.recognition.rejected,'recognition',c.id,'card');if(status==='approved')notify(c.recipient,fmt(S.recognition.notification,{sender:personName(c.sender)}),'recognition',c.id,'card');persist();renderPage(true);toast(status==='approved'?S.recognition.approved:S.recognition.rejected);}
+  function reactCard(id,kind) {const c=db.cards.find(c=>c.id===id),u=currentUser();if(!c||!canReadCard(c,u)||c.visibility!=='public'||c.status!=='approved'||!['hearts','claps'].includes(kind))return toast(S.common.denied,true);const list=c[kind],i=list.indexOf(u.id);if(i>=0)list.splice(i,1);else list.push(u.id);persist();renderPage(true);}
+  function queueReveal(card,delay) {const id=card.dataset.card;if(frostTimers.has(id))clearTimeout(frostTimers.get(id));const guard=epoch;frostTimers.set(id,setTimeout(()=>{frostTimers.delete(id);if(guard===epoch)revealCard(id);},delay));}
+  function cancelReveal(card) {const id=card?.dataset.card;if(!id)return;clearTimeout(frostTimers.get(id));frostTimers.delete(id);}
+  function revealCard(id) {const c=db?.cards.find(c=>c.id===id),u=currentUser();if(!c||!u||!canReadCard(c,u)||c.recipient!==u.id||c.sender===u.id||c.opened.includes(u.id))return;c.opened.push(u.id);persist();const el=$('#card-'+id);if(el){el.classList.remove('frosted');el.classList.add('revealed');const content=$('.frost-content',el);if(content){content.removeAttribute('aria-hidden');content.inert=false;}const cover=$('.frost-overlay',el);if(cover){cover.setAttribute('aria-hidden','true');cover.tabIndex=-1;later(()=>cover.remove(),350);}}playSound('ting');}
+
+  document.addEventListener('input', (event) => {
+    const control = event.target.closest('[data-action]');
+    if (!control || control.disabled) return;
+    const action = control.dataset.action;
+    if (action === 'set-sound-vol') {
+      const val = Number(control.value) / 100;
+      Settings.set('sound.volume', val);
+      const label = control.closest('.setting-row')?.querySelector('.setting-label');
+      if (label) label.textContent = `Âm lượng (${control.value}%)`;
+    } else if (action === 'search-library') {
+      state.librarySearch = control.value;
+      const grid = document.querySelector('.doc-library-grid');
+      if (grid) {
+        const activeTab = state.libraryTab || 'valid';
+        const q = (state.librarySearch || '').toLowerCase().trim();
+        const allDocs = db.documents || [];
+        let displayed = allDocs;
+        if (activeTab === 'valid') displayed = allDocs.filter(d => docStatus(d) === 'valid');
+        else if (activeTab === 'expired') displayed = allDocs.filter(d => docStatus(d) === 'expired');
+        if (q) displayed = displayed.filter(d => d.title.toLowerCase().includes(q) || d.id.toLowerCase().includes(q));
+        grid.innerHTML = displayed.map(d => {
+          const st = docStatus(d);
+          const isExp = st === 'expired';
+          return `
+            <div class="doc-card ${isExp?'expired':''}" data-action="read-document" data-id="${d.id}">
+              <div class="row between items-center">
+                <span class="badge ${isExp?'st-red':'st-green'}">
+                  ${icon(isExp?'lock':'checkCircle','sm')} ${isExp?'Hết hiệu lực':'Còn hiệu lực'}
+                </span>
+                <span class="num small muted">${d.id}</span>
+              </div>
+              <h4 class="doc-card-title">${esc(d.title)}</h4>
+              <p class="small muted" style="overflow-wrap:anywhere">${esc(d.name)}</p>
+              <div class="row between items-center mt-2 small muted">
+                <span>${dateLabel(d.effective)} – ${dateLabel(d.expires)}</span>
+                ${icon('arrow','sm')}
+              </div>
+            </div>
+          `;
+        }).join('') || empty();
+      }
+    }
+  });
+
+  document.addEventListener('change', (event) => {
+    const control = event.target.closest('[data-action]');
+    if (!control || control.disabled) return;
+    const action = control.dataset.action;
+    if (action === 'set-sound-ev') {
+      const evName = control.dataset.event;
+      if (evName) {
+        const cur = Settings.get('sound.events') || {};
+        cur[evName] = control.checked;
+        Settings.set('sound.events', { ...cur });
+      }
+    }
+  });
+
+
+  const mayRemember = (mode, checked) => !mode.kiosk && !!checked;
+
+function renderWishDetailPage(id) {
+    const w = db.wishes.find(item => item.id === id);
+    if (!w) {
+      toast(S.common.notFound, true);
+      go('birthday');
+      return '';
+    }
+    const isSecret = !!w.secret;
+    const recipientText = isSecret ? 'Đồng nghiệp bí mật' : personName(w.recipient);
+    const senderText = w.senderHidden ? 'Đồng nghiệp ẩn danh' : personName(w.sender);
+
+    return `
+      <div class="subpage-container">
+        ${backRow('Chi tiết lời chúc sinh nhật', 'birthday')}
+        <div class="panel panel-pad" style="max-width:640px;margin:0 auto">
+          <div class="between wrap mb20">
+            <span class="small muted">Ngày gửi: ${dateLabel(w.date)}</span>
+            ${isSecret ? '<span class="badge st-amber">Sinh nhật bí mật</span>' : ''}
+          </div>
+          <div class="row gap12 items-center mb20">
+            ${avatar(w.sender)}
+            <div>
+              <strong>${esc(senderText)}</strong>
+              <div class="small muted">gửi tới ${esc(recipientText)}</div>
+            </div>
+          </div>
+          <div class="message mb24">
+            <p>${esc(w.message)}</p>
+          </div>
+          ${w.design ? `
+            <div class="mt20">
+              ${renderCardArtwork(w.design)}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  /* === BIRTHDAY SECRET PAGE === */
+  function renderBirthdaySecretPage() {
+    const u = currentUser();
+    const today = ENV.businessDate;
+    const secretPeople = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && p.birthdate === today.slice(5));
+
+    return `
+      <div class="subpage-container">
+        ${backRow('Gửi lời chúc sinh nhật bí mật', 'birthday')}
+        <div class="panel panel-pad">
+          <div class="notice mb20">
+            ${icon('cake','sm')} <strong>Hôm nay có ${secretPeople.length || 1} đồng nghiệp sinh nhật!</strong> Hãy gửi lời chúc chân thành để tiếp thêm năng lượng cho đồng đội.
+          </div>
+
+          <form id="birthday-secret-form" novalidate>
+            <div class="stack gap16">
+              <div class="secret-recipient-row">
+                <span class="caption muted">Người nhận lời chúc</span>
+                <div class="row gap8 items-center mt4">
+                  <span class="secret-lock-icon">${icon('lock','sm')}</span>
+                  <span class="font-semibold ink">Bạn đồng nghiệp bí mật</span>
+                  <span class="badge neutral" style="font-size:11px">Bảo mật danh tính</span>
+                </div>
+              </div>
+
+              ${renderCardDesigner({ kind:'birthday', isSecret:true })}
+
+              <div class="field mt12">
+                <label class="check">
+                  <input type="checkbox" name="senderHidden">
+                  <span><strong>Gửi ẩn danh</strong> (Người nhận sẽ không biết bạn là ai)</span>
+                </label>
+              </div>
+
+              <div class="row gap12 mt20" style="justify-content:flex-end">
+                <button type="button" class="btn ghost" data-action="go-back" data-fallback="birthday">${S.common.cancel}</button>
+                <button type="submit" class="btn primary">${icon('send','sm')} Gửi lời chúc</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+
+  /* === ROLE-BASED DASHBOARDS (1-SCREEN DESKTOP) === */

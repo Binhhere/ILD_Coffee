@@ -1,0 +1,1634 @@
+// === GLOBAL EVENT LISTENERS, SCANNER & KIOSK TIMERS ===
+function resetKioskTimer() {
+    clearTimeout(kioskTimer);
+    if (!state.kiosk) return;
+    lastActivity = Date.now();
+    kioskTimer = setTimeout(() => {
+      if (state.kiosk) finishLogout();
+    }, ENV.kioskTimeout);
+  }
+  function kioskActivity() {
+    if (!state.kiosk) return;
+    if (Date.now() - lastActivity >= ENV.kioskTimeout) finishLogout();
+    else resetKioskTimer();
+  }
+  function checkKioskOnReturn() {
+    if (state.kiosk && Date.now() - lastActivity >= ENV.kioskTimeout) finishLogout();
+  }
+  function toggleKiosk() {
+    if (state.kiosk) {
+      state.kiosk = false;
+      clearTimeout(kioskTimer);
+      persist();
+      if (currentUser()) openAccount();
+      else go('settings', 'kiosk');
+      toast(S.account.disabled);
+      return;
+    }
+    setModal(S.account.kioskConfirm, `<p class="modal-description">${S.account.kioskWarning}</p><div class="notice">${S.account.kioskHelp}</div><div class="modal-actions">${btn(S.common.cancel, currentUser() ? 'account' : 'settings')}${btn(S.account.enable, 'confirm-kiosk', 'shield', 'primary')}</div>`, { type:'kiosk-confirm' });
+  }
+  function enableKiosk() {
+    state.kiosk = true;
+    state.rememberAfterChange = false;
+    clearAppStorage();
+    state.draft = null;
+    closeModal(true);
+    if (currentUser()) openAccount();
+    else go('settings', 'kiosk');
+    resetKioskTimer();
+    toast(S.account.enabled);
+  }
+
+
+  /* === CHẾ ĐỘ NGHỈ NGƠI & TỰ ĐỘNG KHÓA MÀN HÌNH (DESKTOP REST LOCK) === */
+  let restLockTimer = null;
+  const REST_LOCK_TIMEOUT = 5 * 60 * 1000; // 5 phút treo máy không thao tác
+  let isRestLocked = false;
+  let restClockInterval = null;
+
+  function isDesktopScreen() {
+    const device = $('#device');
+    const isPhoneClass = device ? device.classList.contains('is-phone') : false;
+    return window.innerWidth > 768 && !state.preview && !isPhoneClass;
+  }
+
+  function resetRestLockTimer() {
+    clearTimeout(restLockTimer);
+    if (!currentUser() || isRestLocked || !isDesktopScreen()) return;
+    restLockTimer = setTimeout(() => {
+      if (currentUser() && !isRestLocked && isDesktopScreen()) {
+        triggerRestLock(true);
+      }
+    }, REST_LOCK_TIMEOUT);
+  }
+
+  function animateAndTriggerRestLock(btnEl) {
+    // Tuyệt đối không chặn khi người dùng bấm nút ổ khóa trên màn hình
+    clearTimeout(restLockTimer);
+
+    // 1. Đóng ổ khóa (micro-animation chuyển unlock -> lock ngay tức thì)
+    if (btnEl) btnEl.classList.add('is-locking');
+    const iconEl = btnEl?.querySelector('.lock-icon-wrap') || $('#header-lock-icon');
+    if (iconEl) iconEl.innerHTML = icon('lock', 'sm');
+
+    // 2. Chớp đen rồi chuyển màn hình sau 120ms
+    setTimeout(() => {
+      triggerRestLock(false);
+    }, 120);
+  }
+
+  function triggerRestLock(auto = false) {
+    // Nếu là timer 5 phút tự động kích hoạt, kiểm tra người dùng và màn hình
+    if (auto && (!currentUser() || !isDesktopScreen())) return;
+
+    // Tránh kích hoạt đúp nếu rèm đang mở
+    const existingCurtain = $('#rest-lock-curtain');
+    if (existingCurtain && document.body.contains(existingCurtain) && !existingCurtain.classList.contains('curtain-up')) {
+      return;
+    }
+
+    isRestLocked = true;
+    clearTimeout(restLockTimer);
+
+    // Cập nhật icon trên thanh bar thành khóa đóng
+    const headerIcon = $('#header-lock-icon');
+    if (headerIcon) headerIcon.innerHTML = icon('lock', 'sm');
+    $('.header-lock-btn')?.classList.add('is-locking');
+
+    // Xác định phiên bản ảnh theo thời gian thực (Ảnh 3):
+    // Trước 12h: version-white.png (Sáng, nền trắng tinh khôi #FFFFFF)
+    // Sau 12h: version-yellow.png (Chiều tối, nền kraft ấm áp #F8F4EB)
+    // Màn hình dọc/mobile: ild.png (Tranh vẽ phân xưởng tỉ lệ 1:1)
+    const now = new Date();
+    const hour = now.getHours();
+    const isMorning = hour < 12;
+    const isPortrait = window.innerWidth <= 768 && window.innerHeight > window.innerWidth;
+    let currentTheme = isPortrait ? 'portrait' : (isMorning ? 'white' : 'yellow');
+
+    function getCandidates(theme) {
+      if (theme === 'portrait') {
+        return [
+          'ild.png',
+          './ild.png',
+          '04_Assets/images/ild.png',
+          '../04_Assets/images/ild.png',
+          'ild-code/04_Assets/images/ild.png',
+          'ild-code/ild.png',
+          'ild-code/01_Modular_Prototype/ild.png',
+          'version-white.png',
+          '04_Assets/images/version-white.png'
+        ];
+      }
+      if (theme === 'white') {
+        return [
+          'version-white.png',
+          './version-white.png',
+          '04_Assets/images/version-white.png',
+          '../04_Assets/images/version-white.png',
+          'ild-code/04_Assets/images/version-white.png',
+          'ild-code/version-white.png',
+          'ild-code/01_Modular_Prototype/version-white.png',
+          'version white.png',
+          'ild.png',
+          '04_Assets/images/ild.png'
+        ];
+      }
+      return [
+        'version-yellow.png',
+        './version-yellow.png',
+        '04_Assets/images/version-yellow.png',
+        '../04_Assets/images/version-yellow.png',
+        'ild-code/04_Assets/images/version-yellow.png',
+        'ild-code/version-yellow.png',
+        'ild-code/01_Modular_Prototype/version-yellow.png',
+        'Version yellow-.png',
+        'version yellow.png',
+        'ild.png',
+        '04_Assets/images/ild.png'
+      ];
+    }
+
+    let curtain = $('#rest-lock-curtain');
+    if (!curtain) {
+      curtain = document.createElement('div');
+      curtain.id = 'rest-lock-curtain';
+      curtain.setAttribute('role', 'dialog');
+      curtain.setAttribute('aria-modal', 'true');
+      curtain.setAttribute('aria-label', 'Màn hình nghỉ ngơi');
+      const container = $('#device') || document.body;
+      container.appendChild(curtain);
+    }
+
+    const formatTime = (d) => {
+      const h = String(d.getHours()).padStart(2, '0');
+      const m = String(d.getMinutes()).padStart(2, '0');
+      return `${h}:${m}`;
+    };
+
+    const formatDate = (d) => {
+      const weekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+      const w = weekdays[d.getDay()];
+      const day = String(d.getDate()).padStart(2, '0');
+      const mon = String(d.getMonth() + 1).padStart(2, '0');
+      const yr = d.getFullYear();
+      return `${w}, ${day}/${mon}/${yr}`;
+    };
+
+    curtain.className = 'rest-lock-curtain';
+    curtain.innerHTML = `
+      <div class="rest-lock-blackout"></div>
+      <div class="rest-lock-switcher" id="rest-lock-switcher" role="toolbar" aria-label="Chuyển chế độ hình nền Sáng/Chiều">
+        <button type="button" class="rest-lock-switch-btn ${currentTheme === 'white' ? 'active' : ''}" data-theme="white" title="Hình nền phiên bản Trắng (Sáng)">
+          ☀️ Sáng
+        </button>
+        <button type="button" class="rest-lock-switch-btn ${currentTheme === 'yellow' ? 'active' : ''}" data-theme="yellow" title="Hình nền phiên bản Vàng (Chiều/Tối)">
+          🌙 Chiều
+        </button>
+      </div>
+      <div class="rest-lock-stage">
+        <div class="rest-lock-canvas ${currentTheme === 'portrait' ? 'is-portrait' : ''}">
+          <img class="rest-lock-img" alt="" />
+          <div class="rest-lock-info-box">
+            <div class="rest-lock-time-big" id="rest-lock-live-time">${formatTime(now)}</div>
+            <div class="rest-lock-date-row">${formatDate(now)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="rest-lock-flash"></div>
+    `;
+
+    function applyWallpaperTheme(theme) {
+      currentTheme = theme;
+      const bg = theme === 'yellow' ? '#F8F4EB' : '#FFFFFF';
+      curtain.style.backgroundColor = bg;
+      
+      const imgEl = curtain.querySelector('.rest-lock-img');
+      const canvasEl = curtain.querySelector('.rest-lock-canvas');
+      if (canvasEl) {
+        if (theme === 'portrait') canvasEl.classList.add('is-portrait');
+        else canvasEl.classList.remove('is-portrait');
+      }
+
+      const switcher = curtain.querySelector('#rest-lock-switcher');
+      if (switcher) {
+        switcher.querySelectorAll('.rest-lock-switch-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+      }
+
+      if (imgEl) {
+        const candidates = getCandidates(theme);
+        let idx = 0;
+        function tryNextSrc() {
+          if (idx < candidates.length) {
+            imgEl.onerror = () => {
+              idx++;
+              tryNextSrc();
+            };
+            imgEl.src = candidates[idx];
+          }
+        }
+        tryNextSrc();
+      }
+    }
+
+    applyWallpaperTheme(currentTheme);
+
+    // Event listener cho switcher Sáng / Chiều
+    const switcherEl = curtain.querySelector('#rest-lock-switcher');
+    if (switcherEl) {
+      switcherEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const btn = e.target.closest('.rest-lock-switch-btn');
+        if (!btn || !btn.dataset.theme) return;
+        applyWallpaperTheme(btn.dataset.theme);
+      });
+    }
+
+    // Click anywhere on curtain to unlock
+    curtain.onclick = (e) => {
+      e.stopPropagation();
+      unlockRestLock();
+    };
+
+    // Live clock update
+    clearInterval(restClockInterval);
+    restClockInterval = setInterval(() => {
+      const tEl = $('#rest-lock-live-time');
+      if (tEl) tEl.textContent = formatTime(new Date());
+    }, 1000);
+
+    // Hiệu ứng: Màn hình chớp đen rồi ảnh version mới hiện lên từ từ
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        curtain.classList.add('revealed');
+      }, 150);
+    });
+  }
+
+  function unlockRestLock() {
+    const curtain = $('#rest-lock-curtain');
+    if (!curtain || curtain.classList.contains('curtain-up')) {
+      isRestLocked = false;
+      return;
+    }
+
+    clearInterval(restClockInterval);
+
+    // 1. Chớp sáng trắng
+    curtain.classList.add('flashing');
+
+    // 2. Kéo rèm trượt lên để quay lại giao diện web demo đang làm dở
+    setTimeout(() => {
+      curtain.classList.add('curtain-up');
+    }, 120);
+
+    // 3. Phục hồi icon ổ khóa mở trên thanh bar
+    const headerIcon = $('#header-lock-icon');
+    if (headerIcon) headerIcon.innerHTML = icon('unlock', 'sm');
+    $('.header-lock-btn')?.classList.remove('is-locking');
+
+    // 4. Sau khi rèm trượt xong (650ms), dọn dẹp và re-arm bộ đếm 5 phút
+    setTimeout(() => {
+      curtain.classList.remove('curtain-up', 'revealed', 'flashing');
+      curtain.remove();
+      isRestLocked = false;
+      resetRestLockTimer();
+    }, 750);
+  }
+
+  // Lắng nghe thao tác người dùng để tự động reset bộ đếm 5 phút
+  ['mousemove', 'mousedown', 'keydown', 'scroll'].forEach(evt => {
+    window.addEventListener(evt, () => {
+      if (isRestLocked) {
+        if (evt === 'keydown') unlockRestLock();
+      } else {
+        resetRestLockTimer();
+      }
+    }, { passive: true });
+  });
+
+  function updateStatusbar() {
+    const bar = document.querySelector('#statusbar');
+    if (!bar) return;
+    bar.innerHTML = `<span class="num">${new Intl.DateTimeFormat('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date())}</span><span class="row gap8" aria-label="${S.mobile.signal}">${icon('signal','sm')}${icon('wifi','sm')}${icon('battery','sm')}</span>`;
+  }
+  function stopCamera() {
+    cameraEpoch++;
+    clearTimeout(cameraTimer);
+    cameraTimer = null;
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+    }
+    const v = document.querySelector('#qr-video');
+    if (v) v.srcObject = null;
+  }
+  function openScanner(scope = 'ticket') {
+    if (scope === 'ticket' && !currentUser()) return;
+    go('scan', scope);
+  }
+  function useQrValue(value, scope, form = null) {
+    if (scope === 'ticket') return lookupTicket(value, form);
+    const username = String(value).trim().replace(/^ILD:/i, '');
+    if (!db) db = makeSeed();
+    const u = db.people.find(p => p.username === username);
+    if (!u) {
+      if (form) formError(form, S.qr.invalid);
+      else toast(S.qr.invalid, true);
+      return false;
+    }
+    stopCamera();
+    closeModal(true);
+    state.loginAccount = u.id;
+    state.standby = false;
+    renderLogin();
+    document.querySelector('#login-password')?.focus();
+    return true;
+  }
+  async function startCamera(scope) {
+    stopCamera();
+    const guard = epoch, session = cameraEpoch, status = document.querySelector('#qr-status');
+    if (!navigator.mediaDevices?.getUserMedia) {
+      if (status) status.textContent = S.qr.fallback;
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      if (guard !== epoch || session !== cameraEpoch) {
+        stream.getTracks().forEach(t => t.stop());
+        return;
+      }
+      cameraStream = stream;
+      const v = document.querySelector('#qr-video');
+      if (v) {
+        v.srcObject = stream;
+        v.classList.remove('hidden');
+      }
+      if (status) status.textContent = S.qr.detecting;
+      if (window.BarcodeDetector) {
+        const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        const scan = async () => {
+          if (cameraStream !== stream || session !== cameraEpoch) return;
+          try {
+            const barcodes = await detector.detect(v);
+            if (barcodes.length) {
+              useQrValue(barcodes[0].rawValue, scope);
+              return;
+            }
+          } catch {}
+          cameraTimer = setTimeout(scan, 200);
+        };
+        scan();
+      }
+    } catch {
+      if (status) status.textContent = S.qr.permission;
+    }
+  }
+
+
+  let state_lastPointer='';
+  async function handleClick(event) {
+    state_lastPointer=state.lastPointerType||state_lastPointer;
+    // Auto-close Crema attach popover menu when clicking outside
+    if (state.cremaAttachMenuOpen && !event.target.closest('.crema-attach-wrap')) {
+      state.cremaAttachMenuOpen = false;
+      renderPage(true);
+    }
+    if (state.recognitionSendMenuOpen && !event.target.closest('.dropdown-action-wrap')) {
+      state.recognitionSendMenuOpen = false;
+      renderPage(true);
+    }
+    // Auto-close Recognition send dropdown when clicking outside
+    if (state.recognitionSendMenuOpen && !event.target.closest('.dropdown-action-wrap')) {
+      state.recognitionSendMenuOpen = false;
+      renderPage(true);
+    }
+    // Auto-close Crema conversation menu when clicking outside
+    if (state.openConvMenuId && !event.target.closest('.crema-conv-dropdown-menu') && !event.target.closest('.conv-more-btn')) {
+      state.openConvMenuId = null;
+      renderPage(true);
+    }
+    // Auto-save Crema inline rename when clicking outside
+    if (state.renamingConvId && !event.target.closest('.conv-rename-input')) {
+      const renameInput = $('.conv-rename-input');
+      if (renameInput) {
+        renameCremaConversation(state.renamingConvId, state.userId, renameInput.value);
+      }
+      state.renamingConvId = null;
+      renderPage(true);
+    }
+    const link=event.target.closest('a[href^="#"]');if(link&&ALL_ROUTES.includes(link.hash.slice(1))){event.preventDefault();go(link.hash.slice(1));return;}
+    const control=event.target.closest('[data-action]');if(!control||control.disabled)return;
+    const action=control.dataset.action,id=control.dataset.id,index=Number(control.dataset.index);
+    // Ngoại lệ ưu tiên cao nhất: Khóa màn hình nghỉ ngơi không bao giờ bị chặn
+    if(action==='rest-lock'){event.preventDefault();animateAndTriggerRestLock(control);return;}
+    if(DEMO_LOCK&&DEMO_BLOCKED_ACTIONS.has(action)){event.preventDefault();toast(S.common.denied);return;}
+    if(action==='modal-scrim'){if(event.target===control)closeModal();return;}
+    if(!['checkbox','radio','range'].includes(control.type)) event.preventDefault();
+    switch(action){
+      case 'demo-role':switchDemo(id);break;
+      case 'open-plant-telemetry':go('plant-telemetry');break;
+      case 'settings': {
+        const tab = control.dataset.tab || 'appearance';
+        go('settings', tab);
+        break;
+      }
+      case 'switch-settings-tab': {
+        const tab = control.dataset.tab || 'appearance';
+        state.settingsTab = tab;
+        go('settings', tab);
+        break;
+      }
+      case 'set-pref': {
+        const key = control.dataset.key;
+        let val = control.dataset.val;
+        if (key === 'fontScale') val = Number(val);
+        Settings.set(key, val);
+        renderPage(true);
+        break;
+      }
+      case 'reset-settings-group': {
+        const group = control.dataset.group;
+        Settings.reset(group);
+        renderPage(true);
+        break;
+      }
+      case 'toggle-sound-master': {
+        const cur = !!Settings.get('sound.enabled');
+        Settings.set('sound.enabled', !cur);
+        renderPage(true);
+        break;
+      }
+      case 'test-sound': {
+        playSound('success');
+        break;
+      }
+      case 'set-sound-vol': {
+        const vol = Number(control.value) / 100;
+        Settings.set('sound.volume', vol);
+        break;
+      }
+      case 'set-sound-ev': {
+        const ev = control.dataset.event;
+        const cur = !!Settings.get('sound.events.' + ev);
+        Settings.set('sound.events.' + ev, !cur);
+        break;
+      }
+      case 'toggle-notify-pref': {
+        const type = control.dataset.type;
+        const u = currentUser();
+        if (u) {
+          u.settings = u.settings || { notify: {} };
+          u.settings.notify = u.settings.notify || {};
+          u.settings.notify[type] = !u.settings.notify[type];
+          persist();
+          toast('Đã cập nhật tùy chọn thông báo');
+        }
+        break;
+      }
+      case 'set-birthday-visibility': {
+        const vis = control.value;
+        const u = currentUser();
+        if (u) {
+          u.birthdayVisibility = vis;
+          u.settings = u.settings || {};
+          u.settings.birthdayVisibility = vis;
+          persist();
+          renderPage(true);
+          toast('Đã lưu tùy chọn hiển thị ngày sinh');
+        }
+        break;
+      }
+      case 'clear-drafts': {
+        localStorage.removeItem(STORAGE.draft);
+        state.draft = null;
+        toast('Đã xóa bản nháp');
+        break;
+      }
+      case 'reset-demo-data': {
+        const ok = await confirmDialog({
+          title: 'Đặt lại toàn bộ dữ liệu demo',
+          message: 'Thao tác này sẽ xóa sạch thay đổi và khôi phục dữ liệu mẫu ban đầu. Bạn có chắc chắn không?',
+          confirmLabel: 'Xóa & Đặt lại',
+          cancelLabel: 'Hủy',
+          danger: true
+        });
+        if (ok) {
+          localStorage.removeItem(STORAGE.data);
+          db = makeSeed();
+          persist();
+          toast('Đã khôi phục dữ liệu demo');
+          go('home');
+        }
+        break;
+      }
+            case 'reset-user-password': {
+        const target = person(id);
+        if (!target) return;
+        const ok = await confirmDialog({
+          title: 'Đặt lại mật khẩu',
+          message: `Bạn có chắc muốn đặt lại mật khẩu mặc định (iLD@2026) cho ${target.name} (${target.id})? Người dùng sẽ phải đổi mật khẩu ở lần đăng nhập tới.`,
+          confirmText: 'Đặt lại mật khẩu',
+          cancelText: 'Hủy'
+        });
+        if (ok) {
+          target.mustChange = true;
+          persist();
+          renderPage(true);
+          toast(`Đã đặt lại mật khẩu cho ${target.name}`);
+        }
+        break;
+      }
+      case 'reset-password-flag': {
+        const ok = await confirmDialog({
+          title: 'Yêu cầu đổi mật khẩu toàn bộ',
+          message: 'Thao tác này sẽ yêu cầu TẤT CẢ nhân viên phải đổi mật khẩu trong lần đăng nhập kế tiếp. Bạn có chắc chắn không?',
+          confirmText: 'Xác nhận toàn bộ',
+          cancelText: 'Hủy',
+          danger: true
+        });
+        if (ok) {
+          db.people.forEach(p => { if (p.username) p.mustChange = true; });
+          persist();
+          renderPage(true);
+          toast('Đã bật cờ yêu cầu đổi mật khẩu cho toàn bộ tài khoản');
+        }
+        break;
+      }
+      case 'profile-menu': {
+        state.profileMenuOpen = !state.profileMenuOpen;
+        renderHeader();
+        break;
+      }
+      case 'confirm-yes': {
+        if (confirmResolver) { confirmResolver(true); confirmResolver = null; }
+        closeModal();
+        break;
+      }
+      case 'confirm-no': {
+        if (confirmResolver) { confirmResolver(false); confirmResolver = null; }
+        closeModal();
+        break;
+      }
+      case 'go-back': {
+        const fallback = control.dataset.fallback || 'home';
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          go(fallback);
+        }
+        break;
+      }
+      case 'birthday-secret': {
+        go('birthday-secret');
+        break;
+      }
+      case 'toggle-recruit-inline': {
+        const mode = control.dataset.mode;
+        state.recruitInlineAction = state.recruitInlineAction === mode ? null : mode;
+        renderPage(true);
+        break;
+      }
+      case 'quick-advance-status': {
+        const appId = control.dataset.id;
+        const target = control.dataset.target;
+        if (typeof advanceCandidateStatus === 'function') {
+          advanceCandidateStatus(appId, target);
+        }
+        break;
+      }
+      case 'toggle-topnav-more': {
+        state.topnavMoreOpen = !state.topnavMoreOpen;
+        renderHeader();
+        break;
+      }
+      case 'close-topnav-more': {
+        state.topnavMoreOpen = false;
+        renderHeader();
+        break;
+      }
+      case 'toggle-news-reject': {
+        const id = control.dataset.id;
+        state.newsRejectOpen = state.newsRejectOpen === id ? null : id;
+        renderPage(true);
+        break;
+      }
+      case 'set-library-tab': {
+        state.libraryTab = control.dataset.tab;
+        renderPage(true);
+        break;
+      }
+            case 'toggle-fullscreen-editor': {
+        const existing = $('#ild-canva-fullscreen-modal');
+        if (existing) {
+          existing.remove();
+          break;
+        }
+        const iframe = $('#ild-canva-iframe');
+        const src = iframe ? iframe.src : './editor/index.html';
+        const modal = document.createElement('div');
+        modal.id = 'ild-canva-fullscreen-modal';
+        modal.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:99999;background:#000;display:flex;flex-direction:column;';
+        modal.innerHTML = `
+          <div style="background:#1F385C;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #C29B38;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="background:#FFD700;color:#1F385C;font-weight:800;font-size:12px;padding:3px 10px;border-radius:4px;letter-spacing:0.5px;">iLD Studio</span>
+              <span style="font-size:15px;font-weight:700;color:#fff;">Chế độ thiết kế toàn màn hình (Chuẩn Canva)</span>
+            </div>
+            <button type="button" class="btn ghost sm" style="color:#FFD700;border-color:rgba(255,215,0,0.4);" onclick="document.getElementById('ild-canva-fullscreen-modal').remove()">
+              ✕ Thu nhỏ lại
+            </button>
+          </div>
+          <iframe src="${src}" style="flex:1;width:100%;height:100%;border:none;" allow="clipboard-write"></iframe>
+        `;
+        document.body.appendChild(modal);
+        break;
+      }
+      case 'refresh-editor-template': {
+        const iframe = $('#ild-canva-iframe');
+        if (iframe && iframe.contentWindow) {
+          const kind = control.dataset.kind || 'thanks';
+          iframe.contentWindow.postMessage({
+            action: 'ILD_SET_CARD_DATA',
+            kind: kind,
+            recipient: cardDesignState.recipientName || 'Đồng nghiệp',
+            department: 'Phân xưởng sản xuất',
+            message: cardDesignState.wishMessage || ''
+          }, '*');
+          toast('Đã nạp lại mẫu thiết kế chuẩn iLD Coffee');
+        }
+        break;
+      }
+      case 'sync-card-recipient-select':
+      case 'sync-wish-recipient-select': {
+        const p = person(control.value);
+        if (p) {
+          cardDesignState.recipientName = p.name;
+          const iframe = $('#ild-canva-iframe');
+          if (iframe && iframe.contentWindow) {
+            iframe.contentWindow.postMessage({
+              action: 'ILD_SET_CARD_DATA',
+              kind: cardDesignState.currentKind || 'thanks',
+              recipient: p.name,
+              department: p.department || 'Phân xưởng sản xuất',
+              message: cardDesignState.wishMessage || ''
+            }, '*');
+          }
+        }
+        break;
+      }
+      case 'set-designer-mode': {
+        cardDesignState.mode = control.dataset.mode;
+        renderPage(true);
+        if (cardDesignState.mode === 'paint') {
+          later(() => initPaintStudio('paint-overlay', 'paint-canvas'), 20);
+        }
+        break;
+      }
+      case 'select-artisan-template': {
+        cardDesignState.templateId = control.dataset.id;
+        const tm = getArtisanTemplate(cardDesignState.templateId, cardDesignState.currentKind || 'thanks');
+        cardDesignState.wishMessage = tm.defaultWish;
+        renderPage(true);
+        break;
+      }
+      case 'set-quick-wish': {
+        cardDesignState.wishMessage = control.dataset.msg;
+        const textarea = $('#template-wish-input');
+        if (textarea) textarea.value = control.dataset.msg;
+        const previewMsg = $('#preview-artisan-msg');
+        if (previewMsg) previewMsg.textContent = control.dataset.msg;
+        $$('.quick-wish-pill').forEach(b => b.classList.toggle('active', b.dataset.msg === control.dataset.msg));
+        break;
+      }
+      case 'set-template-id': {
+        cardDesignState.templateId = control.dataset.id;
+        renderPage(true);
+        break;
+      }
+      case 'set-core-value': {
+        cardDesignState.coreValue = Number(control.dataset.val);
+        break;
+      }
+      case 'set-canvas-color': {
+        cardDesignState.drawColor = control.dataset.color;
+        $$('.color-swatch-btn').forEach(b => b.classList.toggle('active', b.dataset.color === cardDesignState.drawColor));
+        const eraserBtn = $('button[data-action="canvas-eraser"]');
+        if (eraserBtn) eraserBtn.classList.toggle('active', cardDesignState.drawColor === '#FFFFFF');
+        break;
+      }
+      case 'set-canvas-width': {
+        cardDesignState.drawWidth = Number(control.dataset.width);
+        $$('.draw-size-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.width) === cardDesignState.drawWidth));
+        break;
+      }
+      case 'canvas-eraser': {
+        cardDesignState.drawColor = '#FFFFFF';
+        $$('.color-swatch-btn').forEach(b => b.classList.toggle('active', b.dataset.color === '#FFFFFF'));
+        const eraserBtn = $('button[data-action="canvas-eraser"]');
+        if (eraserBtn) eraserBtn.classList.add('active');
+        toast('Đã chọn tẩy');
+        break;
+      }
+      case 'canvas-undo': {
+        if (cardDesignState.drawHistory && cardDesignState.drawHistory.length) {
+          cardDesignState.drawHistory.pop();
+          initPaintStudio('paint-overlay', 'paint-canvas');
+        }
+        break;
+      }
+      case 'canvas-clear': {
+        cardDesignState.drawHistory = [];
+        initPaintStudio('paint-overlay', 'paint-canvas');
+        break;
+      }
+      case 'add-paint-sticker': {
+        const icon = control.dataset.icon;
+        cardDesignState.stickers = cardDesignState.stickers || [];
+        cardDesignState.stickers.push({
+          id: uid('ST'),
+          icon,
+          x: 20 + Math.floor(Math.random() * 60),
+          y: 20 + Math.floor(Math.random() * 60)
+        });
+        renderPage(true);
+        later(() => initPaintStudio('paint-overlay', 'paint-canvas'), 20);
+        break;
+      }
+      case 'remove-paint-sticker': {
+        const id = control.dataset.id;
+        cardDesignState.stickers = (cardDesignState.stickers || []).filter(s => s.id !== id);
+        renderPage(true);
+        later(() => initPaintStudio('paint-overlay', 'paint-canvas'), 20);
+        break;
+      }
+      case 'add-paint-text': {
+        cardDesignState.texts = cardDesignState.texts || [];
+        const defaultTxt = (cardDesignState.currentKind === 'thanks') ? 'Trân trọng cảm ơn bạn!' : 'Chúc mừng sinh nhật!';
+        cardDesignState.texts.push({
+          id: uid('TX'),
+          text: defaultTxt,
+          x: 30 + Math.floor(Math.random() * 40),
+          y: 25 + Math.floor(Math.random() * 40),
+          color: '#4A2E18'
+        });
+        renderPage(true);
+        later(() => initPaintStudio('paint-overlay', 'paint-canvas'), 20);
+        break;
+      }
+      case 'remove-paint-text': {
+        const id = control.dataset.id;
+        cardDesignState.texts = (cardDesignState.texts || []).filter(t => t.id !== id);
+        renderPage(true);
+        later(() => initPaintStudio('paint-overlay', 'paint-canvas'), 20);
+        break;
+      }
+      case 'set-paint-text-color': {
+        const id = control.dataset.id;
+        const color = control.dataset.color;
+        const item = (cardDesignState.texts || []).find(t => t.id === id);
+        if (item) {
+          item.color = color;
+          const textEl = $(`.paint-editable-text[data-id="${id}"]`);
+          if (textEl) textEl.style.color = color;
+          const box = control.closest('.movable-text');
+          if (box) {
+            box.querySelectorAll('.color-dot-btn').forEach(btn => {
+              btn.classList.toggle('active', btn.dataset.color === color);
+            });
+          }
+        }
+        break;
+      }
+      case 'add-manual-item': {
+        const icon = control.dataset.icon;
+        cardDesignState.stickers = cardDesignState.stickers || [];
+        cardDesignState.stickers.push({
+          id: uid('M'),
+          icon,
+          x: 20 + Math.random() * 60,
+          y: 20 + Math.random() * 60
+        });
+        renderPage(true);
+        later(() => initPaintStudio('paint-overlay', 'paint-canvas'), 20);
+        break;
+      }
+      case 'remove-manual-item': {
+        const idx = Number(control.dataset.index);
+        if (cardDesignState.manualItems && cardDesignState.manualItems[idx]) {
+          cardDesignState.manualItems.splice(idx, 1);
+          renderPage(true);
+        }
+        break;
+      }
+
+      case 'preview':togglePreview();break;
+      case 'night':toggleNight();break;
+      case 'concept':toggleConcept();break;
+      case 'sound':toggleSound();break;
+      case 'help':openHelp();break;
+      case 'privacy':openPrivacy();break;
+      case 'forgot':setModal(S.login.forgotTitle,`<p class="small">${S.login.forgotBody}</p><div class="modal-actions">${btn(S.common.understood,'close-modal')}</div>`,{type:'forgot'});break;
+      case 'show-password':{const field=$('#'+control.dataset.target);if(!field)break;const visible=field.type==='password';field.type=visible?'text':'password';control.innerHTML=icon(visible?'eyeOff':'eye');control.setAttribute('aria-label',visible?S.login.hidePassword:S.login.showPassword);control.title=visible?S.login.hidePassword:S.login.showPassword;break;}
+      case 'close-modal':closeModal();break;
+      case 'navigate':go(control.dataset.route);break;
+      case 'drawer':state.drawer=true;$('#sidebar')?.classList.add('drawer-open');$('.drawer-scrim')?.classList.add('open');break;
+      case 'drawer-close':state.drawer=false;$('#sidebar')?.classList.remove('drawer-open');$('.drawer-scrim')?.classList.remove('open');break;
+      case 'more':openMore();break;
+      case 'account':openAccount();break;
+      case 'change-password':openPassword();break;
+      case 'provision':openProvision();break;
+      case 'reset-password-flag':resetPasswordFlag();break;
+      case 'kiosk':toggleKiosk();break;
+      case 'confirm-kiosk':enableKiosk();break;
+      case 'rest-lock':triggerRestLock();break;
+      case 'door-logout':
+      case 'logout':{
+        const wrap=control.closest('.cup-wrap');
+        const coarse=matchMedia('(hover: none), (pointer: coarse)').matches;
+        if(coarse&&wrap&&!wrap.classList.contains('open')){
+          wrap.classList.add('open');
+          break;
+        }
+        if(wrap){
+          wrap.classList.add('leaving');
+          setTimeout(()=>startLogout(),620);
+        } else startLogout();
+        break;
+      }
+      case 'logout-pill':{const wrap=control.closest('.logout-wrap');if(event.detail!==0&&(state_lastPointer==='touch'||state_lastPointer==='pen')&&!wrap.classList.contains('hint'))wrap.classList.add('hint');else startLogout();break;}
+      case 'search':openSearch();break;
+      case 'search-result':
+        closeModal();
+        if(control.dataset.kind==='module') go(id);
+        else if(control.dataset.kind==='ticket') openTicket(id);
+        else if(control.dataset.kind==='news') openNewsArticle(id);
+        else if(control.dataset.kind==='doc') openDocument(id);
+        else if(control.dataset.kind==='action') {
+          if (id === 'create-ticket') openTicketForm();
+          else if (id === 'lookup-anon') go('ticket-lookup');
+          else if (id === 'send-kudo') { go('recognition'); renderSendCardView(); }
+          else if (id === 'ask-crema') go('crema');
+        }
+        break;
+      case 'notifications':state.popover=!state.popover;renderHeader();break;
+      case 'notifications-read':db.notifications.filter(n=>n.to===state.userId).forEach(n=>n.read=true);persist();renderHeader();toast(S.notifications.allRead);break;
+      case 'open-notification':openNotification(id);break;
+      case 'new-ticket':openTicketForm();break;
+      case 'new-service-ticket':openTicketForm(control.dataset.anonymous==='true', control.dataset.service||null, control.dataset.ticketType||'request');break;
+      case 'new-anonymous-ticket':openTicketForm(true,'report','report');break;
+      case 'new-named-ticket':openTicketForm(false,'payroll','request');break;
+      case 'select-ticket-type': {
+        const nextType = ['request', 'complaint', 'report'].includes(control.dataset.type) ? control.dataset.type : 'request';
+        const form = $('#ticket-form');
+        if (!form) break;
+        const hiddenType = $('input[name="ticketType"]', form);
+        if (hiddenType) hiddenType.value = nextType;
+        $$('.ticket-type-card', form).forEach(card => {
+          const isAct = card.dataset.type === nextType;
+          card.classList.toggle('active', isAct);
+          card.setAttribute('aria-pressed', String(isAct));
+        });
+        const dyn = $('#ticket-form-dynamic', form);
+        if (dyn) dyn.innerHTML = renderTicketFormDynamicSection({ ticketType: nextType, anonymous: nextType === 'report' });
+        const submitLbl = $('#ticket-submit-label', form);
+        if (submitLbl) submitLbl.textContent = nextType === 'report' ? 'Gửi báo cáo' : nextType === 'complaint' ? 'Gửi khiếu nại' : 'Gửi yêu cầu';
+        syncRequesterStrip(nextType === 'report');
+        saveTicketDraft();
+        break;
+      }
+      case 'dept-receive-ticket': {
+        const t = db?.tickets.find(x => x.id === control.dataset.id);
+        const u = currentUser();
+        if (!canDeptReceiveTicket(t, u)) return toast(S.common.denied, true);
+        t.deptReceived = true;
+        t.deptReceivedAt = ENV.businessDate;
+        t.deptReceivedBy = u.id;
+        if (['new', 'assigned'].includes(t.status)) t.status = 'progress';
+        t.history = t.history || [];
+        t.history.push({
+          date: ENV.businessDate,
+          event: 'eventDeptReceived',
+          actor: u.id,
+          note: `${S.tickets.depts[t.primaryDept] || t.primaryDept} tiếp nhận xử lý (${u.name})`
+        });
+        persist();
+        toast(S.tickets.deptReceivedToast);
+        renderPage(true);
+        break;
+      }
+      case 'toggle-send-card-menu':
+        event.stopPropagation();
+        state.recognitionSendMenuOpen = !state.recognitionSendMenuOpen;
+        renderPage(true);
+        break;
+      case 'go-birthday-from-menu':
+        state.recognitionSendMenuOpen = false;
+        go('birthday');
+        break;
+      case 'open-ticket':openTicket(id,control.dataset.token||null);break;
+      case 'ticket-detail-tab':state.ticketDetailTab=control.dataset.tab==='internal'?'internal':'public';renderPage(true);break;
+      case 'lookup-ticket':go('ticket-lookup');break;
+      case 'scan-ticket':openScanner('ticket');break;
+      case 'scan-account':openScanner('account');break;
+      case 'camera-start':startCamera(control.dataset.scope);break;
+      case 'standby-login':if(!db)db=makeSeed();state.standby=false;renderLogin();break;
+      case 'copy-code':{const t=db?.tickets.find(t=>t.code===control.dataset.code);if(t&&canReadTicket(t,currentUser(),control.dataset.code))copyText(t.code,control);else if(state.modal?.type==='ticket-sent'&&t?.id===state.modal.id)copyText(t.code,control);else toast(S.common.denied,true);break;}
+      case 'map-room':{const form=$('#ticket-form');if(form&&index>=0&&index<5){$('[name="location"]',form).value=index;$('#factory-map').innerHTML=mapMarkup(index);saveTicketDraft();}break;}
+      case 'toggle-anonymous':{
+        const input = $('input[name="anonymous"]');
+        if(input){
+          const current = input.value === 'true';
+          input.value = !current;
+          control.setAttribute('aria-checked', String(!current));
+          control.classList.toggle('active', !current);
+          const block = $('#anonymous-recipient-block');
+          if(block) block.classList.toggle('hidden', current);
+          syncRequesterStrip(!current);
+          saveTicketDraft();
+        }
+        break;
+      }
+      case 'choose-ticket-files':$('#ticket-files')?.click();break;
+      case 'remove-ticket-file':state.ticketFiles.splice(index,1);renderTicketFiles();saveTicketDraft();break;
+      case 'ticket-state':transitionTicket(id,control.dataset.status);break;
+      case 'set-ticket-priority':updateTicketPriority(control.dataset.id,control.dataset.priority);break;
+      case 'assign-ticket':assignTicket(id);break;
+      case 'request-close':case 'request-close-ticket':requestClose(id);break;
+      case 'select-rating':{const form=$('#rating-form'),rating=Number(control.dataset.rating);if(form){$('[name="rating"]',form).value=rating;$$('.star',form).forEach(b=>{const active=Number(b.dataset.rating)<=rating;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(Number(b.dataset.rating)===rating));});}break;}
+      case 'ticket-attachment':downloadTicketAttachment(id,index);break;
+      case 'sla-report':
+        if(!confidential(currentUser()))return toast(S.common.denied,true);
+        go('sla-report');
+        break;
+      case 'open-library':go('library');break;
+      case 'export-sla':exportSla();break;
+      case 'open-new-job':go('job-new');break;
+      
+      case 'receive-ticket': {
+        const t = db?.tickets.find(x => x.id === control.dataset.id);
+        const u = currentUser();
+        if (!t || !canProcessTicket(t, u)) return toast(S.common.denied, true);
+        t.received = true;
+        t.receivedAt = ENV.businessDate;
+        t.receivedBy = u.id;
+        if (t.status === 'new') {
+          t.status = 'assigned';
+          t.assignee = t.assignee || u.id;
+        }
+        t.history = t.history || [];
+        t.history.push({
+          date: ENV.businessDate,
+          event: 'eventReceived',
+          actor: u.id,
+          note: `Đơn vị tiếp nhận bởi ${u.name}`
+        });
+        persist();
+        toast('Đã tiếp nhận xử lý phiếu.');
+        go('ticket', t.id);
+        break;
+      }
+      case 'toggle-assign-dept':
+      case 'open-assign-dept': {
+        const t = db?.tickets.find(x => x.id === (control.dataset.id || state.currentTicket));
+        if (!t || !canProcessTicket(t, currentUser())) return toast(S.common.denied, true);
+        state.deptCoordOpen = !state.deptCoordOpen;
+        renderPage(true);
+        break;
+      }
+      case 'cancel-assign-dept': {
+        state.deptCoordOpen = false;
+        renderPage(true);
+        break;
+      }
+      case 'pause-sla': {
+        const t = db?.tickets.find(x => x.id === control.dataset.id);
+        const u = currentUser();
+        if (!t || !canProcessTicket(t, u)) return toast(S.common.denied, true);
+        t.status = 'waiting';
+        t.pauses = t.pauses || [];
+        t.pauses.push({ from: ENV.businessDate, to: null });
+        t.history = t.history || [];
+        t.history.push({
+          date: ENV.businessDate,
+          event: 'eventWaiting',
+          actor: u.id,
+          note: 'Tạm dừng SLA chờ kỹ sư bổ sung thông tin'
+        });
+        t.messages = t.messages || [];
+        t.messages.push({
+          id: `M${Date.now()}`,
+          sender: u.id,
+          text: '[Thông báo từ ban xử lý] Yêu cầu kỹ sư cung cấp thêm thông tin chứng từ. Đồng hồ SLA tạm dừng cho đến khi nhận được phản hồi.',
+          date: ENV.businessDate
+        });
+        persist();
+        toast('Đã tạm dừng SLA.');
+        go('ticket', t.id);
+        break;
+      }
+      case 'resume-sla': {
+        const t = db?.tickets.find(x => x.id === control.dataset.id);
+        const u = currentUser();
+        if (!t || !canProcessTicket(t, u)) return toast(S.common.denied, true);
+        t.status = 'progress';
+        if (t.pauses?.length) {
+          const last = t.pauses[t.pauses.length - 1];
+          if (last && !last.to) last.to = ENV.businessDate;
+        }
+        t.history = t.history || [];
+        t.history.push({
+          date: ENV.businessDate,
+          event: 'eventProgress',
+          actor: u.id,
+          note: 'Tiếp tục xử lý sau khi nhận đủ thông tin, kích hoạt lại đồng hồ SLA'
+        });
+        persist();
+        toast('Đã kích hoạt lại đồng hồ SLA.');
+        go('ticket', t.id);
+        break;
+      }
+
+      case 'claim-ticket':claimTicket(id);break;
+      case 'apply-job':openApplicationForm(index,'internal');break;
+      case 'refer-job':openApplicationForm(index,'external');break;
+      case 'open-application':openApplication(id);break;
+      case 'choose-cv':$('#application-cv')?.click();break;
+      case 'download-cv':downloadCV(id);break;
+            case 'recruit-change-status-modal':openRecruitChangeStatusModal(id);break;
+      case 'recruit-req-info':openRecruitRequestInfoModal(id);break;
+      case 'recruit-reject-modal':openRecruitRejectModal(id);break;
+      case 'recruit-confirm-success':case 'confirm-trial':confirmTrial(id);break;
+      case 'close-submodal':if(state.modal?.id)openApplication(state.modal.id);else closeModal();break;
+      case 'toggle-crema-sidebar':state.cremaSidebarCollapsed = !state.cremaSidebarCollapsed;renderPage(true);break;
+      case 'toggle-crema-speech':
+        if (typeof toggleCremaSpeech === 'function') toggleCremaSpeech();
+        break;
+      case 'toggle-crema-attach-menu': {
+        event.stopPropagation();
+        state.cremaAttachMenuOpen = !state.cremaAttachMenuOpen;
+        renderPage(true);
+        if (state.cremaAttachMenuOpen) {
+          later(() => $('.crema-attach-popover .crema-attach-menu-item')?.focus(), 25);
+        } else {
+          later(() => ($('#crema-plus-btn') || $('#crema-dock-plus-btn'))?.focus(), 25);
+        }
+        break;
+      }
+      case 'crema-trigger-upload': {
+        state.cremaAttachMenuOpen = false;
+        renderPage(true);
+        later(() => $('#crema-file-input')?.click(), 30);
+        break;
+      }
+      case 'crema-trigger-camera': {
+        state.cremaAttachMenuOpen = false;
+        renderPage(true);
+        later(() => $('#crema-camera-input')?.click(), 30);
+        break;
+      }
+      case 'remove-crema-attachment': {
+        event.stopPropagation();
+        const attachId = control.dataset.id;
+        if (typeof removeCremaPendingAttachment === 'function') {
+          removeCremaPendingAttachment(attachId);
+        }
+        break;
+      }
+      case 'view-chat-image': {
+        const msgId = control.dataset.msgId;
+        const idx = parseInt(control.dataset.idx || '0', 10);
+        const images = (typeof cremaSessionImages !== 'undefined' && cremaSessionImages[msgId]) ? cremaSessionImages[msgId] : [];
+        const img = images[idx];
+        if (img) {
+          setModal(img.name || S.crema.imageModalTitle, `
+            <div class="chat-lightbox-content text-center">
+              <img src="${img.url}" alt="${esc(img.name)}" class="chat-lightbox-img" style="max-width:100%;max-height:75vh;border-radius:var(--radius-sm);object-fit:contain;box-shadow:0 12px 36px rgba(0,0,0,0.25);">
+            </div>
+          `, { wide: true });
+        }
+        break;
+      }
+      case 'new-crema-chat':
+        if (typeof stopCremaSpeech === 'function') stopCremaSpeech();
+        state.cremaActiveConvId = null;
+        state.openConvMenuId = null;
+        state.renamingConvId = null;
+        go('chatbot');
+        break;
+      case 'nav-crema-docs':
+        if (typeof stopCremaSpeech === 'function') stopCremaSpeech();
+        state.newsKind = 'rule';
+        go('news');
+        break;
+      case 'open-crema-conv': {
+        if (typeof stopCremaSpeech === 'function') stopCremaSpeech();
+        const convId = control.dataset.id;
+        state.cremaActiveConvId = convId;
+        state.openConvMenuId = null;
+        state.renamingConvId = null;
+        go('chatbot', convId);
+        break;
+      }
+      case 'toggle-crema-conv-menu': {
+        event.stopPropagation();
+        const convId = control.dataset.id;
+        state.openConvMenuId = state.openConvMenuId === convId ? null : convId;
+        renderPage(true);
+        if (state.openConvMenuId) {
+          later(() => $('.crema-conv-dropdown-menu .conv-menu-item')?.focus(), 25);
+        }
+        break;
+      }
+      case 'pin-crema-conv': {
+        event.stopPropagation();
+        const convId = control.dataset.id;
+        pinCremaConversation(convId, state.userId);
+        state.openConvMenuId = null;
+        renderPage(true);
+        break;
+      }
+      case 'start-rename-crema-conv': {
+        event.stopPropagation();
+        const convId = control.dataset.id;
+        state.renamingConvId = convId;
+        state.openConvMenuId = null;
+        renderPage(true);
+        later(() => {
+          const inp = $('.conv-rename-input');
+          if (inp) { inp.focus(); inp.select(); }
+        }, 30);
+        break;
+      }
+      case 'confirm-delete-crema-conv': {
+        event.stopPropagation();
+        const convId = control.dataset.id;
+        state.openConvMenuId = null;
+        setModal('Xóa cuộc trò chuyện này?', `
+          <p class="muted mb20">Không thể hoàn tác.</p>
+          <div class="modal-actions between">
+            <button type="button" class="btn ghost" data-action="close-modal">Hủy</button>
+            <button type="button" class="btn danger" data-action="do-delete-crema-conv" data-id="${convId}">Xóa</button>
+          </div>
+        `, { type: 'delete-conv' });
+        break;
+      }
+      case 'do-delete-crema-conv': {
+        const convId = control.dataset.id;
+        deleteCremaConversation(convId, state.userId);
+        closeModal(true);
+        if (state.cremaActiveConvId === convId) {
+          state.cremaActiveConvId = null;
+          go('chatbot');
+        } else {
+          renderPage(true);
+        }
+        toast('Đã xóa cuộc trò chuyện');
+        break;
+      }
+      case 'crema-suggestion':askCrema(S.crema.sampleQuestions[index]);break;
+      case 'resolve-faq':resolveFaq(id);break;
+      case 'read-document':openDocument(id,control.dataset.clause||null);break;
+      case 'document-archive':go('library');break;
+      case 'download-document':downloadDocument(id);break;
+      case 'news-filter-dept':
+        state.newsDept = control.dataset.dept || 'ALL';
+        showBrew('Đang lọc bản tin', '1013 → 0,5 mbar');
+        setTimeout(() => { hideBrew(); renderPage(); }, 180);
+        break;
+      case 'news-filter-kind':
+        state.newsKind = control.dataset.kind || 'ALL';
+        showBrew('Đang lọc thể loại', '1013 → 0,5 mbar');
+        setTimeout(() => { hideBrew(); renderPage(); }, 180);
+        break;
+      case 'toggle-news-archive':
+        state.newsView = (state.newsView === 'archive' ? 'active' : 'archive');
+        showBrew('Đang chuyển chế độ lưu trữ', '1013 → 0,5 mbar');
+        setTimeout(() => { hideBrew(); renderPage(); }, 180);
+        break;
+      case 'news-tab':if(['current','pending','archive'].includes(control.dataset.tab)){state.newsTab=control.dataset.tab;renderPage();}break;
+      case 'compose-news':go('news-compose');break;
+      case 'edit-news':go('news-compose', id);break;
+      case 'open-news':go('news-article', id);break;
+      case 'back-to-news':go('news');break;
+      case 'toggle-reaction-picker':state.reactionPickerOpen = (state.reactionPickerOpen === id ? null : id); renderPage(true); break;
+      case 'pick-reaction':toggleArticleReaction(id, el.dataset.key || control.dataset.key);break;
+      case 'toggle-read-news':toggleReadNews(id);break;
+      case 'approve-news':approveNews(id);break;
+      case 'reject-news':openRejectNews(id);break;
+      case 'react-news':reactNews(id,index);break;
+      case 'read-news':toggleReadNews(id);break;
+      case 'birthday-prev':case 'birthday-next':{const date=new Date(Date.UTC(state.calendarYear,state.calendarMonth+(action==='birthday-next'?1:-1),1));state.calendarYear=date.getUTCFullYear();state.calendarMonth=date.getUTCMonth();state.calendarDay=null;renderPage(true);break;}
+      case 'birthday-day':state.calendarDay=control.dataset.date;renderPage(true);break;
+      case 'birthday-week':state.calendarDay=null;renderPage(true);break;
+      case 'birthday-wish':openBirthdayWish(id);break;
+      case 'wish-detail':openWishDetail(id);break;
+      case 'recognition-tab':
+        if(control.dataset.tab==='birthday-link'){go('birthday');break;}
+        if(['wall','mine','sent','pending'].includes(control.dataset.tab)&&!(control.dataset.tab==='pending'&&!moderator(currentUser()))){state.recognitionTab=control.dataset.tab;renderPage();}
+        break;
+      case 'navigate-birthday':go('birthday');break;
+      case 'nav-recognition-mine':state.recognitionTab='mine';go('recognition');break;
+      case 'nav-recognition-sent':state.recognitionTab='sent';go('recognition');break;
+      case 'nav-recognition-pending':state.recognitionTab='pending';go('recognition');break;
+      case 'new-card':state.recognitionSendMenuOpen=false;openCardForm();break;
+      case 'react-card':reactCard(id,control.dataset.kind);break;
+      case 'moderate-card':moderateCard(id,control.dataset.status);break;
+      case 'reveal-card':if(event.detail===0)revealCard(id);break;
+      case 'home-primary':if(moderator(currentUser())){state.newsTab='pending';go('news');}else go('tickets');break;
+      case 'run-tests':runAndDisplayTests();break;
+      // New form page back buttons & feature actions
+      case 'back-to-tickets':go('tickets');break;
+      case 'back-to-recruitment':go('recruitment');break;
+      case 'back-to-news':go('news');break;
+      case 'back-to-recognition':go('recognition');break;
+      case 'back-to-birthday':go('birthday');break;
+      case 'back-to-home':go('home');break;
+      case 'recognition-report':go('recognition-report');break;
+      case 'export-recognition-csv':exportRecognitionCsv();break;
+      case 'toggle-show-birthday':{const u=currentUser();if(u){u.showBirthday=u.showBirthday===false;persist();openAccount();toast(S.common.saved);}break;}
+      case 'set-card-mode':state.cardMode=control.dataset.mode;renderPage();break;
+      case 'select-card-template':{
+        state.cardTemplate=control.dataset.template;
+        $$('.template-card-choice').forEach(b=>b.classList.toggle('active',b.dataset.template===state.cardTemplate));
+        const tm=getTemplateObj(state.cardTemplate),preview=$('#live-card-preview');
+        if(preview){
+          preview.style.background=tm.bg;
+          preview.style.borderColor=tm.border;
+          preview.style.color=tm.textColor;
+          $('#live-card-body')?.style.setProperty('color',tm.textColor);
+        }
+        break;
+      }
+      case 'set-draw-color':{
+        state.drawColor=control.dataset.color;
+        $$('.draw-color').forEach(c=>c.classList.toggle('active',c.dataset.color===state.drawColor));
+        break;
+      }
+      case 'set-draw-width':{
+        state.drawWidth=Number(control.dataset.width);
+        $$('.draw-size-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.width)===state.drawWidth));
+        break;
+      }
+      case 'draw-undo':{
+        (state.drawHistory||[]).pop();
+        initDrawCanvas('card-canvas');
+        break;
+      }
+      case 'draw-clear':{
+        state.drawHistory=[];
+        initDrawCanvas('card-canvas');
+        break;
+      }
+      case 'set-manual-bg':{
+        state.manualBg=control.dataset.bg;
+        const bg=getManualBgObj(state.manualBg),board=$('#manual-board');
+        if(board){
+          board.style.background=bg.css;
+          board.style.color=bg.textColor;
+          $('#live-manual-body')?.style.setProperty('color',bg.textColor);
+        }
+        break;
+      }
+      case 'add-manual-sticker':{
+        state.manualStickers=state.manualStickers||[];
+        const b=$('#manual-board')?.getBoundingClientRect();
+        const maxX=b?Math.max(40,b.width-60):300, maxY=b?Math.max(40,b.height-60):180;
+        state.manualStickers.push({
+          id:uid('ST'),
+          icon:control.dataset.icon,
+          x:Math.floor(20+Math.random()*(maxX-40)),
+          y:Math.floor(20+Math.random()*(maxY-40))
+        });
+        renderPage(true);
+        break;
+      }
+      case 'remove-manual-sticker':{
+        const idx=Number(control.dataset.index);
+        if(Number.isInteger(idx)&&state.manualStickers){
+          state.manualStickers.splice(idx,1);
+          renderPage(true);
+        }
+        break;
+      }
+    }
+  }
+  document.addEventListener('click',handleClick);
+  document.addEventListener('submit',event=>{const form=event.target;if(!(form instanceof HTMLFormElement))return;event.preventDefault();if(DEMO_LOCK&&DEMO_BLOCKED_FORMS.has(form.id)){closeModal();toast(S.common.denied);return;}const handlers={'login-form':authenticate,'compose-news-form':submitNews,'password-form':submitPassword,'provision-form':submitProvision,'ticket-form':submitTicket,'ticket-reply-form':submitReply,'internal-note-form':submitInternalNote,'assign-dept-form':f=>submitAssignDept(f,f.dataset.id),'rating-form':submitRating,'application-form':submitApplication,'birthday-secret-form':submitBirthdaySecretWish,'recruit-change-status-form':submitRecruitChangeStatus,'recruit-req-info-form':submitRecruitRequestInfo,'recruit-reject-form':submitRecruitReject,'news-form':submitNews,'reject-news-form':submitRejectNews,'birthday-form':submitBirthdayWish,'new-job-form':submitNewJob,'card-form':submitCard};if(handlers[form.id])handlers[form.id](form);else if(form.id==='lookup-form')lookupTicket(new FormData(form).get('code'),form);else if(form.id==='qr-form')useQrValue(new FormData(form).get('code'),form.dataset.scope,form);else if(form.id==='crema-form')askCrema(new FormData(form).get('question'));});
+  document.addEventListener('input',event=>{
+    const id=event.target.id;
+    if(id==='global-search')updateSearch(event.target.value);
+    if(id==='recruit-search'){state.recruitFilter.search=event.target.value;renderPage(true);}
+    if(id==='crema-input'){
+      const val = (event.target.value || '').trim();
+      const form = event.target.closest('form');
+      if (form) form.classList.toggle('has-text', val.length > 0);
+      cremaVoiceEdited = true;
+      if (typeof updateCremaHintSlot === 'function') {
+        updateCremaHintSlot();
+      }
+    }
+    if(id==='card-message'||id==='wish-message'){
+      const text=event.target.value||'';
+      const liveBody=$('#live-card-body'), liveMan=$('#live-manual-body');
+      if(liveBody) liveBody.textContent = text || 'Cảm ơn bạn đã luôn tận tâm và hỗ trợ đồng đội!';
+      if(liveMan) liveMan.textContent = text || 'Cảm ơn bạn đã luôn đồng hành và hỗ trợ đồng nghiệp!';
+    }
+    if(id==='template-wish-input'){
+      const text = event.target.value || '';
+      cardDesignState.wishMessage = text;
+      const previewMsg = $('#preview-artisan-msg');
+      if (previewMsg) previewMsg.textContent = text || getArtisanTemplate(cardDesignState.templateId).defaultWish;
+    }
+    if(id==='template-recipient-input'){
+      const text = event.target.value || '';
+      cardDesignState.recipientName = text;
+      const previewRec = $('#preview-artisan-recipient');
+      if (previewRec) {
+        if (text.trim()) {
+          previewRec.textContent = text;
+          previewRec.classList.remove('is-placeholder');
+        } else {
+          previewRec.textContent = 'Tên người nhận';
+          previewRec.classList.add('is-placeholder');
+        }
+      }
+    }
+    if(id==='ticket-body'){
+      const c=$('#ticket-body-count');
+      if(c) c.textContent=`(${(event.target.value||'').length} / 4000 ký tự)`;
+    }
+    if(id==='ticket-reply'){
+      const c=$('#ticket-reply-count');
+      if(c) c.textContent=`(${(event.target.value||'').length} / 4000 ký tự)`;
+    }
+    if(id==='internal-note-input'){
+      const c=$('#internal-note-count');
+      if(c) c.textContent=`(${(event.target.value||'').length} / 4000 ký tự)`;
+    }
+    if(event.target.closest('#ticket-form')&&event.target.type!=='file')saveTicketDraft();
+  });
+  function syncRequesterStrip(isAnon) {
+    const u = currentUser();
+    if (!u) return;
+    const nEl = $('#req-info-name'), cEl = $('#req-info-code'), dEl = $('#req-info-dept');
+    if (nEl) nEl.textContent = isAnon ? S.tickets.anonymousSender : u.name;
+    if (cEl) cEl.textContent = isAnon ? 'Đã ẩn' : u.id;
+    if (dEl) dEl.textContent = isAnon ? 'Bảo mật danh tính' : (u.department || 'iLD Coffee');
+  }
+  document.addEventListener('change',event=>{
+    const el=event.target;
+    if(el.id==='demo-extra'&&el.value)switchDemo(el.value);
+    if(el.id==='crema-file-input'||el.id==='crema-camera-input'){
+      if(el.files&&el.files.length&&typeof handleCremaFiles==='function'){
+        handleCremaFiles(el.files);
+        el.value='';
+      }
+    }
+    if(el.id==='login-username'){state.loginAccount=el.value;const hint=$('#login-hint span');if(hint)hint.textContent=S.login.hint;}
+    if(el.id==='ticket-type-filter'){state.ticketTypeFilter=el.value;renderPage(true);}
+    if(el.id==='ticket-filter'){state.ticketFilter=el.value;renderPage(true);}
+    if(el.id==='ticket-priority-filter'){state.ticketPriorityFilter=el.value;renderPage(true);}
+    if(el.id==='ticket-sort'){state.ticketSort=el.value;renderPage(true);}
+    if(el.id==='ticket-detail-priority'){updateTicketPriority(el.dataset.id,el.value);}
+    if(el.id==='ticket-service'){
+      const extra=$('#service-extra-fields');
+      if(extra) extra.innerHTML=renderServiceExtraFields(el.value);
+      saveTicketDraft();
+    }
+    if(el.id==='ticket-mine'){state.ticketMine=el.checked;renderPage(true);}
+    if(el.id==='ticket-files')addTicketFiles(el);
+    if(el.id==='application-cv'){const label=$('#application-cv-name');if(label)label.textContent=el.files[0]?.name||S.recruitment.cv;}
+    if(el.id==='recruit-filter-job'){state.recruitFilter.job=el.value;renderPage(true);}
+    if(el.id==='recruit-filter-type'){state.recruitFilter.type=el.value;renderPage(true);}
+    if(el.id==='recruit-filter-status'){state.recruitFilter.status=el.value;renderPage(true);}
+    if(el.id==='recruit-sort'){state.recruitFilter.sort=el.value;renderPage(true);}
+    if(el.id==='card-recipient'||el.id==='wish-recipient'){
+      const p=person(el.value);
+      const recName = p?.name || '';
+      cardDesignState.recipientName = recName;
+      const recInput = $('#template-recipient-input');
+      if (recInput) recInput.value = recName;
+      const previewRec = $('#preview-artisan-recipient');
+      if (previewRec) {
+        if (recName.trim()) {
+          previewRec.textContent = recName;
+          previewRec.classList.remove('is-placeholder');
+        } else {
+          previewRec.textContent = 'Tên người nhận';
+          previewRec.classList.add('is-placeholder');
+        }
+      }
+      const recEl=$('#live-card-recipient');
+      if(recEl) recEl.textContent = recName || 'Đồng nghiệp';
+    }
+    if(el.closest('#ticket-form')&&el.type!=='file')saveTicketDraft();
+  });
+  document.addEventListener('keydown',event=>{
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();if(currentUser())openSearch();else $('#login-username')?.focus();return;}
+    if((event.ctrlKey||event.metaKey)&&event.key===','){event.preventDefault();go('settings');return;}
+    if(event.key==='Escape'){
+      if(state.cremaAttachMenuOpen){
+        state.cremaAttachMenuOpen = false;
+        renderPage(true);
+        later(() => ($('#crema-plus-btn') || $('#crema-dock-plus-btn'))?.focus(), 20);
+        return;
+      }
+      if(state.openConvMenuId){
+        const prevId = state.openConvMenuId;
+        state.openConvMenuId = null;
+        renderPage(true);
+        later(() => $(`.conv-more-btn[data-id="${prevId}"]`)?.focus(), 20);
+        return;
+      }
+      if(state.renamingConvId){
+        state.renamingConvId = null;
+        renderPage(true);
+        return;
+      }
+      if(state.profileMenuOpen){state.profileMenuOpen=false;renderHeader();}
+      if(state.topnavMoreOpen){state.topnavMoreOpen=false;renderHeader();}
+      if(state.modal)closeModal();
+      else if(state.popover){state.popover=false;renderHeader();}
+      else if(state.drawer){state.drawer=false;$('#sidebar')?.classList.remove('drawer-open');$('.drawer-scrim')?.classList.remove('open');}
+      return;
+    }
+
+    // Crema inline rename keyboard handler
+    const renameInput = event.target.closest?.('.conv-rename-input');
+    if (renameInput) {
+      const convId = renameInput.dataset.id;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        renameCremaConversation(convId, state.userId, renameInput.value);
+        state.renamingConvId = null;
+        renderPage(true);
+        return;
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        state.renamingConvId = null;
+        renderPage(true);
+        return;
+      }
+    }
+
+    // Crema attach popover keyboard navigation (ArrowUp, ArrowDown)
+    if (state.cremaAttachMenuOpen) {
+      const menu = $('.crema-attach-popover');
+      if (menu) {
+        const items = Array.from(menu.querySelectorAll('.crema-attach-menu-item'));
+        const activeEl = document.activeElement;
+        const currentIndex = items.indexOf(activeEl);
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          const next = currentIndex < items.length - 1 ? currentIndex + 1 : 0;
+          items[next]?.focus();
+          return;
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          const prev = currentIndex > 0 ? currentIndex - 1 : items.length - 1;
+          items[prev]?.focus();
+          return;
+        }
+      }
+    }
+
+    // Crema conversation menu keyboard navigation (ArrowUp, ArrowDown, P, R, D)
+    if (state.openConvMenuId) {
+      const menu = $('.crema-conv-dropdown-menu');
+      if (menu) {
+        const items = Array.from(menu.querySelectorAll('.conv-menu-item'));
+        const activeEl = document.activeElement;
+        const currentIndex = items.indexOf(activeEl);
+
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          const next = currentIndex < items.length - 1 ? currentIndex + 1 : 0;
+          items[next]?.focus();
+          return;
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          const prev = currentIndex > 0 ? currentIndex - 1 : items.length - 1;
+          items[prev]?.focus();
+          return;
+        } else if (event.key === 'p' || event.key === 'P') {
+          event.preventDefault();
+          pinCremaConversation(state.openConvMenuId, state.userId);
+          state.openConvMenuId = null;
+          renderPage(true);
+          return;
+        } else if (event.key === 'r' || event.key === 'R') {
+          event.preventDefault();
+          const cid = state.openConvMenuId;
+          state.renamingConvId = cid;
+          state.openConvMenuId = null;
+          renderPage(true);
+          later(() => {
+            const inp = $('.conv-rename-input');
+            if (inp) { inp.focus(); inp.select(); }
+          }, 30);
+          return;
+        } else if (event.key === 'd' || event.key === 'D') {
+          event.preventDefault();
+          const cid = state.openConvMenuId;
+          state.openConvMenuId = null;
+          setModal('Xóa cuộc trò chuyện này?', `
+            <p class="muted mb20">Không thể hoàn tác.</p>
+            <div class="modal-actions between">
+              <button type="button" class="btn ghost" data-action="close-modal">Hủy</button>
+              <button type="button" class="btn danger" data-action="do-delete-crema-conv" data-id="${cid}">Xóa</button>
+            </div>
+          `, { type: 'delete-conv' });
+          return;
+        }
+      }
+    }
+    if(event.key==='Tab'&&state.modal){const nodes=$$('button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea,a[href],[tabindex="0"]',$('#modal-root')).filter(el=>el.getClientRects().length&&!el.closest('[aria-hidden="true"]'));const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}
+    if(event.key==='Enter'&&event.target.closest('#login-form')){event.preventDefault();const lf=$('#login-form');if(lf)authenticate(lf);return;}
+    if((event.key==='Enter'||event.key===' ')&&event.target.matches('tr[data-action],g[data-action]')){event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
+  });
+  document.addEventListener('focusin', event => {
+    if (event.target && event.target.id === 'crema-input') {
+      if (typeof updateCremaHintSlot === 'function') updateCremaHintSlot();
+    }
+  });
+  document.addEventListener('focusout', event => {
+    if (event.target && event.target.id === 'crema-input') {
+      if (typeof updateCremaHintSlot === 'function') updateCremaHintSlot();
+    }
+  });
+  document.addEventListener('paste', event => {
+    const input = event.target.closest?.('#crema-input') || (event.target.id === 'crema-input');
+    if (input) {
+      const items = (event.clipboardData || event.originalEvent?.clipboardData)?.items;
+      if (items) {
+        const imageFiles = [];
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.startsWith('image/')) {
+            const file = items[i].getAsFile();
+            if (file) imageFiles.push(file);
+          }
+        }
+        if (imageFiles.length > 0) {
+          event.preventDefault();
+          if (typeof handleCremaFiles === 'function') {
+            handleCremaFiles(imageFiles);
+          }
+        }
+      }
+    }
+  });
+  document.addEventListener('dragover', event => {
+    const form = event.target.closest?.('#crema-form');
+    if (form) {
+      event.preventDefault();
+      form.classList.add('drag-over');
+    }
+  });
+  document.addEventListener('dragleave', event => {
+    const form = event.target.closest?.('#crema-form');
+    if (form && (!event.relatedTarget || !form.contains(event.relatedTarget))) {
+      form.classList.remove('drag-over');
+    }
+  });
+  document.addEventListener('drop', event => {
+    const form = event.target.closest?.('#crema-form');
+    if (form) {
+      event.preventDefault();
+      form.classList.remove('drag-over');
+      if (event.dataTransfer?.files?.length && typeof handleCremaFiles === 'function') {
+        handleCremaFiles(event.dataTransfer.files);
+      }
+    }
+  });
+  document.addEventListener('pointerdown',event=>{state.lastPointerType=event.pointerType;const card=event.target.closest('.thank-card.frosted');if(card&&event.pointerType!=='mouse')queueReveal(card,700);if(state.profileMenuOpen&&!event.target.closest('.profile')&&!event.target.closest('.profile-popover')){state.profileMenuOpen=false;renderHeader();}
+    if(state.topnavMoreOpen&&!event.target.closest('.topnav-more-wrap')){state.topnavMoreOpen=false;renderHeader();}
+    if(state.recognitionSendMenuOpen&&!event.target.closest('.dropdown-action-wrap')){state.recognitionSendMenuOpen=false;renderPage(true);}
+    if(state.popover&&!event.target.closest('.bell-wrap')){state.popover=false;$('.popover')?.remove();const bell=$('[data-action="notifications"]');bell?.setAttribute('aria-expanded','false');bell?.classList.remove('active');}});
+  document.addEventListener('pointerover',event=>{const card=event.target.closest('.thank-card.frosted');if(card&&event.pointerType==='mouse'&&matchMedia('(hover:hover)').matches&&(!event.relatedTarget||!card.contains(event.relatedTarget)))queueReveal(card,500);});
+  document.addEventListener('pointerout',event=>{const card=event.target.closest('.thank-card.frosted');if(card&&(!event.relatedTarget||!card.contains(event.relatedTarget)))cancelReveal(card);});
+  ['pointerup','pointercancel'].forEach(type=>document.addEventListener(type,event=>{if(event.pointerType!=='mouse')cancelReveal(event.target.closest('.thank-card.frosted'));}));
+  ['pointerdown','pointerup','pointermove','pointercancel','pointerover','pointerout','keydown','keyup'].forEach(type=>document.addEventListener(type,kioskActivity,{capture:true,passive:true}));
+  document.addEventListener('visibilitychange',checkKioskOnReturn);window.addEventListener('focus',checkKioskOnReturn);
+  window.addEventListener('hashchange',()=>{
+    const p = parseRoute(location.hash);
+    const guestAllowed = ['settings','privacy','help','forgot'].includes(p.route);
+    if (!currentUser() && !guestAllowed) {
+      state.standby ? renderStandby() : renderLogin();
+      return;
+    }
+    state.route = p.route;
+    state.routeParam = p.param;
+    state.drawer = false;
+    state.popover = false;
+    closeModal(true);
+    if (currentUser()) {
+      renderShell();
+      showRouteBrew();
+    } else {
+      renderShell();
+    }
+  });
+  let lastMinute='';
+  setInterval(()=>{const minute=new Date().toTimeString().slice(0,5);if(minute!==lastMinute){lastMinute=minute;updateStatusbar();}},1000);

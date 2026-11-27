@@ -1,0 +1,1298 @@
+function ticketStepperMarkup(t) {
+    const cw = ticketClosureWindow(t);
+    const steps = [
+      { label: S.tickets.stepper[0], sub: dateLabel(t.created) },
+      { label: S.tickets.stepper[1], sub: t.received ? (t.receivedAt ? dateLabel(t.receivedAt) : S.tickets.received) : S.tickets.waitingReceive },
+      { label: S.tickets.stepper[2], sub: t.status === 'waiting' ? 'Tạm dừng SLA' : (['progress','waiting','done'].includes(t.status) || t.pendingClosure ? 'Đang giải quyết' : 'Chưa xử lý') },
+      { label: S.tickets.stepper[3], sub: t.pendingClosure && cw ? (cw.remaining <= 0 ? 'Tự đóng hôm nay' : `Còn ${cw.remaining}/${cw.limit} ngày`) : (t.status === 'done' ? (t.autoClosed ? 'Tự đóng (3 ngày)' : 'Đã nghiệm thu') : 'Chưa đến') },
+      { label: S.tickets.stepper[4], sub: t.status === 'done' ? (t.lockedAt ? dateLabel(t.lockedAt) : 'Hoàn tất') : 'Đang mở' }
+    ];
+    let activeIdx = 0;
+    if (t.status === 'new') activeIdx = t.received ? 1 : 0;
+    else if (t.status === 'assigned') activeIdx = 1;
+    else if (t.status === 'progress' || t.status === 'waiting') activeIdx = 2;
+    if (t.pendingClosure) activeIdx = 3;
+    if (t.status === 'done') activeIdx = 4;
+
+    return `
+      <div class="ticket-stepper-wrap mb20">
+        <div class="ticket-stepper">
+          ${steps.map((st, i) => {
+            const isDone = i < activeIdx || (i === activeIdx && t.status === 'done');
+            const isCurrent = i === activeIdx && t.status !== 'done';
+            const isPaused = isCurrent && t.status === 'waiting';
+            return `
+              <div class="step-item ${isDone ? 'done' : ''} ${isCurrent ? 'current' : ''} ${isPaused ? 'paused' : ''}">
+                <div class="step-circle">${isDone ? icon('checkCircle','sm') : (i + 1)}</div>
+                <div class="step-content">
+                  <span class="step-label">${esc(st.label)}</span>
+                  <span class="step-sub">${esc(st.sub)}</span>
+                </div>
+                ${i < steps.length - 1 ? '<div class="step-connector"></div>' : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+// === TICKET MODULE: LISTS, DETAILS, WORKFLOW & SLA ===
+function statusBadge(t) {
+    const cfg = {
+      new:      { cls:'st-blue',   ico:'plus' },
+      assigned: { cls:'st-violet', ico:'user' },
+      progress: { cls:'st-amber',  ico:'clock' },
+      waiting:  { cls:'st-slate',  ico:'snow' },
+      done:     { cls:'st-green',  ico:'checkCircle' }
+    };
+    const c = cfg[t.status] || { cls:'st-slate', ico:'help' };
+    return `<span class="badge ${c.cls} status-${t.status}">${icon(c.ico,'sm')}${S.tickets.states[t.status]}</span>`;
+  }
+  function priorityBadge(t, u = currentUser()) {
+    if (!canViewPriority(u) || (t?.ticketType || 'request') !== 'request' || !t?.priority) return '';
+    const p = t.priority === 'high' ? 'high' : 'normal';
+    const cls = p === 'high' ? 'st-red' : 'st-slate';
+    return `<span class="badge ${cls} prio-badge">${esc(S.tickets.priorities[p])}</span>`;
+  }
+  function ticketTypeBadge(t) {
+    const tt = ['request', 'complaint', 'report'].includes(t?.ticketType) ? t.ticketType : (t?.category === 'complaint' ? 'complaint' : 'request');
+    const cls = tt === 'report' ? 'st-red' : tt === 'complaint' ? 'st-amber' : 'st-blue';
+    return `<span class="badge ${cls}">${esc(S.tickets.ticketTypes[tt] || tt)}</span>`;
+  }
+  function serviceTypeLabel(t) {
+    return S.tickets.serviceTypes?.[t?.serviceType] || S.tickets.categories?.[t?.category] || 'Yêu cầu HR';
+  }
+  function slaMarkup(t) {
+    const s = ticketSla(t);
+    if (t.status === 'done') {
+      return `<div class="sla sla-completed row gap8 items-center" style="color:var(--success)"><span class="sla-done-icon">${icon('lock','sm')}</span><span class="sla-label font-medium">${S.tickets.completed}</span></div>`;
+    }
+    const remaining = Math.min(s.remaining, s.hard);
+    const label = s.overdue 
+      ? fmt(S.tickets.late, { n: Math.abs(remaining) }) 
+      : remaining === 0 
+        ? S.tickets.dueToday 
+        : fmt(S.tickets.remaining, { n: remaining });
+    const pct = Math.max(4, Math.min(100, Math.round(s.used / 7 * 100)));
+    const progressDesc = `Đã sử dụng ${pct}% thời hạn SLA (còn ${remaining > 0 ? remaining : 0} ngày)`;
+    
+    let stateCls = 'normal';
+    if (s.overdue) stateCls = 'overdue';
+    else if (s.frozen) stateCls = 'frozen';
+    else if (s.soon) stateCls = 'soon';
+
+    return `
+      <div class="sla ${stateCls}" title="${esc(progressDesc)}" aria-label="${esc(progressDesc)}">
+        <div class="sla-head row gap8 items-center">
+          ${s.frozen ? `<span class="sla-state-icon text-muted">${icon('snow','sm')}</span>` : s.overdue ? `<span class="sla-state-icon text-danger">${icon('alert','sm')}</span>` : ''}
+          <span class="sla-label num">${label}</span>
+        </div>
+        <div class="sla-bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(progressDesc)}">
+          <span class="sla-fill" style="width:${pct}%"></span>
+        </div>
+      </div>
+    `;
+  }
+  function ticketStats(list) {
+    const overdueCount = list.filter(t => ticketSla(t).overdue).length;
+    const soonCount = list.filter(t => ticketSla(t).soon).length;
+    const waitingCount = list.filter(t => t.status === 'waiting').length;
+    const openCount = list.filter(t => t.status !== 'done').length;
+
+    const stats = [
+      {
+        label: S.tickets.overdue,
+        n: overdueCount,
+        cls: overdueCount > 0 ? 'danger' : 'neutral',
+        ico: overdueCount > 0 ? 'alert' : 'checkCircle'
+      },
+      {
+        label: S.tickets.soon,
+        n: soonCount,
+        cls: soonCount > 0 ? 'warning' : 'neutral',
+        ico: 'clock'
+      },
+      {
+        label: S.tickets.waiting,
+        n: waitingCount,
+        cls: 'neutral',
+        ico: 'snow'
+      },
+      {
+        label: S.tickets.open,
+        n: openCount,
+        cls: 'neutral',
+        ico: 'ticket'
+      }
+    ];
+
+    return `
+      <div class="stats ticket-kpi-grid mb20">
+        ${stats.map(s => `
+          <div class="stat ticket-kpi-card ${s.cls}">
+            <div class="kpi-info">
+              <span class="kpi-label">${s.label}</span>
+              <span class="kpi-value num">${s.n}</span>
+            </div>
+            <div class="kpi-icon-wrap ${s.cls}" aria-hidden="true">
+              ${icon(s.ico, 'md')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  function ticketTable(list) {
+    return list.length ? `
+      <div class="table-wrap ticket-table-wrap">
+        <table class="ticket-table">
+          <thead>
+            <tr>
+              <th class="col-content">${S.common.content}</th>
+              <th class="col-status">${S.common.status}</th>
+              <th class="col-sla">${S.tickets.sla}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sortTickets(list).map(t => {
+              const prio = priorityBadge(t);
+              const deptPill = t.primaryDept && t.primaryDept !== 'HR' ? `<span class="badge st-slate">${esc(S.tickets.depts[t.primaryDept] || t.primaryDept)}</span>` : '';
+              return `
+              <tr class="clickable" data-action="open-ticket" data-id="${t.id}" tabindex="0" aria-label="${esc(t.title)}">
+                <td class="col-content" data-label="${S.common.content}">
+                  <h3 class="ticket-row-title">${esc(t.title)}</h3>
+                  <div class="ticket-meta">
+                    <span class="ticket-code num">${esc(t.code)}</span>
+                    <span class="meta-dot" aria-hidden="true">·</span>
+                    ${ticketTypeBadge(t)}
+                    <span class="meta-dot" aria-hidden="true">·</span>
+                    <span class="ticket-cat ${t.anonymous ? 'anon' : ''}">
+                      ${t.anonymous ? icon('lock', 'xs') : ''}
+                      ${t.anonymous ? S.tickets.secure : esc(serviceTypeLabel(t))}
+                    </span>
+                    ${prio ? `<span class="meta-dot" aria-hidden="true">·</span>${prio}` : ''}
+                    ${deptPill ? `<span class="meta-dot" aria-hidden="true">·</span>${deptPill}` : ''}
+                    <span class="meta-dot" aria-hidden="true">·</span>
+                    <span class="ticket-date num" title="Ngày tạo: ${dateLabel(t.created)}">
+                      ${shortDate(t.created)}
+                    </span>
+                  </div>
+                </td>
+                <td class="col-status" data-label="${S.common.status}">
+                  <div class="status-cell">
+                    ${statusBadge(t)}
+                    ${(() => {
+                      if (t.pendingClosure) {
+                        const cw = ticketClosureWindow(t);
+                        return `<div class="csat-note caption ${cw && cw.remaining <= 1 ? 'text-danger' : 'muted'}">${cw ? (cw.remaining <= 0 ? S.tickets.closureDueToday : fmt(S.tickets.closureCountdown, { n: cw.remaining })) : S.tickets.waitingRating}</div>`;
+                      }
+                      if (t.status === 'done' && t.autoClosed) {
+                        return `<div class="csat-note caption muted">${S.tickets.closureAutoBadge}</div>`;
+                      }
+                      return '';
+                    })()}
+                  </div>
+                </td>
+                <td class="col-sla" data-label="${S.tickets.sla}">
+                  ${slaMarkup(t)}
+                </td>
+              </tr>
+            `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    ` : empty(state.ticketMine ? 'Bạn chưa tạo phiếu yêu cầu nào. Hãy bấm nút "Gửi phiếu" bên trên để gửi yêu cầu đầu tiên.' : 'Không tìm thấy phiếu yêu cầu nào phù hợp với bộ lọc hiện tại. Thử chọn trạng thái khác.');
+  }
+  function renderTickets() {
+    let list = visibleTickets();
+    const u = currentUser();
+    const showPrio = canViewPriority(u);
+    const stats = ticketStats(list);
+    if (state.ticketMine) list = list.filter(t => t.creator === state.userId);
+    if (state.ticketTypeFilter && state.ticketTypeFilter !== 'all') list = list.filter(t => (t.ticketType || 'request') === state.ticketTypeFilter);
+    if (state.ticketFilter !== 'all') list = list.filter(t => t.status === state.ticketFilter);
+    if (showPrio && state.ticketPriorityFilter && state.ticketPriorityFilter !== 'all') list = list.filter(t => (t.ticketType || 'request') === 'request' && (t.priority === 'high' ? 'high' : 'normal') === state.ticketPriorityFilter);
+    const hrPills = u ? `
+      <div class="subpage-nav-pills tickets-subnav mb20">
+        <button type="button" class="subpage-pill active" data-action="navigate" data-route="tickets">
+          ${icon('ticket','sm')} Danh sách phiếu sự vụ
+        </button>
+        <button type="button" class="subpage-pill" data-action="navigate" data-route="hr">
+          ${icon('briefcase','sm')} Dịch vụ Nhân sự
+        </button>
+      </div>
+    ` : '';
+
+    const headerActions = `
+      ${confidential(u) ? btn(S.tickets.report, 'sla-report', 'chart') : ''}
+      ${btn('Tra cứu', 'lookup-ticket', 'search')}
+      ${btn(S.tickets.create, 'new-ticket', 'plus', 'primary')}
+    `;
+
+    return `
+      <div class="tickets-page-container">
+        <div class="tickets-page-header mb20">
+          <div class="tickets-header-main">
+            <h1 class="page-title">${S.nav.tickets}</h1>
+          </div>
+          <div class="tickets-header-actions row gap8 items-center">
+            ${headerActions}
+          </div>
+        </div>
+        ${hrPills}
+        ${stats}
+        <div class="toolbar tickets-toolbar mb16">
+          <div class="toolbar-left row gap12 items-center wrap">
+            <div class="filter-select-wrap">
+              <select id="ticket-type-filter" class="ticket-filter-select" aria-label="${S.tickets.ticketType}">
+                <option value="all">${S.tickets.ticketTypeFilterAll}</option>
+                ${Object.entries(S.tickets.ticketTypes).map(([k,v]) => `<option value="${k}" ${state.ticketTypeFilter === k ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </div>
+            <div class="filter-select-wrap">
+              <select id="ticket-filter" class="ticket-filter-select" aria-label="${S.tickets.filter}">
+                <option value="all">${S.tickets.all}</option>
+                ${Object.entries(S.tickets.states).map(([k,v]) => `<option value="${k}" ${state.ticketFilter === k ? 'selected' : ''}>${v}</option>`).join('')}
+              </select>
+            </div>
+            ${showPrio ? `
+              <div class="filter-select-wrap">
+                <select id="ticket-priority-filter" class="ticket-filter-select" aria-label="${S.tickets.priority}">
+                  <option value="all">${S.tickets.priorityFilterAll}</option>
+                  ${Object.entries(S.tickets.priorities).map(([k,v]) => `<option value="${k}" ${state.ticketPriorityFilter === k ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </div>
+            ` : ''}
+            <label class="check ticket-mine-check" for="ticket-mine">
+              <input id="ticket-mine" type="checkbox" ${state.ticketMine ? 'checked' : ''}>
+              <span>${S.tickets.my}</span>
+            </label>
+          </div>
+          <div class="toolbar-right row gap12 items-center wrap">
+            ${showPrio ? `
+              <div class="filter-select-wrap">
+                <select id="ticket-sort" class="ticket-filter-select" aria-label="Sắp xếp phiếu">
+                  ${Object.entries(S.tickets.sortOptions).map(([k, v]) => `<option value="${k}" ${(state.ticketSort || 'sla') === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}
+                </select>
+              </div>
+            ` : ''}
+            ${btn(S.tickets.scan, 'scan-ticket', 'qr')}
+          </div>
+        </div>
+        ${ticketTable(list)}
+      </div>
+    `;
+  }
+  function mapMarkup(selected) {const rooms=[{x:12,y:12,w:124,h:100},{x:148,y:12,w:260,h:100},{x:12,y:128,w:244,h:140},{x:272,y:128,w:136,h:64},{x:272,y:204,w:136,h:64}];return `<svg class="map" viewBox="0 0 420 280" role="group" aria-label="${S.tickets.location}">${rooms.map((r,i)=>`<g tabindex="0" role="button" data-action="map-room" data-index="${i}" aria-label="${esc(S.tickets.locations[i])}" aria-pressed="${i===selected}"><rect class="map-room ${i===selected?'selected':''}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4"/><text x="${r.x+r.w/2}" y="${r.y+r.h/2+6}" text-anchor="middle" style="font-size:16px">${esc(S.tickets.locations[i])}</text></g>`).join('')}<path class="map-line" d="M12 120h396M264 128v140"/></svg>`;}
+  function getDraft() {if(state.draft?.userId===state.userId)return state.draft;if(state.kiosk)return null;const drafts=readStored(STORAGE.draft,{});return drafts[state.userId]||null;}
+  function openTicketForm(anonymous=null, serviceType=null, ticketType=null) {
+    if(!currentUser())return;
+    state.formContext={anonymous, serviceType, ticketType};
+    go('ticket-new');
+  }
+  
+  /* === SETTINGS PAGE (10 GROUPS) === */
+
+  function renderServiceMetaBox(t) {
+    const m = t?.serviceMeta;
+    const rows = [];
+    if (t?.topic) {
+      rows.push([t.ticketType === 'report' ? 'Nhóm báo cáo' : 'Chủ đề khiếu nại', t.topic]);
+    }
+    if (t?.serviceType === 'insurance' && m?.insuranceType) {
+      rows.push(['Nghiệp vụ bảo hiểm', m.insuranceType]);
+    }
+    if (t?.serviceType === 'interdept' && m?.suggestedDept) {
+      rows.push(['Đơn vị đề xuất phối hợp', S.tickets.depts[m.suggestedDept] || m.suggestedDept]);
+    }
+    if (t?.serviceType === 'document' && m) {
+      if (m.docType) rows.push(['Loại giấy tờ', m.docType]);
+      if (m.purpose) rows.push(['Mục đích sử dụng', m.purpose]);
+      if (m.language) rows.push(['Ngôn ngữ', S.tickets.documentLanguages[m.language] || m.language]);
+      if (m.delivery) rows.push(['Hình thức nhận', S.tickets.documentDeliveries[m.delivery] || m.delivery]);
+    }
+    if (!rows.length) return '';
+    return `
+      <div class="service-meta-box mb20">
+        ${rows.map(([k, v]) => `
+          <div class="service-meta-item">
+            <span class="caption muted">${esc(k)}</span>
+            <strong>${esc(v)}</strong>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderAssignDeptInline(t) {
+    const depts = [
+      { key: 'HR', label: S.tickets.depts.HR },
+      { key: 'ADMIN', label: S.tickets.depts.ADMIN },
+      { key: 'FINANCE', label: S.tickets.depts.FINANCE },
+      { key: 'TECHNICAL', label: S.tickets.depts.TECHNICAL },
+      { key: 'HSE', label: S.tickets.depts.HSE },
+      { key: 'PRODUCTION', label: S.tickets.depts.PRODUCTION }
+    ];
+    const primary = t.primaryDept || 'HR';
+    const supporting = t.supportingDepts || [];
+    return `
+      <form id="assign-dept-form" data-id="${t.id}" class="inline-coord-form mt12" novalidate>
+        <div class="field mb12">
+          <label for="primary-dept"><strong>${S.tickets.primaryDept}</strong></label>
+          <select id="primary-dept" name="primaryDept" required>
+            ${depts.map(d => `<option value="${d.key}" ${primary === d.key ? 'selected' : ''}>${esc(d.label)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field mb12">
+          <label><strong>${S.tickets.supportingDepts}</strong></label>
+          <div class="coord-dept-checks mt4">
+            ${depts.map(d => `
+              <label class="check">
+                <input type="checkbox" name="supportingDepts" value="${d.key}" ${supporting.includes(d.key) ? 'checked' : ''}>
+                <span>${esc(d.label)}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+        <div class="field mb12">
+          <label for="dept-note">Ghi chú điều phối nội bộ (chỉ HR thấy)</label>
+          <textarea id="dept-note" name="deptNote" rows="2" placeholder="Ghi chú phân công cho các đơn vị..."></textarea>
+        </div>
+        <div class="row gap8" style="justify-content:flex-end">
+          <button type="button" class="btn ghost" data-action="cancel-assign-dept">${S.common.cancel}</button>
+          <button type="submit" class="btn primary">${icon('checkCircle','sm')}Lưu điều phối</button>
+        </div>
+      </form>
+    `;
+  }
+
+function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id === id);
+    const u = currentUser();
+    const token = state.ticketToken;
+    if (!t) {
+      toast(S.common.notFound, true);
+      go('tickets');
+      return '';
+    }
+    if (!canReadTicket(t, u, token)) {
+      toast(S.common.denied, true);
+      go('tickets');
+      return '';
+    }
+    if (state.currentTicket !== id) {
+      state.deptCoordOpen = false;
+      state.ticketDetailTab = 'public';
+      if (state.justCreatedTicket !== id) state.justCreatedTicket = null;
+    }
+    state.currentTicket = id;
+    const canSeeInternal = canViewInternalNotes(t, u);
+    const canAddInternal = canAddInternalNote(t, u);
+    if (!canSeeInternal) state.ticketDetailTab = 'public';
+    const activeTab = canSeeInternal && state.ticketDetailTab === 'internal' ? 'internal' : 'public';
+    const internalList = visibleInternalNotes(t, u);
+    const s = ticketSla(t), sender = isTicketSender(t, u, token), handler = canProcessTicket(t, u), canReply = canMutateTicket(t, u, 'reply', token);
+    const pDept = S.tickets.depts[t.primaryDept] || S.tickets.depts.HR;
+    const suppDepts = (t.supportingDepts || []).map(d => S.tickets.depts[d] || d);
+    const tType = ['request', 'complaint', 'report'].includes(t.ticketType) ? t.ticketType : 'request';
+    const isReq = tType === 'request';
+    const showPrio = isReq && canViewPriority(u);
+    const showDeptReceive = canDeptReceiveTicket(t, u);
+    const visibleHistory = (t.history || []).filter(h => canViewPriority(u) || h.event !== 'eventPriority');
+    const cw = ticketClosureWindow(t);
+
+    return `
+      <div class="subpage-container">
+        ${backRow(`Chi tiết ${t.code}`, 'tickets')}
+
+        <!-- Compact Header & Lifecycle Stepper -->
+        <div class="panel panel-pad mb20">
+          ${state.justCreatedTicket === t.id ? `
+            <div class="notice success between wrap gap12 mb16" role="status">
+              <div class="stack-sm">
+                <strong>${esc(fmt(S.tickets.sent, { code: t.code }))}</strong>
+                ${t.anonymous ? `<span class="small">${esc(S.tickets.keepCode)}</span>` : ''}
+              </div>
+              ${btn(S.common.copy, 'copy-code', 'copy', 'ghost', `data-code="${t.code}"`)}
+            </div>
+          ` : ''}
+          <div class="ticket-header-strip mb12">
+            <div class="between wrap gap12 items-center mb10">
+              <div class="row gap8 items-center wrap">
+                ${statusBadge(t)}
+                ${ticketTypeBadge(t)}
+                ${priorityBadge(t, u)}
+                <strong class="ticket-code num">${esc(t.code)}</strong>
+                <span class="badge st-slate">${esc(serviceTypeLabel(t))}</span>
+                ${t.anonymous ? `<span class="badge st-slate">${icon('lock','sm')}${S.tickets.anonymous} (${t.anonymousRecipient==='HR_MANAGER'?'Trưởng phòng HR':'HR Pool'})</span>` : ''}
+              </div>
+              ${t.csat ? `<span class="small muted">${S.tickets.csatLabel}: <strong>${fmt(S.tickets.star, { n: t.csat })}</strong></span>` : ''}
+            </div>
+            <h2 class="ticket-detail-title">${esc(t.title)}</h2>
+          </div>
+          ${ticketStepperMarkup(t)}
+        </div>
+
+        <!-- 2-Column Layout: Dossier Left (65%) + Feedback & HR Actions Right (35%) -->
+        <div class="detail-layout">
+          <div class="detail-main">
+            <!-- Dossier Card 1: Metadata + Body + Service Meta + Attachments -->
+            <div class="dossier-card">
+              <div class="dossier-card-head">
+                <span>Nội dung phiếu</span>
+                <span class="ticket-code num">${esc(t.code)}</span>
+              </div>
+              <div class="dossier-meta-grid">
+                <div class="dossier-meta-row">
+                  <span class="dossier-meta-label">Người gửi:</span>
+                  <span class="dossier-meta-value">${esc(t.anonymous ? S.tickets.anonymousSender : personName(t.creator))}</span>
+                </div>
+                <div class="dossier-meta-row">
+                  <span class="dossier-meta-label">${S.tickets.primaryDept}:</span>
+                  <span class="dossier-meta-value"><strong>${esc(pDept)}</strong></span>
+                </div>
+                <div class="dossier-meta-row">
+                  <span class="dossier-meta-label">${S.tickets.created}:</span>
+                  <span class="dossier-meta-value num">${dateLabel(t.created)}</span>
+                </div>
+                <div class="dossier-meta-row">
+                  <span class="dossier-meta-label">${S.tickets.sla}:</span>
+                  <span class="dossier-meta-value">${slaMarkup(t)}</span>
+                </div>
+                ${showPrio ? `
+                  <div class="dossier-meta-row">
+                    <span class="dossier-meta-label">${S.tickets.priority}:</span>
+                    <span class="dossier-meta-value"><strong>${esc(S.tickets.priorities[t.priority === 'high' ? 'high' : 'normal'])}</strong></span>
+                  </div>
+                ` : ''}
+                ${t.pendingClosure && cw ? `
+                  <div class="dossier-meta-row">
+                    <span class="dossier-meta-label">${S.tickets.closureLimitLabel}:</span>
+                    <span class="dossier-meta-value"><span class="num">${dateLabel(cw.deadline)}</span> <span class="badge ${cw.remaining <= 1 ? 'st-red' : 'st-amber'}">${cw.remaining <= 0 ? 'Hôm nay' : `Còn ${cw.remaining}/${cw.limit} ngày`}</span></span>
+                  </div>
+                ` : ''}
+                ${t.status === 'done' && t.autoClosed ? `
+                  <div class="dossier-meta-row">
+                    <span class="dossier-meta-label">Đóng phiếu:</span>
+                    <span class="dossier-meta-value"><span class="badge st-slate">${S.tickets.closureAutoBadge}</span></span>
+                  </div>
+                ` : ''}
+                ${t.lockedAt ? `
+                  <div class="dossier-meta-row">
+                    <span class="dossier-meta-label">Hoàn thành:</span>
+                    <span class="dossier-meta-value num">${dateLabel(t.lockedAt)}</span>
+                  </div>
+                ` : ''}
+              </div>
+              ${s.frozen ? `<div class="freeze-note mb12">${icon('snow')}<span>${S.tickets.frozen}</span></div>` : ''}
+              ${s.soon && s.remaining > 0 ? `<div class="notice mb12">${esc(fmt(S.tickets.soonMessage, { n: s.remaining }))}</div>` : ''}
+              ${s.soon && s.remaining === 0 ? `<div class="notice warning mb12">${S.tickets.dueToday}</div>` : ''}
+
+              <div class="dossier-body">
+                <p class="dossier-body-text">${esc(t.body)}</p>
+              </div>
+
+              ${renderServiceMetaBox(t)}
+
+              ${t.attachments?.length ? `
+                <div class="file-list mt16">
+                  ${t.attachments.map((f, i) => `
+                    <button type="button" class="file-item" data-action="ticket-attachment" data-id="${t.id}" data-index="${i}">
+                      ${icon('file', 'sm')}<span class="grow">${esc(f.name)}</span>${icon('download', 'sm')}
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Dossier Card 2: Processing & Dept Coordination -->
+            <div class="dossier-card">
+              <div class="dossier-card-head">
+                <span>${S.tickets.routingTitle}</span>
+                <span class="badge ${t.received ? 'st-green' : 'st-amber'}">${t.received ? S.tickets.received : S.tickets.waitingReceive}</span>
+              </div>
+              <div class="dossier-meta-grid">
+                <div class="dossier-meta-row">
+                  <span class="dossier-meta-label">Người xử lý:</span>
+                  <span class="dossier-meta-value"><strong>${esc(t.assignee ? personName(t.assignee) : 'Đang chờ phân công')}</strong></span>
+                </div>
+                <div class="dossier-meta-row">
+                  <span class="dossier-meta-label">${S.tickets.supportingDepts}:</span>
+                  <span class="dossier-meta-value">${suppDepts.length ? suppDepts.map(d => `<span class="badge st-slate mr4">${esc(d)}</span>`).join('') : '<span class="muted">Không có</span>'}</span>
+                </div>
+                ${t.receivedAt ? `
+                  <div class="dossier-meta-row">
+                    <span class="dossier-meta-label">HR tiếp nhận:</span>
+                    <span class="dossier-meta-value num">${dateLabel(t.receivedAt)} (${esc(personName(t.receivedBy))})</span>
+                  </div>
+                ` : ''}
+                ${t.primaryDept !== 'HR' ? `
+                  <div class="dossier-meta-row">
+                    <span class="dossier-meta-label">Tiếp nhận đơn vị:</span>
+                    <span class="dossier-meta-value">${t.deptReceived ? `<span class="badge st-green">${S.tickets.deptReceived}</span>` : `<span class="badge st-amber">${S.tickets.deptWaitingReceive}</span>`}</span>
+                  </div>
+                ` : ''}
+                <div class="dossier-meta-row">
+                  <span class="dossier-meta-label">Cam kết SLA:</span>
+                  <span class="dossier-meta-value small" style="color:var(--${s.hard < 0 ? 'danger' : 'muted'})">${s.hard < 0 ? S.tickets.hardLate : fmt(S.tickets.hardCap, { n: s.hard })}</span>
+                </div>
+              </div>
+              ${visibleHistory.length ? `
+                <div class="audit-history mt12">
+                  ${visibleHistory.map(h => `
+                    <div class="audit-item row gap8 items-center small muted mb6">
+                      ${icon('clock', 'xs')}
+                      <span class="num">${dateLabel(h.date)}</span>
+                      <span>—</span>
+                      <strong>${h.actor ? esc(personName(h.actor)) : 'Hệ thống'}:</strong>
+                      <span>${esc(h.note || S.tickets[h.event] || h.event)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Dossier Card 3: CSAT Rating Form or Read-Only Result -->
+            ${t.status === 'done' || t.pendingClosure ? `
+              <div class="dossier-card">
+                <div class="dossier-card-head">
+                  <span>Đánh giá dịch vụ (CSAT)</span>
+                  ${t.status === 'done'
+                    ? `<span class="badge ${t.autoClosed ? 'st-slate' : 'st-green'}">${t.autoClosed ? S.tickets.closureAutoBadge : 'Đã đóng'}</span>`
+                    : `<span class="badge ${cw && cw.remaining <= 1 ? 'st-red' : 'st-amber'}">${cw ? (cw.remaining <= 0 ? 'Hạn hôm nay' : `Còn ${cw.remaining}/${cw.limit} ngày · ${dateLabel(cw.deadline)}`) : 'Chờ đánh giá'}</span>`
+                  }
+                </div>
+                ${t.status === 'done' ? `
+                  ${t.autoClosed && !t.csat ? `
+                    <div class="notice">${icon('clock', 'sm')}<span>${S.tickets.closureAutoDoneNotice}</span></div>
+                  ` : `
+                    <div class="row gap12 items-center wrap">
+                      <div class="csat-display-stars" aria-label="${t.csat ? fmt(S.tickets.star, { n: t.csat }) : S.common.none}">
+                        ${[1, 2, 3, 4, 5].map(n => `<span class="${n <= (t.csat || 0) ? 'csat-star-filled' : 'csat-star-empty'}">${icon('star', 'md')}</span>`).join('')}
+                      </div>
+                      <strong>${t.csat ? fmt(S.tickets.star, { n: t.csat }) : S.common.none}</strong>
+                      <span class="caption muted">${S.tickets.locked}</span>
+                    </div>
+                    ${t.csatComment ? `<div class="csat-comment-box">${esc(t.csatComment)}</div>` : ''}
+                  `}
+                ` : `
+                  <div class="notice warning mb12">${cw ? esc(fmt(S.tickets.closureAutoNote, { from: dateLabel(cw.requestedAt), deadline: dateLabel(cw.deadline) })) : S.tickets.pendingClose}</div>
+                  ${sender ? `
+                    <form id="rating-form" data-id="${t.id}" novalidate>
+                      <p class="small muted">${S.tickets.rateHelp}</p>
+                      <input name="rating" type="hidden" value="0">
+                      <div class="stars mt10 mb12">
+                        ${[1, 2, 3, 4, 5].map(n => `
+                          <button type="button" class="star" data-action="select-rating" data-rating="${n}" aria-label="${fmt(S.tickets.star, { n })}" aria-pressed="false">${icon('star', 'lg')}</button>
+                        `).join('')}
+                      </div>
+                      <div class="field mb12">
+                        <label for="csat-comment">Nhận xét (tùy chọn)</label>
+                        <textarea id="csat-comment" name="comment" rows="2" maxlength="500" placeholder="Nhận xét về hỗ trợ..."></textarea>
+                      </div>
+                      <button type="submit" class="btn primary">${icon('checkCircle', 'sm')}${S.tickets.rate}</button>
+                    </form>
+                  ` : ''}
+                `}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Right Column: Feedback & HR Actions -->
+          <aside class="detail-aside">
+            <!-- Card 1: Phản hồi & Trao đổi -->
+            <div class="context-card">
+              <div class="context-card-title">
+                <span>Trao đổi</span>
+                <span class="badge st-slate">${(t.messages||[]).length}</span>
+              </div>
+              ${canSeeInternal ? `
+                <div class="detail-stream-tabs mb12" role="tablist">
+                  <button type="button" role="tab" aria-selected="${activeTab === 'public'}" class="detail-stream-tab ${activeTab === 'public' ? 'active' : ''}" data-action="ticket-detail-tab" data-tab="public">
+                    ${icon('send', 'sm')}<span>${S.tickets.publicRepliesTab}</span><span class="badge st-slate">${(t.messages||[]).length}</span>
+                  </button>
+                  <button type="button" role="tab" aria-selected="${activeTab === 'internal'}" class="detail-stream-tab ${activeTab === 'internal' ? 'active' : ''}" data-action="ticket-detail-tab" data-tab="internal">
+                    ${icon('lock', 'sm')}<span>${S.tickets.internalNotesTab}</span><span class="badge st-amber">${internalList.length}</span>
+                  </button>
+                </div>
+              ` : ''}
+
+              ${activeTab === 'internal' && canSeeInternal ? `
+                <div class="internal-banner mb12">
+                  ${icon('lock', 'sm')}
+                  <span>${esc(S.tickets.internalNotesBadge)}</span>
+                </div>
+                ${canAddInternal ? `
+                  <form id="internal-note-form" data-id="${t.id}" class="aside-compose-box" novalidate>
+                    <div class="field">
+                      <textarea id="internal-note-input" name="note" rows="3" maxlength="4000" placeholder="${S.tickets.internalNotePlaceholder}"></textarea>
+                      <div class="char-counter" id="internal-note-count">(0 / 4000 ký tự)</div>
+                    </div>
+                    <div class="row gap8 mt8" style="justify-content:flex-end">
+                      <button type="submit" class="btn primary">${icon('lock', 'sm')}${S.tickets.internalNoteAdd}</button>
+                    </div>
+                  </form>
+                ` : ''}
+                <div class="aside-stream-list">
+                  ${internalList.length ? internalList.map(n => `
+                    <div class="message internal-note">
+                      <div class="message-head">
+                        <strong>${esc(personName(n.author))} · Nội bộ HR</strong>
+                        <span class="muted num">${dateLabel(n.date)}</span>
+                      </div>
+                      <p>${esc(n.text)}</p>
+                    </div>
+                  `).join('') : `<p class="small muted text-center" style="padding:12px 0">${esc(S.tickets.internalNotesEmpty)}</p>`}
+                </div>
+              ` : `
+                ${canReply && !t.pendingClosure && t.status !== 'done' ? `
+                  <form id="ticket-reply-form" data-id="${t.id}" class="aside-compose-box" novalidate>
+                    <div class="field">
+                      <textarea id="ticket-reply" name="message" rows="3" maxlength="4000" placeholder="${S.tickets.replyPlaceholder}"></textarea>
+                      <div class="char-counter" id="ticket-reply-count">(0 / 4000 ký tự)</div>
+                    </div>
+                    <div class="row gap8 mt8" style="justify-content:flex-end">
+                      <button type="submit" class="btn primary">${icon('send', 'sm')}${S.tickets.reply}</button>
+                    </div>
+                  </form>
+                ` : ''}
+                <div class="aside-stream-list">
+                  ${(t.messages || []).length ? t.messages.map(m => ticketMessageMarkup(m, t)).join('') : `<p class="small muted text-center" style="padding:16px 0">Chưa có phản hồi trao đổi nào.</p>`}
+                </div>
+              `}
+            </div>
+
+            <!-- Card 2: Thao tác & Điều phối HR / Phòng ban -->
+            ${(handler && t.status !== 'done') || showDeptReceive ? `
+              <div class="context-card">
+                <div class="context-card-title">
+                  <span>Thao tác &amp; Điều phối</span>
+                </div>
+                ${showDeptReceive ? `
+                  <div class="mb12">
+                    <button type="button" class="btn primary w100" data-action="dept-receive-ticket" data-id="${t.id}">
+                      ${icon('checkCircle','sm')}<span>${S.tickets.deptReceiveBtn}</span>
+                    </button>
+                  </div>
+                ` : ''}
+                ${handler && t.status !== 'done' ? `
+                  ${!t.received ? `
+                    <div class="mb12">
+                      <button type="button" class="btn primary w100" data-action="receive-ticket" data-id="${t.id}">
+                        ${icon('checkCircle','sm')}<span>${S.tickets.receiveTicketBtn}</span>
+                      </button>
+                    </div>
+                  ` : ''}
+                  ${canAssignTicket(t, u.id) && t.assignee !== u.id ? `
+                    <div class="mb12">${btn('⚡ Nhận thụ lý phiếu này', 'claim-ticket', 'bolt', 'ghost w100', `data-id="${t.id}"`)}</div>
+                  ` : ''}
+                  ${showPrio ? `
+                    <div class="field mt8">
+                      <label>${S.tickets.priority}</label>
+                      <div class="priority-toggle-group" role="group" aria-label="${S.tickets.priority}">
+                        ${['normal', 'high'].map(k => {
+                          const active = (t.priority === 'high' ? 'high' : 'normal') === k;
+                          return `
+                            <button type="button" class="priority-toggle-opt ${active ? `active is-${k}` : ''}" data-action="set-ticket-priority" data-id="${t.id}" data-priority="${k}" aria-pressed="${active}">
+                              <span class="prio-tick">${active ? icon('check', 'xs') : ''}</span>
+                              <span>${esc(S.tickets.priorities[k])}</span>
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                  <div class="field ${showPrio ? 'mt12' : 'mt8'}">
+                    <label for="assign-person">${S.tickets.handler}</label>
+                    <select id="assign-person">
+                      ${db.people.filter(p => canAssignTicket(t, p.id)).map(p => `
+                        <option value="${p.id}" ${p.id === t.assignee ? 'selected' : ''}>${esc(p.name)} (${p.role})</option>
+                      `).join('')}
+                    </select>
+                  </div>
+                  <div class="mt8">${btn(S.tickets.assign, 'assign-ticket', 'user', 'w100', `data-id="${t.id}"`)}</div>
+                  <div class="mt12">
+                    <button type="button" class="btn ghost w100" data-action="toggle-assign-dept" data-id="${t.id}">
+                      ${icon('user','sm')}<span>${state.deptCoordOpen ? 'Thu gọn điều phối' : S.tickets.assignDeptBtn}</span>
+                    </button>
+                  </div>
+                  ${state.deptCoordOpen ? renderAssignDeptInline(t) : ''}
+                  ${t.pendingClosure && cw ? `
+                    <div class="closure-timer-box ${cw.remaining <= 1 ? 'is-urgent' : ''} mt14">
+                      <div class="closure-timer-head">
+                        <span>Thời hạn đóng phiếu (3 ngày)</span>
+                        <span class="badge ${cw.remaining <= 1 ? 'st-red' : 'st-amber'}">${cw.remaining <= 0 ? 'Hôm nay' : `Còn ${Math.max(0, cw.remaining)}/${cw.limit} ngày`}</span>
+                      </div>
+                      <div class="closure-timer-bar">
+                        <span class="closure-timer-fill" style="width:${Math.max(10, Math.min(100, Math.round(cw.elapsed / cw.limit * 100)))}%"></span>
+                      </div>
+                      <p class="caption muted">Đề nghị: ${dateLabel(cw.requestedAt)} · Tự động đóng: ${dateLabel(cw.deadline)}</p>
+                    </div>
+                  ` : ''}
+                  <div class="stack-sm mt14">
+                    ${['new', 'assigned'].includes(t.status) ? btn('Bắt đầu xử lý', 'ticket-state', 'clock', 'primary', `data-id="${t.id}" data-status="progress"`) : ''}
+                    ${t.status === 'progress' ? btn(S.tickets.pauseSlaBtn, 'pause-sla', 'snow', 'ghost', `data-id="${t.id}"`) : ''}
+                    ${t.status === 'waiting' ? btn(S.tickets.resumeSlaBtn, 'resume-sla', 'play', 'ghost', `data-id="${t.id}"`) : ''}
+                    ${t.status !== 'waiting' && !t.pendingClosure ? btn(S.tickets.completeBtn, 'request-close-ticket', 'checkCircle', 'primary', `data-id="${t.id}"`) : ''}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <!-- Card 3: Mã tra cứu & QR BYOD -->
+            <div class="context-card">
+              <div class="context-card-title">
+                <span>${S.tickets.lookup}</span>
+                <strong class="ticket-code num">${esc(t.code)}</strong>
+              </div>
+              <div class="qr-wrap mt8 text-center">
+                ${qrSvg(t.code, 88)}
+              </div>
+              <div class="mt12">
+                ${btn(S.common.copy, 'copy-code', 'copy', 'w100 ghost', `data-code="${t.code}"`)}
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    `;
+  }
+
+  /* === TICKET LOOKUP PAGE
+
+    /* === TICKET LOOKUP PAGE === */
+  function renderTicketLookupPage() {
+    return `
+      <div class="subpage-container">
+        ${backRow(S.tickets.lookup, 'tickets')}
+        <div class="panel panel-pad" style="max-width:560px;margin:0 auto">
+          <h3>${S.tickets.lookup}</h3>
+          <p class="small muted mt4 mb20">${S.tickets.codeHelp}</p>
+          <form id="lookup-form" novalidate>
+            <div class="field">
+              <label for="lookup-code">${S.tickets.code}</label>
+              <input name="code" id="lookup-code" autocomplete="off" autocapitalize="characters" placeholder="${S.tickets.codePlaceholder}" autofocus required>
+            </div>
+            <div class="row gap12 mt20" style="justify-content:space-between">
+              <button type="button" class="btn ghost" data-action="scan-ticket">${icon('qr','sm')}${S.tickets.scan}</button>
+              <button type="submit" class="btn primary">${icon('search','sm')}${S.qr.lookup}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  /* === SCANNER PAGE === */
+  function renderScannerPage() {
+    return `
+      <div class="subpage-container">
+        ${backRow(S.qr.title, 'tickets')}
+        <div class="panel panel-pad" style="max-width:560px;margin:0 auto;text-align:center">
+          <h3>${S.qr.title}</h3>
+          <p class="small muted mt4 mb20">${S.qr.scanning}</p>
+          <div style="background:#000;border-radius:8px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:16px">
+            <div>
+              ${icon('qr','lg')}
+              <p class="small mt8" style="color:#aaa">Mô phỏng máy quét QR Camera trực tuyến</p>
+            </div>
+          </div>
+          <form id="qr-form" data-scope="ticket" class="mt16" novalidate>
+            <div class="field" style="text-align:left">
+              <label for="qr-code">Nhập thủ công mã phiếu</label>
+              <input id="qr-code" name="code" placeholder="Ví dụ: HR-0401" autocomplete="off">
+            </div>
+            <div class="row gap12 mt16" style="justify-content:flex-end">
+              <button type="submit" class="btn primary">${icon('search','sm')} Tra cứu mã</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
+  /* === SLA REPORT PAGE === */
+  function renderSlaReportPage() {
+    const total = db.tickets.length;
+    const done = db.tickets.filter(t => t.status==='done').length;
+    const rate = total ? Math.round((done / total) * 100) : 100;
+    return `
+      <div class="subpage-container">
+        ${backRow('Báo cáo SLA & Đánh giá Dịch vụ', 'tickets')}
+        <div class="stats mb24">
+          <div class="stat"><div class="value num">${total}</div><small>Tổng số sự vụ</small></div>
+          <div class="stat"><div class="value num success">${rate}%</div><small>Tỷ lệ đúng hạn SLA</small></div>
+          <div class="stat"><div class="value num">${done}</div><small>Đã đóng hoàn tất</small></div>
+        </div>
+        <div class="panel panel-pad">
+          <div class="between wrap gap8 items-center mb16">
+            <h3>${S.tickets.reportTitle}</h3>
+            <span class="caption muted">${S.tickets.standard}</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Mã phiếu</th><th>Tiêu đề</th><th>Trạng thái</th><th>SLA còn lại</th></tr></thead>
+              <tbody>
+                ${sortTickets(db.tickets).slice(0, 10).map(t => {
+                  const s = ticketSla(t);
+                  const slaText = t.status === 'done' ? S.tickets.completed : (s.overdue ? fmt(S.tickets.late, { n: Math.abs(Math.min(s.remaining, s.hard)) }) : fmt(S.tickets.remaining, { n: Math.min(s.remaining, s.hard) }));
+                  return `
+                  <tr>
+                    <td class="num"><strong>${t.code}</strong></td>
+                    <td>${esc(t.title)}</td>
+                    <td>${statusBadge(t)}</td>
+                    <td class="num">${esc(slaText)}</td>
+                  </tr>
+                `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+
+  /* === LIBRARY PAGE === */
+
+function renderServiceExtraFields(serviceType, meta = {}) {
+    if (serviceType === 'insurance') {
+      const val = meta?.insuranceType || S.tickets.insuranceTypes[0];
+      return `
+        <div class="service-extra-panel">
+          <div class="field">
+            <label for="ticket-insurance-type">Nghiệp vụ bảo hiểm</label>
+            <select id="ticket-insurance-type" name="insuranceType">
+              ${S.tickets.insuranceTypes.map(item => `<option value="${esc(item)}" ${val === item ? 'selected' : ''}>${esc(item)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `;
+    }
+    if (serviceType === 'document') {
+      const docType = meta?.docType || S.tickets.documentTypes[0];
+      const purpose = meta?.purpose || '';
+      const lang = meta?.language || 'VI';
+      const delivery = meta?.delivery || 'DIGITAL';
+      return `
+        <div class="service-extra-panel">
+          <div class="form-grid">
+            <div class="field">
+              <label for="ticket-doc-type">Loại giấy tờ</label>
+              <select id="ticket-doc-type" name="docType">
+                ${S.tickets.documentTypes.map(item => `<option value="${esc(item)}" ${docType === item ? 'selected' : ''}>${esc(item)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label for="ticket-doc-purpose">Mục đích</label>
+              <input id="ticket-doc-purpose" name="docPurpose" maxlength="160" placeholder="Ví dụ: Hồ sơ ngân hàng..." value="${esc(purpose)}">
+            </div>
+            <div class="field">
+              <label for="ticket-doc-lang">Ngôn ngữ</label>
+              <select id="ticket-doc-lang" name="docLang">
+                ${Object.entries(S.tickets.documentLanguages).map(([k, v]) => `<option value="${k}" ${lang === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field">
+              <label for="ticket-doc-delivery">Hình thức nhận</label>
+              <select id="ticket-doc-delivery" name="docDelivery">
+                ${Object.entries(S.tickets.documentDeliveries).map(([k, v]) => `<option value="${k}" ${delivery === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    if (serviceType === 'interdept') {
+      const sug = meta?.suggestedDept || '';
+      return `
+        <div class="service-extra-panel">
+          <div class="field">
+            <label for="ticket-suggested-dept">${S.tickets.suggestedDept}</label>
+            <select id="ticket-suggested-dept" name="suggestedDept">
+              <option value="">${S.tickets.suggestedDeptDefault}</option>
+              ${Object.entries(S.tickets.depts).filter(([k]) => k !== 'HR').map(([k, v]) => `<option value="${k}" ${sug === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `;
+    }
+    return '';
+  }
+
+  function renderTicketFormDynamicSection(d) {
+    const tType = d.ticketType || 'request';
+    if (tType === 'request') {
+      const reqServices = ['payroll', 'insurance', 'document', 'interdept'];
+      const svc = reqServices.includes(d.serviceType) ? d.serviceType : 'payroll';
+      return `
+        <div class="form-grid">
+          <div class="field">
+            <label for="ticket-service">${S.tickets.serviceType}</label>
+            <select id="ticket-service" name="serviceType">
+              ${reqServices.map(k => `<option value="${k}" ${svc === k ? 'selected' : ''}>${esc(S.tickets.serviceTypes[k])}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>${S.tickets.priority}</label>
+            <div class="priority-toggle-group" role="radiogroup" aria-label="${S.tickets.priority}">
+              ${['normal', 'high'].map(k => {
+                const cur = d.priority === 'high' ? 'high' : 'normal';
+                return `
+                  <label class="priority-toggle-opt is-${k}">
+                    <input type="radio" name="priority" value="${k}" ${cur === k ? 'checked' : ''}>
+                    <span class="prio-tick">${icon('check', 'xs')}</span>
+                    <span>${esc(S.tickets.priorities[k])}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <div id="service-extra-fields" class="full">${renderServiceExtraFields(svc, d.serviceMeta)}</div>
+        </div>
+      `;
+    }
+    const topics = tType === 'report' ? S.tickets.reportTopics : S.tickets.complaintTopics;
+    const topicVal = topics.includes(d.topic) ? d.topic : topics[0];
+    const isAnon = tType === 'report' ? (d.anonymous !== false) : !!d.anonymous;
+    return `
+      <div class="form-grid">
+        <div class="field full">
+          <label for="ticket-topic">${tType === 'report' ? 'Nhóm báo cáo' : 'Chủ đề khiếu nại'}</label>
+          <select id="ticket-topic" name="topic">
+            ${topics.map(item => `<option value="${esc(item)}" ${topicVal === item ? 'selected' : ''}>${esc(item)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="full">
+          <input type="hidden" name="anonymous" value="${isAnon}">
+          ${setting(S.tickets.anonymous, S.tickets.anonHelp, 'toggle-anonymous', isAnon)}
+        </div>
+        <div id="anonymous-recipient-block" class="field full ${isAnon ? '' : 'hidden'}">
+          <label>${S.tickets.anonymousRecipientLabel}</label>
+          <div class="anon-recipient-row">
+            <label class="anon-recipient-opt">
+              <input type="radio" name="anonymousRecipient" value="HR_POOL" ${(!d.anonymousRecipient || d.anonymousRecipient === 'HR_POOL') ? 'checked' : ''}>
+              <span>${S.tickets.anonymousPool}</span>
+            </label>
+            <label class="anon-recipient-opt">
+              <input type="radio" name="anonymousRecipient" value="HR_MANAGER" ${d.anonymousRecipient === 'HR_MANAGER' ? 'checked' : ''}>
+              <span>${S.tickets.anonymousHead}</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+function renderTicketFormPage() {
+    const u=currentUser();
+    if(!u)return empty();
+    const draft=getDraft(),d=draft?.fields||{title:'',body:'',ticketType:'request',priority:'normal',serviceType:'payroll',topic:'',serviceMeta:null,anonymous:false,anonymousRecipient:'HR_POOL'};
+    if(state.formContext?.ticketType && ['request','complaint','report'].includes(state.formContext.ticketType)){
+      d.ticketType=state.formContext.ticketType;
+    } else if(state.formContext?.anonymous===true){
+      d.ticketType='report';
+    } else if(!['request','complaint','report'].includes(d.ticketType)){
+      d.ticketType=d.anonymous||d.category==='complaint'?'complaint':'request';
+    }
+    if(state.formContext?.anonymous!==undefined&&state.formContext?.anonymous!==null){
+      d.anonymous=state.formContext.anonymous;
+    } else if(d.ticketType==='report'){
+      d.anonymous=true;
+    } else if(d.ticketType==='request'){
+      d.anonymous=false;
+    }
+    if(state.formContext?.serviceType){
+      d.serviceType=state.formContext.serviceType;
+    }
+    if(!['normal','high'].includes(d.priority)) d.priority='normal';
+    const isAnon = d.ticketType === 'request' ? false : Boolean(d.anonymous);
+    state.ticketFiles=clone(draft?.files||[]);
+    const submitText = d.ticketType === 'report' ? 'Gửi báo cáo' : d.ticketType === 'complaint' ? 'Gửi khiếu nại' : 'Gửi yêu cầu';
+    return `<div class="form-page-wrap">
+      <div class="nav-back-row">
+        <h1>${S.tickets.create}</h1>
+        ${btn(S.common.back,'back-to-tickets','left')}
+      </div>
+      <div class="form-page-panel">
+        <form id="ticket-form" novalidate>
+          <!-- Honeypot Bot Trap (Anti-spam / Bot defense) -->
+          <div class="hp-trap" aria-hidden="true" style="opacity:0;position:absolute;top:0;left:0;height:0;width:0;z-index:-1;overflow:hidden;pointer-events:none">
+            <label for="company_fax">Leave this empty</label>
+            <input type="text" id="company_fax" name="company_fax" tabindex="-1" autocomplete="off" value="">
+          </div>
+          <input type="hidden" name="ticketType" value="${esc(d.ticketType)}">
+
+          <div class="form-section">
+            <div class="form-section-title">Người gửi</div>
+            <div class="requester-strip">
+              <div class="requester-field">
+                <span class="requester-label">Họ và tên</span>
+                <div class="requester-value" id="req-info-name">${esc(isAnon ? S.tickets.anonymousSender : u.name)}</div>
+              </div>
+              <div class="requester-field">
+                <span class="requester-label">Mã nhân viên</span>
+                <div class="requester-value num" id="req-info-code">${esc(isAnon ? 'Đã ẩn' : u.id)}</div>
+              </div>
+              <div class="requester-field">
+                <span class="requester-label">Bộ phận</span>
+                <div class="requester-value" id="req-info-dept">${esc(isAnon ? 'Bảo mật' : (u.department || 'iLD Coffee'))}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title">Nội dung phiếu</div>
+            <div class="field mb16">
+              <label>${S.tickets.ticketType}</label>
+              <div class="ticket-type-selector" role="radiogroup" aria-label="${S.tickets.ticketType}">
+                ${S.tickets.ticketTypeCards.map(card => `
+                  <button type="button" class="ticket-type-card ${d.ticketType === card.key ? 'active' : ''}" data-action="select-ticket-type" data-type="${card.key}" aria-pressed="${d.ticketType === card.key}">
+                    ${icon(card.icon, 'sm')}
+                    <span>${esc(card.title)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div id="ticket-form-dynamic" class="mb16">${renderTicketFormDynamicSection(d)}</div>
+
+            <div class="form-grid">
+              <div class="field full"><label for="ticket-title">${S.tickets.title}</label><input name="title" id="ticket-title" placeholder="${S.tickets.titlePlaceholder}" maxlength="160" value="${esc(d.title)}"></div>
+              <div class="field full">
+                <label for="ticket-body">${S.tickets.body}</label>
+                <textarea name="body" id="ticket-body" placeholder="${S.tickets.bodyPlaceholder}" maxlength="4000" rows="4">${esc(d.body)}</textarea>
+                <div class="char-counter" id="ticket-body-count">(${(d.body||'').length} / 4000 ký tự)</div>
+              </div>
+              <div class="field full"><label for="ticket-files">${S.tickets.files}</label><input id="ticket-files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple class="sr-only"><button type="button" class="file-zone" data-action="choose-ticket-files">${icon('upload')}<span class="stack-sm"><span class="small ink">${S.tickets.fileChoose}</span><span class="caption muted">${S.tickets.fileHelp}</span></span></button><div id="ticket-file-list" class="file-list"></div></div>
+            </div>
+          </div>
+
+          <div class="form-footer-bar">
+            <p class="caption muted" id="draft-status">${state.kiosk?S.tickets.kioskDraft:S.tickets.draft}</p>
+            <div class="row gap12 wrap">
+              ${btn(S.common.cancel,'back-to-tickets')}
+              <button type="submit" class="btn primary" ${state.sendingTicket?'disabled':''}>${icon('send')}<span id="ticket-submit-label">${submitText}</span></button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>`;
+  }
+  function collectTicketForm(form) {
+    const f=new FormData(form);
+    const ticketTypeRaw=String(f.get('ticketType')||'request');
+    const ticketType=['request','complaint','report'].includes(ticketTypeRaw)?ticketTypeRaw:'request';
+    const serviceType=ticketType==='request'?String(f.get('serviceType')||'payroll'):ticketType;
+    const priority=ticketType==='request'?String(f.get('priority')||'normal'):null;
+    const topic=ticketType==='request'?null:String(f.get('topic')||'');
+    let serviceMeta=null;
+    if(serviceType==='insurance'){
+      serviceMeta={insuranceType:String(f.get('insuranceType')||S.tickets.insuranceTypes[0])};
+    } else if(serviceType==='document'){
+      serviceMeta={docType:String(f.get('docType')||S.tickets.documentTypes[0]),purpose:String(f.get('docPurpose')||'').trim(),language:String(f.get('docLang')||'VI'),delivery:String(f.get('docDelivery')||'DIGITAL')};
+    } else if(serviceType==='interdept'){
+      const sd=String(f.get('suggestedDept')||'').trim();
+      serviceMeta=sd?{suggestedDept:sd}:null;
+    }
+    return {
+      title:String(f.get('title')||''),
+      body:String(f.get('body')||''),
+      ticketType,
+      category:ticketType==='request'?'question':'complaint',
+      serviceType:['payroll','insurance','document','interdept','complaint','report'].includes(serviceType)?serviceType:'payroll',
+      priority:ticketType==='request'?(priority==='high'?'high':'normal'):null,
+      topic:topic||null,
+      serviceMeta,
+      anonymous:ticketType==='request'?false:f.get('anonymous')==='true',
+      anonymousRecipient:f.get('anonymousRecipient')||'HR_POOL',
+      isBot:Boolean(f.get('company_fax'))
+    };
+  }
+  function saveTicketDraft() {const form=$('#ticket-form');if(!form||!currentUser())return;state.draft={userId:state.userId,fields:collectTicketForm(form),files:clone(state.ticketFiles)};if(!state.kiosk){const drafts=readStored(STORAGE.draft,{});drafts[state.userId]=state.draft;writeStored(STORAGE.draft,drafts);}}
+  function clearTicketDraft() {state.draft=null;state.ticketFiles=[];if(!state.kiosk){const drafts=readStored(STORAGE.draft,{});delete drafts[state.userId];if(Object.keys(drafts).length)writeStored(STORAGE.draft,drafts);else try{localStorage.removeItem(STORAGE.draft);}catch{}}}
+  function renderTicketFiles() {const root=$('#ticket-file-list');if(root)root.innerHTML=state.ticketFiles.map((f,i)=>`<div class="file-item"><span>${icon('file','sm')}</span><span class="grow">${esc(f.name)}<span class="muted num">${S.common.dot}${fmt(S.files.size,{n:(f.size/1024/1024).toFixed(2)})}</span></span>${ibtn(S.common.delete,'remove-ticket-file','close','',`data-index="${i}"`)}</div>`).join('');}
+  const allowedFileType = type => ['image/jpeg','image/png','image/webp','image/gif','application/pdf'].includes(type);
+  async function addTicketFiles(input) {const files=[...input.files],all=[...state.ticketFiles,...files],guard=epoch;input.value='';if(all.length>3||all.some(f=>!allowedFileType(f.type)||f.size>1.5*1024*1024))return toast(S.tickets.fileLimit,true);try{const read=await Promise.all(files.map(readFile));if(epoch!==guard||(state.route!=='ticket-new'&&state.modal?.type!=='ticket-form'))return;state.ticketFiles.push(...read);renderTicketFiles();saveTicketDraft();}catch{toast(S.common.fileError,true);}}
+  function submitTicket(form) {
+    if(!currentUser()||state.sendingTicket)return;
+    clearError(form);
+    const fields=collectTicketForm(form);
+    if(fields.isBot) {
+      toast(fmt(S.tickets.sent,{code:'HR-0499'}));
+      go('tickets');
+      return;
+    }if(!validText(fields.title,3,160)||!validText(fields.body,8,4000))return formError(form,S.common.required);
+    if(state.ticketFiles.length>3||state.ticketFiles.some(f=>!allowedFileType(f.type)||f.size>1.5*1024*1024))return formError(form,S.tickets.fileLimit);
+    const sender=state.userId,guard=epoch,files=clone(state.ticketFiles);state.sendingTicket=true;showLoadLine(1000);
+    later(()=>{if(guard!==epoch||!currentUser())return;state.sendingTicket=false;
+      const isAnon=fields.anonymous;
+      const anonRec=isAnon?(fields.anonymousRecipient==='HR_MANAGER'?'HR_MANAGER':'HR_POOL'):null;
+      const t={...fields,id:uid('T'),code:ticketCode(),title:fields.title.trim(),body:fields.body.trim(),creator:isAnon?null:sender,anonymous:isAnon,anonymousRecipient:anonRec,primaryDept:'HR',supportingDepts:[],received:false,receivedAt:null,receivedBy:null,deptReceived:false,deptReceivedAt:null,deptReceivedBy:null,created:ENV.businessDate,status:'new',assignee:isAnon?'ILD-003':'ILD-002',pauses:[],csat:null,csatComment:'',lockedAt:null,pendingClosure:false,closureRequestedAt:null,autoClosed:false,attachments:files,messages:[],internalNotes:[],history:[{date:ENV.businessDate,event:'eventCreated',actor:isAnon?null:sender},{date:ENV.businessDate,event:'eventAssigned',actor:null}]};
+      db.tickets.push(t);notify(t.assignee,fmt(S.notifications.ticket,{code:t.code}),'tickets',t.id,'ticket');clearTicketDraft();persist();renderSidebar();
+      state.justCreatedTicket=t.id;
+      state.ticketToken=isAnon?t.code:null;
+      state.ticketDetailTab='public';
+      state.deptCoordOpen=false;
+      playSound();
+      toast(fmt(S.tickets.sent,{code:t.code}));
+      go('ticket', t.id);
+    },1000);
+  }
+  function openLookup() { go('ticket-lookup'); }
+  function lookupTicket(code,form=null) {const normalized=String(code).trim().toUpperCase();const t=/^HR-\d{4}$/.test(normalized)?db?.tickets.find(t=>t.code===normalized):null;if(!t||!canReadTicket(t,currentUser(),normalized)){if(form)formError(form,S.tickets.invalidCode);else toast(S.tickets.invalidCode,true);return false;}openTicket(t.id,normalized);return true;}
+  function ticketMessageMarkup(m,t) {const own=(m.sender===state.userId)||(m.sender===null&&isTicketSender(t));return `<div class="message ${own?'own':''}"><div class="message-head"><strong>${esc(m.sender?personName(m.sender):S.tickets.anonymousSender)}</strong><span class="muted">${dateLabel(m.date)}</span></div><p>${esc(m.text)}</p></div>`;}
+  function openTicket(id,token=null) { if(token) state.ticketToken=token; go("ticket", id); }
+  function refreshTicket(t,message='') {const token=state.ticketToken;persist();renderSidebar();renderPage(true);openTicket(t.id,token);if(message)toast(message);}
+  function transitionTicket(id,status) {const t=db.tickets.find(t=>t.id===id),u=currentUser();const transitions={new:['progress','assigned'],assigned:['progress'],progress:['waiting'],waiting:['progress']};if(!canMutateTicket(t,u,'status')||!transitions[t.status]?.includes(status)||t.pendingClosure)return toast(S.common.denied,true);let event='eventStarted';if(status==='waiting'){t.pauses.push({from:ENV.businessDate,to:null});event='eventPaused';}else if(t.status==='waiting'){t.pauses.filter(p=>!p.to).forEach(p=>p.to=ENV.businessDate);event='eventResumed';}t.status=status;t.history.push({date:ENV.businessDate,event,actor:u.id});refreshTicket(t,S.tickets.changed);}
+  function assignTicket(id) {const t=db.tickets.find(t=>t.id===id),assignee=$('#assign-person')?.value;if(!canMutateTicket(t,currentUser(),'assign')||!canAssignTicket(t,assignee))return toast(S.common.denied,true);t.assignee=assignee;if(t.status==='new')t.status='assigned';t.history.push({date:ENV.businessDate,event:'eventAssigned',actor:state.userId});refreshTicket(t,S.tickets.reassigned);}
+  function updateTicketPriority(id, priority) {
+    const t = db?.tickets.find(x => x.id === id);
+    const u = currentUser();
+    if (!t || (t.ticketType || 'request') !== 'request' || !canMutateTicket(t, u, 'priority') || !['normal', 'high'].includes(priority)) return toast(S.common.denied, true);
+    if (t.priority === priority) return;
+    t.priority = priority;
+    t.history = t.history || [];
+    t.history.push({ date: ENV.businessDate, event: 'eventPriority', actor: u.id, note: `Cập nhật mức ưu tiên: ${S.tickets.priorities[priority]}` });
+    refreshTicket(t, S.tickets.priorityChanged);
+  }
+  function submitInternalNote(form) {
+    const t = db?.tickets.find(x => x.id === form.dataset.id);
+    const u = currentUser();
+    const text = String(new FormData(form).get('note') || '').trim();
+    if (!canAddInternalNote(t, u)) return toast(S.common.denied, true);
+    if (!validText(text, 1, 4000)) return formError(form, S.common.required);
+    t.internalNotes = t.internalNotes || [];
+    t.internalNotes.push({ id: uid('IN'), author: u.id, text, date: ENV.businessDate });
+    state.ticketDetailTab = 'internal';
+    persist();
+    renderPage(true);
+    toast(S.tickets.internalNoteAdded);
+  }
+  function submitReply(form) {const t=db.tickets.find(t=>t.id===form.dataset.id),u=currentUser(),text=String(new FormData(form).get('message')||'').trim();if(!canMutateTicket(t,u,'reply',state.ticketToken))return toast(S.common.denied,true);if(!validText(text,1,4000))return formError(form,S.common.required);const sender=isTicketSender(t,u,state.ticketToken);t.messages.push({id:uid('M'),sender:t.anonymous&&sender?null:u.id,text,date:ENV.businessDate});notify(sender?t.assignee:t.creator,fmt(S.notifications.reply,{code:t.code}),'tickets',t.id,'ticket');refreshTicket(t,S.tickets.replied);playSound();}
+  function requestClose(id) {const t=db.tickets.find(t=>t.id===id);if(!canMutateTicket(t,currentUser(),'close')||t.pendingClosure)return toast(S.common.denied,true);if(t.status==='waiting')t.pauses.filter(p=>!p.to).forEach(p=>p.to=ENV.businessDate);t.status='progress';t.pendingClosure=true;t.closureRequestedAt=ENV.businessDate;t.autoClosed=false;const cw=ticketClosureWindow(t);t.history.push({date:ENV.businessDate,event:'eventClosure',actor:state.userId});notify(t.creator,fmt(S.notifications.closure,{code:t.code})+(cw?` (Hạn: ${dateLabel(cw.deadline)})`:''),'tickets',t.id,'closure');refreshTicket(t,S.tickets.closureRequested);}
+  function completeWithRating(t,u,rating,token=null,comment='') {if(!Number.isInteger(rating)||rating<1||rating>5||!canMutateTicket(t,u,'rate',token))return false;t.csat=rating;t.csatComment=String(comment||'').trim().slice(0,500);t.status='done';t.pendingClosure=false;t.autoClosed=false;t.lockedAt=ENV.businessDate;t.pauses.filter(p=>!p.to).forEach(p=>p.to=ENV.businessDate);t.history.push({date:ENV.businessDate,event:'eventClosed',actor:t.anonymous?null:u.id});return true;}
+  function submitRating(form) {const fd=new FormData(form),t=db.tickets.find(t=>t.id===form.dataset.id),rating=Number(fd.get('rating')),comment=String(fd.get('comment')||'').trim();if(!completeWithRating(t,currentUser(),rating,state.ticketToken,comment))return formError(form,S.tickets.selectStar);refreshTicket(t,S.tickets.rated);playSound('ting');}
+  function downloadTicketAttachment(id,index) {const t=db.tickets.find(t=>t.id===id);if(!canReadTicket(t,currentUser(),state.ticketToken))return toast(S.common.denied,true);const f=t.attachments[Number(index)];if(!f||!allowedFileType(f.type)||!f.data?.startsWith('data:'))return toast(S.common.unavailable,true);downloadDataFile(f);}
+  function downloadDataFile(f) {try{const raw=atob(f.data.split(',')[1]),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));downloadBlob(new Blob([bytes],{type:f.type}),f.name);}catch{toast(S.common.fileError,true);}}
+  function reportMetrics(data=db,u=currentUser()) {const ts=visibleTickets(u,data),closed=ts.filter(t=>t.status==='done'),rated=closed.filter(t=>t.csat),ontime=closed.filter(t=>{const s=ticketSla(t);return s.remaining>=0&&s.hard>=0;}).length;return {tickets:ts,closed,percent:closed.length?Math.round(ontime/closed.length*100):null,average:rated.length?(rated.reduce((n,t)=>n+t.csat,0)/rated.length).toFixed(1):null,responses:rated.length,pending:ts.filter(t=>t.pendingClosure).length};}
+  function reportMarkup() {
+    const m=reportMetrics();
+    return `<div class="stats" style="grid-template-columns:repeat(3,1fr)"><div class="stat"><div class="value num">${m.percent===null?S.common.none:m.percent+'%'}</div><small>${S.tickets.inTime}</small></div>
+      <div class="stat"><div class="value num">${m.average||S.common.none}${m.average?`<span class="small muted">${fmt(S.files.score,{n:''})}</span>`:''}</div><small>${S.tickets.csat}</small><p class="caption muted">${fmt(S.tickets.responses,{n:m.responses})}</p></div>
+      <div class="stat"><div class="value num">${m.pending}</div><small>${S.tickets.waitingRating}</small></div></div>
+      <p class="caption muted mb12">Hạn đóng phiếu tự động: 3 ngày kể từ khi HR đề nghị đánh giá CSAT.</p>
+      <div class="table-wrap"><table><thead><tr><th>${S.common.status}</th><th>${S.tickets.normal}</th><th>${S.tickets.secure}</th><th>${S.tickets.total}</th></tr></thead><tbody>${Object.entries(S.tickets.states).map(([key])=>{const list=m.tickets.filter(t=>t.status===key);return `<tr><td data-label="${S.common.status}">${statusBadge({status:key})}</td><td data-label="${S.tickets.normal}" class="num">${list.filter(t=>!t.anonymous).length}</td><td data-label="${S.tickets.secure}" class="num">${list.filter(t=>t.anonymous).length}</td><td data-label="${S.tickets.total}" class="num font-semibold">${list.length}</td></tr>`;}).join('')}</tbody></table></div>`;
+  }
+  function openReport() {
+    if (!confidential(currentUser())) return toast(S.common.denied, true);
+    go('sla-report');
+  }
+  function exportSla() {
+    if(!confidential(currentUser()))return toast(S.common.denied,true);const m=reportMetrics(),rows=[['# iLD Coffee Vietnam - Bao cao SLA & CSAT'],[S.tickets.reportTitle,dateLabel(ENV.businessDate)],[S.tickets.inTime,m.percent===null?S.common.none:m.percent+'%'],[S.tickets.csat,m.average||S.common.none],[S.tickets.csatLabel,m.responses],[S.tickets.waitingRating,m.pending],[],[S.tickets.code,S.tickets.title,S.tickets.ticketType,S.tickets.serviceType,S.tickets.priority,S.tickets.creator,S.tickets.handler,S.common.status,S.tickets.secure,S.tickets.sla,S.tickets.csatLabel]];
+    sortTickets(m.tickets).forEach(t=>rows.push([t.code,t.title,S.tickets.ticketTypes[t.ticketType||'request'],serviceTypeLabel(t),(t.ticketType||'request')==='request'?S.tickets.priorities[t.priority||'normal']:'Không áp dụng',t.anonymous?S.common.anonymous:personName(t.creator),personName(t.assignee),S.tickets.states[t.status],t.anonymous?S.common.yes:S.common.no,ticketSla(t).remaining,t.csat||(t.autoClosed?S.tickets.closureAutoBadge:'')]));
+    rows.push([],[S.common.status,S.tickets.normal,S.tickets.secure,S.tickets.total]);Object.entries(S.tickets.states).forEach(([k,v])=>{const list=m.tickets.filter(t=>t.status===k);rows.push([v,list.filter(t=>!t.anonymous).length,list.filter(t=>t.anonymous).length,list.length]);});
+    const csv=rows.map(row=>row.map(v=>{let str=String(v);if(/^[=+@\-\t\r]/.test(str))str="'"+str;return '"'+str.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');downloadBlob(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),S.tickets.csvFile);toast(S.tickets.exported);
+  }
+  function renderHR() {
+    const hrPills = `
+      <div class="subpage-nav-pills mb20">
+        <button type="button" class="subpage-pill" data-action="navigate" data-route="tickets">
+          ${icon('ticket','sm')} Danh sách phiếu
+        </button>
+        <button type="button" class="subpage-pill active" data-action="navigate" data-route="hr">
+          ${icon('briefcase','sm')} Dịch vụ Nhân sự
+        </button>
+      </div>
+    `;
+    const renderCards = (items) => items.map(s => `
+      <button type="button" class="hr-service-card ${s.sensitive ? 'is-sensitive' : ''}" data-action="new-service-ticket" data-ticket-type="${s.ticketType || 'request'}" data-service="${s.key}" data-anonymous="${s.anonymous ? 'true' : 'false'}">
+        <div class="hr-service-top">
+          <span class="hr-service-icon">${icon(s.icon, 'lg')}</span>
+          <span class="badge ${s.sensitive ? 'st-red' : 'st-slate'}">${esc(s.badge)}</span>
+        </div>
+        <h3>${esc(s.title)}</h3>
+        <p>${esc(s.desc)}</p>
+      </button>
+    `).join('');
+    return `
+      ${hrPills}
+      <div class="hr-section-label">Dịch vụ Nhân sự</div>
+      <div class="hr-service-grid">${renderCards(S.hr.services || [])}</div>
+      <div class="hr-section-label mt24">Khiếu nại &amp; Báo cáo</div>
+      <div class="hr-service-grid">${renderCards(S.hr.channels || [])}</div>
+      <div class="notice mt20 row gap12">${icon('info')}<span>${esc(S.hr.leaveNote)}</span></div>
+    `;
+  }
+
+function claimTicket(id) {
+    const t = db?.tickets.find(x => x.id === id);
+    const u = currentUser();
+    if (!t || !u || !canAssignTicket(t, u.id)) return toast(S.common.denied, true);
+    t.assignee = u.id;
+    if (t.status === 'new') t.status = 'assigned';
+    t.history.push({ at: ENV.businessDate, by: u.id, action: 'claim', note: `${u.name} tự nhận xử lý phiếu.` });
+    persist();
+    renderPage(true);
+    toast(`Đã nhận xử lý phiếu ${t.code}`);
+  }
+
+  function openApplicationForm(jobIndex,type) {
+    const u=currentUser(),job=S.jobs[jobIndex];
+    if(!u||!job||!['internal','external'].includes(type))return;
+    state.formContext={jobIndex,type};
+    go('application-new');
+  }
+
+  function openAssignDept(ticketId) {
+    const t = db?.tickets.find(x => x.id === ticketId);
+    const u = currentUser();
+    if (!t || !canProcessTicket(t, u)) return toast(S.common.denied, true);
+    state.deptCoordOpen = true;
+    renderPage(true);
+  }
+
+  function submitAssignDept(form, ticketId) {
+    const t = db?.tickets.find(x => x.id === ticketId);
+    const u = currentUser();
+    if (!t || !canProcessTicket(t, u)) return toast(S.common.denied, true);
+    const fd = new FormData(form);
+    const primaryDept = fd.get('primaryDept') || 'HR';
+    const supportingDepts = fd.getAll('supportingDepts').filter(d => d !== primaryDept);
+    const note = String(fd.get('deptNote') || '').trim();
+
+    const prevPrimary = t.primaryDept || 'HR';
+    t.primaryDept = primaryDept;
+    t.supportingDepts = supportingDepts;
+    if (primaryDept === 'HR') {
+      t.deptReceived = !!t.received;
+      t.deptReceivedAt = t.received ? t.receivedAt : null;
+      t.deptReceivedBy = t.received ? t.receivedBy : null;
+    } else if (prevPrimary !== primaryDept) {
+      t.deptReceived = false;
+      t.deptReceivedAt = null;
+      t.deptReceivedBy = null;
+    }
+    if (t.status === 'new') t.status = 'assigned';
+    t.history = t.history || [];
+    t.history.push({
+      date: ENV.businessDate,
+      event: 'eventDeptAssigned',
+      actor: u.id,
+      note: `Điều phối: Chủ trì [${S.tickets.depts[primaryDept]}], Phối hợp [${supportingDepts.map(d => S.tickets.depts[d] || d).join(', ') || 'Không'}]`
+    });
+    if (note) {
+      t.internalNotes = t.internalNotes || [];
+      t.internalNotes.push({
+        id: uid('IN'),
+        author: u.id,
+        text: `[Điều phối: ${S.tickets.depts[primaryDept]}] ${note}`,
+        date: ENV.businessDate
+      });
+    }
+    state.deptCoordOpen = false;
+    persist();
+    toast(S.tickets.deptCoordSaved);
+    renderPage(true);
+  }

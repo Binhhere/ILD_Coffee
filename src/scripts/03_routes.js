@@ -1,0 +1,67 @@
+const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recognition'];
+  const PSEUDO_ROUTES = [
+    'hr', 'birthday', 'job-new',
+    'ticket-new', 'application-new', 'news-compose', 'card-new', 'birthday-new', 'provision-new', 'recognition-report',
+    'ticket', 'ticket-lookup', 'scan', 'application', 'news-article', 'doc', 'library', 'sla-report',
+    'help', 'privacy', 'forgot', 'account', 'password', 'wish', 'more', 'settings', 'birthday-secret', 'plant-telemetry'
+  ];
+  const ALL_ROUTES = [...MAIN_ROUTES, ...PSEUDO_ROUTES];
+  const ROUTES = MAIN_ROUTES;
+  const ROUTE_PARENTS = {
+    'job-new': 'recruitment',
+    'hr': 'tickets',
+    'birthday': 'recognition',
+    'ticket-new': 'tickets',
+    'ticket': 'tickets',
+    'ticket-lookup': 'tickets',
+    'scan': 'tickets',
+    'sla-report': 'tickets',
+    'application-new': 'recruitment',
+    'application': 'recruitment',
+    'news-compose': 'news',
+    'news-article': 'news',
+    'card-new': 'recognition',
+    'recognition-report': 'recognition',
+    'birthday-new': 'recognition',
+    'birthday-secret': 'recognition',
+    'wish': 'recognition',
+    'library': 'chatbot',
+    'doc': 'chatbot',
+    'provision-new': 'settings',
+    'account': 'settings',
+    'password': 'settings',
+    'settings': 'settings',
+    'more': 'home',
+    'help': 'home',
+    'privacy': 'home',
+    'forgot': 'home',
+    'plant-telemetry': 'home'
+  };
+  const ROUTE_TITLES = {
+    'plant-telemetry': 'Giám sát Phân xưởng & Kỷ lục An toàn',
+    'job-new': 'Đăng thông báo tuyển dụng',
+    'ticket-new': 'Gửi phiếu liên hệ',
+    'ticket': 'Chi tiết sự vụ liên hệ',
+    'ticket-lookup': 'Tra cứu phiếu sự vụ',
+    'scan': 'Quét mã QR',
+    'sla-report': 'Báo cáo hiệu suất SLA',
+    'application-new': 'Nộp hồ sơ tuyển dụng',
+    'application': 'Chi tiết hồ sơ ứng viên',
+    'news-compose': 'Soạn bản tin',
+    'news-article': 'Chi tiết bản tin',
+    'card-new': 'Tạo thiệp cảm ơn',
+    'birthday-new': 'Gửi lời chúc sinh nhật',
+    'birthday-secret': 'Chúc mừng sinh nhật bí mật',
+    'wish': 'Chi tiết lời chúc',
+    'library': 'Thư viện quy chế',
+    'doc': 'Văn bản quy định nội bộ',
+    'provision-new': 'Cấp tài khoản mới',
+    'recognition-report': 'Báo cáo Ghi nhận',
+    'account': 'Hồ sơ tài khoản',
+    'password': 'Đổi mật khẩu',
+    'settings': 'Cài đặt hệ thống',
+    'more': 'Tiện ích & Ứng dụng',
+    'help': 'Hướng dẫn & Trợ giúp',
+    'privacy': 'Chính sách quyền riêng tư',
+    'forgot': 'Hỗ trợ đăng nhập IT'
+  };

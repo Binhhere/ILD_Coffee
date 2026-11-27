@@ -1,0 +1,229 @@
+// === APPLICATION SHELL: HEADER, SIDEBAR, TOPNAV, FOOTER ===
+function renderDemo() {
+    const root=$('#demo');if(!ENV.showDemo){root.innerHTML='';return;}
+    root.innerHTML=`<div class="demo-bar"><div class="demo-roles"><span class="demo-role-hint">Xem với vai trò:</span>${S.people.slice(0,4).map(p=>`<button class="demo-role ${state.userId===p.id?'active':''}" type="button" data-action="demo-role" data-id="${p.id}" aria-pressed="${state.userId===p.id}">${esc(p.short)}</button>`).join('')}<select id="demo-extra" aria-label="${S.moreRoles}"><option value="">${S.moreRoles}</option>${S.people.slice(4,8).map(p=>`<option value="${p.id}" ${state.userId===p.id?'selected':''}>${esc(p.short)}</option>`).join('')}</select></div></div>`;
+  }
+  function loginTools() {return `<div class="login-tools"><button type="button" class="icon-btn" data-action="settings" aria-label="Cài đặt" title="Cài đặt">${icon('settings')}</button><button type="button" class="icon-btn" data-action="help" aria-label="${S.common.help}" title="${S.common.help}">${icon('help')}</button></div>`;}
+  function renderLogin() {
+    renderDemo();const accounts=(db||makeSeed()).people.filter(p=>p.username),selected=state.loginAccount||'ILD-001',chosen=accounts.find(p=>p.id===selected)||accounts[0];
+    $('#app').innerHTML=`<main class="login">
+      <div class="login-art">
+        <img src="ild.png" class="login-art-photo" alt="Nhà máy iLD Coffee" onerror="if(!this.dataset.step){this.dataset.step=1;this.src='04_Assets/images/ild.png';}else if(this.dataset.step==='1'){this.dataset.step=2;this.src='../04_Assets/images/ild.png';}else{this.style.display='none';}">
+        <div class="login-art-overlay"></div>
+        <div class="login-brand">${wordmark()}<span class="brand-company">${S.brand.company}</span><span class="brand-vn">${S.brand.vn}</span><span class="login-address">${S.brand.address}</span></div>
+      </div>
+      <div class="login-side"><div class="sheet-handle"></div>${loginTools()}<div class="login-form-wrap"><div class="login-eyebrow">${S.portal}</div><h1 class="login-title">${wordmark(null,'ink')}<span>${S.brandSecond}</span></h1><p class="login-description">${S.login.description}</p>
+      <form id="login-form" class="login-form" novalidate><div class="field"><label for="login-username">${S.login.username}</label><select name="username" id="login-username" autocomplete="username">${accounts.map(p=>`<option value="${p.id}" ${p.id===chosen.id?'selected':''}>${esc(p.username+S.common.dash+p.job)}</option>`).join('')}</select></div>
+      <div class="field"><label for="login-password">${S.login.password}</label><div class="input-wrap"><input type="text" id="login-password" name="password" autocomplete="off" placeholder="${S.login.passwordPlaceholder}" value="" style="cursor:default"></div></div>
+      <div class="login-options"><label class="check"><input type="checkbox" name="remember" ${state.kiosk?'disabled':''}>${S.login.remember}</label><button class="text-link" type="button" data-action="forgot">${S.login.forgot}</button></div><button type="submit" class="btn primary login-submit"><span>${S.login.title}</span>${icon('arrow')}</button><div id="login-hint" class="demo-hint">${icon('shield','sm')}<span>${S.login.hint}</span></div></form></div>
+      <div class="login-foot"><div>${S.company}</div><div>${S.prototype}</div><div class="footer-links"><button type="button" data-action="privacy">${S.common.privacy}</button><span class="footer-dot" aria-hidden="true">${S.common.dot}</span><span>${S.login.byIT}</span></div></div></div></main>`;
+    updateStatusbar();
+  }
+  
+  function notificationPopover(items) {return `<section class="popover" aria-label="${S.header.notifications}"><div class="popover-heading between"><h3>${S.header.notifications}</h3>${ibtn(S.header.markRead,'notifications-read','check')}</div><button class="notification-item" data-action="open-news" data-id="N2">${icon('news')}<span><p>${S.notifications.sample1}</p><small class="muted">${S.notifications.sampleTime}</small></span></button><button class="notification-item" data-action="open-news" data-id="N3">${icon('shield')}<span><p>${S.notifications.sample2}</p><small class="muted">${S.notifications.sampleTime}</small></span></button>${items.map(n=>`<button class="notification-item" data-action="open-notification" data-id="${n.id}">${icon(n.type==='card'?'heart':n.type==='wish'?'cake':'bell')}<span><p>${esc(n.text)}</p><small class="muted">${dateLabel(n.date)}</small></span>${!n.read?'<span class="demo-dot"></span>':''}</button>`).join('')}</section>`;}
+  function brandLogo() {return `<div class="brand-logo">${wordmark()}<span class="brand-company">${S.brand.company}</span><span class="brand-vn">${S.brand.vn}</span></div>`;}
+  function logoutWrap() {return `<div class="logout-wrap"><button type="button" class="logout-pill" data-action="logout-pill">${icon('door')}<span>${S.common.logout}</span></button><span class="logout-note" aria-hidden="false">${S.login.logout}</span></div>`;}
+  
+  function renderSidebar() {
+    const n=visibleTickets().filter(t=>t.status!=='done').length;renderTopnav(n);const root=$('#sidebar');if(!root)return;
+    root.innerHTML=`${brandLogo()}<div class="nav-caption">${S.menu}</div><nav class="side-nav" aria-label="${S.menu}">${ROUTES.map(r=>{const act=state.route===r||ROUTE_PARENTS[state.route]===r; return `<a href="#${r}" class="nav-item ${act?'active':''}" ${act?'aria-current="page"':''}>${icon(NAV_ICONS[r])}<span>${S.nav[r]}</span>${r==='tickets'&&n?`<span class="count-badge num">${n}</span>`:''}</a>`;}).join('')}</nav><div class="side-bottom"><button type="button" class="side-help mobile-only" data-action="account">${icon('user')}${S.common.account}</button><button type="button" class="side-help" data-action="help">${icon('help')}${S.common.help}</button>${logoutWrap()}</div>`;
+  }
+  
+  /* ---- Origin Ported: Photos, Brew Loader & Door Logout ---- */
+  const photos = {
+    hero: 'https://images.pexels.com/photos/30837719/pexels-photo-30837719.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=1500&h=650',
+    factory: 'https://images.pexels.com/photos/29798818/pexels-photo-29798818.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=850&h=560',
+    together: 'https://images.pexels.com/photos/27777797/pexels-photo-27777797.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=850&h=560',
+    harvest: 'https://images.pexels.com/photos/7125687/pexels-photo-7125687.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=850&h=560',
+    tanks: 'https://images.pexels.com/photos/17765433/pexels-photo-17765433.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=900&w=1400',
+    tanks2: 'https://images.pexels.com/photos/10040001/pexels-photo-10040001.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=900&w=1400',
+    beans: 'https://images.pexels.com/photos/1695052/pexels-photo-1695052.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=850&h=560',
+    machine: 'https://images.pexels.com/photos/2159065/pexels-photo-2159065.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=850&h=560',
+    clean: 'https://images.pexels.com/photos/4099467/pexels-photo-4099467.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=850&h=560',
+    lab: 'https://images.pexels.com/photos/3825586/pexels-photo-3825586.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=850&h=560',
+    crew: 'https://images.pexels.com/photos/3184433/pexels-photo-3184433.jpeg?auto=compress&cs=tinysrgb&fit=crop&w=850&h=560'
+  };
+
+  function doorText() {
+    const h = new Date().getHours(), m = new Date().getMinutes();
+    const after = h > 16 || (h === 16 && m >= 30);
+    return after ? 'Cảm ơn sự vất vả của bạn hôm nay.' : 'Hãy nhớ uống đủ nước bên cạnh cà phê nhé.';
+  }
+
+  function doorHTML() {
+    return `<div class="cup-wrap"><button type="button" class="cup-out" data-action="door-logout" aria-label="Đăng xuất" title="Đăng xuất"><svg class="cup-svg" viewBox="0 0 40 40" aria-hidden="true"><path class="cup-steam s1" d="M14 14c-2-3 2-4 0-7"/><path class="cup-steam s2" d="M20 13c-2-3 2-4 0-7"/><path class="cup-steam s3" d="M26 14c-2-3 2-4 0-7"/><rect class="cup-fill" x="9.5" y="21" width="21" height="10" rx="1"/><path class="cup-body" d="M9 18h22v9a6 6 0 0 1-6 6H15a6 6 0 0 1-6-6Zm22 2h2a3.5 3.5 0 0 1 0 7h-2M6 36h28"/></svg></button><div class="cup-label"><strong data-action="door-logout">Đăng xuất</strong><span class="door-msg">${esc(doorText())}</span></div></div>`;
+  }
+
+  let brewSeq = 0;
+  function brewMarkup(text = 'Đang xác thực', sub = '1013 → 0,5 mbar') {
+    const uidBrew = `brew-${++brewSeq}`;
+    return `<div class="brew-stage"><div class="brew" role="status" aria-live="polite" aria-label="${esc(text)}"><svg class="brew-svg" viewBox="0 0 128 128" aria-hidden="true"><defs><clipPath id="${uidBrew}-clip"><path d="M40 66h48l-4.4 28.4c-.4 2.6-2.6 4.6-5.2 4.6H49.6c-2.6 0-4.8-2-5.2-4.6Z"/></clipPath><linearGradient id="${uidBrew}-liquid" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C99A52"/><stop offset="100%" stop-color="#8A5A22"/></linearGradient></defs><circle class="brew-ring-track" cx="64" cy="64" r="60"/><circle class="brew-ring-run" cx="64" cy="64" r="60"/><ellipse class="brew-glow" cx="64" cy="88" rx="40" ry="10"/><g class="brew-scene"><path class="brew-stream-body" d="M64 15V45"/><path class="brew-stream-shine" d="M64 15V45"/><circle class="brew-drip" cx="64" cy="48" r="1.9"/><g clip-path="url(#${uidBrew}-clip)"><g class="brew-liquid"><rect x="38" y="66" width="52" height="36" fill="url(#${uidBrew}-liquid)"/><rect class="brew-crema" x="38" y="66" width="52" height="4.6" fill="#EFD9AC"/><circle class="brew-bubble b1" cx="52" cy="73" r="1.4"/><circle class="brew-bubble b2" cx="68" cy="71" r="1.1"/><circle class="brew-bubble b3" cx="60" cy="76" r="1"/></g></g><path class="cup-line" d="M38 64h52l-5 30a6 6 0 0 1-6 5H49a6 6 0 0 1-6-5Z"/><path class="cup-line" d="M90 70h4.5a8.5 8.5 0 0 1 0 17H90"/><path class="saucer" d="M30 109h68"/><path class="brew-steam s1" d="M52 57c-3-5 3-8 0-14"/><path class="brew-steam s2" d="M64 55c-3-6 3-9 0-16"/><path class="brew-steam s3" d="M76 57c-3-5 3-8 0-14"/></g></svg></div><p class="brew-text">${esc(text)}</p>${sub ? `<p class="brew-sub">${esc(sub)}</p>` : ''}</div>`;
+  }
+
+  function showBrew(text = 'Đang xác thực', sub = '1013 → 0,5 mbar') {
+    const loader = $('#brew-loader');
+    if (!loader) return;
+    loader.innerHTML = brewMarkup(text, sub);
+    loader.hidden = false;
+    loader.classList.remove('hidden');
+  }
+
+  function hideBrew() {
+    const loader = $('#brew-loader');
+    if (!loader) return;
+    loader.hidden = true;
+    loader.classList.add('hidden');
+    loader.innerHTML = '';
+  }
+
+function footerMarkup() {
+    return `<footer class="footer">
+      ${doorHTML()}
+      <span>${S.prototype}</span>
+      <div class="footer-links">
+        <button type="button" data-action="privacy">${S.common.privacy}</button>
+        <span class="footer-dot" aria-hidden="true">${S.common.dot}</span>
+        <button type="button" data-action="help">${S.common.help}</button>
+      </div>
+    </footer>`;
+  }
+  
+  function renderHeader() {
+    renderTopnav();
+    const root = $('#header'), u = currentUser();
+    if (!root) return;
+    if (!u) {
+      root.innerHTML = `<div class="breadcrumb"><strong>${esc(S.app)}</strong></div>`;
+      return;
+    }
+    const pageTitle = ROUTE_TITLES[state.route] || S.nav[state.route] || S.app;
+    const isSub = !!ROUTE_PARENTS[state.route];
+
+    root.innerHTML = `
+      ${isSub ? `<button type="button" class="icon-btn mobile-only" data-action="go-back" data-fallback="${ROUTE_PARENTS[state.route]}" aria-label="Quay lại">${icon('left')}</button>` : ibtn(S.mobile.menu,'drawer','menu','mobile-only')}
+      <div class="breadcrumb"><strong>${esc(pageTitle)}</strong></div>
+      <div class="header-tools">
+        <button type="button" class="icon-btn mobile-only" data-action="search" aria-label="${S.header.search}">${icon('search')}</button>
+      </div>
+    `;
+  }
+
+  function renderTopnav(n) {
+    const root = $('#topnav'), u = currentUser();
+    if (!root) return;
+    if (!u) {
+      root.innerHTML = '';
+      return;
+    }
+    if (n === undefined) {
+      n = visibleTickets().filter(t => t.status !== 'done').length;
+    }
+    const notifications = db.notifications.filter(notif => notif.to === u.id);
+    const unread = notifications.some(notif => !notif.read);
+    const activeRoute = r => state.route === r || ROUTE_PARENTS[state.route] === r;
+
+    const allTopRoutes = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recognition'];
+
+    root.innerHTML = `
+      <a class="topnav-brand" href="#home" aria-label="${esc(S.app)}">
+        ${wordmark(26)}
+        <span class="topnav-brand-text">
+          <span class="brand-company">${S.brand.company}</span>
+          <span class="brand-vn">${S.brand.vn}</span>
+        </span>
+      </a>
+      <nav class="topnav-links" aria-label="${S.menu}">
+        ${allTopRoutes.map(r => `
+          <a href="#${r}" class="topnav-item ${activeRoute(r)?'active':''}" ${activeRoute(r)?'aria-current="page"':''}>
+            ${icon(NAV_ICONS[r],'sm')}<span>${S.nav[r]}</span>${r==='tickets'&&n?`<span class="count-badge num">${n}</span>`:''}
+          </a>
+        `).join('')}
+      </nav>
+      <div class="topnav-actions">
+        <button type="button" class="header-lock-btn icon-btn" data-action="rest-lock" aria-label="Khóa màn hình" title="Khóa màn hình (Chế độ nghỉ ngơi)"><span class="lock-icon-wrap" id="header-lock-icon">${icon('unlock','sm')}</span></button>
+        <button type="button" class="search-trigger" data-action="search" aria-label="${S.header.search}" title="${S.header.search}">${icon('search')}<kbd class="search-kbd">${/Mac|iPhone|iPad/.test(navigator.platform)?S.header.macShortcut:S.header.shortcut}</kbd></button>
+        <button type="button" class="icon-btn" data-action="settings" aria-label="Cài đặt" title="Cài đặt">${icon('settings','sm')}</button>
+        <div class="bell-wrap">
+          ${ibtn(S.header.notifications,'notifications','bell',state.popover?'active':'',`aria-expanded="${state.popover}"`)}
+          ${unread?'<span class="notification-dot"></span>':''}
+          ${state.popover?notificationPopover(notifications):''}
+        </div>
+        <div style="position:relative">
+          <button type="button" class="profile" data-action="profile-menu" aria-label="${S.common.account}">
+            ${avatar(u.id)}
+            <span class="profile-copy"><strong>${esc(u.name.split(' ').slice(-2).join(' '))}</strong><small>${esc(u.job)}</small></span>
+            ${icon('chevron','sm')}
+          </button>
+          ${state.profileMenuOpen ? `
+            <div class="profile-popover" role="menu">
+              <button type="button" class="profile-popover-item" data-action="account">${icon('user','sm')}<span>${S.common.account}</span></button>
+              <button type="button" class="profile-popover-item" data-action="navigate" data-route="library">${icon('file','sm')}<span>Thư viện quy chế</span></button>
+              <button type="button" class="profile-popover-item" data-action="settings">${icon('settings','sm')}<span>Cài đặt</span></button>
+              <div class="profile-popover-divider"></div>
+              <button type="button" class="profile-popover-item danger" data-action="logout">${icon('door','sm')}<span>${S.common.logout}</span></button>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fitTopnav);
+  }
+
+  function fitTopnav() {
+    if (typeof window === 'undefined') return;
+    const bar = $('#topnav');
+    if (!bar) return;
+    const nav = $('.topnav-links', bar);
+    if (!nav || nav.clientWidth <= 0) return;
+
+    bar.style.removeProperty('--topnav-fs');
+    bar.style.removeProperty('--topnav-px');
+    bar.style.removeProperty('--topnav-item-gap');
+    bar.removeAttribute('data-topnav-tight');
+
+    if (nav.scrollWidth <= nav.clientWidth + 1) return;
+
+    bar.setAttribute('data-topnav-tight', '1');
+    if (nav.scrollWidth <= nav.clientWidth + 1) return;
+
+    for (let fs = 13.5; fs >= 10.5; fs -= 0.5) {
+      const ratio = (fs - 10.5) / 3.0;
+      const px = (5 + ratio * 5).toFixed(1);
+      const gap = (3 + ratio * 2).toFixed(1);
+      bar.style.setProperty('--topnav-fs', `${fs}px`);
+      bar.style.setProperty('--topnav-px', `${px}px`);
+      bar.style.setProperty('--topnav-item-gap', `${gap}px`);
+      if (nav.scrollWidth <= nav.clientWidth + 1) return;
+    }
+
+    bar.setAttribute('data-topnav-tight', '2');
+    for (let fs = 12.5; fs >= 10.5; fs -= 0.5) {
+      const ratio = (fs - 10.5) / 2.0;
+      const px = (4 + ratio * 4).toFixed(1);
+      bar.style.setProperty('--topnav-fs', `${fs}px`);
+      bar.style.setProperty('--topnav-px', `${px}px`);
+      if (nav.scrollWidth <= nav.clientWidth + 1) return;
+    }
+  }
+
+  function tabbarMarkup() {
+    const isForm = ['ticket-new','news-compose','card-new','birthday-new','birthday-secret'].includes(state.route);
+    return `
+      <nav class="tabbar ${isForm?'mobile-hide-tabbar':''}" aria-label="${S.mobile.tabbar}">
+        <a class="tab-item ${state.route==='home'?'active':''}" href="#home">${icon('home')}<span>${S.mobile.home}</span></a>
+        <a class="tab-item ${['tickets','hr'].includes(state.route)?'active':''}" href="#tickets">${icon('ticket')}<span>${S.mobile.hr}</span></a>
+        <a class="tab-item tab-crema ${state.route==='chatbot'?'active':''}" href="#chatbot"><span class="crema-tab-icon">${icon('bean')}</span><span>${S.mobile.crema}</span></a>
+        <a class="tab-item ${state.route==='news'?'active':''}" href="#news">${icon('news')}<span>${S.mobile.news}</span></a>
+        <a class="tab-item ${['more','settings','recruitment','birthday','recognition','library'].includes(state.route)?'active':''}" href="#more">${icon('more')}<span>${S.mobile.more}</span></a>
+      </nav>
+    `;
+  }
+
+
+  const NAV_HISTORY = [];
+
+function renderShell() {
+    if(!currentUser()){state.standby?renderStandby():renderLogin();return;}
+    renderDemo();$('#app').innerHTML=`<div class="shell"><button class="drawer-scrim ${state.drawer?'open':''}" data-action="drawer-close" aria-label="${S.mobile.closeMenu}"></button><div id="topnav" class="topnav"></div><aside id="sidebar" class="sidebar ${state.drawer?'drawer-open':''}"></aside><div class="workspace"><header id="header" class="header"></header><div id="content-scroll" class="content-scroll"><main id="page" class="page"></main><div class="mobile-only footer-in-scroll">${footerMarkup()}</div></div><div class="desktop-only">${footerMarkup()}</div></div>${tabbarMarkup()}</div>`;
+    renderSidebar();renderHeader();renderPage();updateStatusbar();
+  }

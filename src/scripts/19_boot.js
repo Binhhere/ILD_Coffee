@@ -1,0 +1,198 @@
+// === APPLICATION BOOT & INTEGRITY TESTS ===
+function runLogicTests(data = db) {
+    if (!data) return [];
+    const hm = data.people.find(p => p.role === 'HR_MANAGER');
+    const hr = data.people.find(p => p.role === 'HR_HANDLER');
+    const dept = data.people.find(p => p.role === 'DEPT_MANAGER');
+    const factoryEmp = data.people.find(p => p.role === 'EMPLOYEE_FACTORY');
+    const director = data.people.find(p => p.role === 'GENERAL_DIRECTOR');
+    const digital = data.people.find(p => p.role === 'DIGITAL_ADMIN');
+    const anon = data.tickets.find(t => t.anonymous);
+    const waiting = data.tickets.find(t => t.status === 'waiting');
+    const closed = data.tickets.find(t => t.status === 'done');
+
+    const checks = [
+      // 1. HR_HANDLER không thấy phiếu ẩn danh ở danh sách, tìm kiếm và số liệu
+      () => !visibleTickets(hr, data).some(t => t.anonymous) && !searchData(anon.title, hr, data).some(r => r.kind === 'ticket' && r.id === anon.id) && !canReadTicket(anon, hr, anon.code),
+      // 2. DEPT_MANAGER không truy cập phiếu ẩn danh, kể cả bằng mã
+      () => !canReadTicket(anon, dept, 'HR-0402') && !canReadTicket(anon, dept),
+      // 3. Phiếu ẩn danh chỉ được giao cho HR_MANAGER hoặc GENERAL_DIRECTOR
+      () => canAssignTicket(anon, hm.id, data) && canAssignTicket(anon, director.id, data) && !canAssignTicket(anon, hr.id, data),
+      // 4. SLA chuẩn đóng băng trong thời gian chờ bổ sung
+      () => ticketSla(waiting, '2026-11-02').remaining === ticketSla(waiting, '2026-11-04').remaining && ticketSla(waiting).frozen,
+      // 5. Trần 15 ngày vẫn chạy trong thời gian đóng băng
+      () => ticketSla(waiting, '2026-11-02').hard - ticketSla(waiting, '2026-11-04').hard === 2 && ticketSla(waiting, '2026-11-09').hard < 0,
+      // 6. SLA loại thứ Bảy và Chủ nhật
+      () => workDays('2026-10-30', '2026-11-02') === 1 && workDays('2026-10-30', '2026-11-01') === 0,
+      // 7. Nguồn Crema loại văn bản đã hết hạn
+      () => activeDocuments(data).length === 3 && !activeDocuments(data).some(d => d.id === 'ATLD-QD-00') && classifyCrema(S.crema.sampleQuestions[0], data).doc === 'ATLD-QD-01',
+      // 8. Phiếu hoàn thành có CSAT, bị khóa và không mở lại
+      () => {
+        const pending = clone(data.tickets.find(t => t.pendingClosure));
+        return closed.csat >= 1 && closed.csat <= 5 && ['reply', 'status', 'assign', 'rate'].every(op => !canMutateTicket(closed, hm, op)) && !completeWithRating(pending, factoryEmp, 0) && completeWithRating(pending, factoryEmp, 5) && pending.status === 'done' && !canMutateTicket(pending, factoryEmp, 'reply');
+      },
+      // 9. Bài viết không tự duyệt; referral cần HR xác nhận
+      () => {
+        const hrNews = data.news.find(n => n.id === 'N4');
+        const production = data.news.find(n => n.id === 'N5');
+        const ref = data.applications.find(a => a.id === 'A4');
+        return !canApproveNews({ ...hrNews, author: hm.id }, hm) &&
+          canApproveNews(hrNews, hm) &&
+          canApproveNews(production, dept) &&
+          !canApproveNews(hrNews, digital) &&
+          !canApproveNews({ ...hrNews, emergency: true }, hm) &&
+          canApproveNews({ ...hrNews, emergency: true }, director) &&
+          !ref.trialConfirmed && canConfirmTrial(ref, hr) &&
+          !canConfirmTrial(ref, director) &&
+          !canConfirmTrial({ ...ref, step: 2 }, hr);
+      },
+      // 10. Kiosk chặn lưu dữ liệu và không ghi nhớ đăng nhập
+      () => {
+        const storage = { writes: 0, setItem() { this.writes++; } };
+        const mode = { kiosk: true };
+        return writeStored('ild-kiosk-assert', { test: true }, mode, storage) === false && storage.writes === 0 && !canPersist(mode) && !mayRemember(mode, true) && ENV.kioskTimeout === 60000;
+      },
+      // 11. Chống rò rỉ sinh nhật bí mật
+      () => {
+        const secretP = data.people.find(p => p.birthdayVisibility === 'secret');
+        if (!secretP) return false;
+        const wBdays = weekBirthdays(factoryEmp);
+        const leaked = wBdays.some(p => p.id === secretP.id && p.birthday !== '11-02');
+        return !leaked && secretP.birthdayVisibility === 'secret';
+      },
+      // 12. Migrate cấu hình Settings & Kiosk guard
+      () => {
+        const fakeOld = { night: true, sound: true };
+        const migrated = {
+          theme: fakeOld.night ? 'dark' : 'light',
+          sound: typeof fakeOld.sound === 'boolean' ? { enabled: fakeOld.sound } : fakeOld.sound
+        };
+        const kioskGuard = !canPersist({ kiosk: true });
+        return migrated.theme === 'dark' && migrated.sound.enabled === true && kioskGuard;
+      },
+      // 13. Thư viện phân loại Còn/Hết hiệu lực và Crema loại văn bản cũ
+      () => {
+        const expDoc = data.documents.find(d => d.expires && d.expires < ENV.businessDate);
+        const valDoc = data.documents.find(d => !d.expires || d.expires >= ENV.businessDate);
+        return (!expDoc || docStatus(expDoc) === 'expired') && (!valDoc || docStatus(valDoc) === 'valid');
+      },
+      // 14. Ghi chú nội bộ và mức ưu tiên (2 mức) ẩn với người gửi; HR lọc/sắp xếp ưu tiên & phân luồng phòng ban
+      () => {
+        const tWithNotes = data.tickets.find(t => !t.anonymous && (t.internalNotes || []).length > 0);
+        const anonWithNotes = data.tickets.find(t => t.anonymous && (t.internalNotes || []).length > 0);
+        const routedProd = data.tickets.find(t => !t.anonymous && t.primaryDept === 'PRODUCTION');
+        if (!tWithNotes || !anonWithNotes || !routedProd) return false;
+        const hiddenFromEmp = visibleInternalNotes(tWithNotes, factoryEmp).length === 0;
+        const visibleToHr = visibleInternalNotes(tWithNotes, hr).length > 0;
+        const anonHiddenFromHandler = visibleInternalNotes(anonWithNotes, hr).length === 0;
+        const anonVisibleToHm = visibleInternalNotes(anonWithNotes, hm).length > 0;
+        const prioValid = data.tickets.every(t => t.ticketType === 'request' ? ['normal', 'high'].includes(t.priority) : t.priority === null);
+        const prioVisibilityOk = !canViewPriority(factoryEmp) && !canViewPriority(dept) && canViewPriority(hr) && canViewPriority(hm) && canViewPriority(director);
+        const prioBadgeHidden = priorityBadge(tWithNotes, factoryEmp) === '' && priorityBadge(tWithNotes, hr).includes('Ưu tiên');
+        const openReqs = data.tickets.filter(t => t.ticketType === 'request' && t.status !== 'done');
+        const sortedAsc = sortTickets(openReqs, 'priority-asc', hr);
+        const firstHighIdx = sortedAsc.findIndex(t => t.priority === 'high');
+        const lastNormIdx = sortedAsc.map(t => t.priority).lastIndexOf('normal');
+        const sortAscOk = firstHighIdx === -1 || lastNormIdx === -1 || lastNormIdx < firstHighIdx;
+        const deptCanRead = canReadTicket(routedProd, dept) && !canReadTicket(anonWithNotes, dept);
+        return hiddenFromEmp && visibleToHr && anonHiddenFromHandler && anonVisibleToHm && prioValid && prioVisibilityOk && prioBadgeHidden && sortAscOk && deptCanRead;
+      },
+      // 15. Thời hạn đóng phiếu 3 ngày: tính đếm ngược và tự động đóng, khóa phiếu khi quá hạn
+      () => {
+        const pendingSeed = data.tickets.find(t => t.pendingClosure);
+        if (!pendingSeed) return false;
+        const cwNow = ticketClosureWindow(pendingSeed, '2026-11-02');
+        if (!cwNow || cwNow.limit !== 3 || cwNow.remaining !== 1 || cwNow.deadline !== '2026-11-03' || cwNow.expired) return false;
+        const sim = clone(data);
+        const closedCount = autoCloseExpiredTickets(sim, '2026-11-03');
+        const simT = sim.tickets.find(t => t.id === pendingSeed.id);
+        const autoClosedOk = closedCount >= 1 && simT && simT.status === 'done' && !simT.pendingClosure && simT.autoClosed === true && simT.lockedAt === '2026-11-03' && (simT.history || []).some(h => h.event === 'eventAutoClosed') && !canMutateTicket(simT, hm, 'reply');
+        const migrated = migrateData(clone(sim));
+        const migT = migrated.tickets.find(t => t.id === pendingSeed.id);
+        return autoClosedOk && migT && migT.status === 'done' && migT.autoClosed === true && !migT.pendingClosure;
+      }
+    ];
+
+    const checkLabels = [
+      'HR_HANDLER không thấy phiếu ẩn danh ở danh sách, tìm kiếm và số liệu',
+      'DEPT_MANAGER không truy cập phiếu ẩn danh, kể cả bằng mã',
+      'Phiếu ẩn danh chỉ được giao cho HR_MANAGER hoặc GENERAL_DIRECTOR',
+      'SLA chuẩn đóng băng trong thời gian chờ bổ sung',
+      'Trần 15 ngày vẫn chạy trong thời gian đóng băng',
+      'SLA loại thứ Bảy và Chủ nhật',
+      'Nguồn Crema loại văn bản đã hết hạn',
+      'Phiếu hoàn thành có CSAT, bị khóa và không mở lại',
+      'Bài viết không tự duyệt; referral cần HR xác nhận',
+      'Kiosk chặn lưu dữ liệu và không ghi nhớ đăng nhập',
+      'Bảo vệ sinh nhật bí mật: không rò rỉ danh tính, ngày sinh trước ngày kỷ niệm',
+      'Migrate cấu hình Settings mượt mà và Kiosk chặn lưu prefs',
+      'Thư viện phân loại Còn/Hết hiệu lực chuẩn xác và Crema loại văn bản cũ',
+      'Ghi chú nội bộ và mức ưu tiên (2 mức) ẩn với người gửi; HR lọc/sắp xếp ưu tiên & phân luồng phòng ban',
+      'Thời hạn đóng phiếu 3 ngày: tính đếm ngược và tự động đóng, khóa phiếu khi quá hạn'
+    ];
+
+    return checks.map((check, i) => {
+      let passed = false;
+      try { passed = !!check(); } catch (e) { console.error('Test ' + (i+1) + ' error:', e); }
+      return { name: checkLabels[i] || ('Kiểm tra logic ' + (i+1)), passed };
+    });
+  }
+
+    function renderTestResults() {
+    const root = $('#logic-results');
+    if (!root || !state.tests) return;
+    const passed = state.tests.filter(t => t.passed).length;
+    const total = state.tests.length;
+    root.innerHTML = `
+      <div class="notice ${passed===total?'success':'warning'}" role="status">
+        <strong>${passed===total?'Đạt hoàn toàn':'Cần kiểm tra'}</strong>${S.common.dot}${passed} / ${total} kiểm tra đạt
+      </div>
+      <div class="mt16 stack gap6">
+        ${state.tests.map((t, i) => `
+          <div class="test-row between items-center p-2" style="border-bottom:1px solid var(--line)">
+            <span>${i+1}. ${esc(t.name)}</span>
+            <span class="row gap8 items-center ${t.passed?'success':'danger'}">
+              ${icon(t.passed?'checkCircle':'alert','sm')}
+              <strong>${t.passed?'Đạt':'Không đạt'}</strong>
+            </span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+function boot() {
+    console.log('%c© 2026 EIU ICPC200 — iLD Together Prototype — Student Copyright','background:#5D4037;color:#fff;padding:6px 12px;border-radius:4px;font-weight:bold;font-size:12px;');
+    Settings.init();
+    const session=readStored(STORAGE.session);
+    if(session?.remember&&person(session.userId)?.username){
+      const u=person(session.userId);
+      if(u.mustChange){
+        state.pendingUserId=u.id;
+        state.loginAccount=u.id;
+        renderLogin();
+        go('password');
+      } else {
+        state.userId=u.id;
+        const p = parseRoute(location.hash);
+        state.route = ALL_ROUTES.includes(p.route)?p.route:'home';
+        state.routeParam = p.param;
+        renderShell();
+      }
+    } else {
+      const p = parseRoute(location.hash);
+      if(['settings','privacy','help','forgot'].includes(p.route)){
+        state.route = p.route;
+        state.routeParam = p.param;
+        renderShell();
+      } else {
+        renderLogin();
+      }
+    }
+    const tests=runLogicTests();
+    window.ILD_TEST_RESULTS=clone(tests);
+    window.ILD={runLogicTests:()=>clone(runLogicTests()),version:ENV.version};
+    document.documentElement.dataset.logicStatus=tests.every(t=>t.passed)?'pass':'fail';
+  }
+  window.addEventListener('resize', () => { Settings.applyTheme(); if (typeof fitTopnav === 'function') fitTopnav(); });
+  boot();

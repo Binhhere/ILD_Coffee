@@ -1,0 +1,296 @@
+// === CORE UI HELPERS & NOTIFICATIONS (FROM DATA/SHELL) ===
+function searchData(query,u=currentUser(),data=db) {
+    if(!u)return [];
+    const q=normalize(query);
+    const matches=x=>!q||normalize(x).includes(q);
+    const quickActions = [
+      { kind: 'action', id: 'create-ticket', title: 'Tạo phiếu khiếu nại / thắc mắc HR', subtitle: 'Gửi yêu cầu bảo mật có tên hoặc ẩn danh', icon: 'plus' },
+      { kind: 'action', id: 'lookup-anon', title: 'Tra cứu tiến độ sự vụ ẩn danh', subtitle: 'Nhập mã phiếu (VD: #HR-0010) để theo dõi', icon: 'search' },
+      { kind: 'action', id: 'send-kudo', title: 'Gửi thiệp tri ân đồng nghiệp', subtitle: 'Ghi nhận đóng góp, an toàn & sáng kiến Kaizen', icon: 'heartHand' },
+      { kind: 'action', id: 'ask-crema', title: 'Hỏi trợ lý HSE Crema AI', subtitle: 'Tra cứu quy định PPE, PCCC, LOTO 24/7', icon: 'bot' }
+    ].filter(a => matches(a.title + ' ' + a.subtitle));
+
+    const docs = (S.documents || []).filter(d => matches(d.title + ' ' + d.id + ' ' + (d.clauses?.map(c=>c.title).join(' ')||''))).map(d => ({
+      kind: 'doc',
+      id: d.id,
+      title: `${d.id} · ${d.title}`,
+      subtitle: `${d.clauses?.length || 0} điều khoản quy chế an toàn còn hiệu lực`,
+      icon: 'file'
+    }));
+
+    const modules = ROUTES.filter(r=>matches(S.nav[r])).map(r=>({
+      kind:'module',
+      id:r,
+      title:S.nav[r],
+      subtitle:'Module hệ thống',
+      icon:NAV_ICONS[r] || 'grid'
+    }));
+
+    const tickets = visibleTickets(u,data).filter(t=>matches(t.title+' '+t.code)).map(t=>({
+      kind:'ticket',
+      id:t.id,
+      title:t.title,
+      subtitle:`${t.code} · ${S.tickets.states[t.status] || t.status}`,
+      icon:t.anonymous?'lock':'ticket'
+    }));
+
+    const news = visibleNews(u,data).filter(n=>matches(n.title)).map(n=>({
+      kind:'news',
+      id:n.id,
+      title:n.title,
+      subtitle:`Bản tin ${S.news.audienceNames[n.audience] || 'nội bộ'}`,
+      icon:'news'
+    }));
+
+    return [...quickActions, ...modules, ...tickets, ...docs, ...news].slice(0,32);
+  }
+  function avatar(id,cls='') {const p=person(id);if(!p)return `<span class="avatar ${cls}">${icon('user')}</span>`;return `<span class="avatar ${cls}" title="${esc(p.name)}" aria-label="${esc(p.name)}">${esc(initials(p.name))}</span>`;}
+  function timeAgo(dateInput) {
+    if(!dateInput) return '';
+    try {
+      const now = new Date(ENV.businessDate || new Date().toISOString().slice(0, 10));
+      const target = new Date(dateInput);
+      const diffMs = now.getTime() - target.getTime();
+      const diffDays = Math.floor(diffMs / 86400000);
+      if(diffDays <= 0) return 'Hôm nay';
+      if(diffDays === 1) return 'Hôm qua';
+      if(diffDays < 7) return `${diffDays} ngày trước`;
+      if(diffDays < 30) return `${Math.floor(diffDays / 7)} tuần trước`;
+      return shortDate(dateInput);
+    } catch(e) {
+      return String(dateInput);
+    }
+  }
+  function toast(text, error=false, actionText=null, onAction=null) {
+    const root = $('#toast-root');
+    if(!root) return;
+    const el = document.createElement('div');
+    el.className = 'toast' + (error ? ' error' : '');
+    el.setAttribute('role', error ? 'alert' : 'status');
+    el.innerHTML = `
+      <div class="toast-content row gap8 items-center" style="width:100%">
+        ${icon(error ? 'alert' : 'checkCircle', 'sm')}
+        <span style="flex:1;font-size:13px;font-weight:500">${esc(text)}</span>
+        ${actionText ? `<button type="button" class="toast-action-btn" style="background:rgba(255,255,255,0.2);border:0;color:#fff;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:4px;cursor:pointer;margin-left:4px">${esc(actionText)}</button>` : ''}
+        <button type="button" class="toast-close-btn" aria-label="Đóng" style="background:none;border:0;color:currentColor;opacity:0.75;cursor:pointer;padding:2px;display:flex;align-items:center">${icon('close', 'xs')}</button>
+      </div>
+      <div class="toast-progress-bar"></div>
+    `;
+    if (actionText && onAction) {
+      el.querySelector('.toast-action-btn')?.addEventListener('click', () => { onAction(); el.remove(); });
+    }
+    el.querySelector('.toast-close-btn')?.addEventListener('click', () => el.remove());
+    root.append(el);
+    later(() => { if (el.parentNode) el.remove(); }, 3500);
+  }
+  function notify(to,text,route,target=null,type='general',isEmergency=false) {
+    if(!db||!to)return;
+    const u=currentUser();
+    if(u&&to===u.id&&!isEmergency){
+      const prefs=Settings.get('notify')||{};
+      let cat='tickets';
+      if(type==='wish'||type==='birthday') cat='birthday';
+      else if(type==='card'||type==='recognition') cat='recognition';
+      else if(type==='news') cat='news';
+      else if(type==='application'||route==='recruitment') cat='recruitment';
+      else if(type==='ticket'||route==='tickets') cat='tickets';
+      if(prefs[cat]===false) return;
+    }
+    db.notifications.unshift({id:uid('N'),to,text,route,target,type,date:ENV.businessDate,read:false});
+    if(u&&to===u.id) playSound('notify');
+  }
+  function uid(prefix) {return prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+  function ticketCode() {let n=9;db.tickets.forEach(t=>{const m=/^HR-(\d{4})$/.exec(t.code||'');if(m)n=Math.max(n,Number(m[1]));});return 'HR-'+String(n+1).padStart(4,'0');}
+  function getAudioContext() {
+    if (!audioContext) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) audioContext = new AudioCtx();
+    }
+    if (audioContext && audioContext.state === 'suspended') {
+      audioContext.resume().catch(() => {});
+    }
+    return audioContext;
+  }
+
+  function playSound(type = 'ting') {
+    const snd = Settings.get('sound');
+    if (!snd || !snd.enabled) return;
+    const ev = snd.events || {};
+    let cat = 'notify';
+    if (type === 'success' || type === 'ting') cat = 'success';
+    if (type === 'reveal' || type === 'scratch') cat = 'reveal';
+    if (type === 'notify' || type === 'bell') cat = 'notify';
+    if (ev[cat] === false) return;
+
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const vol = typeof snd.volume === 'number' ? snd.volume : 0.6;
+      const t = ctx.currentTime;
+      if (type === 'success' || type === 'ting') {
+        const freqs = [1318, 1977];
+        freqs.forEach((f, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.04 * vol / (i + 1), t + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.28);
+        });
+      } else if (type === 'notify' || type === 'bell') {
+        const freqs = [880, 1175];
+        freqs.forEach((f, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t + i * 0.08);
+          gain.gain.setValueAtTime(0.0001, t + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.05 * vol, t + i * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.08 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t + i * 0.08);
+          osc.stop(t + i * 0.08 + 0.38);
+        });
+      } else if (type === 'reveal' || type === 'scratch') {
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523, t);
+        osc.frequency.exponentialRampToValueAtTime(784, t + 0.15);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.035 * vol, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      }
+    } catch {}
+  }
+
+  function showLoadLine(duration=1000) {const el=document.createElement('div');el.className='load-line';el.setAttribute('aria-hidden','true');$('#device').prepend(el);requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.width='100%';}));later(()=>el.remove(),duration);}
+  function isReducedMotion() { return (window.Settings && Settings.get('motion') === 'reduce') || (window.Settings && Settings.get('motion') !== 'full' && matchMedia('(prefers-reduced-motion:reduce)').matches); }
+  function showRouteBrew() {if(!currentUser()||isReducedMotion())return;const page=$('#page');showLoadLine(300);if(page)page.classList.add('entering');}
+  const applyTheme = () => Settings.applyTheme();
+
+  /* Sole Modal Mechanism: confirmDialog */
+  function confirmDialog({ title = 'Xác nhận', message = 'Bạn có chắc chắn muốn thực hiện?', confirmText = 'Xác nhận', cancelText = 'Hủy', danger = false } = {}) {
+    return new Promise((resolve) => {
+      const root = document.getElementById('modal-root') || document.body;
+      const prevActive = document.activeElement;
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-layer active-confirm-dialog';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.innerHTML = `
+        <section class="modal confirm-modal" style="max-width:440px">
+          <header class="modal-header">
+            <h2 id="modal-title">${esc(title)}</h2>
+            <button type="button" class="icon-btn dialog-close-btn" aria-label="Đóng">${icon('close')}</button>
+          </header>
+          <div class="modal-body">
+            <p class="modal-description">${esc(message)}</p>
+            <div class="modal-actions mt24">
+              <button type="button" class="btn ghost dialog-cancel-btn">${esc(cancelText)}</button>
+              <button type="button" class="btn ${danger ? 'danger' : 'primary'} dialog-confirm-btn">${esc(confirmText)}</button>
+            </div>
+          </div>
+        </section>
+      `;
+      root.appendChild(overlay);
+
+      function cleanup(val) {
+        document.removeEventListener('keydown', handleKey);
+        overlay.remove();
+        prevActive?.focus?.();
+        resolve(val);
+      }
+
+      function handleKey(e) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          cleanup(false);
+        }
+      }
+      document.addEventListener('keydown', handleKey);
+
+      overlay.querySelector('.dialog-confirm-btn')?.addEventListener('click', () => cleanup(true));
+      overlay.querySelector('.dialog-cancel-btn')?.addEventListener('click', () => cleanup(false));
+      overlay.querySelector('.dialog-close-btn')?.addEventListener('click', () => cleanup(false));
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) cleanup(false);
+      });
+
+      overlay.querySelector('.dialog-confirm-btn')?.focus();
+    });
+  }
+
+// === MODALS & FORM UTILITIES ===
+function setModal(title,body,{wide=false,type='generic',id=null,locked=false}={}) {
+    stopCamera();modalFocus=document.activeElement;state.modal={type,id,locked};
+    $('#modal-root').innerHTML=`<div class="modal-layer" data-action="modal-scrim"><section class="modal ${wide?'wide':''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><h2 id="modal-title">${esc(title)}</h2>${!locked?ibtn(S.common.close,'close-modal','close'):''}</header><div class="modal-body">${body}</div></section></div>`;
+    later(()=>{const focus=$('[autofocus]', $('#modal-root'))||$('input:not([type="hidden"]),textarea,select,button', $('.modal-body'))||$('.modal-header button');focus?.focus({preventScroll:true});},40);
+  }
+  function closeModal(force=false,preserveDraft=true) {if(state.modal?.locked&&!force)return;if(preserveDraft&&state.modal?.type==='ticket-form')saveTicketDraft();stopCamera();state.modal=null;$('#modal-root').innerHTML='';state.ticketToken=null;const previous=modalFocus;modalFocus=null;previous?.focus?.({preventScroll:true});}
+  function formError(form,text) {let p=$('.form-error',form);if(!p){p=document.createElement('p');p.className='form-error mt16';p.setAttribute('role','alert');form.append(p);}p.textContent=text;}
+  function clearError(form) {$('.form-error',form)?.remove();}
+  function validText(value,min=1,max=4000) {return typeof value==='string'&&value.trim().length>=min&&value.trim().length<=max;}
+  function readFile(file) {return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve({name:file.name,type:file.type,size:file.size,data:r.result});r.onerror=reject;r.readAsDataURL(file);});}
+  function downloadBlob(blob,name) {const url=URL.createObjectURL(blob),a=document.createElement('a');blobUrls.add(url);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();later(()=>{URL.revokeObjectURL(url);blobUrls.delete(url);},3000);}
+  async function copyText(text, triggerEl=null) {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+      toast(S.common.copied);
+    } catch {
+      const input = document.createElement('textarea');
+      input.value = text;
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      document.body.append(input);
+      input.select();
+      try {
+        if (!document.execCommand('copy')) throw new Error();
+        ok = true;
+        toast(S.common.copied);
+      } catch {
+        toast(S.common.error, true);
+      }
+      input.remove();
+    }
+    if (ok && triggerEl && triggerEl instanceof HTMLElement) {
+      const originalHtml = triggerEl.innerHTML;
+      triggerEl.classList.add('btn-copied');
+      triggerEl.innerHTML = `${icon('checkCircle','sm')}<span class="fade-in">${S.common.btnCopied || 'Đã sao chép!'}</span>`;
+      setTimeout(() => {
+        triggerEl.classList.remove('btn-copied');
+        triggerEl.innerHTML = originalHtml;
+      }, 1800);
+    }
+  }
+
+// === COMMON SUBPAGE & STATUS HELPERS ===
+function docStatus(d) {
+    if (!d) return 'expired';
+    const today = ENV.businessDate;
+    if (d.effective && d.effective > today) return 'upcoming';
+    if (d.expires && d.expires < today) return 'expired';
+    return 'valid';
+  }
+
+  function backRow(label, fallbackRoute, extraHtml = '') {
+    return `
+      <div class="nav-back-row">
+        <button type="button" class="btn ghost back-btn" data-action="go-back" data-fallback="${fallbackRoute}">
+          ${icon('left','sm')}<span>${S.common.back}</span>
+        </button>
+        <span class="crumb-separator">/</span>
+        <h2 class="subpage-title">${esc(label)}</h2>
+        ${extraHtml ? `<div class="row gap8 ms-auto">${extraHtml}</div>` : ''}
+      </div>
+    `;
+  }

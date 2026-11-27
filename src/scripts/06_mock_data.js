@@ -1,0 +1,470 @@
+function makeSeed() {
+    const people=clone(S.people).map(p=>{
+      const bVis = p.id === 'ILD-024' ? 'secret' : (p.showBirthday === false ? 'hidden' : 'public');
+      return {
+        ...p,
+        mustChange: p.username === 'minh.lh',
+        passwordChanged: false,
+        birthdayVisibility: bVis,
+        settings: {
+          notify: { ticket: true, news: true, social: true, recruit: true, approval: true },
+          birthdayVisibility: bVis
+        }
+      };
+    });
+    const specs=[['ILD-009','2026-10-12','assigned','question'],['ILD-001','2026-10-23','assigned','question'],['ILD-001','2026-10-23','waiting','question'],['ILD-010','2026-10-29','progress','question'],['ILD-001','2026-11-02','assigned','question'],['ILD-001','2026-10-21','done','question'],['ILD-001','2026-10-26','progress','question'],[null,'2026-10-26','progress','complaint'],[null,'2026-11-02','new','complaint']];
+    const ticketTypes=['request','request','request','request','request','request','request','report','complaint'];
+    const priorities=['high','normal','normal','high','normal','normal','normal',null,null];
+    const serviceTypes=['payroll','payroll','insurance','insurance','interdept','document','payroll','report','complaint'];
+    const topics={
+      7:'Vi phạm Quy tắc ứng xử / Đạo đức',
+      8:'Phân công & đánh giá công việc'
+    };
+    const serviceMetas={
+      2:{ insuranceType:'Bổ sung người phụ thuộc' },
+      3:{ insuranceType:'Cập nhật thông tin BHXH / BHYT' },
+      4:{ suggestedDept:'PRODUCTION' },
+      5:{ docType:'Bản sao hợp đồng lao động', purpose:'Hoàn thiện hồ sơ cá nhân', language:'VI', delivery:'PICKUP' }
+    };
+    const primaryDepts=['HR','HR','TECHNICAL','HSE','PRODUCTION','HR','HR','HR','HR'];
+    const tickets=specs.map((x,i)=>{
+      const pDept=primaryDepts[i];
+      const hrRecv=i!==4 && i!==8 ? true : i===4;
+      const deptRecv=pDept==='HR' ? hrRecv : (i===2);
+      return {
+        id:`T${i+1}`,
+        code:`HR-${String(401+i).padStart(4,'0')}`,
+        title:S.ticketSeed[i][0],
+        body:S.ticketSeed[i][1],
+        creator:x[0],
+        anonymous:x[0]===null,
+        anonymousRecipient: x[0]===null ? (i===7 ? 'HR_MANAGER' : 'HR_POOL') : null,
+        primaryDept: pDept,
+        supportingDepts: i===2 ? ['HSE'] : (i===7 ? ['ADMIN'] : []),
+        received: hrRecv,
+        receivedAt: hrRecv ? x[1] : null,
+        receivedBy: hrRecv ? (x[0]===null ? 'ILD-003' : 'ILD-002') : null,
+        deptReceived: deptRecv,
+        deptReceivedAt: deptRecv ? (i===2 ? '2026-10-24' : x[1]) : null,
+        deptReceivedBy: deptRecv ? (i===2 ? 'ILD-006' : 'ILD-002') : null,
+        created:x[1],
+        status:x[2],
+        category:x[3],
+        ticketType:ticketTypes[i],
+        priority:priorities[i],
+        serviceType:serviceTypes[i],
+        topic:topics[i] || null,
+        serviceMeta:serviceMetas[i] || null,
+        scope:i===7?2:0,
+        location:i===2?1:2,
+        assignee:x[0]===null?'ILD-003':'ILD-002',
+        pauses:i===2?[{from:'2026-10-27',to:null}]:[],
+        csat:i===5?5:null,
+        csatComment:i===5?'Phòng Nhân sự đã hỗ trợ kiểm tra bảng công và bổ sung phụ cấp rất nhanh chóng, rõ ràng. Cảm ơn đội ngũ HR!':'',
+        lockedAt:i===5?'2026-10-27':null,
+        pendingClosure:i===6,
+        closureRequestedAt:i===6?'2026-10-31':null,
+        autoClosed:false,
+        attachments:[],
+        messages:[],
+        internalNotes:[],
+        history:[{date:x[1],event:'eventCreated',actor:x[0]},{date:x[1],event:'eventAssigned',actor:null}]
+      };
+    });
+    [[2,'waiting'],[3,'progress'],[5,'complete'],[6,'rating']].forEach(([i,k])=>tickets[i].messages.push({id:`M${i}`,sender:'ILD-002',text:S.seedReplies[k],date:i===2?'2026-10-27':i===5?'2026-10-27':ENV.businessDate}));
+    tickets[0].internalNotes.push({id:'IN1',author:'ILD-002',text:'Đã gửi bảng đối chiếu phụ cấp tháng 10 sang Kế toán rà soát trước khi phản hồi chính thức.',date:'2026-10-15'});
+    tickets[2].internalNotes.push({id:'IN2',author:'ILD-002',text:'Hồ sơ người phụ thuộc còn thiếu bản chụp giấy khai sinh; đã tạm dừng đồng hồ SLA chuẩn để chờ kỹ sư bổ sung.',date:'2026-10-27'});
+    tickets[7].internalNotes.push({id:'IN3',author:'ILD-003',text:'Đang xác minh độc lập cùng phòng Hành chính, đảm bảo bảo mật danh tính người phản ánh theo Quy tắc ứng xử.',date:'2026-10-28'});
+    tickets[5].history.push({date:'2026-10-27',event:'eventClosed',actor:'ILD-001'});
+    tickets[6].history.push({date:'2026-10-31',event:'eventClosure',actor:'ILD-002'});
+    const news = S.newsSeed.map((item, i) => {
+      const isN4 = (item.id === 'N4' || i === 3);
+      const isN5 = (item.id === 'N5' || i === 4);
+      return {
+        ...clone(item),
+        id: item.id || `N${i+1}`,
+        status: isN4 || isN5 ? 'pending' : (item.status || 'published'),
+        audience: isN4 ? 'HR' : (isN5 ? 'PRODUCTION' : (item.audience || 'ALL')),
+        author: item.author || (i === 4 ? 'ILD-003' : 'ILD-005'),
+        approver: isN4 || isN5 ? null : (item.approver || (i === 2 || i === 5 ? 'ILD-006' : 'ILD-004')),
+        readBy: i === 1 ? ['ILD-001', 'ILD-002'] : (i === 3 ? ['ILD-001'] : []),
+        reactions: i === 1 ? [['ILD-001'], ['ILD-002'], [], []] : [[], [], [], []]
+      };
+    });
+    const cardSpecs=[['ILD-002','ILD-009',0,'public','approved'],['ILD-006','ILD-014',1,'public','approved'],['ILD-009','ILD-019',2,'public','approved'],['ILD-001','ILD-002',3,'public','pending'],['ILD-006','ILD-001',0,'private','approved'],['ILD-003','ILD-001',3,'private','approved']];
+    const cards=cardSpecs.map((x,i)=>({id:`C${i+1}`,sender:x[0],recipient:x[1],value:x[2],visibility:x[3],status:x[4],message:S.recognition.seedMessages[i],date:'2026-11-02',opened:[],hearts:i===0?['ILD-003','ILD-006']:[],claps:i===1?['ILD-001']:[],moderator:i<3?'ILD-003':null}));
+    const applications=[
+      {
+        id:'A1',job:0,type:'internal',owner:'ILD-001',candidate:people[0].name,status:'received',step:0,phone:'',cv:null,trialConfirmed:false,
+        history:[
+          {at:'2026-10-28',by:'ILD-001',action:'create',from:null,to:'received',note:'Kỹ sư nộp đơn ứng tuyển nội bộ vị trí Vận hành máy sấy (Phân xưởng Sấy lạnh).'}
+        ]
+      },
+      {
+        id:'A2',job:0,type:'external',owner:'ILD-001',candidate:S.recruitment.candidateNames[0],status:'screening',step:1,phone:'0901234567',cv:null,trialConfirmed:false,
+        history:[
+          {at:'2026-10-28',by:'ILD-001',action:'create',from:null,to:'received',note:'Nộp hồ sơ ứng viên qua kênh giới thiệu đồng nghiệp.'},
+          {at:'2026-10-29',by:'ILD-003',action:'change_status',from:'received',to:'screening',note:'Thẩm định hồ sơ: Ứng viên có 3 năm kinh nghiệm vận hành dây chuyền thực phẩm. Chuyển sang thẩm định chuyên môn.'}
+        ]
+      },
+      {
+        id:'A3',job:1,type:'external',owner:'ILD-002',candidate:S.recruitment.candidateNames[1],status:'interview',step:2,phone:'0912345678',cv:null,trialConfirmed:false,
+        interviewDate:'30/10/2026 · 09:30',
+        interviewLocation:'Phòng Kỹ thuật & Phân xưởng cơ điện',
+        interviewPanel:'Trần Thị Mai Phương (HR), Nguyễn Minh Hoàng (Trưởng bộ phận Sản xuất)',
+        interviewFormat:'Phỏng vấn chuyên môn & Kiểm tra tay nghề vận hành tủ điện',
+        history:[
+          {at:'2026-10-28',by:'ILD-002',action:'create',from:null,to:'received',note:'Tiếp nhận hồ sơ kỹ sư cơ điện qua kênh giới thiệu chuyên môn.'},
+          {at:'2026-10-29',by:'ILD-003',action:'change_status',from:'received',to:'screening',note:'Thẩm định hồ sơ đạt yêu cầu bằng cấp kỹ thuật và chứng chỉ an toàn điện.'},
+          {at:'2026-10-30',by:'ILD-002',action:'change_status',from:'screening',to:'interview',note:'Đã liên hệ ứng viên và chốt lịch hẹn phỏng vấn trực tiếp tại xưởng vào 09:30 ngày 30/10/2026.'}
+        ]
+      },
+      {
+        id:'A4',job:2,type:'external',owner:'ILD-006',candidate:S.recruitment.candidateNames[2],status:'probation',step:3,phone:'0923456789',cv:null,trialConfirmed:false,
+        probationPeriod:'01/11/2026 – 31/12/2026 (60 ngày)',
+        probationDept:'Phòng kiểm nghiệm QA lab',
+        probationMentor:'Lê Thị Yến (HRM) & Giám sát QA Lab',
+        probationTarget:'Nắm vững quy trình lấy mẫu, kiểm tra chỉ tiêu vi sinh và an toàn thực phẩm FSSC 22000.',
+        history:[
+          {at:'2026-10-28',by:'ILD-006',action:'create',from:null,to:'received',note:'Giới thiệu ứng viên cử nhân công nghệ sinh học / thực phẩm cho vị trí QA lab.'},
+          {at:'2026-10-29',by:'ILD-003',action:'change_status',from:'received',to:'screening',note:'Thẩm định hồ sơ đạt loại Tốt, chuyển sang phỏng vấn chuyên môn.'},
+          {at:'2026-10-30',by:'ILD-002',action:'change_status',from:'screening',to:'interview',note:'Hoàn thành phỏng vấn chuyên môn và đánh giá kỹ năng thực hành lab đạt 85/100 điểm.'},
+          {at:'2026-11-01',by:'ILD-003',action:'change_status',from:'interview',to:'probation',note:'Trúng tuyển phỏng vấn. Bắt đầu thời gian thử việc 60 ngày tại phân xưởng QA lab.'}
+        ]
+      },
+      {
+        id:'A5',job:0,type:'external',owner:'ILD-003',candidate:S.recruitment.candidateNames[3],status:'hired',step:3,phone:'0934567890',cv:null,trialConfirmed:true,
+        history:[
+          {at:'2026-10-15',by:'ILD-003',action:'create',from:null,to:'received',note:'Tiếp nhận hồ sơ ứng viên vận hành máy sấy qua kênh giới thiệu nội bộ.'},
+          {at:'2026-10-18',by:'ILD-002',action:'change_status',from:'received',to:'screening',note:'Thẩm định hồ sơ đạt tiêu chuẩn kinh nghiệm và hồ sơ sức khỏe.'},
+          {at:'2026-10-22',by:'ILD-002',action:'change_status',from:'screening',to:'interview',note:'Phỏng vấn trực tiếp tại xưởng đạt loại Giỏi.'},
+          {at:'2026-10-25',by:'ILD-003',action:'change_status',from:'interview',to:'probation',note:'Bắt đầu giai đoạn thử việc tại phân xưởng sấy lạnh.'},
+          {at:'2026-11-02',by:'ILD-003',action:'confirm_success',from:'probation',to:'hired',note:'Đánh giá hoàn thành xuất sắc kỳ thử việc. Ký hợp đồng lao động chính thức và xác nhận đủ điều kiện thưởng referral.'}
+        ]
+      }
+    ].map(a=>({
+      ...a,
+      date:'2026-10-28',
+      consent:a.type==='external',
+      cv:a.type==='external'?{generated:true,name:fmt(S.files.cvName,{name:normalize(a.candidate).replace(/ /g,'-')}),type:'application/pdf'}:null,
+      trialConfirmedBy:a.trialConfirmed?'ILD-003':null,
+      trialConfirmedOn:a.trialConfirmed?'2026-11-02':null,
+      history: a.history || [
+        {at:'2026-10-28',by:a.owner,action:'create',from:null,to:'received',note:'Nộp hồ sơ ứng tuyển'}
+      ]
+    }));
+    const wishes=[['ILD-002','ILD-024',0],['ILD-001','ILD-014',1],['ILD-003','ILD-001',0],['ILD-006','ILD-019',2],['ILD-009','ILD-001',1]].map((x,i)=>({id:`W${i+1}`,sender:x[0],recipient:x[1],gift:x[2],message:S.birthday.seedWishes[i],date:ENV.businessDate}));
+    const notifications=cards.filter(c=>c.visibility==='private').map(c=>({id:`NC${c.id}`,to:c.recipient,text:fmt(S.recognition.notification,{sender:people.find(p=>p.id===c.sender).name}),route:'recognition',target:c.id,type:'card',date:ENV.businessDate,read:false}));
+    wishes.forEach(w=>notifications.push({id:`NW${w.id}`,to:w.recipient,text:fmt(S.birthday.notification,{sender:people.find(p=>p.id===w.sender).name,gift:S.birthday.gifts[w.gift].toLowerCase()}),route:'birthday',target:w.id,type:'wish',date:ENV.businessDate,read:false}));
+    const cremaSeed = makeCremaSeed();
+    return {
+      version:ENV.version,
+      people,
+      tickets,
+      news,
+      cards,
+      applications,
+      wishes,
+      notifications,
+      documents:clone(S.documents),
+      faqs:S.faqSeed.map((q,i)=>({id:`F${i+1}`,question:q,key:normalize(q),count:[3,2,1,2,1][i],resolved:false,date:ENV.businessDate})),
+      chats:{},
+      cremaConversations: cremaSeed.conversations,
+      cremaMessages: cremaSeed.messages
+    };
+  }
+  function migrateData(input) {
+    if(!input||typeof input!=='object')return makeSeed();
+    const old=input.data&&typeof input.data==='object'?input.data:input;
+    const data={...makeSeed(),...old,version:ENV.version};
+    ['people','tickets','news','cards','applications','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=makeSeed()[k];});
+    if (!data.cremaConversations || data.cremaConversations.length === 0) {
+      const seed = makeCremaSeed();
+      data.cremaConversations = seed.conversations;
+      data.cremaMessages = seed.messages;
+    }
+    if(!data.news || data.news.length < 9 || !data.news[0]?.lead){ data.news = makeSeed().news; }
+    data.people=data.people.map(p=>{
+      if(p.job==='Kỹ sư ca xưởng'||p.job==='Kỹ sư ca xưởng · Sấy lạnh')p.job='Kỹ sư vận hành';
+      const {password,secret,...safe}=p;
+      let bVis = safe.birthdayVisibility;
+      if (!bVis) {
+        bVis = safe.showBirthday === false ? 'hidden' : (safe.id === 'ILD-024' ? 'secret' : 'public');
+      }
+      const settings = safe.settings || {
+        notify: { ticket: true, news: true, social: true, recruit: true, approval: true },
+        birthdayVisibility: bVis
+      };
+      return {
+        ...safe,
+        mustChange: !!safe.mustChange,
+        passwordChanged: !!safe.passwordChanged,
+        birthdayVisibility: bVis,
+        settings
+      };
+    });
+    data.tickets=data.tickets.map((t,i)=>{
+      const done=t.status==='done'||t.status==='closed';
+      const isAnon = !!t.anonymous;
+      const anonRec = isAnon ? (t.anonymousRecipient || (i===7 ? 'HR_MANAGER' : 'HR_POOL')) : null;
+      const tType = ['request','complaint','report'].includes(t.ticketType) ? t.ticketType : ((isAnon && i===7) ? 'report' : (isAnon || t.category==='complaint' ? 'complaint' : 'request'));
+      const defPrio = ['high','normal','normal','high','normal','normal','normal'][i] || 'normal';
+      const defSvc = tType==='report' ? 'report' : (tType==='complaint' ? 'complaint' : (['payroll','payroll','insurance','insurance','interdept','document','payroll'][i] || 'payroll'));
+      const pDept = t.primaryDept || (['HR','HR','TECHNICAL','HSE','PRODUCTION','HR','HR','HR','HR'][i] || 'HR');
+      const hrRecv = t.received !== undefined ? t.received : (t.status !== 'new');
+      const deptRecv = t.deptReceived !== undefined ? t.deptReceived : (pDept === 'HR' ? hrRecv : (i===2));
+      const normPrio = tType==='request' ? (t.priority==='high' ? 'high' : ((t.priority==='normal'||t.priority==='low') ? 'normal' : defPrio)) : null;
+      return {
+        ...t,
+        code:t.code&&/^HR-\d{4}$/.test(t.code)?t.code:`HR-${String(401+i).padStart(4,'0')}`,
+        creator:isAnon?null:t.creator,
+        anonymous:isAnon,
+        anonymousRecipient:anonRec,
+        ticketType:tType,
+        priority:normPrio,
+        serviceType:['payroll','insurance','document','interdept','complaint','report'].includes(t.serviceType)?t.serviceType:defSvc,
+        topic:t.topic || (i===7?'Vi phạm Quy tắc ứng xử / Đạo đức':(i===8?'Phân công & đánh giá công việc':null)),
+        serviceMeta:t.serviceMeta||null,
+        primaryDept:pDept,
+        supportingDepts:Array.isArray(t.supportingDepts) ? t.supportingDepts : (i===2 ? ['HSE'] : (i===7 ? ['ADMIN'] : [])),
+        received:hrRecv,
+        receivedAt:t.receivedAt || (hrRecv ? t.created : null),
+        receivedBy:t.receivedBy || (hrRecv ? (t.assignee || 'ILD-002') : null),
+        deptReceived:deptRecv,
+        deptReceivedAt:t.deptReceivedAt || (deptRecv ? t.created : null),
+        deptReceivedBy:t.deptReceivedBy || (deptRecv ? (pDept==='HR' ? (t.assignee||'ILD-002') : 'ILD-006') : null),
+        assignee:isAnon?(data.people.find(p=>p.id===t.assignee&&['HR_MANAGER','GENERAL_DIRECTOR'].includes(p.role))?.id||'ILD-003'):(t.assignee||'ILD-002'),
+        pauses:t.pauses||[],
+        messages:t.messages||[],
+        internalNotes:Array.isArray(t.internalNotes)?t.internalNotes:[],
+        history:t.history||[],
+        attachments:t.attachments||[],
+        status:(()=>{const autoClosed=done&&!t.csat&&!!t.autoClosed;return done?((t.csat||autoClosed)?'done':'progress'):t.status;})(),
+        csat:t.csat??null,
+        csatComment:typeof t.csatComment==='string'?t.csatComment:(done&&t.csat?'Đã được hỗ trợ đầy đủ và nhiệt tình.':''),
+        pendingClosure:(()=>{const autoClosed=done&&!t.csat&&!!t.autoClosed;return done&&!t.csat&&!autoClosed?true:!!t.pendingClosure;})(),
+        autoClosed:done&&!t.csat&&!!t.autoClosed,
+        closureRequestedAt:t.closureRequestedAt||(((done&&!t.csat&&!t.autoClosed)||t.pendingClosure)?'2026-10-31':null),
+        lockedAt:done&&(t.csat||t.autoClosed)?(t.lockedAt||ENV.businessDate):null
+      };
+    });
+    if(!data.chats||typeof data.chats!=='object')data.chats={};
+    autoCloseExpiredTickets(data, ENV.businessDate);
+    return data;
+  }
+  const readStored = (key,fallback=null) => {try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
+  let db=migrateData(readStored(STORAGE.data));
+  let state={userId:null,route:'home',kiosk:false,standby:false,drawer:false,popover:false,modal:null,pendingUserId:null,rememberAfterChange:false,settingsTab:'appearance',searchOpen:false,profileMenuOpen:false,ticketFilter:'all',ticketTypeFilter:'all',ticketPriorityFilter:'all',ticketSort:'sla',ticketDetailTab:'public',deptCoordOpen:false,justCreatedTicket:null,recognitionSendMenuOpen:false,ticketMine:false,ticketToken:null,currentTicket:null,ticketFiles:[],sendingTicket:false,newsTab:'current',recognitionTab:'wall',chatBusy:false,calendarMonth:10,calendarYear:2026,calendarDay:null,draft:null,tests:null,formContext:null,cardMode:'template',cardTemplate:'t1',drawColor:'#5D4037',drawWidth:4,drawHistory:[],manualBg:'bg1',manualStickers:[],recruitFilter:{search:'',job:'all',type:'all',status:'all',sort:'date-desc'}};
+  let epoch=0, audioContext=null, kioskTimer=null, cameraStream=null, cameraTimer=null, particleFrame=null, modalFocus=null, brandTimer=null;
+  const timers=new Set();
+  const blobUrls=new Set();
+  const frostTimers=new Map();
+  let lastActivity=Date.now(),cameraEpoch=0;
+  function later(fn,ms) {const id=setTimeout(()=>{timers.delete(id);fn();},ms);timers.add(id);return id;}
+  const canPersist = mode => !mode.kiosk;
+  function writeStored(key,value,mode=state,storage=null) {if(!canPersist(mode))return false;try{(storage||localStorage).setItem(key,JSON.stringify(value));return true;}catch{toast(S.common.notStored,true);return false;}}
+  function persist() {if(db)writeStored(STORAGE.data,db);}
+  const currentUser = () => db?.people.find(p=>p.id===state.userId)||null;
+  const person = (id,data=db) => data?.people.find(p=>p.id===id)||null;
+  const personName = (id,data=db) => person(id,data)?.name||S.tickets.anonymousSender;
+
+  /* === CREMA CONVERSATION SEED & REPOSITORY HELPERS === */
+  function generateConvTitle(rawText) {
+    if (!rawText) return 'Hội thoại mới';
+    let clean = String(rawText)
+      .replace(/[#*_~`>[\]()!-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!clean) return 'Hội thoại mới';
+    const words = clean.split(' ').filter(Boolean);
+    if (words.length === 0) return 'Hội thoại mới';
+    if (words.length <= 5) {
+      let t = words.join(' ');
+      if (t.length > 40) t = t.substring(0, 39) + '…';
+      return t;
+    }
+    let t = words.slice(0, 5).join(' ') + '…';
+    if (t.length > 40) t = t.substring(0, 39) + '…';
+    return t;
+  }
+
+  function makeCremaSeed() {
+    const conversations = [
+      // ILD-001 (An)
+      { id: 'CONV-001-1', userId: 'ILD-001', title: 'Cần mang PPE gì tại…', isRenamed: false, isPinned: true, pinnedAt: '2026-11-01T08:00:00Z', createdAt: '2026-10-31T09:00:00Z', updatedAt: '2026-11-01T08:00:00Z' },
+      { id: 'CONV-001-2', userId: 'ILD-001', title: 'Lối thoát hiểm và điểm…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-30T14:20:00Z', updatedAt: '2026-10-30T14:21:00Z' },
+      { id: 'CONV-001-3', userId: 'ILD-001', title: 'Thủ tục ra vào đối…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-28T10:15:00Z', updatedAt: '2026-10-28T10:16:00Z' },
+
+      // ILD-002 (Mai Phương)
+      { id: 'CONV-002-1', userId: 'ILD-002', title: 'Công việc hàn cắt phát…', isRenamed: false, isPinned: true, pinnedAt: '2026-11-01T10:00:00Z', createdAt: '2026-10-30T11:00:00Z', updatedAt: '2026-11-01T10:00:00Z' },
+      { id: 'CONV-002-2', userId: 'ILD-002', title: 'Kiểm tra an toàn khu…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-29T08:30:00Z', updatedAt: '2026-10-29T08:31:00Z' },
+      { id: 'CONV-002-3', userId: 'ILD-002', title: 'Quy định bảo hộ bản…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-25T16:00:00Z', updatedAt: '2026-10-25T16:01:00Z' },
+
+      // ILD-003 (Chị Yến)
+      { id: 'CONV-003-1', userId: 'ILD-003', title: 'Lối thoát nạn và điểm…', isRenamed: false, isPinned: true, pinnedAt: '2026-11-02T08:00:00Z', createdAt: '2026-10-31T08:00:00Z', updatedAt: '2026-11-02T08:00:00Z' },
+      { id: 'CONV-003-2', userId: 'ILD-003', title: 'Quy trình khóa và gắn…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-30T09:10:00Z', updatedAt: '2026-10-30T09:11:00Z' },
+      { id: 'CONV-003-3', userId: 'ILD-003', title: 'Đăng ký nhà thầu thi…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-27T14:00:00Z', updatedAt: '2026-10-27T14:01:00Z' },
+
+      // ILD-006 (Anh Dũng)
+      { id: 'CONV-006-1', userId: 'ILD-006', title: 'Khóa cô lập năng lượng…', isRenamed: false, isPinned: true, pinnedAt: '2026-11-02T09:00:00Z', createdAt: '2026-11-01T15:00:00Z', updatedAt: '2026-11-02T09:00:00Z' },
+      { id: 'CONV-006-2', userId: 'ILD-006', title: 'Kiểm tra an toàn bồn…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-31T16:20:00Z', updatedAt: '2026-10-31T16:21:00Z' },
+      { id: 'CONV-006-3', userId: 'ILD-006', title: 'Giấy phép hàn cắt trong…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-29T11:45:00Z', updatedAt: '2026-10-29T11:46:00Z' }
+    ];
+
+    const messages = [
+      // CONV-001-1 (An)
+      { id: 'MSG-001-1-1', conversationId: 'CONV-001-1', role: 'user', text: 'Cần mang PPE gì tại phân xưởng?', date: '2026-10-31', createdAt: '2026-10-31T09:00:00Z' },
+      { id: 'MSG-001-1-2', conversationId: 'CONV-001-1', role: 'assistant', text: 'Tại phân xưởng, người lao động phải sử dụng đầy đủ mũ bảo hộ, giày bảo hộ, kính và trang phục phù hợp với biển báo tại vị trí làm việc. Kiểm tra tình trạng PPE trước giờ vận hành; không dùng trang bị hư hỏng.', doc: 'ATLD-QD-01', clause: '4.2', kind: 'answer', date: '2026-10-31', createdAt: '2026-10-31T09:00:05Z' },
+
+      // CONV-001-2 (An)
+      { id: 'MSG-001-2-1', conversationId: 'CONV-001-2', role: 'user', text: 'Lối thoát hiểm và điểm tập trung ở đâu?', date: '2026-10-30', createdAt: '2026-10-30T14:20:00Z' },
+      { id: 'MSG-001-2-2', conversationId: 'CONV-001-2', role: 'assistant', text: 'Giữ thông thoáng lối thoát hiểm và cửa thoát nạn. Khi có báo động, dừng công việc an toàn, đi theo chỉ dẫn thoát hiểm đến điểm tập trung được niêm yết trên sơ đồ tại khu vực. Báo cáo quản lý phân xưởng để điểm danh; không tự ý quay lại.', doc: 'PCCC-QD-02', clause: '3.1', kind: 'answer', date: '2026-10-30', createdAt: '2026-10-30T14:20:04Z' },
+
+      // CONV-001-3 (An)
+      { id: 'MSG-001-3-1', conversationId: 'CONV-001-3', role: 'user', text: 'Thủ tục ra vào đối tác nhà thầu thế nào?', date: '2026-10-28', createdAt: '2026-10-28T10:15:00Z' },
+      { id: 'MSG-001-3-2', conversationId: 'CONV-001-3', role: 'assistant', text: 'Nhà thầu đăng ký danh sách nhân sự và phạm vi công việc với đơn vị phụ trách trước khi vào nhà máy. Hoàn tất hướng dẫn an toàn, nhận và đeo thẻ nhà thầu trong suốt thời gian làm việc. Chỉ di chuyển trong khu vực đã được cho phép.', doc: 'NT-QD-03', clause: '2.4', kind: 'answer', date: '2026-10-28', createdAt: '2026-10-28T10:15:04Z' },
+
+      // CONV-002-1 (Mai Phương)
+      { id: 'MSG-002-1-1', conversationId: 'CONV-002-1', role: 'user', text: 'Công việc hàn cắt phát sinh tia lửa cần giấy tờ gì?', date: '2026-10-30', createdAt: '2026-10-30T11:00:00Z' },
+      { id: 'MSG-002-1-2', conversationId: 'CONV-002-1', role: 'assistant', text: 'Công việc hàn, cắt hoặc phát sinh tia lửa phải có giấy phép làm việc nóng được phê duyệt trước khi bắt đầu. Kiểm soát vật liệu dễ cháy, bố trí phương tiện PCCC và người giám sát theo giấy phép. Dừng công việc khi điều kiện không còn bảo đảm.', doc: 'NT-QD-03', clause: '5.4', kind: 'answer', date: '2026-10-30', createdAt: '2026-10-30T11:00:04Z' },
+
+      // CONV-002-2 (Mai Phương)
+      { id: 'MSG-002-2-1', conversationId: 'CONV-002-2', role: 'user', text: 'Kiểm tra an toàn khu vực lò hơi và kho lạnh?', date: '2026-10-29', createdAt: '2026-10-29T08:30:00Z' },
+      { id: 'MSG-002-2-2', conversationId: 'CONV-002-2', role: 'assistant', text: 'Tại khu lò hơi và kho lạnh, kiểm tra lối thoát, tín hiệu cảnh báo và phương tiện chữa cháy theo phân công công việc. Không che khuất thiết bị PCCC. Khi phát hiện bất thường, báo giám sát phân xưởng và đội an toàn HSE; không tự xử lý ngoài phạm vi được đào tạo.', doc: 'PCCC-QD-02', clause: '5.3', kind: 'answer', date: '2026-10-29', createdAt: '2026-10-29T08:30:05Z' },
+
+      // CONV-002-3 (Mai Phương - P2: Cites expired doc ATLD-QD-00)
+      { id: 'MSG-002-3-1', conversationId: 'CONV-002-3', role: 'user', text: 'Quy định bảo hộ bản cũ trước đây lưu ở đâu?', date: '2026-10-25', createdAt: '2026-10-25T16:00:00Z' },
+      { id: 'MSG-002-3-2', conversationId: 'CONV-002-3', role: 'assistant', text: 'Văn bản đã hết hạn, được lưu trữ để đối chiếu lịch sử. Không sử dụng làm hướng dẫn hiện hành.', doc: 'ATLD-QD-00', clause: '4.2', kind: 'answer', date: '2026-10-25', createdAt: '2026-10-25T16:00:04Z' },
+
+      // CONV-003-1 (Chị Yến)
+      { id: 'MSG-003-1-1', conversationId: 'CONV-003-1', role: 'user', text: 'Lối thoát nạn và điểm tập trung khi có diễn tập PCCC?', date: '2026-10-31', createdAt: '2026-10-31T08:00:00Z' },
+      { id: 'MSG-003-1-2', conversationId: 'CONV-003-1', role: 'assistant', text: 'Giữ thông thoáng lối thoát hiểm và cửa thoát nạn. Khi có báo động, dừng công việc an toàn, đi theo chỉ dẫn thoát hiểm đến điểm tập trung được niêm yết trên sơ đồ tại khu vực. Báo cáo quản lý phân xưởng để điểm danh; không tự ý quay lại.', doc: 'PCCC-QD-02', clause: '3.1', kind: 'answer', date: '2026-10-31', createdAt: '2026-10-31T08:00:04Z' },
+
+      // CONV-003-2 (Chị Yến)
+      { id: 'MSG-003-2-1', conversationId: 'CONV-003-2', role: 'user', text: 'Quy trình khóa và gắn thẻ LOTO khi nghiệm thu xưởng?', date: '2026-10-30', createdAt: '2026-10-30T09:10:00Z' },
+      { id: 'MSG-003-2-2', conversationId: 'CONV-003-2', role: 'assistant', text: 'Trước khi bảo trì, cô lập mọi nguồn năng lượng, khóa và gắn thẻ theo quy trình LOTO. Kiểm tra trạng thái không còn năng lượng trước khi thao tác. Chỉ người có trách nhiệm mới được tháo khóa của mình.', doc: 'ATLD-QD-01', clause: '6.1', kind: 'answer', date: '2026-10-30', createdAt: '2026-10-30T09:10:05Z' },
+
+      // CONV-003-3 (Chị Yến)
+      { id: 'MSG-003-3-1', conversationId: 'CONV-003-3', role: 'user', text: 'Đăng ký nhà thầu thi công lắp đặt thiết bị mới?', date: '2026-10-27', createdAt: '2026-10-27T14:00:00Z' },
+      { id: 'MSG-003-3-2', conversationId: 'CONV-003-3', role: 'assistant', text: 'Nhà thầu đăng ký danh sách nhân sự và phạm vi công việc với đơn vị phụ trách trước khi vào nhà máy. Hoàn tất hướng dẫn an toàn, nhận và đeo thẻ nhà thầu trong suốt thời gian làm việc. Chỉ di chuyển trong khu vực đã được cho phép.', doc: 'NT-QD-03', clause: '2.4', kind: 'answer', date: '2026-10-27', createdAt: '2026-10-27T14:00:04Z' },
+
+      // CONV-006-1 (Anh Dũng)
+      { id: 'MSG-006-1-1', conversationId: 'CONV-006-1', role: 'user', text: 'Khóa cô lập năng lượng tiêu chuẩn bảo dưỡng toàn xưởng?', date: '2026-11-01', createdAt: '2026-11-01T15:00:00Z' },
+      { id: 'MSG-006-1-2', conversationId: 'CONV-006-1', role: 'assistant', text: 'Trước khi bảo trì, cô lập mọi nguồn năng lượng, khóa và gắn thẻ theo quy trình LOTO. Kiểm tra trạng thái không còn năng lượng trước khi thao tác. Chỉ người có trách nhiệm mới được tháo khóa của mình.', doc: 'ATLD-QD-01', clause: '6.1', kind: 'answer', date: '2026-11-01', createdAt: '2026-11-01T15:00:05Z' },
+
+      // CONV-006-2 (Anh Dũng)
+      { id: 'MSG-006-2-1', conversationId: 'CONV-006-2', role: 'user', text: 'Kiểm tra an toàn bồn sấy và phòng cháy chữa cháy?', date: '2026-10-31', createdAt: '2026-10-31T16:20:00Z' },
+      { id: 'MSG-006-2-2', conversationId: 'CONV-006-2', role: 'assistant', text: 'Tại khu lò hơi và kho lạnh, kiểm tra lối thoát, tín hiệu cảnh báo và phương tiện chữa cháy theo phân công công việc. Không che khuất thiết bị PCCC. Khi phát hiện bất thường, báo giám sát phân xưởng và đội an toàn HSE; không tự xử lý ngoài phạm vi được đào tạo.', doc: 'PCCC-QD-02', clause: '5.3', kind: 'answer', date: '2026-10-31', createdAt: '2026-10-31T16:20:04Z' },
+
+      // CONV-006-3 (Anh Dũng)
+      { id: 'MSG-006-3-1', conversationId: 'CONV-006-3', role: 'user', text: 'Giấy phép hàn cắt trong khu vực sản xuất tự động?', date: '2026-10-29', createdAt: '2026-10-29T11:45:00Z' },
+      { id: 'MSG-006-3-2', conversationId: 'CONV-006-3', role: 'assistant', text: 'Công việc hàn, cắt hoặc phát sinh tia lửa phải có giấy phép làm việc nóng được phê duyệt trước khi bắt đầu. Kiểm soát vật liệu dễ cháy, bố trí phương tiện PCCC và người giám sát theo giấy phép. Dừng công việc khi điều kiện không còn bảo đảm.', doc: 'NT-QD-03', clause: '5.4', kind: 'answer', date: '2026-10-29', createdAt: '2026-10-29T11:45:05Z' }
+    ];
+
+    return { conversations, messages };
+  }
+
+  function getUserCremaConversations(userId) {
+    if (!db || !db.cremaConversations) return [];
+    // Strict Privacy (RLS): Only return conversations owned by this user
+    const list = db.cremaConversations.filter(c => c.userId === userId);
+    return list.sort((a, b) => {
+      // Pinned items on top
+      if (a.isPinned && !b.isPinned) return -1;
+      if (!a.isPinned && b.isPinned) return 1;
+      if (a.isPinned && b.isPinned) {
+        return new Date(b.pinnedAt || b.updatedAt || b.createdAt) - new Date(a.pinnedAt || a.updatedAt || a.createdAt);
+      }
+      return new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt);
+    });
+  }
+
+  function getCremaConversation(convId, userId) {
+    if (!db || !db.cremaConversations) return null;
+    return db.cremaConversations.find(c => c.id === convId && c.userId === userId) || null;
+  }
+
+  function getCremaMessages(convId) {
+    if (!db || !db.cremaMessages) return [];
+    return db.cremaMessages.filter(m => m.conversationId === convId);
+  }
+
+  function createCremaConversation(userId, firstQuestion) {
+    if (!db) return null;
+    if (!db.cremaConversations) db.cremaConversations = [];
+    if (!db.cremaMessages) db.cremaMessages = [];
+    const id = 'CONV-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+    const title = generateConvTitle(firstQuestion);
+    const now = new Date().toISOString();
+    const conv = {
+      id,
+      userId,
+      title,
+      isRenamed: false,
+      isPinned: false,
+      pinnedAt: null,
+      createdAt: now,
+      updatedAt: now
+    };
+    db.cremaConversations.unshift(conv);
+    persist();
+    return conv;
+  }
+
+  function saveCremaMessage(convId, role, text, meta = {}) {
+    if (!db || !db.cremaMessages) return null;
+    const conv = db.cremaConversations.find(c => c.id === convId);
+    const now = new Date().toISOString();
+    const msgId = 'MSG-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+    const msg = {
+      id: msgId,
+      conversationId: convId,
+      role,
+      text,
+      date: ENV.businessDate,
+      createdAt: now,
+      ...meta
+    };
+    db.cremaMessages.push(msg);
+    if (conv) {
+      conv.updatedAt = now;
+    }
+    persist();
+    return msg;
+  }
+
+  function pinCremaConversation(convId, userId) {
+    if (!db || !db.cremaConversations) return false;
+    const conv = db.cremaConversations.find(c => c.id === convId && c.userId === userId);
+    if (!conv) return false;
+    conv.isPinned = !conv.isPinned;
+    conv.pinnedAt = conv.isPinned ? new Date().toISOString() : null;
+    persist();
+    return true;
+  }
+
+  function renameCremaConversation(convId, userId, newTitle) {
+    if (!db || !db.cremaConversations) return false;
+    const conv = db.cremaConversations.find(c => c.id === convId && c.userId === userId);
+    if (!conv) return false;
+    const trimmed = String(newTitle || '').trim().slice(0, 80);
+    if (!trimmed) return false;
+    conv.title = trimmed;
+    conv.isRenamed = true;
+    conv.updatedAt = new Date().toISOString();
+    persist();
+    return true;
+  }
+
+  function deleteCremaConversation(convId, userId) {
+    if (!db || !db.cremaConversations) return false;
+    const idx = db.cremaConversations.findIndex(c => c.id === convId && c.userId === userId);
+    if (idx === -1) return false;
+    db.cremaConversations.splice(idx, 1);
+    // Cascade delete messages (Hard delete)
+    if (db.cremaMessages) {
+      db.cremaMessages = db.cremaMessages.filter(m => m.conversationId !== convId);
+    }
+    persist();
+    return true;
+  }

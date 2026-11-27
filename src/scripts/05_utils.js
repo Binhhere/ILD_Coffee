@@ -1,0 +1,57 @@
+const clone = value => JSON.parse(JSON.stringify(value));
+  const esc = value => { const n=document.createElement('span'); n.textContent=String(value??''); return n.innerHTML.replace(/"/g,'&#34;').replace(/'/g,'&#39;'); };
+  const fmt = (text,values={}) => text.replace(/\{(\w+)\}/g,(_,key)=>String(values[key]??''));
+  const icon = (name,cls='') => `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]||ICONS.info}</svg>`;
+  const btn = (text,action,ico='',cls='',extra='') => `<button type="button" class="btn ${cls}" data-action="${action}" ${extra}>${ico?icon(ico):''}<span>${esc(text)}</span></button>`;
+  const ibtn = (label,action,ico,cls='',extra='') => `<button type="button" class="icon-btn ${cls}" data-action="${action}" aria-label="${esc(label)}" title="${esc(label)}" ${extra}>${icon(ico)}</button>`;
+  const empty = (msg=null, actionHtml='') => `<div class="empty"><div class="empty-icon-wrap">${icon('box')}</div><p class="empty-text mt8">${esc(msg||S.common.empty)}</p>${actionHtml?`<div class="empty-action mt16">${actionHtml}</div>`:''}</div>`;
+  const heading = (title, description = '', actions = '') => actions ? `<div class="page-actions mb16" style="display:flex;justify-content:flex-end;gap:12px">${actions}</div>` : '';
+  const wordmark = (size=null,tone='reverse') => `<svg class="wordmark${tone==='ink'?' wordmark--ink':''}"${size?` style="font-size:${size}px"`:''} viewBox="-1 -1 202 120" fill="currentColor" role="img" aria-label="${esc(S.brand.word)}" focusable="false" preserveAspectRatio="xMidYMid meet">
+    <path class="logo-accent" d="M4 1h12c4 0 7 3 7 7v8c0 5 2 9 5 12H12C5 28 2 25 2 19v-9C2 6 0 5 0 3c0-1 2-2 4-2Z"/>
+    <path d="M3 35h13c9 0 14 6 14 15v59c0 6-3 9-10 9h-7c-7 0-10-3-10-10V35Z"/>
+    <path d="M46 3h7c8 0 13 5 13 13v78h41v12c0 7-5 12-12 12H52c-9 0-13-5-13-14V9c0-4 2-6 7-6Z"/>
+    <path d="M85 1h54c35 0 61 24 61 58s-26 59-61 59h-16c-7 0-11-4-11-11V35c0-2 2-3 5-3h9c7 0 13 6 13 13v51c23-1 38-16 38-37s-15-36-38-36H96c-9 0-14-6-14-15V5c0-3 1-4 3-4Z"/>
+  </svg>`;
+  const initials = name => name.split(' ').filter(Boolean).slice(-2).map(p=>p[0]).join('');
+  const dateObj = value => new Date(String(value).slice(0,10)+'T00:00:00Z');
+  const isoDate = value => value.toISOString().slice(0,10);
+  const calendarDays = (from,to) => Math.max(0,Math.floor((dateObj(to)-dateObj(from))/DAY));
+  const dateLabel = value => new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(dateObj(value));
+  const shortDate = value => new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',timeZone:'UTC'}).format(dateObj(value));
+  const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim().replace(/\s+/g,' ');
+  function workDays(from,to) { let n=0; for(let d=dateObj(from).getTime()+DAY;d<=dateObj(to).getTime();d+=DAY) { const day=new Date(d).getUTCDay(); if(day!==0&&day!==6)n++; } return n; }
+  // Cấu hình Pipeline Tuyển dụng linh hoạt (Flexible Pipeline)
+  const RECRUIT_STATUSES = [
+    { id: 'received',  label: 'Tiếp nhận',                   type: 'start',   hue: 'blue',   icon: 'inbox',     cls: 'st-blue' },
+    { id: 'screening', label: 'Thẩm định hồ sơ',             type: 'active',  hue: 'violet', icon: 'filter',    cls: 'st-violet' },
+    { id: 'waiting',   label: 'Chờ bổ sung',                 type: 'waiting', hue: 'slate',  icon: 'clock',     cls: 'st-slate' },
+    { id: 'interview', label: 'Hẹn phỏng vấn/thử tay nghề',  type: 'active',  hue: 'amber',  icon: 'users',     cls: 'st-amber' },
+    { id: 'probation', label: 'Chờ thử việc',                type: 'active',  hue: 'amber',  icon: 'briefcase', cls: 'st-amber' },
+    { id: 'hired',     label: 'Đã tuyển',                    type: 'success', hue: 'green',  icon: 'check',     cls: 'st-green' },
+    { id: 'rejected',  label: 'Từ chối',                     type: 'fail',    hue: 'red',    icon: 'close',     cls: 'st-red' }
+  ];
+
+  function getRecruitStatus(key) {
+    if (!key) return RECRUIT_STATUSES[0];
+    if (typeof key === 'object') {
+      if (key.status) return RECRUIT_STATUSES.find(s => s.id === key.status) || RECRUIT_STATUSES[0];
+      if (key.rejected) return RECRUIT_STATUSES.find(s => s.id === 'rejected');
+      if (key.type === 'external' && !key.cv) return RECRUIT_STATUSES.find(s => s.id === 'waiting');
+      if (key.step !== undefined) {
+        const stepMap = { 0: 'received', 1: 'screening', 2: 'interview', 3: key.trialConfirmed ? 'hired' : 'probation' };
+        return RECRUIT_STATUSES.find(s => s.id === stepMap[key.step]) || RECRUIT_STATUSES[0];
+      }
+    }
+    return RECRUIT_STATUSES.find(s => s.id === key) || RECRUIT_STATUSES[0];
+  }
+
+  function actionLabel(act) {
+    const map = {
+      create: 'Nộp hồ sơ',
+      change_status: 'Chuyển trạng thái',
+      request_info: 'Yêu cầu bổ sung',
+      reject: 'Từ chối hồ sơ',
+      confirm_success: 'Xác nhận đạt thử việc / Hoàn tất'
+    };
+    return map[act] || act || 'Cập nhật';
+  }

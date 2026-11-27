@@ -1,0 +1,1175 @@
+// === CREMA AI CHATBOT & REGULATORY LIBRARY ===
+function coffeeBeanInlineOrbit() {
+  return `
+    <div class="crema-inline-orbit-hero" aria-hidden="true">
+      <div class="inline-orbit-system">
+        <div class="inline-orbit orbit-1">
+          <svg class="orbit-svg" viewBox="0 0 100 100">
+            <ellipse cx="50" cy="50" rx="46" ry="20" class="orbit-path"/>
+          </svg>
+          <span class="orbit-dot dot-1"></span>
+          <span class="orbit-dot dot-2"></span>
+        </div>
+        <div class="inline-orbit orbit-2">
+          <svg class="orbit-svg" viewBox="0 0 100 100">
+            <ellipse cx="50" cy="50" rx="42" ry="22" class="orbit-path"/>
+          </svg>
+          <span class="orbit-dot dot-1"></span>
+          <span class="orbit-dot dot-2"></span>
+          <span class="orbit-dot dot-3"></span>
+        </div>
+        <div class="inline-orbit orbit-3">
+          <svg class="orbit-svg" viewBox="0 0 100 100">
+            <ellipse cx="50" cy="50" rx="38" ry="18" class="orbit-path"/>
+          </svg>
+          <span class="orbit-dot dot-1"></span>
+          <span class="orbit-dot dot-2"></span>
+        </div>
+        <div class="inline-core-bean">
+          <div class="core-bean-disc">
+            ${icon('bean', 'md')}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCrema(convIdParam) {
+  const u = currentUser();
+  if (!u) return '';
+  const userName = u.short || 'bạn';
+
+  // 1. Resolve Active Conversation with strict privacy
+  const userConvs = getUserCremaConversations(u.id);
+  let activeId = state.cremaActiveConvId;
+
+  // If route parameter was passed (e.g. #chatbot/CONV-001-1)
+  if (convIdParam && typeof convIdParam === 'string') {
+    const matching = userConvs.find(c => c.id === convIdParam);
+    if (matching) {
+      activeId = matching.id;
+      state.cremaActiveConvId = activeId;
+    }
+  }
+
+  // Ensure activeId strictly belongs to current user
+  if (activeId && !userConvs.some(c => c.id === activeId)) {
+    activeId = null;
+    state.cremaActiveConvId = null;
+  }
+
+  const activeConv = activeId ? userConvs.find(c => c.id === activeId) : null;
+  const messages = activeConv ? getCremaMessages(activeConv.id) : [];
+  const hasMessages = activeConv && messages.length > 0;
+  const isSidebarCollapsed = !!state.cremaSidebarCollapsed;
+
+  // Split pinned and recent conversations
+  const pinnedConvs = userConvs.filter(c => c.isPinned);
+  const recentConvs = userConvs.filter(c => !c.isPinned);
+
+  // P2: Calculate number of active published rule documents in news/regulations
+  const newRulesCount = (db.news || []).filter(n => 
+    (n.kind === 'rule' || (typeof getArticleKind === 'function' && getArticleKind(n) === 'rule')) && 
+    n.status === 'published' && 
+    (!n.expires || n.expires >= ENV.businessDate)
+  ).length;
+
+  return `
+    <div class="crema-workspace ${isSidebarCollapsed ? 'sidebar-collapsed' : ''} ${hasMessages ? 'has-conversation' : 'is-empty-state'}">
+      <!-- 1. LEFT SIDEBAR: CONVERSATION HISTORY & NAVIGATION (FLAT LIST) -->
+      <aside id="crema-sidebar" class="crema-left-sidebar" aria-label="Thanh lịch sử hội thoại">
+        <!-- Top 3 Flat Nav Items (icon + text, left-aligned) -->
+        <div class="crema-sidebar-top-nav">
+          <!-- Item 1: Cuộc trò chuyện mới -->
+          <button type="button" class="crema-nav-btn new-chat-btn ${!activeConv ? 'active' : ''}" data-action="new-crema-chat" title="Bắt đầu cuộc trò chuyện mới">
+            <span class="nav-btn-icon text-crema" aria-hidden="true">${icon('plus', 'sm')}</span>
+            <span class="nav-btn-text">Cuộc trò chuyện mới</span>
+          </button>
+
+          <!-- Item 2: Văn bản mới (P2: count badge) -->
+          <button type="button" class="crema-nav-btn" data-action="nav-crema-docs" title="Xem danh mục văn bản quy chế mới tại Bản tin">
+            <span class="nav-btn-icon text-muted" aria-hidden="true">${icon('file', 'sm')}</span>
+            <span class="nav-btn-text grow text-left">Văn bản mới</span>
+            ${newRulesCount > 0 ? `
+              <span class="crema-nav-badge num" title="${newRulesCount} văn bản quy định còn hiệu lực">${newRulesCount}</span>
+            ` : ''}
+          </button>
+
+          <!-- Item 3: Liên hệ HR (with tooltip) -->
+          <button type="button" class="crema-nav-btn" data-action="new-named-ticket" title="Lương, nghỉ phép, BHXH và sự vụ cá nhân được tiếp nhận qua phiếu HR.">
+            <span class="nav-btn-icon text-muted" aria-hidden="true">${icon('ticket', 'sm')}</span>
+            <span class="nav-btn-text">Liên hệ HR</span>
+          </button>
+        </div>
+
+        <div class="crema-sidebar-nav-divider"></div>
+
+        <!-- Scrollable Conversation List (Flat List) -->
+        <div class="crema-conv-scrollport" role="list" aria-label="Danh sách hội thoại">
+          ${userConvs.length === 0 ? `
+            <div class="crema-conv-empty muted">Chưa có hội thoại nào</div>
+          ` : `
+            ${pinnedConvs.length > 0 ? `
+              <div class="crema-conv-subgroup-label">Đã ghim</div>
+              <div class="crema-conv-group-items">
+                ${pinnedConvs.map(c => renderConvRow(c, activeId)).join('')}
+              </div>
+            ` : ''}
+            ${(pinnedConvs.length > 0 && recentConvs.length > 0) ? `
+              <div class="crema-conv-subgroup-label">Gần đây</div>
+            ` : ''}
+            ${recentConvs.length > 0 ? `
+              <div class="crema-conv-group-items">
+                ${recentConvs.map(c => renderConvRow(c, activeId)).join('')}
+              </div>
+            ` : ''}
+          `}
+        </div>
+      </aside>
+
+      <!-- 2. RIGHT CANVAS: CHAT EXPERIENCE (EMPTY OR CONVERSATION) -->
+      <main class="crema-canvas" aria-label="Khung hội thoại trợ lý Crema">
+        <!-- Canvas Topbar (Single Toggle Button Controls Sidebar!) -->
+        <header class="crema-canvas-topbar between items-center">
+          <div class="row gap12 items-center">
+            <button type="button" class="icon-btn sm canvas-sidebar-toggle" data-action="toggle-crema-sidebar" title="Mở / Đóng thanh bên lịch sử" aria-label="Thanh bên lịch sử">
+              ${icon('menu', 'sm')}
+            </button>
+            <div class="canvas-title-group row gap8 items-center">
+              <span class="canvas-bean text-crema" aria-hidden="true">${icon('bean', 'sm')}</span>
+              <strong class="canvas-app-name">${S.nav.chatbot}</strong>
+              <span class="caption muted">· ${S.crema.assistant}</span>
+            </div>
+          </div>
+          <div class="canvas-topbar-right">
+            <span class="badge success chip-approved" title="Trả lời chỉ dựa trên văn bản quy chuẩn HSE nội bộ đã được phê duyệt" aria-label="Trả lời chỉ dựa trên văn bản quy chuẩn HSE nội bộ đã được phê duyệt">
+              ${icon('shield', 'sm')} ${S.common.approved}
+            </span>
+          </div>
+        </header>
+
+        ${!hasMessages ? `
+          <!-- A. EMPTY STATE (CLAUDE-INSPIRED HERO CENTERED LANDING) -->
+          <div class="crema-canvas-body empty-canvas-state">
+            <div class="crema-hero-stage">
+              <!-- 1. Focal Brand Stack: Orbit Icon ABOVE Greeting, Vertically Centered -->
+              <div class="crema-hero-brand-stack">
+                <div class="crema-hero-orbit-box">
+                  ${coffeeBeanInlineOrbit()}
+                </div>
+                <div class="crema-hero-greeting-copy text-center">
+                  <h1 class="crema-greeting-main">Chào ${userName}</h1>
+                  <p class="crema-greeting-sub">Bạn cần tra cứu quy định gì?</p>
+                </div>
+              </div>
+
+              <!-- 2. Central Hero Input Box with Voice Mic, Attach Button & Hint Slot -->
+              <div class="crema-hero-input-wrap">
+                <form id="crema-form" class="crema-hero-form ${cremaPendingAttachments.length ? 'has-attachments' : ''} ${cremaJustUsedVoice && !cremaVoiceEdited ? 'has-voice-review' : ''}" novalidate>
+                  <div class="crema-hero-input-inner">
+                    <!-- Hidden file inputs for attachment -->
+                    <input type="file" id="crema-file-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
+                    <input type="file" id="crema-camera-input" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none">
+
+                    <!-- Pending Attachments Thumbnail Preview Row -->
+                    <div id="crema-input-attachments" class="crema-input-attachments ${cremaPendingAttachments.length ? 'has-attachments' : ''}">
+                      ${renderCremaPendingAttachmentsHtml()}
+                    </div>
+
+                    <input 
+                      type="text" 
+                      name="question" 
+                      id="crema-input" 
+                      maxlength="500" 
+                      placeholder="${S.crema.input}" 
+                      aria-label="${S.crema.input}" 
+                      autocomplete="off" 
+                      ${state.chatBusy ? 'disabled' : ''}
+                      autofocus
+                    >
+                    <div class="crema-hero-form-bar between items-center">
+                      <div class="crema-form-bar-left row gap8 items-center">
+                        <div class="crema-attach-wrap">
+                          <button 
+                            type="button" 
+                            class="btn icon-btn chat-plus-btn" 
+                            id="crema-plus-btn" 
+                            data-action="toggle-crema-attach-menu" 
+                            aria-label="${esc(S.crema.attachImage)}" 
+                            title="${esc(S.crema.attachImage)}" 
+                            aria-haspopup="true" 
+                            aria-expanded="${state.cremaAttachMenuOpen ? 'true' : 'false'}"
+                          >
+                            ${icon('plus', 'sm')}
+                          </button>
+                          ${state.cremaAttachMenuOpen ? renderCremaAttachPopover() : ''}
+                        </div>
+                        <span class="crema-input-hint-slot" id="crema-hint-slot" aria-live="polite">
+                          ${getCremaCurrentHintText()}
+                        </span>
+                      </div>
+                      <div class="crema-form-bar-right row gap8 items-center">
+                        <button type="button" class="btn icon-btn chat-mic-btn" id="crema-mic-btn" data-action="toggle-crema-speech" aria-label="${esc(S.crema.speechMic)}" title="${esc(S.crema.speechMic)}" aria-pressed="false">
+                          ${icon('mic', 'sm')}
+                        </button>
+                        <button type="submit" class="btn primary chat-send-btn" aria-label="${S.crema.send}" ${state.chatBusy ? 'disabled' : ''}>
+                          ${icon('send')}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <!-- 3. Suggestion Pills Row (Short 1-3 words, light gray background, no border, 1 row on >=1024px) -->
+              <div class="crema-suggestion-pills">
+                ${(S.crema.sampleQuestionPills || []).map((pill, i) => {
+                  const fullQuery = S.crema.sampleQuestions[i] || pill.short;
+                  return `
+                    <button type="button" class="crema-pill" data-action="crema-suggestion" data-index="${i}" title="${esc(fullQuery)}" aria-label="${esc(fullQuery)}">
+                      <span class="pill-icon text-muted" aria-hidden="true">${icon(pill.icon || 'shield', 'xs')}</span>
+                      <span class="pill-text">${esc(pill.short)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 4. Pinned Safety Disclaimer at Canvas Bottom (The ONLY place with info icon) -->
+            <footer class="crema-canvas-bottom-disclaimer">
+              <span class="disclaimer-icon text-muted" aria-hidden="true">${icon('info','xs')}</span>
+              <p class="crema-bottom-disclaimer-text">${esc(S.crema.disclaimer)}</p>
+            </footer>
+          </div>
+        ` : `
+          <!-- B. CONVERSATION STATE: SCROLLABLE CHAT MESSAGES + DOCKED INPUT -->
+          <div class="crema-canvas-body conversation-canvas-state">
+            <div id="chat-messages" class="crema-messages-scrollport" aria-live="polite">
+              <div class="crema-messages-column">
+                ${messages.map(chatMessageMarkup).join('')}
+                ${state.chatBusy ? `
+                  <div class="chat-msg assistant-msg brewing-msg" role="status" aria-live="polite">
+                    <div class="assistant-author-row row gap8 items-center mb6">
+                      <div class="crema-avatar-tiny brewing-spin text-crema" aria-hidden="true">
+                        ${icon('bean', 'sm')}
+                      </div>
+                      <strong class="crema-author-name">${S.nav.chatbot}</strong>
+                      <span class="caption muted">${S.crema.brewing}</span>
+                    </div>
+                    <div class="brewing-dots-wave">
+                      <span></span><span></span><span></span>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Bottom Docked Input Box -->
+            <div class="crema-bottom-dock">
+              <div class="crema-dock-inner">
+                <form id="crema-form" class="crema-dock-form ${cremaPendingAttachments.length ? 'has-attachments' : ''} ${cremaJustUsedVoice && !cremaVoiceEdited ? 'has-voice-review' : ''}" novalidate>
+                  <div class="crema-dock-input-inner">
+                    <!-- Hidden file inputs for attachment -->
+                    <input type="file" id="crema-file-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
+                    <input type="file" id="crema-camera-input" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none">
+
+                    <!-- Pending Attachments Thumbnail Preview Row -->
+                    <div id="crema-input-attachments" class="crema-input-attachments ${cremaPendingAttachments.length ? 'has-attachments' : ''}">
+                      ${renderCremaPendingAttachmentsHtml()}
+                    </div>
+
+                    <input 
+                      type="text" 
+                      name="question" 
+                      id="crema-input" 
+                      maxlength="500" 
+                      placeholder="${S.crema.input}" 
+                      aria-label="${S.crema.input}" 
+                      autocomplete="off" 
+                      ${state.chatBusy ? 'disabled' : ''}
+                    >
+                    <div class="crema-dock-form-bar between items-center">
+                      <div class="crema-form-bar-left row gap8 items-center">
+                        <div class="crema-attach-wrap">
+                          <button 
+                            type="button" 
+                            class="btn icon-btn chat-plus-btn" 
+                            id="crema-dock-plus-btn" 
+                            data-action="toggle-crema-attach-menu" 
+                            aria-label="${esc(S.crema.attachImage)}" 
+                            title="${esc(S.crema.attachImage)}" 
+                            aria-haspopup="true" 
+                            aria-expanded="${state.cremaAttachMenuOpen ? 'true' : 'false'}"
+                          >
+                            ${icon('plus', 'sm')}
+                          </button>
+                          ${state.cremaAttachMenuOpen ? renderCremaAttachPopover() : ''}
+                        </div>
+                        <span class="crema-input-hint-slot" id="crema-hint-slot" aria-live="polite">
+                          ${getCremaCurrentHintText()}
+                        </span>
+                      </div>
+                      <div class="crema-form-bar-right row gap8 items-center">
+                        <button type="button" class="btn icon-btn chat-mic-btn" id="crema-dock-mic-btn" data-action="toggle-crema-speech" aria-label="${esc(S.crema.speechMic)}" title="${esc(S.crema.speechMic)}" aria-pressed="false">
+                          ${icon('mic', 'sm')}
+                        </button>
+                        <button type="submit" class="btn primary chat-send-btn" aria-label="${S.crema.send}" ${state.chatBusy ? 'disabled' : ''}>
+                          ${icon('send')}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+                <div class="crema-dock-disclaimer-wrap mt6">
+                  <span class="disclaimer-icon text-muted" aria-hidden="true">${icon('info','xs')}</span>
+                  <p class="crema-dock-disclaimer">${esc(S.crema.disclaimer)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `}
+      </main>
+    </div>
+  `;
+}
+
+function renderConvRow(conv, activeId) {
+  const isActive = conv.id === activeId;
+  const isMenuOpen = state.openConvMenuId === conv.id;
+  const isRenaming = state.renamingConvId === conv.id;
+
+  return `
+    <div class="crema-conv-row ${isActive ? 'is-active' : ''} ${isMenuOpen ? 'menu-open' : ''}" data-conv-id="${conv.id}" role="listitem">
+      <!-- Left Hollow Circle Dot -->
+      <span class="conv-hollow-circle" aria-hidden="true">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+          <circle cx="5" cy="5" r="3.75" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </span>
+
+      <!-- Title / Inline Rename Input -->
+      ${isRenaming ? `
+        <div class="conv-rename-wrap grow">
+          <input 
+            type="text" 
+            class="conv-rename-input" 
+            value="${esc(conv.title)}" 
+            maxlength="80" 
+            autofocus 
+            data-action="rename-input" 
+            data-id="${conv.id}" 
+            aria-label="Đổi tên cuộc trò chuyện"
+          >
+        </div>
+      ` : `
+        <button type="button" class="conv-row-btn grow text-left text-truncate" data-action="open-crema-conv" data-id="${conv.id}" title="${esc(conv.title)}">
+          <span class="conv-title text-truncate">${esc(conv.title)}</span>
+        </button>
+      `}
+
+      <!-- Button ⋯ (visible on hover / focus / mobile touch) -->
+      <div class="conv-actions-wrap">
+        <button 
+          type="button" 
+          class="icon-btn xs conv-more-btn" 
+          data-action="toggle-crema-conv-menu" 
+          data-id="${conv.id}" 
+          title="Tùy chọn cuộc trò chuyện" 
+          aria-label="Tùy chọn cuộc trò chuyện" 
+          aria-haspopup="true" 
+          aria-expanded="${isMenuOpen}"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+            <circle cx="3" cy="8" r="1.5"/>
+            <circle cx="8" cy="8" r="1.5"/>
+            <circle cx="13" cy="8" r="1.5"/>
+          </svg>
+        </button>
+
+        <!-- 3-Item Popup Menu -->
+        ${isMenuOpen ? `
+          <div class="crema-conv-dropdown-menu" role="menu" aria-label="Tùy chọn hội thoại">
+            <!-- 1. Ghim / Bỏ ghim -->
+            <button type="button" class="conv-menu-item" role="menuitem" data-action="pin-crema-conv" data-id="${conv.id}">
+              <span class="menu-item-icon" aria-hidden="true">${icon('bookmark', 'xs')}</span>
+              <span class="menu-item-text grow text-left">${conv.isPinned ? 'Bỏ ghim' : 'Ghim'}</span>
+              <span class="menu-item-kbd muted" aria-hidden="true">P</span>
+            </button>
+
+            <!-- 2. Đổi tên -->
+            <button type="button" class="conv-menu-item" role="menuitem" data-action="start-rename-crema-conv" data-id="${conv.id}">
+              <span class="menu-item-icon" aria-hidden="true">${icon('edit', 'xs')}</span>
+              <span class="menu-item-text grow text-left">Đổi tên</span>
+              <span class="menu-item-kbd muted" aria-hidden="true">R</span>
+            </button>
+
+            <div class="conv-menu-divider" role="separator"></div>
+
+            <!-- 3. Xóa (Red text, separated by line) -->
+            <button type="button" class="conv-menu-item item-danger" role="menuitem" data-action="confirm-delete-crema-conv" data-id="${conv.id}">
+              <span class="menu-item-icon" aria-hidden="true">${icon('trash', 'xs')}</span>
+              <span class="menu-item-text grow text-left">Xóa</span>
+              <span class="menu-item-kbd" aria-hidden="true">D</span>
+            </button>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function chatMessageMarkup(m) {
+  if (m.role === 'user') {
+    const sessionImgs = (typeof cremaSessionImages !== 'undefined' && cremaSessionImages[m.id]) ? cremaSessionImages[m.id] : [];
+    const hasSessionImgs = sessionImgs.length > 0;
+    const hasStoredCount = (m.imageCount || 0) > 0;
+    const hasText = !!(m.text && String(m.text).trim().length > 0);
+
+    return `
+      <div class="chat-msg user-msg">
+        <div class="user-bubble">
+          ${hasSessionImgs ? `
+            <div class="user-msg-attachments mb6">
+              ${sessionImgs.map((img, idx) => `
+                <button type="button" class="user-msg-thumb-btn" data-action="view-chat-image" data-msg-id="${m.id}" data-idx="${idx}" aria-label="${esc(S.crema.imageModalTitle)}: ${esc(img.name)}" title="${esc(img.name)}">
+                  <img src="${img.url}" alt="${esc(img.name)}" class="user-msg-thumb-img">
+                </button>
+              `).join('')}
+            </div>
+          ` : (hasStoredCount ? `
+            <div class="user-msg-persisted-notice mb6">
+              <span class="persisted-notice-icon text-muted" aria-hidden="true">${icon('image', 'xs')}</span>
+              <span class="persisted-notice-text">${fmt(S.crema.attachedImagesNotice, { n: m.imageCount })}</span>
+            </div>
+          ` : '')}
+          ${hasText ? `<p class="msg-text">${esc(m.text)}</p>` : ''}
+        </div>
+      </div>
+    `;
+  }
+  const d = m.doc ? db.documents.find(doc => doc.id === m.doc) : null;
+  const c = d?.clauses?.find(cl => cl.id === m.clause);
+  const isDocExpired = d ? (d.status === 'expired' || (d.expires && d.expires < ENV.businessDate)) : false;
+
+  let text = m.text;
+  if (m.kind === 'answer' && !c && !isDocExpired) text = S.crema.notCurrent;
+
+  let badgeHtml = '';
+  if (m.kind === 'unknown') {
+    badgeHtml = `<span class="badge neutral sm">${icon('help','xs')} Chưa có quy định</span>`;
+  } else if (m.kind === 'refusal') {
+    badgeHtml = `<span class="badge st-amber sm">${icon('briefcase','xs')} Ngoài phạm vi HSE</span>`;
+  } else if (m.kind === 'sensitive') {
+    badgeHtml = `<span class="badge st-slate sm">${icon('lock','xs')} Khiếu nại bảo mật</span>`;
+  }
+
+  return `
+    <div class="chat-msg assistant-msg kind-${m.kind || 'answer'}">
+      <div class="assistant-author-row row gap8 items-center mb6">
+        <div class="crema-avatar-tiny text-crema" aria-hidden="true">
+          ${icon('bean', 'sm')}
+        </div>
+        <strong class="crema-author-name">${S.nav.chatbot}</strong>
+        ${badgeHtml}
+      </div>
+      <div class="assistant-body">
+        <p class="msg-text">${esc(text)}</p>
+      </div>
+      ${(d && c) ? citationMarkup(d, c, isDocExpired) : ''}
+      ${['refusal', 'unknown'].includes(m.kind) ? `
+        <div class="msg-actions mt10">
+          ${btn('Tạo phiếu liên hệ HR', 'new-named-ticket', 'ticket', 'ghost sm')}
+        </div>
+      ` : ''}
+      ${m.kind === 'sensitive' ? `
+        <div class="msg-actions mt10">
+          ${btn(S.crema.anonymous, 'new-anonymous-ticket', 'lock', 'ghost sm')}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function citationMarkup(d, c, isDocExpired = false) {
+  return `
+    <div class="citation-flat mt12 ${isDocExpired ? 'is-expired-source' : ''}">
+      <div class="citation-main">
+        <div class="citation-code-row row gap8 items-center mb4 wrap">
+          <span class="citation-icon text-crema" aria-hidden="true">${icon('file', 'xs')}</span>
+          <strong class="citation-code num">${fmt(S.crema.sourceLabel, { clause: c.code, page: c.page })}</strong>
+          <span class="citation-filename text-truncate" title="${esc(d.name)}">${esc(d.name)}</span>
+          ${isDocExpired ? `
+            <span class="badge danger sm chip-doc-expired" title="Văn bản quy định này đã hết hiệu lực theo thời gian">
+              ${icon('lock', 'xs')} Văn bản này đã hết hiệu lực
+            </span>
+          ` : ''}
+        </div>
+        <button type="button" class="citation-clause-link text-link" data-action="read-document" data-id="${d.id}" data-clause="${c.id}">
+          <span>${esc(c.title)}</span>
+          ${icon('right', 'xs')}
+        </button>
+      </div>
+      <div class="citation-download">
+        ${ibtn(S.common.download, 'download-document', 'download', 'sm', `data-id="${d.id}" title="Tải tệp PDF ${esc(d.name)}"`)}
+      </div>
+    </div>
+  `;
+}
+
+  /* === CONSTANTS FOR IMAGE ATTACHMENTS === */
+  const MAX_CREMA_IMAGES = 3;
+  const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
+  const MAX_IMAGE_DIMENSION = 1600; // max length on longest side
+
+  /* === RUNTIME TRANSIENT STATE === */
+  let cremaPendingAttachments = [];
+  const cremaSessionImages = (typeof window !== 'undefined' && window.cremaSessionImages) ? window.cremaSessionImages : {};
+  if (typeof window !== 'undefined') window.cremaSessionImages = cremaSessionImages;
+  let cremaJustUsedVoice = false;
+  let cremaVoiceEdited = false;
+
+  function isMobileOrTouch() {
+    if (typeof window === 'undefined') return false;
+    return ('ontouchstart' in window) ||
+      (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
+      /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+  }
+
+  function getCremaCurrentHintText() {
+    if (cremaPendingAttachments.length > 0) {
+      return S.crema.imageHint;
+    }
+    if (cremaJustUsedVoice && !cremaVoiceEdited) {
+      return S.crema.speechReviewNote;
+    }
+    return 'Nhấn Enter để gửi';
+  }
+
+  function renderCremaAttachPopover() {
+    const isTouch = isMobileOrTouch();
+    return `
+      <div class="crema-attach-popover" role="menu" aria-label="${esc(S.crema.attachImage)}">
+        <button type="button" class="crema-attach-menu-item" role="menuitem" data-action="crema-trigger-upload" title="${esc(S.crema.uploadImage)}">
+          <span class="attach-item-icon text-muted" aria-hidden="true">${icon('upload', 'sm')}</span>
+          <span class="attach-item-text">${esc(S.crema.uploadImage)}</span>
+        </button>
+        ${isTouch ? `
+          <button type="button" class="crema-attach-menu-item" role="menuitem" data-action="crema-trigger-camera" title="${esc(S.crema.takePhoto)}">
+            <span class="attach-item-icon text-muted" aria-hidden="true">${icon('camera', 'sm')}</span>
+            <span class="attach-item-text">${esc(S.crema.takePhoto)}</span>
+          </button>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function renderCremaPendingAttachmentsHtml() {
+    if (!cremaPendingAttachments.length) return '';
+    return cremaPendingAttachments.map(att => `
+      <div class="crema-thumb-item ${att.isProcessing ? 'is-processing' : ''}" data-id="${att.id}">
+        <img src="${att.dataUrl || att.previewUrl}" alt="${esc(att.name)}" class="crema-thumb-img">
+        ${att.isProcessing ? `
+          <div class="crema-thumb-spinner" title="${esc(S.crema.imageProcessing)}" aria-label="${esc(S.crema.imageProcessing)}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="spin-icon">
+              <circle cx="12" cy="12" r="10" stroke-opacity="0.3"></circle>
+              <path d="M12 2a10 10 0 0 1 10 10"></path>
+            </svg>
+          </div>
+        ` : `
+          <button type="button" class="crema-thumb-remove" data-action="remove-crema-attachment" data-id="${att.id}" aria-label="Xóa ảnh ${esc(att.name)}" title="Xóa ảnh">
+            ${icon('close', 'xs')}
+          </button>
+        `}
+      </div>
+    `).join('');
+  }
+
+  function updateCremaAttachmentsUi() {
+    const container = $('#crema-input-attachments');
+    if (container) {
+      container.innerHTML = renderCremaPendingAttachmentsHtml();
+      container.classList.toggle('has-attachments', cremaPendingAttachments.length > 0);
+    }
+    const forms = [$('#crema-form')].filter(Boolean);
+    forms.forEach(f => {
+      f.classList.toggle('has-attachments', cremaPendingAttachments.length > 0);
+    });
+  }
+
+  function updateCremaHintSlot() {
+    const slot = $('#crema-hint-slot');
+    const forms = [$('#crema-form')].filter(Boolean);
+    const input = $('#crema-input');
+    const hasText = input && (input.value || '').trim().length > 0;
+    const hasImages = cremaPendingAttachments.length > 0;
+    const isVoiceReview = cremaJustUsedVoice && !cremaVoiceEdited;
+
+    forms.forEach(f => {
+      f.classList.toggle('has-attachments', hasImages);
+      f.classList.toggle('has-voice-review', isVoiceReview);
+      f.classList.toggle('has-text', hasText);
+    });
+
+    if (!slot) return;
+    slot.textContent = getCremaCurrentHintText();
+  }
+
+  function processImageWithCanvas(file, callback) {
+    if (!file) return callback(new Error('No file'));
+    if (typeof FileReader === 'undefined' || typeof Image === 'undefined') {
+      return callback(null, '');
+    }
+    const reader = new FileReader();
+    reader.onerror = () => callback(new Error('FileReader error'));
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => callback(new Error('Image decode error'));
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        const maxDim = MAX_IMAGE_DIMENSION;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          // Canvas redraw strips EXIF, GPS, camera metadata completely
+          const cleanDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          callback(null, cleanDataUrl, w, h);
+        } catch (canvasErr) {
+          callback(canvasErr);
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleCremaFiles(files) {
+    if (!files || !files.length) return;
+    const list = Array.from(files);
+    const acceptedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+    for (const file of list) {
+      if (cremaPendingAttachments.length >= MAX_CREMA_IMAGES) {
+        toast(S.crema.imageMaxError, true);
+        break;
+      }
+      const type = (file.type || '').toLowerCase();
+      const extMatch = (file.name || '').match(/\.([a-zA-Z0-9]+)$/);
+      const ext = extMatch ? extMatch[1].toLowerCase() : '';
+      const isAccepted = acceptedTypes.includes(type) || ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
+
+      if (!isAccepted) {
+        if (['heic', 'heif'].includes(ext) || type.includes('heic') || type.includes('heif')) {
+          toast(S.crema.imageUnreadableError, true);
+        } else {
+          toast(S.crema.imageFormatError, true);
+        }
+        continue;
+      }
+
+      if (file.size > MAX_IMAGE_SIZE_BYTES) {
+        toast(S.crema.imageSizeError, true);
+        continue;
+      }
+
+      const attachId = 'ATT-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+      let blobUrl = '';
+      try {
+        blobUrl = URL.createObjectURL(file);
+      } catch (e) {}
+
+      const item = {
+        id: attachId,
+        name: file.name || 'image.jpg',
+        size: file.size,
+        type: file.type || 'image/jpeg',
+        previewUrl: blobUrl,
+        dataUrl: null,
+        isProcessing: true
+      };
+      cremaPendingAttachments.push(item);
+      updateCremaAttachmentsUi();
+      updateCremaHintSlot();
+
+      processImageWithCanvas(file, (err, cleanDataUrl) => {
+        item.isProcessing = false;
+        if (err || !cleanDataUrl) {
+          toast(S.crema.imageUnreadableError, true);
+          removeCremaPendingAttachment(attachId);
+        } else {
+          item.dataUrl = cleanDataUrl;
+          updateCremaAttachmentsUi();
+          updateCremaHintSlot();
+        }
+      });
+    }
+  }
+
+  function removeCremaPendingAttachment(id) {
+    const idx = cremaPendingAttachments.findIndex(a => a.id === id);
+    if (idx !== -1) {
+      const item = cremaPendingAttachments[idx];
+      if (item.previewUrl) {
+        try { URL.revokeObjectURL(item.previewUrl); } catch (e) {}
+      }
+      cremaPendingAttachments.splice(idx, 1);
+      updateCremaAttachmentsUi();
+      updateCremaHintSlot();
+    }
+  }
+
+  function classifyCrema(question, data = db, attachments = []) {
+    const q = normalize(question || '');
+    const hasImages = Array.isArray(attachments) && attachments.length > 0;
+
+    if (/quay roi|xuc pham|bat nat|khieu nai|phan biet doi xu|de doa|ung xu/.test(q)) {
+      return { kind: 'sensitive', text: S.crema.sensitive };
+    }
+    const hrQuestion = q.replace(/nang luong|luu luong|dinh luong|thong thuong/g, '');
+    if (/\b(luong|thuong)\b|nghi phep|bhxh|bao hiem|phep nam|cham cong|hop dong lao dong/.test(hrQuestion)) {
+      return { kind: 'refusal', text: S.crema.refusal };
+    }
+
+    let combinedQuery = q;
+    let visualObservation = '';
+
+    if (hasImages) {
+      const attachNames = attachments.map(a => normalize(a.name || '')).join(' ');
+      combinedQuery = (q + ' ' + attachNames).trim();
+
+      const isUnrelated = /\b(con meo|con cho|bong hoa|mon an|xe hoi|du lich|phim anh|tro choi|selfie|bong da|ca si|dien thoai)\b/.test(combinedQuery) && !/ppe|bao ho|pccc|loto|nha thau|an toan|khoa|thoat hiem/.test(combinedQuery);
+      if (isUnrelated) {
+        return {
+          kind: 'unknown',
+          confidence: 0.3,
+          text: S.crema.imageUnrelatedNotice + ' ' + S.crema.imageMockTag
+        };
+      }
+    }
+
+    let source = null;
+    if (/loto|khoa.gan the|khoa.*bao tri|co lap.*nang luong|dong dien|tu dien/.test(combinedQuery)) {
+      source = ['ATLD-QD-01', '6.1'];
+      visualObservation = 'Hình ảnh thể hiện khu vực thiết bị / tủ điều khiển có điểm cô lập nguồn năng lượng bảo trì.';
+    } else if (/ppe|trang bi bao ho|do bao ho|bao ho ca nhan|mu bao ho|giay bao ho|kinh bao ho|gang tay|bao ho.*phan xuong/.test(combinedQuery)) {
+      source = ['ATLD-QD-01', '4.2'];
+      visualObservation = 'Hình ảnh ghi nhận nhân sự làm việc tại phân xưởng sản xuất, khu vực có biển yêu cầu trang bị bảo hộ cá nhân (mũ, giày bảo hộ).';
+    } else if (/loi thoat|diem tap trung|bao dong|thoat hiem|so tan|cua thoat/.test(combinedQuery)) {
+      source = ['PCCC-QD-02', '3.1'];
+      visualObservation = 'Hình ảnh thể hiện hành lang di chuyển có sơ đồ chỉ dẫn lối thoát nạn và biển báo hướng điểm tập kết an toàn.';
+    } else if (/(lo hoi|kho lanh)/.test(combinedQuery) && /(pccc|chay|kiem tra|an toan|canh bao)/.test(combinedQuery)) {
+      source = ['PCCC-QD-02', '5.3'];
+      visualObservation = 'Hình ảnh ghi nhận cụm thiết bị lò hơi / kho lạnh và hệ thống cảm biến cảnh báo kỹ thuật.';
+    } else if (/lam viec nong|giay phep.*han|han cat|phat sinh tia lua|han xi/.test(combinedQuery)) {
+      source = ['NT-QD-03', '5.4'];
+      visualObservation = 'Hình ảnh ghi nhận khu vực gia công cơ khí, hàn cắt kim loại có phát sinh nhiệt và tia lửa.';
+    } else if (/nha thau/.test(combinedQuery) && /dang ky|ra vao|the|vao nha may|thu tuc/.test(combinedQuery)) {
+      source = ['NT-QD-03', '2.4'];
+      visualObservation = 'Hình ảnh thể hiện khu vực cổng kiểm soát an ninh ra vào và bảng hướng dẫn thủ tục thẻ nhà thầu.';
+    } else if (hasImages) {
+      source = ['ATLD-QD-01', '4.2'];
+      visualObservation = 'Hình ảnh ghi nhận không gian phân xưởng sản xuất với hệ thống thiết bị và biển báo an toàn lao động.';
+    }
+
+    const d = source ? activeDocuments(data).find(d => d.id === source[0]) : null;
+    const c = d?.clauses.find(c => c.id === source[1]);
+
+    if (c) {
+      let responseText = c.text;
+      if (hasImages) {
+        responseText = `${visualObservation}\n\nTheo quy định đối chiếu tại ${c.code} (${d.name}):\n${c.text}\n\n(Lưu ý: Crema chỉ mô tả chi tiết trực quan để tra cứu quy chế, không kết luận hoặc đánh giá tính hợp chuẩn của hình ảnh này) ${S.crema.imageMockTag}`;
+      }
+      return {
+        kind: 'answer',
+        confidence: 0.94,
+        text: responseText,
+        doc: d.id,
+        clause: c.id
+      };
+    }
+
+    return {
+      kind: 'unknown',
+      confidence: 0.4,
+      text: (hasImages ? `${visualObservation}\n\n` : '') + S.crema.unknown + (hasImages ? ` ${S.crema.imageMockTag}` : '')
+    };
+  }
+
+  let cremaSpeechInstance = null;
+  let cremaIsListening = false;
+  let cremaSpeechOriginalPlaceholder = '';
+
+  function isSpeechSupported() {
+    return typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+
+  function updateSpeechMicUi(listening) {
+    const micBtns = [$('#crema-mic-btn'), $('#crema-dock-mic-btn')].filter(Boolean);
+    const inputs = [$('#crema-input')].filter(Boolean);
+    
+    micBtns.forEach(btn => {
+      if (listening) {
+        btn.classList.add('is-listening');
+        btn.setAttribute('aria-pressed', 'true');
+      } else {
+        btn.classList.remove('is-listening');
+        btn.setAttribute('aria-pressed', 'false');
+      }
+    });
+    
+    inputs.forEach(inp => {
+      if (listening) {
+        if (!cremaSpeechOriginalPlaceholder) cremaSpeechOriginalPlaceholder = inp.placeholder;
+        inp.placeholder = S.crema.speechListening || 'Đang nghe…';
+      } else {
+        if (cremaSpeechOriginalPlaceholder) {
+          inp.placeholder = cremaSpeechOriginalPlaceholder;
+          cremaSpeechOriginalPlaceholder = '';
+        }
+      }
+    });
+  }
+
+  function toggleCremaSpeech() {
+    if (cremaIsListening) {
+      stopCremaSpeech();
+    } else {
+      startCremaSpeech();
+    }
+  }
+
+  function startCremaSpeech() {
+    if (!isSpeechSupported()) {
+      toast('Trình duyệt chưa hỗ trợ Web Speech API.', true);
+      return;
+    }
+    stopCremaSpeech();
+    
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    try {
+      const rec = new SpeechRec();
+      rec.lang = 'vi-VN';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      
+      const input = $('#crema-input');
+      const baseText = input ? input.value : '';
+      let finalTranscript = '';
+      
+      rec.onstart = () => {
+        cremaIsListening = true;
+        updateSpeechMicUi(true);
+      };
+      
+      rec.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += (finalTranscript ? ' ' : '') + transcript.trim();
+          } else {
+            interim += transcript;
+          }
+        }
+        const combined = (finalTranscript + (interim ? ' ' + interim : '')).trim();
+        if (input) {
+          input.value = baseText ? (baseText.trim() + ' ' + combined) : combined;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          // Place cursor at the END of sentence (no select all / no blue highlighting)
+          input.focus();
+          const len = input.value.length;
+          try {
+            input.setSelectionRange(len, len);
+          } catch (e) {}
+        }
+        cremaJustUsedVoice = true;
+        cremaVoiceEdited = false;
+        updateCremaHintSlot();
+      };
+      
+      rec.onerror = (event) => {
+        console.warn('Speech error:', event.error);
+        let errorMsg = S.crema.speechNotAllowed;
+        if (event.error === 'not-allowed') {
+          errorMsg = S.crema.speechNotAllowed;
+        } else if (event.error === 'no-speech') {
+          errorMsg = S.crema.speechNoSpeech;
+        } else if (event.error === 'network') {
+          errorMsg = S.crema.speechNetwork;
+        }
+        toast(errorMsg, true);
+        stopCremaSpeech();
+      };
+      
+      rec.onend = () => {
+        stopCremaSpeech();
+        const inp = $('#crema-input');
+        if (inp) {
+          inp.focus();
+          const len = inp.value.length;
+          try {
+            inp.setSelectionRange(len, len);
+          } catch (e) {}
+        }
+        updateCremaHintSlot();
+      };
+      
+      cremaSpeechInstance = rec;
+      rec.start();
+    } catch (err) {
+      console.error('Speech start exception:', err);
+      toast(S.crema.speechNotAllowed, true);
+      stopCremaSpeech();
+    }
+  }
+
+  function stopCremaSpeech() {
+    if (cremaSpeechInstance) {
+      try {
+        cremaSpeechInstance.stop();
+      } catch (e) {}
+      cremaSpeechInstance = null;
+    }
+    cremaIsListening = false;
+    updateSpeechMicUi(false);
+  }
+
+  function askCrema(question) {
+    stopCremaSpeech();
+    const u = currentUser();
+    const q = String(question || '').trim();
+    const attached = [...cremaPendingAttachments];
+
+    if (!u || state.chatBusy) return;
+    if (!q && attached.length === 0) return toast(S.common.required, true);
+    if (q && !validText(q, 1, 500)) return toast(S.common.required, true);
+    if (attached.some(a => a.isProcessing)) {
+      return toast(S.crema.imageProcessing, true);
+    }
+
+    // Clear composer attachments and reset voice status
+    cremaPendingAttachments = [];
+    cremaJustUsedVoice = false;
+    cremaVoiceEdited = false;
+    state.cremaAttachMenuOpen = false;
+
+    // 1. Resolve or create conversation
+    let conv = state.cremaActiveConvId ? getCremaConversation(state.cremaActiveConvId, u.id) : null;
+    if (!conv) {
+      const firstTitle = q ? generateConvTitle(q) : 'Tra cứu hình ảnh an toàn';
+      conv = createCremaConversation(u.id, firstTitle);
+      state.cremaActiveConvId = conv.id;
+      try {
+        if (location.hash !== '#chatbot/' + conv.id) {
+          history.replaceState(null, '', '#chatbot/' + conv.id);
+        }
+      } catch {}
+    }
+
+    // 2. Save user message to database
+    const userMsg = saveCremaMessage(conv.id, 'user', q, {
+      imageCount: attached.length
+    });
+
+    // Store transient images in session memory (never in localStorage/DB!)
+    if (userMsg && attached.length > 0) {
+      cremaSessionImages[userMsg.id] = attached.map(a => ({
+        name: a.name,
+        url: a.dataUrl || a.previewUrl
+      }));
+    }
+
+    state.chatBusy = true;
+    persist();
+    renderPage(true);
+    scrollChat();
+
+    const guard = epoch;
+    const convId = conv.id;
+
+    later(() => {
+      if (guard !== epoch || state.userId !== u.id || !db) return;
+      const result = classifyCrema(q, db, attached);
+      if (result.kind === 'unknown') {
+        const key = normalize(q || 'tra cuu hinh anh'), existing = db.faqs.find(f => f.key === key);
+        if (existing) {
+          existing.count++;
+          existing.resolved = false;
+          existing.date = ENV.businessDate;
+        } else {
+          db.faqs.unshift({
+            id: uid('F'),
+            question: q || 'Tra cứu an toàn từ hình ảnh',
+            key,
+            count: 1,
+            resolved: false,
+            date: ENV.businessDate
+          });
+        }
+      }
+
+      // 3. Save assistant message with citation
+      saveCremaMessage(convId, 'assistant', result.text, {
+        doc: result.doc || null,
+        clause: result.clause || null,
+        kind: result.kind || 'answer'
+      });
+
+      state.chatBusy = false;
+      persist();
+      if (state.route === 'chatbot') {
+        renderPage(true);
+        scrollChat();
+      }
+    }, 3000);
+  }
+  function scrollChat() {const el=$('#chat-messages');if(el)el.scrollTop=el.scrollHeight;}
+  function resolveFaq(id) {if(!hrStaff(currentUser()))return toast(S.common.denied,true);const f=db.faqs.find(f=>f.id===id);if(!f)return;f.resolved=true;f.resolvedBy=state.userId;f.resolvedOn=ENV.businessDate;persist();renderPage(true);toast(S.crema.resolved);}
+  function openDocument(id,clause=null) { go("doc", id); return; if(!currentUser())return;const d=db.documents.find(d=>d.id===id);if(!d)return toast(S.common.notFound,true);setModal(d.title,`<p class="small muted" style="overflow-wrap:anywhere">${esc(d.name)}</p><p class="caption muted mt8">${fmt(S.crema.effectiveDates,{from:dateLabel(d.effective),to:dateLabel(d.expires)})}</p>${d.expires<ENV.businessDate?`<div class="notice warning mt16">${S.common.expired}${S.common.dot}${S.crema.archive}</div>`:''}<div class="article-content">${d.clauses.map(c=>`<section class="section mt24" id="clause-${c.id.replace('.','-')}"><div class="between"><h3>${esc(c.code+S.common.dot+c.title)}</h3><span class="badge neutral">${fmt(S.common.page,{n:c.page})}</span></div><p>${esc(c.text)}</p></section>`).join('')}</div><div class="notice">${S.crema.mockPdf}</div><div class="modal-actions">${btn(S.common.download,'download-document','download','primary',`data-id="${d.id}"`)}</div>`,{wide:true,type:'document',id:d.id});if(clause)later(()=>$('#clause-'+clause.replace('.','-'))?.scrollIntoView({block:'start'}),80);}
+  function openDocumentArchive() {if(!currentUser())return;const docs=db.documents.filter(d=>d.expires<ENV.businessDate);setModal(S.news.archive,`<p class="modal-description">${S.crema.archive}</p>${docs.length?docs.map(d=>`<button class="source" data-action="read-document" data-id="${d.id}">${icon('file')}<span><strong>${esc(d.title)}</strong><small class="muted">${esc(d.name)}</small><small class="muted" style="display:block">${S.common.expired}${S.common.dot}${dateLabel(d.expires)}</small></span></button>`).join(''):empty()}`,{type:'document-archive'});}
+  function pdfAscii(value) {return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\x20-\x7E]/g,' ').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
+  function wrapPdf(value,width=82) {const words=String(value).split(/\s+/),lines=[];let line='';words.forEach(w=>{if((line+' '+w).length>width&&line){lines.push(line);line=w;}else line+=(line?' ':'')+w;});if(line)lines.push(line);return lines;}
+  function makeTextPdf(pages) {
+    const objects=['<< /Type /Catalog /Pages 2 0 R >>',`<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_,i)=>(4+i*2)+' 0 R').join(' ')}] >>`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
+    pages.forEach((page,i)=>{const lines=page.lines.flatMap(line=>wrapPdf(line));const stream=`BT\n/F1 16 Tf\n50 790 Td\n(${pdfAscii(page.title)}) Tj\n/F1 11 Tf\n0 -24 Td\n${lines.map(line=>`0 -18 Td\n(${pdfAscii(line)}) Tj`).join('\n')}\nET\nBT\n/F1 10 Tf\n50 35 Td\n(${pdfAscii(fmt(S.common.page,{n:i+1}))}) Tj\nET\nBT\n/F1 9 Tf\n280 35 Td\n(${pdfAscii('iLD Coffee Vietnam - Luu hanh noi bo')}) Tj\nET`;objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5+i*2} 0 R >>`,`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);});
+    let pdf='%PDF-1.4\n',offsets=[0];objects.forEach((o,i)=>{offsets.push(pdf.length);pdf+=`${i+1} 0 obj\n${o}\nendobj\n`;});const xref=pdf.length;pdf+=`xref\n0 ${objects.length+1}\n0000000000 65535 f \n${offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n ').join('\n')}\ntrailer\n<< /Size ${objects.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;return new Blob([pdf],{type:'application/pdf'});
+  }
+  function downloadDocument(id) {if(!currentUser())return;const d=db.documents.find(d=>d.id===id);if(!d)return toast(S.common.notFound,true);const pages=Array.from({length:d.pages},(_,i)=>({title:d.title,lines:[d.name,S.crema.mockPdf,'',...d.clauses.filter(c=>c.page===i+1).flatMap(c=>[c.code+S.common.dot+c.title,'',c.text])]}));downloadBlob(makeTextPdf(pages),d.name);}
+
+function renderLibraryPage() {
+    const activeTab = state.libraryTab || 'valid';
+    const q = (state.librarySearch || '').toLowerCase().trim();
+
+    const allDocs = db.documents || [];
+    const validDocs = allDocs.filter(d => docStatus(d) === 'valid');
+    const expiredDocs = allDocs.filter(d => docStatus(d) === 'expired');
+
+    let displayed = allDocs;
+    if (activeTab === 'valid') displayed = validDocs;
+    else if (activeTab === 'expired') displayed = expiredDocs;
+
+    if (q) {
+      displayed = displayed.filter(d => d.title.toLowerCase().includes(q) || d.id.toLowerCase().includes(q));
+    }
+
+    return `
+      <div class="subpage-container">
+        ${backRow('Thư viện quy chế & chính sách iLD', 'chatbot')}
+        <div class="panel panel-pad mb20">
+          <div class="between wrap gap16 mb20">
+            <div class="mode-segmented">
+              <button type="button" class="mode-tab ${activeTab==='all'?'active':''}" data-action="set-library-tab" data-tab="all">Tất cả (${allDocs.length})</button>
+              <button type="button" class="mode-tab ${activeTab==='valid'?'active':''}" data-action="set-library-tab" data-tab="valid">Còn hiệu lực (${validDocs.length})</button>
+              <button type="button" class="mode-tab ${activeTab==='expired'?'active':''}" data-action="set-library-tab" data-tab="expired">Hết hiệu lực (${expiredDocs.length})</button>
+            </div>
+            <div class="search-input-box" style="width:280px">
+              ${icon('search','sm')}
+              <input type="search" placeholder="Tìm theo tên hoặc mã tệp..." value="${esc(state.librarySearch||'')}" data-action="search-library">
+            </div>
+          </div>
+
+          <div class="doc-library-grid">
+            ${displayed.map(d => {
+              const st = docStatus(d);
+              const isExp = st === 'expired';
+              return `
+                <div class="doc-card ${isExp?'expired':''}" data-action="read-document" data-id="${d.id}">
+                  <div class="row between items-center">
+                    <span class="badge ${isExp?'st-red':'st-green'}">
+                      ${icon(isExp?'lock':'checkCircle','sm')} ${isExp?'Hết hiệu lực':'Còn hiệu lực'}
+                    </span>
+                    <span class="doc-card-code num">${d.id}</span>
+                  </div>
+                  <h4 class="doc-card-title">${esc(d.title)}</h4>
+                  <div class="doc-card-dates">
+                    <span>Hiệu lực: <strong class="num">${dateLabel(d.effective)}</strong></span>
+                    <span class="crumb-separator">·</span>
+                    <span>Hết hạn: <strong class="num">${dateLabel(d.expires)}</strong></span>
+                  </div>
+                  ${isExp ? `
+                    <div class="caption muted" style="color:var(--danger)">
+                      Chỉ lưu trữ để đối chiếu, không dùng làm hướng dẫn hiện hành.
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* === DOCUMENT DETAIL PAGE === */
+  function renderDocDetailPage(id) {
+    const d = db.documents.find(doc => doc.id === id);
+    if (!d) {
+      toast(S.common.notFound, true);
+      go('library');
+      return '';
+    }
+    const st = docStatus(d);
+    const isExp = st === 'expired';
+    const isUpcoming = st === 'upcoming';
+    const daysLeft = (!isExp && d.expires) ? calendarDays(ENV.businessDate, d.expires) : null;
+    const isSoonExp = daysLeft !== null && daysLeft >= 0 && daysLeft <= 30;
+
+    return `
+      <div class="subpage-container">
+        ${backRow(d.title, 'library')}
+        <div class="panel panel-pad">
+          ${isExp ? `
+            <div class="notice warning mb20">
+              <strong>VĂN BẢN ĐÃ HẾT HIỆU LỰC:</strong> Văn bản này chỉ dùng cho mục đích lưu trữ và đối chiếu lịch sử. Hệ thống Crema không sử dụng nội dung này để hướng dẫn nhân sự.
+            </div>
+          ` : ''}
+          ${isSoonExp ? `
+            <div class="notice warning mb20">
+              <strong>VĂN BẢN SẮP HẾT HIỆU LỰC:</strong> Còn ${daysLeft} ngày nữa văn bản này sẽ hết hiệu lực (${dateLabel(d.expires)}). Vui lòng chuẩn bị rà soát ban hành văn bản thay thế.
+            </div>
+          ` : ''}
+          <div class="between wrap mb20">
+            <span class="badge ${isExp?'st-red':(isUpcoming?'st-slate':'st-green')}">
+              ${icon(isExp?'lock':'checkCircle','sm')} ${isExp?'Hết hiệu lực':(isUpcoming?'Sắp có hiệu lực':'Còn hiệu lực')}
+            </span>
+            <span class="num text-muted">Mã lưu trữ: <strong>${d.id}</strong></span>
+          </div>
+
+          <h1 style="font-size:24px;margin-bottom:12px">${esc(d.title)}</h1>
+          <p class="small muted mb24">Tệp ban hành: <strong>${esc(d.name)}</strong> · Hiệu lực: ${dateLabel(d.effective)} – ${dateLabel(d.expires)}</p>
+
+          <div class="article-content stack gap16">
+            ${(d.clauses||[]).map(c => `
+              <div class="clause-box" style="border-left:3px solid var(--primary);padding-left:14px;margin-bottom:16px">
+                <div class="between items-center mb4">
+                  <h4>${esc(c.code ? c.code + S.common.dot + c.title : c.title)}</h4>
+                  <span class="badge neutral">${fmt(S.common.page,{n:c.page})}</span>
+                </div>
+                <p class="mt4" style="line-height:1.6">${esc(c.text || c.body || '')}</p>
+              </div>
+            `).join('')}
+          </div>
+          <div class="notice mt24">${S.crema.mockPdf}</div>
+          <div class="modal-actions mt24">
+            ${btn(S.common.download,'download-document','download','primary',`data-id="${d.id}"`)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+    /* === APPLICATION DETAIL PAGE WITH INLINE EXPANDABLE PANELS === */

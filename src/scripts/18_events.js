@@ -421,6 +421,7 @@ function resetKioskTimer() {
     const link=event.target.closest('a[href^="#"]');if(link&&ALL_ROUTES.includes(link.hash.slice(1))){event.preventDefault();go(link.hash.slice(1));return;}
     const control=event.target.closest('[data-action]');if(!control||control.disabled)return;
     const action=control.dataset.action,id=control.dataset.id,index=Number(control.dataset.index);
+    if (action === 'open-application' && event.target.closest('.jb-td-check, .jb-check-hit, .jb-card-check-wrap, .jb-k-check-wrap')) return;
     // Ngoại lệ ưu tiên cao nhất: Khóa màn hình nghỉ ngơi không bao giờ bị chặn
     if(action==='rest-lock'){event.preventDefault();animateAndTriggerRestLock(control);return;}
     if(DEMO_LOCK&&DEMO_BLOCKED_ACTIONS.has(action)){event.preventDefault();toast(S.common.denied);return;}
@@ -618,7 +619,17 @@ function resetKioskTimer() {
         const appId = control.dataset.id;
         const target = control.dataset.target;
         if (typeof advanceCandidateStatus === 'function') {
-          advanceCandidateStatus(appId, target);
+          const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (control.classList.contains('jb-k-advance-btn') && !reduceMotion) {
+            state.advancingAppId = appId;
+            renderPage(true);
+            later(() => {
+              state.advancingAppId = null;
+              advanceCandidateStatus(appId, target);
+            }, 160);
+          } else {
+            advanceCandidateStatus(appId, target);
+          }
         }
         break;
       }
@@ -1112,7 +1123,6 @@ function resetKioskTimer() {
         state.selectedJob = index;
         state.jobDetailTab = 'pipeline';
         state.jobStageFilter = 'all';
-        state.selectedApps = [];
         go('job-detail', String(index));
         break;
       }
@@ -1121,7 +1131,6 @@ function resetKioskTimer() {
         state.selectedJob = index;
         state.jobDetailTab = 'pipeline';
         state.jobStageFilter = control.dataset.stage || 'all';
-        state.selectedApps = [];
         go('job-detail', String(index));
         break;
       }
@@ -1143,6 +1152,39 @@ function resetKioskTimer() {
       case 'set-recruit-view': {
         const v = control.dataset.view;
         state.recruitViewMode = (v === 'kanban' || v === 'card') ? v : 'list';
+        if (canPersist(state)) {
+          try { localStorage.setItem(RECRUIT_VIEW_KEY, state.recruitViewMode); } catch {}
+        }
+        renderPage(true);
+        break;
+      }
+      case 'toggle-job-switcher': {
+        event.stopPropagation();
+        state.jobSwitcherOpen = !state.jobSwitcherOpen;
+        renderPage(true);
+        break;
+      }
+      case 'pick-job-switcher': {
+        state.jobSwitcherOpen = false;
+        state.selectedJob = index;
+        state.jobStageFilter = 'all';
+        go('job-detail', String(index));
+        break;
+      }
+      case 'clear-recruit-search': {
+        if (state.recruitFilter) state.recruitFilter.search = '';
+        renderPage(true);
+        later(() => $('#recruit-search')?.focus({ preventScroll: true }), 20);
+        break;
+      }
+      case 'set-job-sort': {
+        if (!state.recruitFilter) state.recruitFilter = { job: 'all', type: 'all', status: 'all', search: '', sort: 'date-desc' };
+        state.recruitFilter.sort = control.dataset.sort === 'name-asc' ? 'name-asc' : 'date-desc';
+        renderPage(true);
+        break;
+      }
+      case 'toggle-kanban-aux-cols': {
+        state.kanbanHideEmptyAux = !state.kanbanHideEmptyAux;
         renderPage(true);
         break;
       }
@@ -1168,25 +1210,33 @@ function resetKioskTimer() {
         break;
       }
       case 'toggle-select-all-visible': {
+        event.stopPropagation();
         let visibleApps = visibleApplications().filter(a => a.job === index);
         if ((state.jobStageFilter || 'all') !== 'all') visibleApps = visibleApps.filter(a => getRecruitStatus(a).id === state.jobStageFilter);
         if ((state.recruitFilter?.type || 'all') !== 'all') visibleApps = visibleApps.filter(a => a.type === state.recruitFilter.type);
         const q = normalize(state.recruitFilter?.search || '');
         if (q) visibleApps = visibleApps.filter(a => normalize(a.candidate + ' ' + personName(a.owner) + ' ' + (a.specialty || '') + ' ' + (a.id || '')).includes(q));
         const ids = visibleApps.map(a => a.id);
-        const allChecked = ids.length > 0 && ids.every(id => (state.selectedApps || []).includes(id));
-        state.selectedApps = allChecked ? [] : ids;
+        state.appDecisions = state.appDecisions && typeof state.appDecisions === 'object' ? state.appDecisions : {};
+        const allAdv = ids.length > 0 && ids.every(appId => state.appDecisions[appId] === 'advance');
+        ids.forEach(appId => {
+          if (allAdv) delete state.appDecisions[appId];
+          else state.appDecisions[appId] = 'advance';
+        });
+        state.selectedApps = Object.keys(state.appDecisions);
         renderPage(true);
         break;
       }
       case 'focus-bulk-panel': {
-        if (!(state.selectedApps || []).length) {
+        state.appDecisions = state.appDecisions && typeof state.appDecisions === 'object' ? state.appDecisions : {};
+        if (!Object.keys(state.appDecisions).length) {
           const jobApps = visibleApplications().filter(a => a.job === index && !['hired','rejected'].includes(getRecruitStatus(a).id));
           if (!jobApps.length) {
             toast('Không có ứng viên đang xử lý để gửi phản hồi.', true);
             break;
           }
-          state.selectedApps = jobApps.map(a => a.id);
+          jobApps.forEach(a => { state.appDecisions[a.id] = 'advance'; });
+          state.selectedApps = Object.keys(state.appDecisions);
           renderPage(true);
         }
         setTimeout(() => {
@@ -1206,29 +1256,45 @@ function resetKioskTimer() {
         break;
       }
       case 'toggle-app-select': {
-        state.selectedApps = state.selectedApps || [];
-        if (control.checked) {
-          if (!state.selectedApps.includes(id)) state.selectedApps.push(id);
-        } else {
-          state.selectedApps = state.selectedApps.filter(x => x !== id);
+        event.stopPropagation();
+        state.appDecisions = state.appDecisions && typeof state.appDecisions === 'object' ? state.appDecisions : {};
+        const cur = state.appDecisions[id];
+        if (!cur) state.appDecisions[id] = 'advance';
+        else if (cur === 'advance') state.appDecisions[id] = 'reject';
+        else delete state.appDecisions[id];
+        state.selectedApps = Object.keys(state.appDecisions);
+        renderPage(true);
+        break;
+      }
+      case 'remove-app-decision': {
+        event.stopPropagation();
+        if (state.appDecisions && typeof state.appDecisions === 'object') {
+          delete state.appDecisions[id];
         }
+        state.selectedApps = Object.keys(state.appDecisions || {});
         renderPage(true);
         break;
       }
       case 'select-all-job-apps': {
+        state.appDecisions = state.appDecisions && typeof state.appDecisions === 'object' ? state.appDecisions : {};
         const jobApps = visibleApplications().filter(a => a.job === index && !['hired','rejected'].includes(getRecruitStatus(a).id));
-        state.selectedApps = jobApps.map(a => a.id);
+        jobApps.forEach(a => { state.appDecisions[a.id] = 'advance'; });
+        state.selectedApps = Object.keys(state.appDecisions);
         renderPage(true);
         break;
       }
       case 'clear-selected-apps': {
+        state.appDecisions = {};
         state.selectedApps = [];
         renderPage(true);
         break;
       }
-      case 'set-bulk-mode': {
-        state.bulkActionMode = control.dataset.mode === 'reject' ? 'reject' : 'advance';
-        renderPage(true);
+      case 'scroll-to-top': {
+        const sc = $('#content-scroll');
+        if (sc) {
+          const rm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          sc.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
+        }
         break;
       }
       case 'apply-job':openApplicationForm(index,'internal');break;
@@ -1406,15 +1472,13 @@ function resetKioskTimer() {
       case 'wish-detail':openWishDetail(id);break;
       case 'recognition-tab':
         if(control.dataset.tab==='birthday-link'){go('birthday');break;}
-        if(['wall','mine','sent','pending'].includes(control.dataset.tab)&&!(control.dataset.tab==='pending'&&!moderator(currentUser()))){state.recognitionTab=control.dataset.tab;renderPage();}
+        if(['wall','mine','sent'].includes(control.dataset.tab)){state.recognitionTab=control.dataset.tab;renderPage(true);}
         break;
       case 'navigate-birthday':go('birthday');break;
       case 'nav-recognition-mine':state.recognitionTab='mine';go('recognition');break;
       case 'nav-recognition-sent':state.recognitionTab='sent';go('recognition');break;
-      case 'nav-recognition-pending':state.recognitionTab='pending';go('recognition');break;
       case 'new-card':state.recognitionSendMenuOpen=false;openCardForm();break;
       case 'react-card':reactCard(id,control.dataset.kind);break;
-      case 'moderate-card':moderateCard(id,control.dataset.status);break;
       case 'reveal-card':if(event.detail===0)revealCard(id);break;
       case 'home-primary':if(moderator(currentUser())){state.newsTab='pending';go('news');}else go('tickets');break;
       case 'run-tests':runAndDisplayTests();break;
@@ -1499,7 +1563,16 @@ function resetKioskTimer() {
   document.addEventListener('input',event=>{
     const id=event.target.id;
     if(id==='global-search')updateSearch(event.target.value);
-    if(id==='recruit-search'){state.recruitFilter.search=event.target.value;renderPage(true);}
+    if(id==='recruit-search'){
+      const pos = event.target.selectionStart;
+      state.recruitFilter.search=event.target.value;
+      renderPage(true);
+      const inp = $('#recruit-search');
+      if (inp) {
+        inp.focus({ preventScroll: true });
+        if (typeof pos === 'number') { try { inp.setSelectionRange(pos, pos); } catch {} }
+      }
+    }
     if(id==='crema-input'){
       const val = (event.target.value || '').trim();
       const form = event.target.closest('form');
@@ -1587,16 +1660,11 @@ function resetKioskTimer() {
     if(el.id==='job-detail-switcher'){
       state.selectedJob = Number(el.value) || 0;
       state.jobStageFilter = 'all';
-      state.selectedApps = [];
       go('job-detail', String(state.selectedJob));
     }
     if(el.id==='bulk-target-stage'){
       state.bulkTargetStatus = el.value;
-      const ta = $('#bulk-approved-msg');
-      const job = (typeof getJobs === 'function' ? getJobs() : S.jobs)[state.selectedJob || 0];
-      if (ta && job && typeof defaultBulkApprovedMsg === 'function') {
-        ta.value = defaultBulkApprovedMsg(el.value, job.title);
-      }
+      renderPage(true);
     }
     if(el.id==='bulk-notify-unselected'){
       state.bulkNotifyUnselected = el.checked;
@@ -1628,6 +1696,12 @@ function resetKioskTimer() {
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();if(currentUser())openSearch();else $('#login-username')?.focus();return;}
     if((event.ctrlKey||event.metaKey)&&event.key===','){event.preventDefault();go('settings');return;}
     if(event.key==='Escape'){
+      if(state.jobSwitcherOpen){
+        state.jobSwitcherOpen = false;
+        renderPage(true);
+        later(() => $('.jb-title-trigger')?.focus({ preventScroll: true }), 20);
+        return;
+      }
       if(state.cremaAttachMenuOpen){
         state.cremaAttachMenuOpen = false;
         renderPage(true);
@@ -1746,7 +1820,7 @@ function resetKioskTimer() {
     }
     if(event.key==='Tab'&&state.modal){const nodes=$$('button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea,a[href],[tabindex="0"]',$('#modal-root')).filter(el=>el.getClientRects().length&&!el.closest('[aria-hidden="true"]'));const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}
     if(event.key==='Enter'&&event.target.closest('#login-form')){event.preventDefault();const lf=$('#login-form');if(lf)authenticate(lf);return;}
-    if((event.key==='Enter'||event.key===' ')&&event.target.matches('tr[data-action],g[data-action]')){event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
+    if((event.key==='Enter'||event.key===' ')&&event.target.matches('tr[data-action],article[data-action],div.jb-k-card[data-action],g[data-action]')){event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
   });
   document.addEventListener('focusin', event => {
     if (event.target && event.target.id === 'crema-input') {
@@ -1868,6 +1942,7 @@ function resetKioskTimer() {
     if(state.topnavMoreOpen&&!event.target.closest('.topnav-more-wrap')){state.topnavMoreOpen=false;renderHeader();}
     if(state.recognitionSendMenuOpen&&!event.target.closest('.dropdown-action-wrap')){state.recognitionSendMenuOpen=false;renderPage(true);}
     if(state.dragShelfOpen&&!event.target.closest('.morph-tray')){state.dragShelfOpen=false;renderHeader();}
+    if(state.jobSwitcherOpen&&!event.target.closest('.jb-title-switch-wrap')){state.jobSwitcherOpen=false;renderPage(true);}
     if(state.popover&&!event.target.closest('.bell-wrap')){state.popover=false;renderHeader();}});
   document.addEventListener('pointerover',event=>{const card=event.target.closest('.thank-card.frosted');if(card&&event.pointerType==='mouse'&&matchMedia('(hover:hover)').matches&&(!event.relatedTarget||!card.contains(event.relatedTarget)))queueReveal(card,500);});
   document.addEventListener('pointerout',event=>{const card=event.target.closest('.thank-card.frosted');if(card&&(!event.relatedTarget||!card.contains(event.relatedTarget)))cancelReveal(card);});

@@ -109,7 +109,7 @@ const Settings = {
 function switchDemo(id) {
     if(!ENV.showDemo)return;if(!db)db=makeSeed();const u=person(id);
     if(!u?.username)return;
-    epoch++;timers.forEach(clearTimeout);timers.clear();frostTimers.forEach(clearTimeout);frostTimers.clear();blobUrls.forEach(url=>URL.revokeObjectURL(url));blobUrls.clear();stopCamera();if(typeof stopCremaSpeech==='function')stopCremaSpeech();closeModal(true);state.chatBusy=false;state.sendingTicket=false;state.ticketFiles=[];state.draft=null;state.ticketToken=null;state.popover=false;state.drawer=false;state.rememberAfterChange=false;if(!moderator(u))state.recognitionTab='wall';
+    epoch++;timers.forEach(clearTimeout);timers.clear();frostTimers.forEach(clearTimeout);frostTimers.clear();blobUrls.forEach(url=>URL.revokeObjectURL(url));blobUrls.clear();stopCamera();if(typeof stopCremaSpeech==='function')stopCremaSpeech();closeModal(true);state.chatBusy=false;state.sendingTicket=false;state.ticketFiles=[];state.draft=null;state.ticketToken=null;state.popover=false;state.drawer=false;state.rememberAfterChange=false;
     if(typeof clearSession==='function')clearSession();else try{sessionStorage.removeItem(STORAGE.session);localStorage.removeItem(STORAGE.session);}catch{}
     state.userId=u.id;state.cremaActiveConvId=null;state.openConvMenuId=null;state.renamingConvId=null;state.standby=false;state.pendingUserId=null;state.route=ALL_ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';renderShell();resetKioskTimer();
   }
@@ -438,7 +438,7 @@ function openAccount() { go("account"); return;
     if(!hasRole(currentUser(),'SUPER_ADMIN'))return heading(S.account.provision)+empty();
     return `<div class="form-page-wrap">
       <div class="nav-back-row">
-        <div><h1>${S.account.provision}</h1><p class="small muted mt8">Cấp tài khoản nhân sự mới cho hệ thống iLD Together.</p></div>
+        <div><h1>${S.account.provision}</h1></div>
         ${btn(S.common.back,'back-to-home','left')}
       </div>
       <div class="form-page-panel">

@@ -3174,27 +3174,21 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     transition: opacity 0.22s ease;
   }
   .page.entering {
-    animation: pageEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-    will-change: transform, opacity;
+    animation: pageEnter 0.16s cubic-bezier(0.2, 0, 0, 1) both;
   }
   .page.exiting {
-    animation: pageExit 0.12s cubic-bezier(0.4, 0, 1, 1) both;
+    animation: pageExit 0.1s ease both;
     pointer-events: none;
   }
 
   @keyframes pageEnter {
     0% {
-      opacity: 0;
-      transform: translateY(12px) scale(0.992);
-      filter: blur(3px);
-    }
-    70% {
-      filter: blur(0px);
+      opacity: 0.88;
+      transform: translateY(4px);
     }
     100% {
       opacity: 1;
-      transform: translateY(0) scale(1);
-      filter: blur(0px);
+      transform: translateY(0);
     }
   }
 
@@ -3379,9 +3373,9 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
   /* --- Tickets Page Header --- */
   .tickets-page-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 16px;
     flex-wrap: wrap;
   }
   .tickets-header-main .page-title {
@@ -3401,10 +3395,10 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+    margin-left: auto;
   }
   .tickets-subnav {
-    margin-top: 4px;
-    margin-bottom: 20px;
+    margin: 0 !important;
   }
 
   /* --- KPI Cards Grid --- */
@@ -4853,11 +4847,15 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     align-items: center !important;
     justify-content: center !important;
     gap: 6px !important;
-    max-width: 760px !important;
+    max-width: 860px !important;
     width: 100% !important;
     margin: 16px auto 4px auto !important;
     padding: 4px 12px !important;
     text-align: center !important;
+  }
+  .crema-canvas-bottom-disclaimer .disclaimer-icon {
+    flex-shrink: 0 !important;
+    display: inline-flex !important;
   }
   .crema-bottom-disclaimer-text {
     font-size: 11.5px !important;
@@ -4865,7 +4863,8 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     color: #64748b !important;
     margin: 0 !important;
     text-align: center !important;
-    max-width: 720px !important;
+    text-wrap: balance !important;
+    max-width: 820px !important;
   }
   [data-night="true"] .crema-bottom-disclaimer-text {
     color: #94a3b8 !important;
@@ -6247,66 +6246,132 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     .jobin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .jobin-card { grid-template-columns: 1fr; gap: 14px; }
     .jobin-mini-bars { border-left: 0; border-right: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 10px 0; }
-    .jb-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 600px) {
     .jobin-kpi-grid { grid-template-columns: 1fr; }
     .morph-shelf-zones { grid-template-columns: 1fr; }
     .jobin-mini-bars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .jb-card-grid { grid-template-columns: 1fr; }
-    .jb-row-header, .jb-row-toolbar { align-items: stretch; }
-    .jb-search { width: 100%; }
   }
 
   /* =====================================================================
-     JOBIN.CLOUD 4-ROW RECRUITMENT DETAIL & TABLE/CARD VIEWS
+     JOB DETAIL SCREEN — DESIGN TOKENS, UNIFIED STAGE PALETTE & 3 VIEWS
      ===================================================================== */
   .jb-shell {
+    --jb-sp-1: 4px;
+    --jb-sp-2: 8px;
+    --jb-sp-3: 12px;
+    --jb-sp-4: 16px;
+    --jb-sp-5: 20px;
+    --jb-r-card: 12px;
+    --jb-r-ctrl: 8px;
+    --jb-r-pill: 999px;
+    --jb-shadow-1: 0 1px 3px rgba(15, 23, 42, 0.06);
+    --jb-shadow-2: 0 8px 20px rgba(15, 23, 42, 0.09);
+    --jb-muted: #475569;
+    --jb-subtle: #F8FAFC;
+    --jb-zebra: #F8FAFC;
+    --jb-border: #E2E8F0;
+    --jb-border-strong: #CBD5E1;
+    --jb-accent: #1D63DC;
+    --jb-accent-hover: #1752BA;
+    --jb-accent-soft: #EFF6FF;
+    --jb-accent-bd: #BFDBFE;
+    --jb-dur: 160ms;
+    --jb-ease: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Unified 7-Stage Tokens */
+    --jb-st-dot: #64748B;
+    --jb-st-bg: #F1F5F9;
+    --jb-st-fg: #334155;
+    --jb-st-bd: #CBD5E1;
+
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--jb-sp-3);
   }
+  [data-night="true"] .jb-shell {
+    --jb-muted: #9FB1C3;
+    --jb-subtle: rgba(255, 255, 255, 0.03);
+    --jb-zebra: rgba(255, 255, 255, 0.02);
+    --jb-border: #243748;
+    --jb-border-strong: #365068;
+    --jb-accent-soft: rgba(59, 130, 246, 0.16);
+    --jb-accent-bd: rgba(96, 165, 250, 0.42);
+    --jb-shadow-1: 0 1px 3px rgba(0, 0, 0, 0.28);
+    --jb-shadow-2: 0 10px 24px rgba(0, 0, 0, 0.36);
+  }
+
+  /* 7 Distinct Semantic Stage Tokens (Consistent Across Tabs, Pills, Stepper, Kanban) */
+  .jb-st-received  { --jb-st-dot:#2563EB; --jb-st-bg:#EFF6FF; --jb-st-fg:#1E40AF; --jb-st-bd:#BFDBFE; }
+  .jb-st-screening { --jb-st-dot:#7C3AED; --jb-st-bg:#F5F3FF; --jb-st-fg:#5B21B6; --jb-st-bd:#DDD6FE; }
+  .jb-st-waiting   { --jb-st-dot:#64748B; --jb-st-bg:#F1F5F9; --jb-st-fg:#334155; --jb-st-bd:#CBD5E1; }
+  .jb-st-interview { --jb-st-dot:#D97706; --jb-st-bg:#FFFBEB; --jb-st-fg:#92400E; --jb-st-bd:#FDE68A; }
+  .jb-st-probation { --jb-st-dot:#0891B2; --jb-st-bg:#ECFEFF; --jb-st-fg:#155E75; --jb-st-bd:#A5F3FC; }
+  .jb-st-hired     { --jb-st-dot:#16A34A; --jb-st-bg:#ECFDF5; --jb-st-fg:#166534; --jb-st-bd:#BBF7D0; }
+  .jb-st-rejected  { --jb-st-dot:#DC2626; --jb-st-bg:#FEF2F2; --jb-st-fg:#991B1B; --jb-st-bd:#FECACA; }
+  [data-night="true"] .jb-st-received  { --jb-st-dot:#60A5FA; --jb-st-bg:rgba(37,99,235,0.18); --jb-st-fg:#BFDBFE; --jb-st-bd:rgba(96,165,250,0.4); }
+  [data-night="true"] .jb-st-screening { --jb-st-dot:#A78BFA; --jb-st-bg:rgba(124,58,237,0.18); --jb-st-fg:#DDD6FE; --jb-st-bd:rgba(167,139,250,0.4); }
+  [data-night="true"] .jb-st-waiting   { --jb-st-dot:#94A3B8; --jb-st-bg:rgba(100,116,139,0.22); --jb-st-fg:#E2E8F0; --jb-st-bd:rgba(148,163,184,0.4); }
+  [data-night="true"] .jb-st-interview { --jb-st-dot:#FBBF24; --jb-st-bg:rgba(217,119,6,0.18); --jb-st-fg:#FDE68A; --jb-st-bd:rgba(251,191,36,0.4); }
+  [data-night="true"] .jb-st-probation { --jb-st-dot:#22D3EE; --jb-st-bg:rgba(8,145,178,0.20); --jb-st-fg:#A5F3FC; --jb-st-bd:rgba(34,211,238,0.42); }
+  [data-night="true"] .jb-st-hired     { --jb-st-dot:#4ADE80; --jb-st-bg:rgba(22,163,74,0.18); --jb-st-fg:#BBF7D0; --jb-st-bd:rgba(74,222,128,0.4); }
+  [data-night="true"] .jb-st-rejected  { --jb-st-dot:#F87171; --jb-st-bg:rgba(220,38,38,0.18); --jb-st-fg:#FECACA; --jb-st-bd:rgba(248,113,113,0.4); }
+
+  /* Focus Ring A11y */
+  .jb-shell button:focus-visible,
+  .jb-shell input:focus-visible,
+  .jb-shell select:focus-visible,
+  .jb-shell [tabindex]:focus-visible {
+    outline: 2px solid var(--jb-accent);
+    outline-offset: 2px;
+  }
+
+  /* Header Row */
   .jb-row-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--jb-sp-3);
     flex-wrap: wrap;
   }
-  .jb-header-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    min-width: 0;
-  }
+  .jb-header-left,
   .jb-header-right {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--jb-sp-2);
     flex-wrap: wrap;
+    min-width: 0;
   }
-  .jb-icon-square {
+  .jb-icon-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    border: 1px solid var(--line);
+    min-width: 40px;
+    width: 40px;
+    min-height: 40px;
+    height: 40px;
+    border-radius: var(--jb-r-ctrl);
+    border: 1px solid var(--jb-border);
     background: var(--surface);
     color: var(--ink);
     cursor: pointer;
-    transition: background .14s ease, border-color .14s ease, color .14s ease;
+    flex-shrink: 0;
+    transition: background var(--jb-dur) var(--jb-ease), border-color var(--jb-dur) var(--jb-ease), color var(--jb-dur) var(--jb-ease);
   }
-  .jb-icon-square:hover {
-    background: var(--surface-alt);
-    border-color: var(--line-strong);
+  .jb-icon-btn:hover {
+    background: var(--soft);
+    border-color: var(--jb-border-strong);
   }
-  .jb-icon-square.is-active {
-    background: #EFF6FF;
-    border-color: #93C5FD;
-    color: #1D63DC;
+  .jb-icon-btn.is-active {
+    background: var(--jb-accent-soft);
+    border-color: var(--jb-accent-bd);
+    color: var(--jb-accent);
+  }
+
+  /* Merged Title Job Switcher */
+  .jb-title-switch-wrap {
+    position: relative;
+    min-width: 0;
   }
   .jb-job-title {
     margin: 0;
@@ -6316,241 +6381,247 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     color: var(--ink);
     line-height: 1.25;
   }
+  .jb-title-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 4px 10px 4px 8px;
+    margin-left: -4px;
+    border: 1px solid transparent;
+    border-radius: var(--jb-r-ctrl);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--jb-dur) var(--jb-ease), border-color var(--jb-dur) var(--jb-ease);
+  }
+  .jb-title-trigger:hover,
+  .jb-title-trigger[aria-expanded="true"] {
+    background: var(--surface);
+    border-color: var(--jb-border);
+    box-shadow: var(--jb-shadow-1);
+  }
+  .jb-title-caret {
+    display: inline-flex;
+    color: var(--jb-muted);
+    transition: transform var(--jb-dur) var(--jb-ease);
+  }
+  .jb-title-trigger[aria-expanded="true"] .jb-title-caret {
+    transform: rotate(180deg);
+  }
+  .jb-title-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 40;
+    min-width: min(340px, 90vw);
+    max-width: 420px;
+    padding: 6px;
+    border-radius: var(--jb-r-card);
+    border: 1px solid var(--jb-border);
+    background: var(--surface);
+    box-shadow: var(--jb-shadow-2);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .jb-title-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--jb-sp-3);
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: var(--jb-r-ctrl);
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--jb-dur) var(--jb-ease);
+  }
+  .jb-title-option:hover { background: var(--soft); }
+  .jb-title-option.is-active {
+    background: var(--jb-accent-soft);
+    color: var(--jb-accent);
+  }
+  .jb-title-opt-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .jb-title-opt-main strong { font-size: 13.5px; font-weight: 600; }
+  .jb-title-opt-main small { font-size: 12px; color: var(--jb-muted); }
+
   .jb-count-pill {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 24px;
-    height: 24px;
-    padding: 0 8px;
-    border-radius: 6px;
-    background: #1D63DC;
-    color: #ffffff;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--jb-r-pill);
+    background: var(--jb-accent-soft);
+    border: 1px solid var(--jb-accent-bd);
+    color: var(--jb-accent);
     font-size: 12px;
     font-weight: 700;
+    white-space: nowrap;
   }
   .jb-status-tag {
     display: inline-flex;
     align-items: center;
-    height: 24px;
-    padding: 0 9px;
-    border-radius: 999px;
-    font-size: 11.5px;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--jb-r-pill);
+    font-size: 12px;
     font-weight: 600;
+    white-space: nowrap;
+  }
+  .jb-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
   }
   .jb-status-tag.is-open {
     background: #ECFDF5;
-    color: #15803D;
+    color: #166534;
     border: 1px solid #BBF7D0;
   }
   .jb-status-tag.is-closed {
     background: #F1F5F9;
-    color: #475569;
+    color: #334155;
     border: 1px solid #CBD5E1;
+  }
+  .jb-btn-secondary-quiet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: var(--jb-r-ctrl);
+    border: 1px solid var(--jb-border);
+    background: transparent;
+    color: var(--jb-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--jb-dur) var(--jb-ease), border-color var(--jb-dur) var(--jb-ease), color var(--jb-dur) var(--jb-ease);
+  }
+  .jb-btn-secondary-quiet:hover {
+    background: #FEF2F2;
+    border-color: #FECACA;
+    color: #991B1B;
   }
   .jb-outline-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    height: 34px;
-    padding: 0 12px;
-    border-radius: 8px;
-    border: 1px solid var(--line);
+    min-height: 40px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: var(--jb-r-ctrl);
+    border: 1px solid var(--jb-border);
     background: var(--surface);
     color: var(--ink);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background .14s ease, border-color .14s ease;
+    transition: background var(--jb-dur) var(--jb-ease), border-color var(--jb-dur) var(--jb-ease);
   }
   .jb-outline-btn:hover {
-    background: var(--surface-alt);
-    border-color: var(--line-strong);
+    background: var(--soft);
+    border-color: var(--jb-border-strong);
   }
   .jb-primary-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    height: 34px;
-    padding: 0 14px;
-    border-radius: 8px;
-    border: 1px solid #1D63DC;
-    background: #1D63DC;
+    min-height: 40px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--jb-r-ctrl);
+    border: 1px solid var(--jb-accent);
+    background: var(--jb-accent);
     color: #ffffff;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 1px 2px rgba(29, 99, 220, 0.2);
-    transition: background .14s ease, transform .14s ease;
+    box-shadow: var(--jb-shadow-1);
+    transition: background var(--jb-dur) var(--jb-ease);
   }
-  .jb-primary-btn:hover {
-    background: #1752BA;
-  }
+  .jb-primary-btn:hover { background: var(--jb-accent-hover); }
 
-  /* Row 2: Utility Toolbar */
-  .jb-row-toolbar {
+  /* Meta Info Bar */
+  .jb-meta-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--jb-sp-2);
     flex-wrap: wrap;
+    padding: 8px 12px;
+    border-radius: var(--jb-r-ctrl);
+    border: 1px solid var(--jb-border);
+    background: var(--surface);
   }
-  .jb-toolbar-left,
-  .jb-toolbar-right {
+  .jb-meta-group {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--jb-sp-2) var(--jb-sp-4);
     flex-wrap: wrap;
   }
-  .jb-search {
-    position: relative;
-    width: 215px;
-    flex-shrink: 0;
-  }
-  .jb-search-ico {
-    position: absolute;
-    left: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--muted);
-    display: inline-flex;
-    pointer-events: none;
-    z-index: 1;
-  }
-  .jb-shell .jb-search input[type="search"] {
-    width: 100%;
-    height: 34px;
-    min-height: 34px;
-    padding: 0 10px 0 32px;
-    border-radius: 8px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-    font-size: 13px;
-    line-height: 32px;
-  }
-  .jb-shell .jb-search input[type="search"]:focus {
-    outline: none;
-    border-color: #1D63DC;
-    box-shadow: 0 0 0 2px rgba(29, 99, 220, 0.14);
-  }
-  .jb-seg-group {
+  .jb-meta-item {
     display: inline-flex;
     align-items: center;
-    height: 34px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--surface);
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .jb-meta-lbl {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--jb-muted);
+  }
+  .jb-meta-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .jb-meta-item.is-urgent {
+    padding: 2px 8px;
+    border-radius: var(--jb-r-pill);
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    color: #92400E;
+  }
+  .jb-meta-item.is-urgent .jb-meta-lbl,
+  .jb-meta-item.is-urgent .jb-meta-val {
+    color: #92400E;
+  }
+  .jb-quota-bar {
+    display: inline-block;
+    width: 64px;
+    height: 6px;
+    border-radius: var(--jb-r-pill);
+    background: var(--jb-border);
     overflow: hidden;
   }
-  .jb-shell select.jb-seg-select {
-    height: 32px;
-    min-height: 32px;
-    width: auto;
-    padding: 0 26px 0 10px;
-    border: 0;
-    border-radius: 0;
-    background-color: transparent;
-    color: var(--ink);
-    font-size: 12.5px;
-    font-weight: 500;
-    line-height: 32px;
-    cursor: pointer;
-    border-right: 1px solid var(--line);
-    box-shadow: none;
-  }
-  .jb-seg-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
+  .jb-quota-fill {
+    display: block;
     height: 100%;
-    padding: 0 10px;
-    border: 0;
-    border-right: 1px solid var(--line);
-    background: transparent;
-    color: var(--ink);
-    font-size: 12.5px;
-    font-weight: 500;
-    cursor: pointer;
-    white-space: nowrap;
+    border-radius: var(--jb-r-pill);
+    background: #16A34A;
+    transition: width var(--jb-dur) var(--jb-ease);
   }
-  .jb-seg-btn:last-child { border-right: 0; }
-  .jb-seg-btn:hover { background: var(--surface-alt); }
-  .jb-seg-btn.is-active {
-    background: #EFF6FF;
-    color: #1D63DC;
-    font-weight: 600;
-  }
-  .jb-seg-btn.is-accent {
-    background: #1D63DC;
-    color: #ffffff;
-    font-weight: 600;
-  }
-  .jb-shell select.jb-job-select {
-    height: 34px;
-    min-height: 34px;
-    width: auto;
-    max-width: 190px;
-    padding: 0 26px 0 10px;
-    border-radius: 8px;
-    border: 1px solid var(--line);
-    background-color: var(--surface);
-    color: var(--ink);
-    font-size: 12.5px;
-    font-weight: 500;
-    line-height: 32px;
-  }
-  .jb-view-switch {
-    display: inline-flex;
-    align-items: center;
-    height: 34px;
-    padding: 2px;
-    gap: 2px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--surface-alt);
-  }
-  .jb-view-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 28px;
-    padding: 0 10px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--muted);
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background .14s ease, color .14s ease, box-shadow .14s ease;
-  }
-  .jb-view-btn:hover { color: var(--ink); }
-  .jb-view-btn.is-active {
-    background: var(--surface);
-    color: #1D63DC;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
-  }
-
-  /* Row 3: Context Meta & Removable Filter Chips */
-  .jb-row-chips {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    min-height: 26px;
-  }
-  .jb-context-meta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    font-size: 12.5px;
-    color: var(--muted);
-  }
-  .jb-context-meta strong { color: var(--ink); font-weight: 600; }
-  .jb-sep { opacity: .45; }
   .jb-active-chips {
     display: flex;
     align-items: center;
@@ -6561,12 +6632,12 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    height: 24px;
-    padding: 0 8px 0 10px;
-    border-radius: 999px;
-    background: #EFF6FF;
-    border: 1px solid #BFDBFE;
-    color: #1E40AF;
+    height: 28px;
+    padding: 0 6px 0 10px;
+    border-radius: var(--jb-r-pill);
+    background: var(--jb-accent-soft);
+    border: 1px solid var(--jb-accent-bd);
+    color: var(--jb-accent);
     font-size: 12px;
     font-weight: 600;
   }
@@ -6574,365 +6645,1156 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    width: 20px;
+    height: 20px;
     border: 0;
     border-radius: 50%;
     background: transparent;
-    color: #1D63DC;
+    color: var(--jb-accent);
     font-size: 14px;
     line-height: 1;
     cursor: pointer;
   }
-  .jb-chip-x:hover { background: #DBEAFE; }
+  .jb-chip-x:hover { background: var(--jb-accent-bd); }
 
-  /* Row 4: Underline Stage Tabs */
+  /* Single-Row Toolbar */
+  .jb-row-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--jb-sp-3);
+    flex-wrap: wrap;
+  }
+  .jb-toolbar-left,
+  .jb-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: var(--jb-sp-2);
+    flex-wrap: wrap;
+  }
+  .jb-search {
+    position: relative;
+    width: 240px;
+    flex-shrink: 0;
+  }
+  .jb-search-ico {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--jb-muted);
+    display: inline-flex;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .jb-shell .jb-search input[type="search"] {
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 36px 0 34px;
+    border-radius: var(--jb-r-ctrl);
+    border: 1px solid var(--jb-border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 38px;
+  }
+  .jb-shell .jb-search input[type="search"]::-webkit-search-cancel-button { display: none; }
+  .jb-shell .jb-search input[type="search"]:focus {
+    outline: none;
+    border-color: var(--jb-accent);
+    box-shadow: 0 0 0 3px rgba(29, 99, 220, 0.14);
+  }
+  .jb-search-clear {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--jb-muted);
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .jb-search-clear:hover {
+    background: var(--soft);
+    color: var(--ink);
+  }
+  .jb-shell select.jb-filter-select {
+    height: 40px;
+    min-height: 40px;
+    width: auto;
+    padding: 0 28px 0 12px;
+    border-radius: var(--jb-r-ctrl);
+    border: 1px solid var(--jb-border);
+    background-color: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 38px;
+    cursor: pointer;
+  }
+  .jb-ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: var(--jb-r-ctrl);
+    border: 1px solid var(--jb-border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background var(--jb-dur) var(--jb-ease), border-color var(--jb-dur) var(--jb-ease);
+  }
+  .jb-ctrl-btn:hover { background: var(--soft); border-color: var(--jb-border-strong); }
+  .jb-ctrl-btn.is-active {
+    background: var(--jb-accent-soft);
+    border-color: var(--jb-accent-bd);
+    color: var(--jb-accent);
+    font-weight: 600;
+  }
+  .jb-view-switch {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 3px;
+    gap: 3px;
+    border: 1px solid var(--jb-border);
+    border-radius: var(--jb-r-ctrl);
+    background: var(--soft);
+  }
+  .jb-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--jb-muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--jb-dur) var(--jb-ease), color var(--jb-dur) var(--jb-ease), box-shadow var(--jb-dur) var(--jb-ease);
+  }
+  .jb-view-btn:hover { color: var(--ink); }
+  .jb-view-btn.is-active {
+    background: var(--surface);
+    color: var(--jb-accent);
+    box-shadow: var(--jb-shadow-1);
+  }
+
+  /* Stage Tabs with Edge Fade (stays in place, does not follow scroll) */
+  .jb-stage-tabs-sticky {
+    position: static;
+    background: transparent;
+    padding-top: 2px;
+  }
+  .jb-stage-tabs-fade-wrap {
+    position: relative;
+    border-bottom: 1px solid var(--jb-border);
+  }
+  .jb-stage-tabs-fade-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 1px;
+    width: 28px;
+    pointer-events: none;
+    background: linear-gradient(to right, transparent, var(--page));
+  }
   .jb-stage-tabs {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--jb-sp-1);
     overflow-x: auto;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 0;
-    scrollbar-width: none;
+    scroll-behavior: smooth;
+    padding-right: 24px;
+    scrollbar-width: thin;
+    scrollbar-color: #94A3B8 #E2E8F0;
   }
-  .jb-stage-tabs::-webkit-scrollbar { display: none; }
+  .jb-stage-tabs::-webkit-scrollbar {
+    height: 6px;
+  }
+  .jb-stage-tabs::-webkit-scrollbar-track {
+    background: #E2E8F0;
+    border-radius: 99px;
+  }
+  .jb-stage-tabs::-webkit-scrollbar-thumb {
+    background: #94A3B8;
+    border-radius: 99px;
+  }
+  .jb-stage-tabs::-webkit-scrollbar-thumb:hover {
+    background: #64748B;
+  }
   .jb-stage-tab {
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 9px 12px 10px;
+    gap: 5px;
+    min-height: 42px;
+    padding: 8px 9px;
     border: 0;
     border-bottom: 2px solid transparent;
     background: transparent;
-    color: var(--muted);
-    font-size: 13px;
+    color: var(--jb-muted);
+    font-size: 12.5px;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
-    transition: color .14s ease, border-color .14s ease;
+    transition: color var(--jb-dur) var(--jb-ease), border-color var(--jb-dur) var(--jb-ease), opacity var(--jb-dur) var(--jb-ease);
   }
-  .jb-stage-tab:hover { color: var(--ink); }
+  .jb-stage-tab.is-zero { opacity: 0.56; }
+  .jb-stage-tab:hover { color: var(--ink); opacity: 1; }
   .jb-stage-tab.is-active {
-    color: #1D63DC;
-    border-bottom-color: #1D63DC;
+    color: var(--jb-accent);
+    border-bottom-color: var(--jb-accent);
+    opacity: 1;
   }
   .jb-dot {
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
+    background: var(--jb-st-dot);
     flex-shrink: 0;
   }
   .jb-tab-count {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 20px;
-    height: 18px;
-    padding: 0 6px;
-    border-radius: 999px;
-    background: var(--surface-alt);
-    color: var(--muted);
-    font-size: 11px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: var(--jb-r-pill);
+    background: var(--soft);
+    color: var(--jb-muted);
+    font-size: 11.5px;
     font-weight: 700;
   }
   .jb-stage-tab.is-active .jb-tab-count {
-    background: #DBEAFE;
-    color: #1D63DC;
+    background: var(--jb-accent-soft);
+    color: var(--jb-accent);
   }
 
-  /* Crisp Jobin Table View */
-  .jb-table-wrap {
-    border: 1px solid var(--line);
-    border-radius: 8px;
+  /* Filtered Empty State */
+  .jb-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: var(--jb-sp-2);
+    padding: 40px 20px;
+    border-radius: var(--jb-r-card);
+    border: 1px dashed var(--jb-border-strong);
     background: var(--surface);
-    overflow-x: auto;
   }
-  .jb-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-    text-align: left;
+  .jb-empty-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--jb-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
-  .jb-table thead th {
-    background: #F8FAFC;
-    color: #64748B;
-    font-size: 11.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    padding: 9px 12px;
-    border-bottom: 1px solid var(--line);
-    border-right: 1px solid #EEF2F6;
+  .jb-empty-state h3 { margin: 4px 0 0; font-size: 16px; font-weight: 600; color: var(--ink); }
+  .jb-empty-state p { margin: 0 0 8px; font-size: 13px; color: var(--jb-muted); max-width: 380px; }
+
+  /* Shared Semantic Badges & Avatars */
+  .jb-stage-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: var(--jb-r-pill);
+    background: var(--jb-st-bg);
+    color: var(--jb-st-fg);
+    border: 1px solid var(--jb-st-bd);
+    font-size: 12px;
+    font-weight: 600;
     white-space: nowrap;
   }
-  .jb-table thead th:last-child { border-right: 0; }
-  .jb-table tbody td {
-    padding: 9px 12px;
-    border-bottom: 1px solid #EEF2F6;
-    border-right: 1px solid #F1F5F9;
-    vertical-align: middle;
-    color: var(--ink);
-  }
-  .jb-table tbody td:last-child { border-right: 0; }
-  .jb-table tbody tr:last-child td { border-bottom: 0; }
-  .jb-table tbody tr:hover { background: #F8FAFC; }
-  .jb-table tbody tr.jb-row-selected { background: #EFF6FF; }
-  .jb-th-check, .jb-td-check { width: 38px; text-align: center !important; padding: 9px 8px !important; }
-  .jb-th-arrow, .jb-td-arrow { width: 34px; text-align: center !important; }
-  .jb-user-cell {
-    display: flex;
+  .jb-doc-pill {
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    min-width: 170px;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
   }
+  .jb-doc-internal  { background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; }
+  .jb-doc-submitted { background: #ECFDF5; color: #166534; border: 1px solid #BBF7D0; }
+  .jb-doc-missing   { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+  [data-night="true"] .jb-doc-internal  { background: rgba(99,102,241,0.18); color: #C7D2FE; border-color: rgba(129,140,248,0.4); }
+  [data-night="true"] .jb-doc-submitted { background: rgba(22,163,74,0.18); color: #BBF7D0; border-color: rgba(74,222,128,0.4); }
+  [data-night="true"] .jb-doc-missing   { background: rgba(220,38,38,0.18); color: #FECACA; border-color: rgba(248,113,113,0.4); }
+
+  .jb-source-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .jb-source-tag.is-internal { background: #EEF2FF; color: #3730A3; }
+  .jb-source-tag.is-external { background: #F0FDF4; color: #166534; }
+  [data-night="true"] .jb-source-tag.is-internal { background: rgba(99,102,241,0.2); color: #C7D2FE; }
+  [data-night="true"] .jb-source-tag.is-external { background: rgba(22,163,74,0.2); color: #BBF7D0; }
+
   .jb-avatar {
     position: relative;
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     background: #E2E8F0;
-    color: #1E293B;
-    font-size: 11px;
+    color: #0F172A;
+    font-size: 12px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
-  .jb-avatar-lg {
-    width: 38px;
-    height: 38px;
-    font-size: 13px;
-  }
+  .jb-avatar-lg { width: 40px; height: 40px; font-size: 13.5px; }
+  [data-night="true"] .jb-avatar { background: #334155; color: #F8FAFC; }
   .jb-online-dot {
     position: absolute;
     right: -1px;
     bottom: -1px;
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: #16A34A;
-    border: 1.5px solid #ffffff;
-  }
-  .jb-user-meta {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .jb-user-title {
-    font-weight: 600;
-    color: var(--ink);
-    white-space: nowrap;
-  }
-  .jb-user-sub {
-    font-size: 11px;
-    color: var(--muted);
-  }
-  .jb-cell-text {
-    display: inline-block;
-    max-width: 210px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .jb-source-cell {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-  }
-  .jb-source-tag {
-    display: inline-flex;
-    align-items: center;
-    height: 20px;
-    padding: 0 7px;
-    border-radius: 5px;
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .jb-source-tag.is-internal { background: #EEF2FF; color: #3730A3; }
-  .jb-source-tag.is-external { background: #F0FDF4; color: #166534; }
-  .jb-source-owner { font-size: 12.5px; color: var(--muted); }
-  .jb-stage-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 24px;
-    padding: 0 9px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .jb-pill-blue { background: #EFF6FF; color: #1D4ED8; }
-  .jb-pill-violet { background: #F5F3FF; color: #6D28D9; }
-  .jb-pill-slate { background: #F1F5F9; color: #475569; }
-  .jb-pill-amber { background: #FFFBEB; color: #B45309; }
-  .jb-pill-green { background: #ECFDF5; color: #15803D; }
-  .jb-pill-red { background: #FEF2F2; color: #B91C1C; }
-  .jb-doc-pill {
-    display: inline-flex;
-    align-items: center;
-    height: 22px;
-    padding: 0 8px;
-    border-radius: 6px;
-    font-size: 11.5px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .jb-doc-green { background: #ECFDF5; color: #15803D; }
-  .jb-doc-red { background: #FEF2F2; color: #B91C1C; }
-  .jb-doc-slate { background: #F1F5F9; color: #475569; }
-  .jb-date-cell {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    white-space: nowrap;
-    color: var(--muted);
-    font-size: 12.5px;
+    border: 2px solid var(--surface);
   }
   .jb-trial-btn {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    height: 24px;
-    padding: 0 8px;
+    min-height: 28px;
+    padding: 2px 9px;
     border-radius: 6px;
     border: 1px solid #BBF7D0;
     background: #ECFDF5;
-    color: #15803D;
-    font-size: 11.5px;
+    color: #166534;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
   }
   .jb-trial-btn:hover { background: #DCFCE7; }
-  .jb-arrow-icon { color: var(--muted); display: inline-flex; }
 
-  /* Jobin 4-Column Card View */
+  /* Table View */
+  .jb-table-wrap {
+    border: 1px solid var(--jb-border);
+    border-radius: var(--jb-r-card);
+    background: var(--surface);
+    box-shadow: var(--jb-shadow-1);
+    overflow-x: auto;
+    max-height: 68vh;
+  }
+  .jb-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    text-align: left;
+  }
+  .jb-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: var(--jb-subtle);
+    color: var(--jb-muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 10px 9px;
+    border-bottom: 1px solid var(--jb-border);
+    border-right: 1px solid var(--jb-border);
+    white-space: nowrap;
+  }
+  .jb-table thead th:last-child { border-right: 0; }
+  .jb-th-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px;
+    margin: -4px -6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+  .jb-th-sort:hover { background: rgba(15, 23, 42, 0.05); color: var(--ink); }
+  .jb-th-sort.is-sorted { color: var(--jb-accent); }
+  .jb-th-sort-ind { font-size: 12px; }
+
+  .jb-table tbody tr.jb-row {
+    cursor: pointer;
+    transition: background var(--jb-dur) var(--jb-ease);
+  }
+  .jb-table tbody tr.jb-row:nth-child(even) td { background: var(--jb-zebra); }
+  .jb-table tbody tr.jb-row:hover td { background: var(--jb-accent-soft); }
+  .jb-table tbody tr.jb-row-selected td { background: var(--jb-accent-soft) !important; }
+  .jb-table tbody td {
+    padding: 10px 9px;
+    border-bottom: 1px solid var(--jb-border);
+    border-right: 1px solid var(--jb-border);
+    vertical-align: middle;
+    color: var(--ink);
+  }
+  .jb-table tbody td:last-child { border-right: 0; }
+  .jb-table tbody tr:last-child td { border-bottom: 0; }
+  .jb-th-check, .jb-td-check { width: 48px; text-align: center !important; padding: 4px !important; }
+  .jb-check-hit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    cursor: pointer;
+  }
+  .jb-th-arrow, .jb-td-arrow { width: 38px; text-align: center !important; }
+  .jb-arrow-icon { color: var(--jb-muted); display: inline-flex; transition: transform var(--jb-dur) var(--jb-ease), color var(--jb-dur) var(--jb-ease); }
+  .jb-row:hover .jb-arrow-icon { transform: translateX(2px); color: var(--jb-accent); }
+
+  .jb-user-cell { display: flex; align-items: center; gap: 9px; min-width: 155px; }
+  .jb-user-meta { display: flex; flex-direction: column; min-width: 0; }
+  .jb-user-title { font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .jb-user-sub { font-size: 12px; color: var(--jb-muted); }
+  .jb-cell-text {
+    display: inline-block;
+    max-width: 170px;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .jb-source-cell { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .jb-source-owner { font-size: 13px; color: var(--jb-muted); }
+  .jb-source-owner strong { color: var(--ink); font-weight: 600; }
+  .jb-date-cell { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; color: var(--jb-muted); }
+  .jb-date-val { border-bottom: 1px dotted var(--jb-border-strong); cursor: help; }
+
+  /* Card View (Auto-fill Responsive Grid) */
   .jb-card-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--jb-sp-4);
   }
   .jb-cand-card {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
+    gap: var(--jb-sp-3);
+    padding: var(--jb-sp-4);
+    border-radius: var(--jb-r-card);
+    border: 1px solid var(--jb-border);
     background: var(--surface);
-    transition: border-color .15s ease, box-shadow .15s ease;
+    box-shadow: var(--jb-shadow-1);
+    cursor: pointer;
+    transition: transform var(--jb-dur) var(--jb-ease), box-shadow var(--jb-dur) var(--jb-ease), border-color var(--jb-dur) var(--jb-ease);
   }
   .jb-cand-card:hover {
-    border-color: #CBD5E1;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    transform: translateY(-2px);
+    box-shadow: var(--jb-shadow-2);
+    border-color: var(--jb-border-strong);
   }
   .jb-cand-card.is-selected {
-    border-color: #1D63DC;
-    background: #F8FAFF;
+    border-color: var(--jb-accent);
+    background: var(--jb-accent-soft);
   }
   .jb-card-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--jb-sp-2);
   }
   .jb-card-person {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
+    gap: var(--jb-sp-3);
     min-width: 0;
   }
   .jb-card-idblock { min-width: 0; }
   .jb-card-name {
     margin: 0;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 15.5px;
+    font-weight: 600;
     color: var(--ink);
     line-height: 1.3;
   }
   .jb-card-spec {
-    font-size: 12px;
-    color: var(--muted);
+    font-size: 13px;
+    color: var(--jb-muted);
     margin-top: 2px;
     display: -webkit-box;
-    -webkit-line-clamp: 1;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .jb-card-sub {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-  .jb-card-mid {
-    display: flex;
+  .jb-card-sub { font-size: 12px; color: var(--jb-muted); margin-top: 2px; }
+  .jb-card-check-wrap {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 0;
-    border-top: 1px solid #F1F5F9;
-    border-bottom: 1px solid #F1F5F9;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    margin: -8px -8px 0 0;
+    border-radius: var(--jb-r-ctrl);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--jb-dur) var(--jb-ease);
   }
-  .jb-card-pills {
+  .jb-cand-card:hover .jb-card-check-wrap,
+  .jb-cand-card:focus-within .jb-card-check-wrap,
+  .jb-cand-card.is-selected .jb-card-check-wrap,
+  .jb-card-grid.has-selection .jb-card-check-wrap {
+    opacity: 1;
+  }
+  .jb-card-badges {
     display: flex;
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
   }
-  .jb-fit-meter {
-    display: inline-flex;
-    flex-direction: column-reverse;
-    gap: 2px;
-    flex-shrink: 0;
-  }
-  .jb-fit-seg {
-    width: 10px;
-    height: 3.5px;
-    border-radius: 2px;
-    background: #E2E8F0;
-  }
-  .jb-card-foot {
+  .jb-card-source-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    flex-wrap: nowrap;
+    gap: var(--jb-sp-2);
+    flex-wrap: wrap;
   }
-  .jb-card-foot .jb-source-cell {
+  .jb-card-source {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--jb-sp-2);
     min-width: 0;
+    font-size: 13px;
+    color: var(--jb-muted);
+  }
+  .jb-source-by { line-height: 1.4; word-break: break-word; }
+  .jb-source-by strong { color: var(--ink); font-weight: 600; }
+
+  /* Card Action Note Footer */
+  .jb-card-note {
+    padding-top: var(--jb-sp-2);
+    border-top: 1px solid var(--jb-border);
+    margin-top: auto;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--jb-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .jb-card-foot .jb-source-owner {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .jb-note-act {
+    font-weight: 600;
+    color: var(--ink);
+    margin-right: 4px;
   }
-  .jb-card-open {
+
+  /* Kanban View */
+  .jb-kanban-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--jb-sp-3);
+  }
+  .jb-kanban-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--jb-sp-2);
+    flex-wrap: wrap;
+  }
+  .jb-kanban-summary { font-size: 13px; color: var(--jb-muted); }
+  .jobin-kanban {
+    display: flex;
+    align-items: stretch;
+    gap: var(--jb-sp-3);
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    padding-bottom: 12px;
+  }
+
+  /* Prominent High-Contrast Horizontal Scrollbars for Tables & Kanban Boards */
+  .jb-table-wrap,
+  .jobin-kanban,
+  .table-wrap,
+  .ticket-table-wrap {
+    scrollbar-width: auto;
+    scrollbar-color: #64748B #E2E8F0;
+  }
+  .jb-table-wrap::-webkit-scrollbar,
+  .jobin-kanban::-webkit-scrollbar,
+  .table-wrap::-webkit-scrollbar,
+  .ticket-table-wrap::-webkit-scrollbar {
+    width: 10px;
+    height: 11px;
+  }
+  .jb-table-wrap::-webkit-scrollbar-track,
+  .jobin-kanban::-webkit-scrollbar-track,
+  .table-wrap::-webkit-scrollbar-track,
+  .ticket-table-wrap::-webkit-scrollbar-track {
+    background: #E2E8F0;
+    border-radius: 99px;
+  }
+  .jb-table-wrap::-webkit-scrollbar-thumb,
+  .jobin-kanban::-webkit-scrollbar-thumb,
+  .table-wrap::-webkit-scrollbar-thumb,
+  .ticket-table-wrap::-webkit-scrollbar-thumb {
+    background: #64748B;
+    border-radius: 99px;
+    border: 2px solid #E2E8F0;
+    background-clip: padding-box;
+  }
+  .jb-table-wrap::-webkit-scrollbar-thumb:hover,
+  .jobin-kanban::-webkit-scrollbar-thumb:hover,
+  .table-wrap::-webkit-scrollbar-thumb:hover,
+  .ticket-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+  }
+  .jb-table-wrap::-webkit-scrollbar-thumb:active,
+  .jobin-kanban::-webkit-scrollbar-thumb:active,
+  .table-wrap::-webkit-scrollbar-thumb:active,
+  .ticket-table-wrap::-webkit-scrollbar-thumb:active {
+    background: #1D63DC;
+  }
+  [data-night="true"] .jb-table-wrap,
+  [data-night="true"] .jobin-kanban,
+  [data-night="true"] .table-wrap,
+  [data-night="true"] .ticket-table-wrap {
+    scrollbar-color: #64748B #1E293B;
+  }
+  [data-night="true"] .jb-table-wrap::-webkit-scrollbar-track,
+  [data-night="true"] .jobin-kanban::-webkit-scrollbar-track,
+  [data-night="true"] .table-wrap::-webkit-scrollbar-track,
+  [data-night="true"] .ticket-table-wrap::-webkit-scrollbar-track {
+    background: #1E293B;
+  }
+  [data-night="true"] .jb-table-wrap::-webkit-scrollbar-thumb,
+  [data-night="true"] .jobin-kanban::-webkit-scrollbar-thumb,
+  [data-night="true"] .table-wrap::-webkit-scrollbar-thumb,
+  [data-night="true"] .ticket-table-wrap::-webkit-scrollbar-thumb {
+    background: #64748B;
+    border-color: #1E293B;
+  }
+  [data-night="true"] .jb-table-wrap::-webkit-scrollbar-thumb:hover,
+  [data-night="true"] .jobin-kanban::-webkit-scrollbar-thumb:hover,
+  [data-night="true"] .table-wrap::-webkit-scrollbar-thumb:hover,
+  [data-night="true"] .ticket-table-wrap::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+  }
+  .jobin-kanban-col {
+    flex: 1 0 245px;
+    min-width: 245px;
+    max-height: 68vh;
+    background: var(--soft);
+    border: 1px solid var(--jb-border);
+    border-radius: var(--jb-r-card);
+    padding: var(--jb-sp-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--jb-sp-2);
+  }
+  .jobin-kanban-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--jb-sp-2);
+    padding: 2px 2px 10px;
+    border-bottom: 2px solid var(--jb-st-dot);
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .jobin-kanban-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .jobin-kanban-cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--jb-sp-2);
+    overflow-y: auto;
+    flex: 1 1 auto;
+    padding-right: 2px;
+  }
+  .jb-k-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 112px;
+    padding: var(--jb-sp-4);
+    border: 1.5px dashed var(--jb-border-strong);
+    border-radius: var(--jb-r-ctrl);
+    color: var(--jb-muted);
+    font-size: 12.5px;
+    text-align: center;
+  }
+  .jobin-k-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--jb-border);
+    border-radius: var(--jb-r-ctrl);
+    padding: var(--jb-sp-3);
+    box-shadow: var(--jb-shadow-1);
+    cursor: pointer;
+    transition: transform var(--jb-dur) var(--jb-ease), box-shadow var(--jb-dur) var(--jb-ease), border-color var(--jb-dur) var(--jb-ease);
+  }
+  .jobin-k-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--jb-shadow-2);
+    border-color: var(--jb-border-strong);
+  }
+  .jobin-k-card.is-selected {
+    border-color: var(--jb-accent);
+    background: var(--jb-accent-soft);
+  }
+  .jobin-k-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--jb-sp-2);
+  }
+  .jb-k-check-wrap {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: #1D63DC;
-    font-size: 12px;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    margin: -8px -8px -8px 0;
+    cursor: pointer;
+  }
+  .jobin-k-name {
+    font-size: 15px;
     font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .jobin-k-dept {
+    font-size: 13px;
+    color: var(--jb-muted);
+    line-height: 1.35;
+  }
+  .jobin-k-source {
+    font-size: 12px;
+    color: var(--jb-muted);
+    line-height: 1.35;
+  }
+  .jobin-k-source strong { color: var(--ink); font-weight: 600; }
+  .jobin-k-actions { margin-top: 4px; }
+  .jb-k-advance-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 40px;
+    padding: 6px 10px;
+    border-radius: var(--jb-r-ctrl);
+    border: 1px solid var(--jb-border-strong);
+    background: var(--jb-subtle);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background var(--jb-dur) var(--jb-ease), border-color var(--jb-dur) var(--jb-ease), color var(--jb-dur) var(--jb-ease);
+  }
+  .jb-k-advance-btn strong { font-weight: 700; color: var(--jb-accent); }
+  .jb-k-advance-btn:hover {
+    background: var(--jb-accent-soft);
+    border-color: var(--jb-accent);
+    color: var(--jb-accent);
+  }
+  .jb-k-advance-btn:active { transform: scale(0.99); }
+  .jb-k-advance-btn.is-loading { opacity: 0.75; cursor: progress; }
+  .jb-spinner {
+    width: 13px;
+    height: 13px;
+    border: 2px solid var(--jb-border-strong);
+    border-top-color: var(--jb-accent);
+    border-radius: 50%;
+    animation: jbSpin 0.6s linear infinite;
+  }
+  @keyframes jbSpin { to { transform: rotate(360deg); } }
+
+  /* Touch devices: show card checkbox without hover */
+  @media (hover: none) {
+    .jb-card-check-wrap { opacity: 1; }
+  }
+
+  /* Responsive Breakpoints: 1024px, 768px, 390px */
+  @media (max-width: 1024px) {
+    .jb-search { width: 210px; }
+    .jobin-kanban-col { flex: 0 0 250px; }
+  }
+  @media (max-width: 768px) {
+    .jb-stage-tabs-sticky { top: 52px; }
+    .jb-row-header, .jb-row-toolbar { align-items: stretch; }
+    .jb-toolbar-left, .jb-toolbar-right { width: 100%; }
+    .jb-search { width: 100%; flex: 1 1 100%; }
+    .jb-shell select.jb-filter-select { flex: 1 1 auto; }
+    .jb-view-switch { width: 100%; }
+    .jb-view-btn { flex: 1; }
+    .jb-card-check-wrap { opacity: 1; }
+
+    /* Table -> Mobile Card List */
+    .jb-table-wrap {
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      max-height: none;
+      overflow: visible;
+    }
+    .jb-table thead { display: none; }
+    .jb-table, .jb-table tbody { display: block; width: 100%; }
+    .jb-table tbody { display: flex; flex-direction: column; gap: var(--jb-sp-3); }
+    .jb-table tbody tr.jb-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: var(--jb-sp-4);
+      border: 1px solid var(--jb-border);
+      border-radius: var(--jb-r-card);
+      background: var(--surface);
+      box-shadow: var(--jb-shadow-1);
+    }
+    .jb-table tbody tr.jb-row:nth-child(even) td { background: transparent; }
+    .jb-table tbody td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 0;
+      border: 0;
+    }
+    .jb-table tbody td::before {
+      content: attr(data-label);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--jb-muted);
+      flex-shrink: 0;
+    }
+    .jb-table tbody td.jb-td-name::before,
+    .jb-table tbody td.jb-td-arrow::before { display: none; }
+    .jb-table tbody td.jb-td-name {
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--jb-border);
+    }
+    .jb-table tbody td.jb-td-check {
+      width: auto;
+      justify-content: flex-end;
+      position: relative;
+      margin-bottom: -44px;
+      z-index: 2;
+    }
+    .jb-table tbody td.jb-td-check::before { display: none; }
+    .jb-table tbody td.jb-td-arrow { display: none; }
+
+    /* Mobile Kanban Scroll Snap */
+    .jobin-kanban {
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .jobin-kanban-col {
+      flex: 0 0 min(84vw, 300px);
+      min-width: min(84vw, 300px);
+      scroll-snap-align: start;
+      max-height: 64vh;
+    }
+  }
+  @media (max-width: 420px) {
+    .jb-header-right { width: 100%; justify-content: flex-end; }
+    .jb-primary-btn { flex: 1 1 auto; }
+  }
+
+  /* Reduced Motion Respect */
+  @media (prefers-reduced-motion: reduce) {
+    .jb-shell *,
+    .jb-stage-tabs,
+    .jobin-kanban {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+    .jb-cand-card:hover,
+    .jobin-k-card:hover,
+    .jb-k-advance-btn:active,
+    .scroll-top-btn:hover {
+      transform: none !important;
+    }
+  }
+
+  /* Floating Scroll-to-Top Button */
+  .scroll-top-btn {
+    position: fixed;
+    right: 22px;
+    bottom: 24px;
+    z-index: 65;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .scroll-top-btn[hidden] { display: none; }
+  .scroll-top-btn.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .scroll-top-btn:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+    transform: translateY(-2px);
+  }
+  @media (max-width: 760px) {
+    .scroll-top-btn {
+      right: 14px;
+      bottom: 82px;
+    }
+  }
+
+  /* 3-State Candidate Decision Control */
+  .jb-tri-check {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1.75px solid #CBD5E1;
+    background: var(--surface);
+    color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+  }
+  .jb-tri-check:hover {
+    border-color: #64748B;
+    transform: scale(1.05);
+  }
+  .jb-tri-check.is-advance {
+    background: #16A34A;
+    border-color: #16A34A;
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.28);
+  }
+  .jb-tri-check.is-advance:hover {
+    background: #15803D;
+    border-color: #15803D;
+  }
+  .jb-tri-check.is-reject {
+    background: #DC2626;
+    border-color: #DC2626;
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.26);
+  }
+  .jb-tri-check.is-reject:hover {
+    background: #B91C1C;
+    border-color: #B91C1C;
+  }
+  .jb-table tbody tr.jb-row-reject td {
+    background: rgba(220, 38, 38, 0.055) !important;
+  }
+  .jb-cand-card.is-selected-reject,
+  .jobin-k-card.is-selected-reject {
+    border-color: rgba(220, 38, 38, 0.45);
+    background: rgba(220, 38, 38, 0.045);
+  }
+  .jb-cand-card.is-selected-reject .jb-card-check-wrap {
+    opacity: 1;
+  }
+
+  /* Cross-Job Persistent Batch Decision Panel */
+  .jb-bulk-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .jb-bulk-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .jb-bulk-stat.is-advance {
+    background: rgba(22, 163, 74, 0.12);
+    color: #15803D;
+  }
+  .jb-bulk-stat.is-reject {
+    background: rgba(220, 38, 38, 0.12);
+    color: #B91C1C;
+  }
+  .jb-bulk-stat.is-jobs {
+    background: var(--soft);
+    color: var(--muted);
+    border: 1px solid var(--line);
+  }
+  .jb-queue-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 112px;
+    overflow-y: auto;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .jb-decision-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px 3px 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    border: 1px solid transparent;
+    max-width: 100%;
+  }
+  .jb-decision-chip.is-advance {
+    background: rgba(22, 163, 74, 0.10);
+    border-color: rgba(22, 163, 74, 0.30);
+    color: #166534;
+  }
+  .jb-decision-chip.is-reject {
+    background: rgba(220, 38, 38, 0.10);
+    border-color: rgba(220, 38, 38, 0.30);
+    color: #991B1B;
+  }
+  .jb-chip-mark {
+    font-weight: 700;
+    font-size: 11.5px;
+    line-height: 1;
+  }
+  .jb-chip-jump {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .jb-chip-jump:hover strong { text-decoration: underline; }
+  .jb-chip-job {
+    opacity: 0.78;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px;
+  }
+  .jb-chip-step {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(22, 163, 74, 0.14);
+    color: #15803D;
     white-space: nowrap;
   }
-  .jb-card-open:hover { text-decoration: underline; }
-  [data-theme="dark"] .jb-table thead th { background: #1E293B; color: #94A3B8; }
-  [data-theme="dark"] .jb-table tbody tr:hover { background: rgba(255,255,255,0.03); }
-  [data-theme="dark"] .jb-table tbody tr.jb-row-selected,
-  [data-theme="dark"] .jb-cand-card.is-selected { background: rgba(29, 99, 220, 0.14); }
-  [data-theme="dark"] .jb-avatar { background: #334155; color: #F8FAFC; }
-  [data-theme="dark"] .jb-card-mid { border-color: rgba(255,255,255,0.08); }
+  .jb-chip-step.is-done {
+    background: rgba(100, 116, 139, 0.14);
+    color: var(--muted);
+  }
+  .jb-chip-del {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0;
+  }
+  .jb-chip-del:hover {
+    opacity: 1;
+    background: rgba(15, 23, 42, 0.08);
+  }
+  .jb-bulk-section {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--soft);
+  }
+  .jb-bulk-section + .jb-bulk-section {
+    margin-top: 12px;
+  }
+  .jb-bulk-section.is-advance {
+    border-color: rgba(22, 163, 74, 0.28);
+    background: rgba(22, 163, 74, 0.035);
+  }
+  .jb-bulk-section.is-reject {
+    border-color: rgba(220, 38, 38, 0.28);
+    background: rgba(220, 38, 38, 0.035);
+  }
+  .jb-bulk-section-head {
+    margin-bottom: 10px;
+  }
+  .jb-bulk-sec-title {
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .jb-bulk-section.is-advance .jb-bulk-sec-title { color: #15803D; }
+  .jb-bulk-section.is-reject .jb-bulk-sec-title { color: #B91C1C; }
 
 
 /* === STYLESHEET: 08_responsive.css === */
@@ -7275,7 +8137,7 @@ const STRINGS = {
       anonymous:'Báo cáo ẩn danh',confidential:'Chỉ Trưởng phòng HR & TGD',anonBody:'Theo dõi qua mã tra cứu.',named:'Phiếu có tên',standard:'Quy trình HR',namedBody:'Phản hồi trực tiếp trong phiếu.',createAnon:'Gửi báo cáo ẩn danh',createNamed:'Gửi phiếu có tên',warning:''},
     recruitment:{description:'Vị trí đang tuyển và tiến độ hồ sơ ứng tuyển.',jobs:'Vị trí đang tuyển',apply:'Ứng tuyển nội bộ',refer:'Giới thiệu ngoài',applications:'Hồ sơ theo dõi',internal:'Ứng tuyển nội bộ',external:'Giới thiệu ngoài',name:'Tên ứng viên',phone:'Số điện thoại',phonePlaceholder:'10 số hoặc +84',phoneInvalid:'Số điện thoại cần có 10 chữ số hoặc +84 kèm 9 chữ số.',cv:'CV định dạng PDF',cvHelp:'Tệp PDF tối đa 1,5 MB.',consent:'Ứng viên đã đồng ý cho iLD tiếp nhận và xử lý thông tin tuyển dụng.',consentRequired:'Cần có sự đồng ý của ứng viên và CV PDF hợp lệ.',send:'Gửi hồ sơ',sent:'Đã gửi hồ sơ tuyển dụng.',steps:['Tiếp nhận','Thẩm định','Hẹn phỏng vấn','Đã tuyển'],rejected:'Từ chối',missingDoc:'Thiếu hồ sơ',candidate:'Ứng viên',position:'Vị trí',referrer:'Người giới thiệu',reward:'Trạng thái thử việc',notApplicable:'Nội bộ',notYet:'Đang xử lý',trial:'Đang thử việc',eligible:'Đạt thử việc',confirmTrial:'Xác nhận qua thử việc',confirmed:'Đã xác nhận hoàn thành thử việc.',next:'Cập nhật trạng thái',updated:'Đã cập nhật tiến độ hồ sơ.',rewardNote:'',autofill:'Thông tin được điền từ tài khoản hiện tại.',jobCount:'{n} vị trí',openings:'Đang tuyển',factory:'Nhà máy Protrade, Bình Dương',applicationTitle:'Chi tiết hồ sơ',newApplicationNotice:'Có hồ sơ mới: {name} · {job}',applicationUpdate:'Hồ sơ {job}: {step}',candidateNames:['Nguyễn Thanh Tùng','Lê Quốc Bảo','Trần Minh Đức','Phạm Hải Anh']},
     jobs:[{title:'Vận hành máy sấy',department:'Sấy lạnh',schedule:'Tổ chuyền công nghệ',deadline:'30/11/2026',openings:2,description:'Vận hành thiết bị sấy thăng hoa, ghi nhận thông số và tuân thủ quy trình an toàn.'},{title:'Kỹ sư bảo trì cơ điện',department:'Kỹ thuật',schedule:'Phân xưởng cơ điện',deadline:'15/12/2026',openings:1,description:'Bảo trì hệ thống cơ điện, kiểm soát khóa-gắn thẻ và hỗ trợ vận hành thiết bị.'},{title:'QA phòng lab',department:'QA lab',schedule:'Phòng kiểm nghiệm QA',deadline:'31/12/2026',openings:1,description:'Kiểm tra chất lượng mẫu, lưu hồ sơ và theo dõi các chỉ tiêu trong quy trình sản xuất.'}],
-    crema:{watermark:'Crema AI Assistant — iLD Coffee Vietnam',description:'Tra cứu quy định an toàn từ văn bản HSE đã duyệt.',assistant:'Trợ lý quy định HSE',intro:'Bạn cần tra cứu gì?',introBody:'An toàn lao động/PPE, PCCC và quy định nhà thầu.',input:'Nhập câu hỏi về quy định HSE',send:'Gửi câu hỏi',disclaimer:'Crema là trợ lý AI, trả lời dựa trên văn bản HSE đã được duyệt. Với tình huống cụ thể tại xưởng, hãy đối chiếu văn bản gốc hoặc liên hệ Ban An toàn.',brewing:'Đang tra cứu quy định…',sources:'Văn bản đã duyệt',sourceCount:'{n} văn bản còn hiệu lực',hrTitle:'Tình huống cần HR',hrBody:'Lương, nghỉ phép, BHXH và sự vụ cá nhân được tiếp nhận qua phiếu HR.',toHR:'Chuyển sang HR',anonymous:'Gửi phiếu ẩn danh',backlog:'FAQ cần bổ sung',backlogDescription:'Câu hỏi chưa đủ dữ liệu để trả lời.',occurrences:'{n} lượt hỏi',resolve:'Đánh dấu đã xử lý',resolved:'Đã đánh dấu FAQ đã xử lý.',refusal:'Nội dung này thuộc phạm vi Nhân sự. Mình không có dữ liệu để trả lời về lương, nghỉ phép hoặc BHXH. Bạn có thể gửi phiếu HR để được kiểm tra đúng hồ sơ.',sensitive:'Mình ghi nhận nội dung bạn chia sẻ. Với sự việc cá nhân hoặc hành vi không phù hợp, bạn có thể gửi khiếu nại ẩn danh. Chỉ Trưởng phòng HR và Tổng Giám đốc được tiếp nhận.',unknown:'Mình chưa chắc về nội dung này vì chưa có điều khoản phù hợp trong dữ liệu đã duyệt. Câu hỏi đã được ghi vào FAQ cần bổ sung để HR kiểm tra.',notCurrent:'Văn bản trích dẫn đã hết hiệu lực. Vui lòng tra cứu lại.',sourceLabel:'{clause} · Trang {page}',mockPdf:'Văn bản ban hành nội bộ — Bộ phận An toàn Lao động & PCCC.',effectiveDates:'Hiệu lực: {from} · Hết hạn: {to}',archive:'Văn bản hết hạn không được dùng làm nguồn trả lời.',sampleQuestions:['Cần mang PPE gì tại phân xưởng?','Lối thoát hiểm và điểm tập trung ở đâu?','Nhà thầu đăng ký ra vào thế nào?','Quy trình khóa và gắn thẻ LOTO khi bảo trì thiết bị?','Quy định cấp giấy phép làm việc nóng khi hàn cắt?'],sampleQuestionPills:[{short:'Trang bị PPE',icon:'shield'},{short:'Lối thoát hiểm',icon:'exit'},{short:'Nhà thầu ra vào',icon:'briefcase'},{short:'Khóa thẻ LOTO',icon:'lock'},{short:'Làm việc nóng',icon:'tools'}],speechMic:'Nhập bằng giọng nói. Âm thanh có thể được trình duyệt gửi tới dịch vụ nhận dạng.',speechListening:'Đang nghe…',speechReviewNote:'Kiểm tra lại nội dung trước khi gửi.',speechNotAllowed:'Quyền truy cập micro đã bị từ chối.',speechNoSpeech:'Không nhận thấy âm thanh giọng nói.',speechNetwork:'Lỗi kết nối dịch vụ nhận dạng.',attachImage:'Đính kèm ảnh',uploadImage:'Tải ảnh lên',takePhoto:'Chụp ảnh',imageHint:'Crema chỉ mô tả ảnh để tra quy định, không đánh giá ảnh có đạt chuẩn hay không.',imageMaxError:'Chỉ được đính kèm tối đa 3 ảnh mỗi tin nhắn.',imageSizeError:'Dung lượng ảnh vượt quá 10MB trước khi xử lý.',imageFormatError:'Chỉ chấp nhận định dạng ảnh JPG, PNG, WebP.',imageUnreadableError:'Định dạng ảnh không được hỗ trợ. Vui lòng chuyển đổi sang JPG hoặc PNG.',attachedImagesNotice:'Đã đính kèm {n} ảnh (không lưu)',imageMockTag:'(chế độ demo)',imageProcessing:'Đang xử lý ảnh…',imageModalTitle:'Ảnh đính kèm',imageCloseModal:'Đóng xem ảnh',imageUnrelatedNotice:'Ảnh chưa thể hiện rõ các yếu tố an toàn hoặc không nằm trong phạm vi quy định HSE tại nhà máy. Bạn vui lòng chụp góc khác rõ hơn hoặc mô tả bằng chữ để Crema hỗ trợ tra cứu.'},
+    crema:{watermark:'Crema AI Assistant — iLD Coffee Vietnam',description:'Tra cứu quy định an toàn từ văn bản HSE đã duyệt.',assistant:'Trợ lý quy định HSE',intro:'Bạn cần tra cứu gì?',introBody:'An toàn lao động/PPE, PCCC và quy định nhà thầu.',input:'Nhập câu hỏi về quy định HSE',send:'Gửi câu hỏi',disclaimer:'Crema tra cứu từ văn bản HSE đã duyệt · Tình huống thực tế đối chiếu bản gốc hoặc liên hệ Ban An toàn.',brewing:'Đang tra cứu quy định…',sources:'Văn bản đã duyệt',sourceCount:'{n} văn bản còn hiệu lực',hrTitle:'Tình huống cần HR',hrBody:'Lương, nghỉ phép, BHXH và sự vụ cá nhân được tiếp nhận qua phiếu HR.',toHR:'Chuyển sang HR',anonymous:'Gửi phiếu ẩn danh',backlog:'FAQ cần bổ sung',backlogDescription:'Câu hỏi chưa đủ dữ liệu để trả lời.',occurrences:'{n} lượt hỏi',resolve:'Đánh dấu đã xử lý',resolved:'Đã đánh dấu FAQ đã xử lý.',refusal:'Nội dung này thuộc phạm vi Nhân sự. Mình không có dữ liệu để trả lời về lương, nghỉ phép hoặc BHXH. Bạn có thể gửi phiếu HR để được kiểm tra đúng hồ sơ.',sensitive:'Mình ghi nhận nội dung bạn chia sẻ. Với sự việc cá nhân hoặc hành vi không phù hợp, bạn có thể gửi khiếu nại ẩn danh. Chỉ Trưởng phòng HR và Tổng Giám đốc được tiếp nhận.',unknown:'Mình chưa chắc về nội dung này vì chưa có điều khoản phù hợp trong dữ liệu đã duyệt. Câu hỏi đã được ghi vào FAQ cần bổ sung để HR kiểm tra.',notCurrent:'Văn bản trích dẫn đã hết hiệu lực. Vui lòng tra cứu lại.',sourceLabel:'{clause} · Trang {page}',mockPdf:'Văn bản ban hành nội bộ — Bộ phận An toàn Lao động & PCCC.',effectiveDates:'Hiệu lực: {from} · Hết hạn: {to}',archive:'Văn bản hết hạn không được dùng làm nguồn trả lời.',sampleQuestions:['Cần mang PPE gì tại phân xưởng?','Lối thoát hiểm và điểm tập trung ở đâu?','Nhà thầu đăng ký ra vào thế nào?','Quy trình khóa và gắn thẻ LOTO khi bảo trì thiết bị?','Quy định cấp giấy phép làm việc nóng khi hàn cắt?'],sampleQuestionPills:[{short:'Trang bị PPE',icon:'shield'},{short:'Lối thoát hiểm',icon:'exit'},{short:'Nhà thầu ra vào',icon:'briefcase'},{short:'Khóa thẻ LOTO',icon:'lock'},{short:'Làm việc nóng',icon:'tools'}],speechMic:'Nhập bằng giọng nói. Âm thanh có thể được trình duyệt gửi tới dịch vụ nhận dạng.',speechListening:'Đang nghe…',speechReviewNote:'Kiểm tra lại nội dung trước khi gửi.',speechNotAllowed:'Quyền truy cập micro đã bị từ chối.',speechNoSpeech:'Không nhận thấy âm thanh giọng nói.',speechNetwork:'Lỗi kết nối dịch vụ nhận dạng.',attachImage:'Đính kèm ảnh',uploadImage:'Tải ảnh lên',takePhoto:'Chụp ảnh',imageHint:'Crema chỉ mô tả ảnh để tra quy định, không đánh giá ảnh có đạt chuẩn hay không.',imageMaxError:'Chỉ được đính kèm tối đa 3 ảnh mỗi tin nhắn.',imageSizeError:'Dung lượng ảnh vượt quá 10MB trước khi xử lý.',imageFormatError:'Chỉ chấp nhận định dạng ảnh JPG, PNG, WebP.',imageUnreadableError:'Định dạng ảnh không được hỗ trợ. Vui lòng chuyển đổi sang JPG hoặc PNG.',attachedImagesNotice:'Đã đính kèm {n} ảnh (không lưu)',imageMockTag:'(chế độ demo)',imageProcessing:'Đang xử lý ảnh…',imageModalTitle:'Ảnh đính kèm',imageCloseModal:'Đóng xem ảnh',imageUnrelatedNotice:'Ảnh chưa thể hiện rõ các yếu tố an toàn hoặc không nằm trong phạm vi quy định HSE tại nhà máy. Bạn vui lòng chụp góc khác rõ hơn hoặc mô tả bằng chữ để Crema hỗ trợ tra cứu.'},
     documents:[
       {id:'ATLD-QD-01',name:'ATLD-QD-01_An-toan-lao-dong.pdf',title:'An toàn lao động',effective:'2026-01-01',expires:'2027-12-31',pages:12,clauses:[{id:'4.2',code:'Điều 4.2',title:'Trang bị PPE tại phân xưởng',page:7,text:'Tại phân xưởng, người lao động phải sử dụng đầy đủ mũ bảo hộ, giày bảo hộ, kính và trang phục phù hợp với biển báo tại vị trí làm việc. Kiểm tra tình trạng PPE trước giờ vận hành; không dùng trang bị hư hỏng.'},{id:'6.1',code:'Điều 6.1',title:'Khóa-gắn thẻ khi bảo trì',page:12,text:'Trước khi bảo trì, cô lập mọi nguồn năng lượng, khóa và gắn thẻ theo quy trình LOTO. Kiểm tra trạng thái không còn năng lượng trước khi thao tác. Chỉ người có trách nhiệm mới được tháo khóa của mình.'}]},
       {id:'PCCC-QD-02',name:'PCCC-QD-02_Phong-chay-chua-chay.pdf',title:'Phòng cháy chữa cháy',effective:'2026-02-01',expires:'2027-12-31',pages:9,clauses:[{id:'3.1',code:'Điều 3.1',title:'Lối thoát hiểm & điểm tập trung',page:5,text:'Giữ thông thoáng lối thoát hiểm và cửa thoát nạn. Khi có báo động, dừng công việc an toàn, đi theo chỉ dẫn thoát hiểm đến điểm tập trung được niêm yết trên sơ đồ tại khu vực. Báo cáo quản lý phân xưởng để điểm danh; không tự ý quay lại.'},{id:'5.3',code:'Điều 5.3',title:'Khu lò hơi và kho lạnh',page:9,text:'Tại khu lò hơi và kho lạnh, kiểm tra lối thoát, tín hiệu cảnh báo và phương tiện chữa cháy theo phân công công việc. Không che khuất thiết bị PCCC. Khi phát hiện bất thường, báo giám sát phân xưởng và đội an toàn HSE; không tự xử lý ngoài phạm vi được đào tạo.'}]},
@@ -7687,7 +8549,7 @@ const STRINGS = {
       }
 ],
     birthday:{description:'Lịch sinh nhật đồng nghiệp theo tháng.',week:'Sinh nhật tuần này',send:'Gửi lời chúc',recipient:'Người nhận',message:'Lời chúc',placeholder:'Nhập lời chúc đến đồng nghiệp',gift:'Quà ảo',gifts:['Ly cà phê','Mầm xanh','Cuốn sách'],sent:'Đã gửi lời chúc và quà ảo.',notification:'{sender} gửi lời chúc sinh nhật và {gift} cho bạn.',weekRange:'02/11 - 08/11/2026',weekdays:['T2','T3','T4','T5','T6','T7','CN'],month:'Tháng {month}, {year}',prev:'Tháng trước',next:'Tháng sau',onDate:'Sinh nhật ngày {date}',history:'Lời chúc của tôi',wishDetail:'Lời chúc sinh nhật',seedWishes:['Chúc Uyên tuổi mới nhiều sức khỏe và thuận lợi trong công việc.','Chúc Lan một ngày sinh nhật ấm áp bên gia đình.','Chúc An thêm tuổi mới vững vàng, an toàn trong mỗi ngày làm việc.','Chúc Phúc nhiều sức khỏe và luôn giữ được sự tận tâm với công việc.','Chúc An sức khỏe và thời gian dành cho những điều mình yêu thích.']},
-    recognition:{description:'Tôn vinh nỗ lực đồng đội, lan tỏa tinh thần hợp tác và cùng sẻ chia các dịp kỷ niệm tại iLD Coffee.',send:'Gửi thiệp tri ân',wall:'Thiệp công khai',mine:'Gửi đến tôi',pending:'Chờ duyệt',pendingNote:'Thiệp đang chờ duyệt.',sentTab:'Tôi đã gửi',recipient:'Người nhận',template:'Giá trị cốt lõi',values:['Đồng đội','An toàn là số 1','Kaizen','Tận tâm tương trợ'],message:'Nội dung ghi nhận',placeholder:'Ghi lại việc đồng nghiệp đã hỗ trợ hoặc đóng góp',visibility:'Phạm vi chia sẻ',privateHelp:'Gửi thẳng người nhận, không cần duyệt.',publicHelp:'Chỉ hiển thị trên tường sau khi được kiểm duyệt.',submit:'Gửi thiệp',sent:'Đã gửi thiệp riêng tư.',queued:'Đã gửi thiệp chờ kiểm duyệt.',notification:'{sender} gửi bạn một thiệp cảm ơn.',approvedNotification:'Thiệp công khai của bạn đã được duyệt.',approve:'Duyệt thiệp',reject:'Từ chối thiệp',approved:'Đã duyệt thiệp công khai.',rejected:'Đã từ chối thiệp.',frost:'Giữ để mở thiệp',frostHelp:'Rê chuột hoặc chạm giữ để đọc.',open:'Mở thiệp của tôi',heart:'Thả tim',clap:'Vỗ tay',jar:'Hũ cà phê phòng {department}',beans:'{n} / 40 hạt',beanHelp:'Mỗi thiệp gửi đi thêm 1 hạt.',privateLabel:'Chỉ người gửi và người nhận',invalidRecipient:'Vui lòng chọn một đồng nghiệp khác.',seedMessages:['Cảm ơn Bình đã hỗ trợ kiểm tra lại thông số thiết bị trước khi bàn giao công việc. Kỹ sư tiếp theo nhận máy đầy đủ thông tin.','Cảm ơn Lan đã phát hiện và báo ngay vị trí lối thoát bị che khuất. Khu vực đã được xử lý trước khi bắt đầu công việc.','Đề xuất sắp xếp lại dụng cụ của Phúc giúp tổ giảm thời gian chuẩn bị và tránh nhầm thiết bị.','Cảm ơn Mai Phương đã hướng dẫn tổ hoàn thiện hồ sơ và giải thích từng giấy tờ cần bổ sung.','Cảm ơn An đã ở lại hỗ trợ bàn giao rõ ràng cho tổ chuyền sau. Sự cẩn thận của bạn giúp công việc liền mạch.','Cảm ơn An đã giúp đồng nghiệp mới làm quen với quy trình kiểm tra đầu giờ làm việc và sử dụng PPE đúng cách.']},
+    recognition:{description:'Tôn vinh nỗ lực đồng đội, lan tỏa tinh thần hợp tác và cùng sẻ chia các dịp kỷ niệm tại iLD Coffee.',send:'Gửi thiệp tri ân',wall:'Thiệp công khai',mine:'Gửi đến tôi',sentTab:'Tôi đã gửi',recipient:'Người nhận',template:'Giá trị cốt lõi',values:['Đồng đội','An toàn là số 1','Kaizen','Tận tâm tương trợ'],message:'Nội dung ghi nhận',placeholder:'Ghi lại việc đồng nghiệp đã hỗ trợ hoặc đóng góp',visibility:'Phạm vi chia sẻ',privateHelp:'Gửi thẳng người nhận.',publicHelp:'Hiển thị ngay trên tường công khai sau khi gửi.',submit:'Gửi thiệp',sent:'Đã gửi thiệp tri ân.',notification:'{sender} gửi bạn một thiệp cảm ơn.',frost:'Giữ để mở thiệp',frostHelp:'Rê chuột hoặc chạm giữ để đọc.',open:'Mở thiệp của tôi',heart:'Thả tim',clap:'Vỗ tay',jar:'Hũ cà phê phòng {department}',beans:'{n} / 40 hạt',beanHelp:'Mỗi thiệp gửi đi thêm 1 hạt.',privateLabel:'Chỉ người gửi và người nhận',invalidRecipient:'Vui lòng chọn một đồng nghiệp khác.',seedMessages:['Cảm ơn Bình đã hỗ trợ kiểm tra lại thông số thiết bị trước khi bàn giao công việc. Kỹ sư tiếp theo nhận máy đầy đủ thông tin.','Cảm ơn Lan đã phát hiện và báo ngay vị trí lối thoát bị che khuất. Khu vực đã được xử lý trước khi bắt đầu công việc.','Đề xuất sắp xếp lại dụng cụ của Phúc giúp tổ giảm thời gian chuẩn bị và tránh nhầm thiết bị.','Cảm ơn Mai Phương đã hướng dẫn tổ hoàn thiện hồ sơ và giải thích từng giấy tờ cần bổ sung.','Cảm ơn An đã ở lại hỗ trợ bàn giao rõ ràng cho tổ chuyền sau. Sự cẩn thận của bạn giúp công việc liền mạch.','Cảm ơn An đã giúp đồng nghiệp mới làm quen với quy trình kiểm tra đầu giờ làm việc và sử dụng PPE đúng cách.']},
     account:{description:'Thông tin và tùy chọn của tài khoản hiện tại.',kiosk:'Thiết bị xưởng dùng chung',kioskHelp:'Không lưu dữ liệu trên máy tính dùng chung. Tự đăng xuất sau 60 giây không thao tác.',kioskConfirm:'Kích hoạt chế độ thiết bị xưởng dùng chung?',kioskWarning:'Dữ liệu đã lưu trên trình duyệt máy tính này sẽ được xóa. Phiên làm việc chỉ hoạt động tạm thời trong bộ nhớ và không ghi nhớ đăng nhập.',enable:'Kích hoạt',disabled:'Đã tắt chế độ thiết bị dùng chung.',enabled:'Đã kích hoạt chế độ thiết bị dùng chung. Phiên tự kết thúc sau 60 giây không thao tác.',standby:'Chờ quét QR',standbyBody:'Phiên làm việc đã kết thúc. Không còn thông tin của người dùng trước.',manual:'Nhập tài khoản',qrHint:'Quét QR tài khoản để chọn tên đăng nhập. Mật khẩu vẫn được yêu cầu.',admin:'Quản lý tài khoản',provision:'Cấp tài khoản',resetFlag:'Đặt lại cờ đổi mật khẩu',fullName:'Họ tên',role:'Mã vai',department:'Phòng/bộ phận',newUsername:'Tên đăng nhập mới',chooseAccount:'Chọn tài khoản',duplicate:'Tên đăng nhập đã có hoặc không đúng định dạng.',created:'Đã cấp tài khoản. Mật khẩu mặc định: iLD@2026.',reset:'Đã đặt lại cờ. Tài khoản cần đổi mật khẩu mặc định ở lần đăng nhập tiếp theo.',noRemember:'Thiết bị dùng chung không ghi nhớ đăng nhập.'},
     help:{description:'Chọn mục cần dùng ở thanh điều hướng. Gửi phiếu HR cho sự vụ cá nhân; dùng Crema để tra cứu HSE. Phiếu ẩn danh được theo dõi bằng mã tra cứu.',logic:'Kiểm tra logic',pass:'Đạt',fail:'Cần kiểm tra',result:'{passed} / {total} kiểm tra đạt',checks:['HR_HANDLER không thấy phiếu ẩn danh ở danh sách, tìm kiếm và số liệu','DEPT_MANAGER không truy cập phiếu ẩn danh, kể cả bằng mã','Phiếu ẩn danh chỉ được giao cho HR_MANAGER hoặc GENERAL_DIRECTOR','SLA chuẩn đóng băng trong thời gian chờ bổ sung','Trần 15 ngày vẫn chạy trong thời gian đóng băng','SLA loại thứ Bảy và Chủ nhật','Nguồn Crema loại văn bản đã hết hạn','Phiếu hoàn thành có CSAT, bị khóa và không mở lại','Bài viết không tự duyệt; referral cần HR xác nhận','Kiosk chặn lưu dữ liệu và không ghi nhớ đăng nhập','Bảo vệ sinh nhật bí mật: không rò rỉ danh tính, ngày sinh trước ngày kỷ niệm','Migrate cấu hình Settings mượt mà và Kiosk chặn lưu prefs','Thư viện phân loại Còn/Hết hiệu lực chuẩn xác và Crema loại văn bản cũ','Ghi chú nội bộ và mức ưu tiên (2 mức) ẩn với người gửi; HR lọc/sắp xếp ưu tiên & phân luồng phòng ban'],privacyTitle:'Quyền riêng tư',privacyBody:'Hệ thống cổng thông tin vận hành theo quy chế bảo mật thông tin nội bộ của iLD Coffee Việt Nam. Mọi thao tác truy cập và phân quyền được kiểm soát theo tài khoản đăng nhập.',privacyAnon:'Phiếu ẩn danh được bảo vệ tuyệt đối theo chính sách đạo đức nghề nghiệp. Chỉ Trưởng phòng Nhân sự và Tổng Giám đốc có thẩm quyền tiếp nhận.',privacyKiosk:'Hệ thống tự động giải phóng dữ liệu phiên làm việc trên thiết bị dùng chung tại xưởng sản xuất ngay khi kết thúc phiên.',guide:'Hướng dẫn sử dụng'},
     qr:{title:'Quét QR',start:'Bật camera',fallback:'Camera hoặc BarcodeDetector không khả dụng. Bạn vẫn có thể nhập mã bên dưới.',scanning:'Đưa mã QR vào khung hình.',permission:'Không truy cập được camera. Kiểm tra quyền camera hoặc nhập mã thủ công.',invalid:'QR không chứa mã phù hợp.',accountPlaceholder:'ILD:an.nv',lookup:'Tra cứu',accountTitle:'Quét QR tài khoản'},
@@ -8006,8 +8868,8 @@ function makeSeed() {
         reactions: i === 1 ? [['ILD-001'], ['ILD-002'], [], []] : [[], [], [], []]
       };
     });
-    const cardSpecs=[['ILD-002','ILD-009',0,'public','approved'],['ILD-006','ILD-014',1,'public','approved'],['ILD-009','ILD-019',2,'public','approved'],['ILD-001','ILD-002',3,'public','pending'],['ILD-006','ILD-001',0,'private','approved'],['ILD-003','ILD-001',3,'private','approved']];
-    const cards=cardSpecs.map((x,i)=>({id:`C${i+1}`,sender:x[0],recipient:x[1],value:x[2],visibility:x[3],status:x[4],message:S.recognition.seedMessages[i],date:'2026-11-02',opened:[],hearts:i===0?['ILD-003','ILD-006']:[],claps:i===1?['ILD-001']:[],moderator:i<3?'ILD-003':null}));
+    const cardSpecs=[['ILD-002','ILD-009',0,'public','approved'],['ILD-006','ILD-014',1,'public','approved'],['ILD-009','ILD-019',2,'public','approved'],['ILD-001','ILD-002',3,'public','approved'],['ILD-006','ILD-001',0,'private','approved'],['ILD-003','ILD-001',3,'private','approved']];
+    const cards=cardSpecs.map((x,i)=>({id:`C${i+1}`,sender:x[0],recipient:x[1],value:x[2],visibility:x[3],status:x[4],message:S.recognition.seedMessages[i],date:'2026-11-02',opened:[],hearts:i===0?['ILD-003','ILD-006']:[],claps:i===1?['ILD-001']:[],moderator:null}));
     const applications=[
       {
         id:'A1',job:0,type:'internal',owner:'ILD-001',candidate:people[0].name,specialty:'Kỹ sư vận hành · Phân xưởng Sấy lạnh',status:'received',step:0,phone:'',cv:null,trialConfirmed:false,
@@ -8094,6 +8956,7 @@ function makeSeed() {
     const old=input.data&&typeof input.data==='object'?input.data:input;
     const data={...makeSeed(),...old,version:ENV.version};
     ['people','tickets','news','cards','applications','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=makeSeed()[k];});
+    data.cards = data.cards.map(c => c && c.status === 'pending' ? { ...c, status: 'approved', moderator: null } : c);
     if (!Array.isArray(data.jobs) || !data.jobs.length) data.jobs = makeSeed().jobs;
     S.jobs = data.jobs;
     if (!data.cremaConversations || data.cremaConversations.length === 0) {
@@ -8196,8 +9059,15 @@ function makeSeed() {
     try { sessionStorage.removeItem(STORAGE.session); } catch {}
     try { localStorage.removeItem(STORAGE.session); } catch {}
   }
+  const RECRUIT_VIEW_KEY = 'ild-together-recruit-view';
+  const readRecruitView = () => {
+    try {
+      const v = localStorage.getItem(RECRUIT_VIEW_KEY);
+      return (v === 'card' || v === 'kanban' || v === 'list') ? v : 'list';
+    } catch { return 'list'; }
+  };
   let db=migrateData(readStored(STORAGE.data));
-  let state={userId:null,route:'home',kiosk:false,standby:false,drawer:false,popover:false,modal:null,pendingUserId:null,rememberAfterChange:false,settingsTab:'appearance',searchOpen:false,profileMenuOpen:false,headerCondensed:false,dragShelfOpen:false,ticketFilter:'all',ticketTypeFilter:'all',ticketPriorityFilter:'all',ticketSort:'sla',ticketDetailTab:'public',deptCoordOpen:false,justCreatedTicket:null,recognitionSendMenuOpen:false,ticketMine:false,ticketToken:null,currentTicket:null,ticketFiles:[],sendingTicket:false,newsTab:'current',recognitionTab:'wall',chatBusy:false,calendarMonth:10,calendarYear:2026,calendarDay:null,draft:null,tests:null,formContext:null,cardMode:'template',cardTemplate:'t1',drawColor:'#5D4037',drawWidth:4,drawHistory:[],manualBg:'bg1',manualStickers:[],recruitFilter:{search:'',job:'all',type:'all',status:'all',sort:'date-desc'},selectedJob:0,jobDetailTab:'pipeline',jobStageFilter:'all',recruitViewMode:'list',jobStatusFilter:'all',selectedApps:[],bulkActionMode:'advance',bulkTargetStatus:'interview',bulkNotifyUnselected:false};
+  let state={userId:null,route:'home',kiosk:false,standby:false,drawer:false,popover:false,modal:null,pendingUserId:null,rememberAfterChange:false,settingsTab:'appearance',searchOpen:false,profileMenuOpen:false,headerCondensed:false,dragShelfOpen:false,ticketFilter:'all',ticketTypeFilter:'all',ticketPriorityFilter:'all',ticketSort:'sla',ticketDetailTab:'public',deptCoordOpen:false,justCreatedTicket:null,recognitionSendMenuOpen:false,ticketMine:false,ticketToken:null,currentTicket:null,ticketFiles:[],sendingTicket:false,newsTab:'current',recognitionTab:'wall',chatBusy:false,calendarMonth:10,calendarYear:2026,calendarDay:null,draft:null,tests:null,formContext:null,cardMode:'template',cardTemplate:'t1',drawColor:'#5D4037',drawWidth:4,drawHistory:[],manualBg:'bg1',manualStickers:[],recruitFilter:{search:'',job:'all',type:'all',status:'all',sort:'date-desc'},selectedJob:0,jobDetailTab:'pipeline',jobStageFilter:'all',recruitViewMode:readRecruitView(),jobStatusFilter:'all',appDecisions:{},selectedApps:[],bulkActionMode:'advance',bulkTargetStatus:'next',bulkNotifyUnselected:false,jobSwitcherOpen:false,kanbanHideEmptyAux:false,advancingAppId:null};
   let epoch=0, audioContext=null, kioskTimer=null, cameraStream=null, cameraTimer=null, particleFrame=null, modalFocus=null, brandTimer=null;
   const timers=new Set();
   const blobUrls=new Set();
@@ -8536,7 +9406,7 @@ const hasRole = (user,...roles) => !!user&&roles.includes(user.role);
   function canReadNews(n,u=currentUser()) {return !!n&&!!u&&((n.status==='published'&&n.effective<=ENV.businessDate)||n.author===u.id||n.approver===u.id||canApproveNews(n,u));}
   function visibleNews(u=currentUser(),data=db) {return (data?.news||[]).filter(n=>canReadNews(n,u));}
   function activeDocuments(data=db) {return (data?.documents||[]).filter(d=>d.effective<=ENV.businessDate&&d.expires>=ENV.businessDate);}
-  function canReadCard(c,u=currentUser()) {return !!u&&((c.visibility==='public'&&c.status==='approved')||c.sender===u.id||c.recipient===u.id&&(c.visibility==='private'||c.status==='approved')||c.visibility==='public'&&c.status==='pending'&&moderator(u));}
+  function canReadCard(c,u=currentUser()) {return !!u&&(c.visibility==='public'||c.sender===u.id||c.recipient===u.id);}
   function visibleCards(u=currentUser(),data=db) {return (data?.cards||[]).filter(c=>canReadCard(c,u));}
   function visibleApplications(u=currentUser(),data=db) {return (data?.applications||[]).filter(a=>u&&(a.owner===u.id||hrStaff(u)));}
   function canConfirmTrial(a,u=currentUser()) {
@@ -8952,18 +9822,6 @@ function renderDemo() {
     loader.innerHTML = '';
   }
 
-function footerMarkup() {
-    return `<footer class="footer">
-      ${doorHTML()}
-      <span>${S.prototype}</span>
-      <div class="footer-links">
-        <button type="button" data-action="privacy">${S.common.privacy}</button>
-        <span class="footer-dot" aria-hidden="true">${S.common.dot}</span>
-        <button type="button" data-action="help">${S.common.help}</button>
-      </div>
-    </footer>`;
-  }
-  
   function renderHeader() {
     renderTopnav();
   }
@@ -9141,7 +9999,7 @@ function footerMarkup() {
 
 function renderShell() {
     if(!currentUser()){state.standby?renderStandby():renderLogin();return;}
-    renderDemo();$('#app').innerHTML=`<div class="shell no-sidebar"><header id="topnav" class="topnav morph-header ${state.headerCondensed?'is-condensed':''} ${(state.popover||state.profileMenuOpen||state.dragShelfOpen)?'has-tray-open':''}"></header><div class="workspace"><div id="content-scroll" class="content-scroll"><main id="page" class="page"></main><div class="mobile-only footer-in-scroll">${footerMarkup()}</div></div><div class="desktop-only">${footerMarkup()}</div></div>${tabbarMarkup()}</div>`;
+    renderDemo();$('#app').innerHTML=`<div class="shell no-sidebar"><header id="topnav" class="topnav morph-header ${state.headerCondensed?'is-condensed':''} ${(state.popover||state.profileMenuOpen||state.dragShelfOpen)?'has-tray-open':''}"></header><div class="workspace"><div id="content-scroll" class="content-scroll"><main id="page" class="page"></main></div></div><button type="button" id="scroll-top-btn" class="scroll-top-btn" data-action="scroll-to-top" aria-label="Cuộn lên đầu trang" title="Lên đầu trang" hidden>${icon('chevronUp','sm')}</button>${tabbarMarkup()}</div>`;
     renderHeader();renderPage();updateStatusbar();
   }
 
@@ -9251,6 +10109,12 @@ function renderPage(keepScroll=false) {
             const navEl = $('#topnav');
             if (navEl) navEl.classList.toggle('is-condensed', condensed);
           }
+          const topBtn = $('#scroll-top-btn');
+          if (topBtn) {
+            const showTop = scroll.scrollTop > 180;
+            topBtn.hidden = !showTop;
+            topBtn.classList.toggle('is-visible', showTop);
+          }
         });
       };
     }
@@ -9291,10 +10155,22 @@ function renderPage(keepScroll=false) {
       'birthday-secret': renderBirthdaySecretPage,
       'plant-telemetry': renderPlantTelemetryPage
     };
+    const routeChanged = !keepScroll && state.lastRenderedRoute !== state.route;
+    state.lastRenderedRoute = state.route;
     root.classList.remove('entering');
     const fn = renderers[state.route] || renderHome;
     root.innerHTML = fn(state.routeParam);
-    void root.offsetWidth; root.classList.add('entering'); scroll.scrollTop = top;
+    if (routeChanged) {
+      void root.offsetWidth;
+      root.classList.add('entering');
+    }
+    scroll.scrollTop = top;
+    const topBtnInit = $('#scroll-top-btn');
+    if (topBtnInit) {
+      const showTopInit = scroll.scrollTop > 180;
+      topBtnInit.hidden = !showTopInit;
+      topBtnInit.classList.toggle('is-visible', showTopInit);
+    }
     if (!keepScroll) {
       state.headerCondensed = false;
       $('#topnav')?.classList.remove('is-condensed');
@@ -10686,9 +11562,6 @@ function statusBadge(t) {
                       if (t.status === 'done' && t.autoClosed) {
                         return `<div class="csat-note caption muted">${S.tickets.closureAutoBadge}</div>`;
                       }
-                      if (t.status !== 'done' && (!t.received || t.status === 'new')) {
-                        return `<div class="csat-note caption muted">Chờ tiếp nhận &amp; phân loại</div>`;
-                      }
                       return '';
                     })()}
                   </div>
@@ -10737,7 +11610,7 @@ function statusBadge(t) {
     }
     if (showPrio && state.ticketPriorityFilter && state.ticketPriorityFilter !== 'all') list = list.filter(t => (t.ticketType || 'request') === 'request' && (t.priority === 'high' ? 'high' : 'normal') === state.ticketPriorityFilter);
     const hrPills = u ? `
-      <div class="subpage-nav-pills tickets-subnav mb20">
+      <div class="subpage-nav-pills tickets-subnav">
         <button type="button" class="subpage-pill active" data-action="navigate" data-route="tickets">
           ${icon('ticket','sm')} Danh sách phiếu sự vụ
         </button>
@@ -10756,14 +11629,11 @@ function statusBadge(t) {
     return `
       <div class="tickets-page-container">
         <div class="tickets-page-header mb20">
-          <div class="tickets-header-main">
-            <h1 class="page-title">${S.nav.tickets}</h1>
-          </div>
+          ${hrPills}
           <div class="tickets-header-actions row gap8 items-center">
             ${headerActions}
           </div>
         </div>
-        ${hrPills}
         ${stats}
         <div class="ticket-stage-pills mb16" role="tablist" aria-label="Lọc theo giai đoạn xử lý">
           ${stagePills.map(sp => {
@@ -11207,10 +12077,9 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
                 ${handler && t.status !== 'done' ? `
                   ${(!t.received || t.status === 'new') ? `
                     <div class="triage-box mb16">
-                      <div class="triage-box-head">
+                      <div class="triage-box-head mb12">
                         <span class="badge st-blue">${icon('filter','xs')} Chờ tiếp nhận &amp; phân loại</span>
                       </div>
-                      <p class="small muted mt6 mb12">Xác nhận đơn vị chủ trì, mức ưu tiên và chuyên viên phụ trách để bắt đầu xử lý theo SLA.</p>
                       <div class="field mb10">
                         <label for="triage-primary-dept">${S.tickets.primaryDept}</label>
                         <select id="triage-primary-dept" ${t.anonymous ? 'disabled' : ''}>
@@ -11311,8 +12180,7 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
       <div class="subpage-container">
         ${backRow(S.tickets.lookup, 'tickets')}
         <div class="panel panel-pad" style="max-width:560px;margin:0 auto">
-          <h3>${S.tickets.lookup}</h3>
-          <p class="small muted mt4 mb20">${S.tickets.codeHelp}</p>
+          <h3 class="mb16">${S.tickets.lookup}</h3>
           <form id="lookup-form" novalidate>
             <div class="field">
               <label for="lookup-code">${S.tickets.code}</label>
@@ -11334,8 +12202,7 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
       <div class="subpage-container">
         ${backRow(S.qr.title, 'tickets')}
         <div class="panel panel-pad" style="max-width:560px;margin:0 auto;text-align:center">
-          <h3>${S.qr.title}</h3>
-          <p class="small muted mt4 mb20">${S.qr.scanning}</p>
+          <h3 class="mb16">${S.qr.title}</h3>
           <div style="background:#000;border-radius:8px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:16px">
             <div>
               ${icon('qr','lg')}
@@ -11745,15 +12612,21 @@ function renderTicketFormPage() {
     const csv=rows.map(row=>row.map(v=>{let str=String(v);if(/^[=+@\-\t\r]/.test(str))str="'"+str;return '"'+str.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');downloadBlob(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),S.tickets.csvFile);toast(S.tickets.exported);
   }
   function renderHR() {
+    const u = currentUser();
     const hrPills = `
-      <div class="subpage-nav-pills mb20">
+      <div class="subpage-nav-pills tickets-subnav">
         <button type="button" class="subpage-pill" data-action="navigate" data-route="tickets">
-          ${icon('ticket','sm')} Danh sách phiếu
+          ${icon('ticket','sm')} Danh sách phiếu sự vụ
         </button>
         <button type="button" class="subpage-pill active" data-action="navigate" data-route="hr">
           ${icon('briefcase','sm')} Dịch vụ Nhân sự
         </button>
       </div>
+    `;
+    const headerActions = `
+      ${confidential(u) ? btn(S.tickets.report, 'sla-report', 'chart') : ''}
+      ${btn('Tra cứu', 'lookup-ticket', 'search')}
+      ${btn(S.tickets.create, 'new-ticket', 'plus', 'primary')}
     `;
     const renderCards = (items) => items.map(s => `
       <button type="button" class="hr-service-card ${s.sensitive ? 'is-sensitive' : ''}" data-action="new-service-ticket" data-ticket-type="${s.ticketType || 'request'}" data-service="${s.key}" data-anonymous="${s.anonymous ? 'true' : 'false'}">
@@ -11766,12 +12639,19 @@ function renderTicketFormPage() {
       </button>
     `).join('');
     return `
-      ${hrPills}
-      <div class="hr-section-label">Dịch vụ Nhân sự</div>
-      <div class="hr-service-grid">${renderCards(S.hr.services || [])}</div>
-      <div class="hr-section-label mt24">Khiếu nại &amp; Báo cáo</div>
-      <div class="hr-service-grid">${renderCards(S.hr.channels || [])}</div>
-      <div class="notice mt20 row gap12">${icon('info')}<span>${esc(S.hr.leaveNote)}</span></div>
+      <div class="tickets-page-container">
+        <div class="tickets-page-header mb20">
+          ${hrPills}
+          <div class="tickets-header-actions row gap8 items-center">
+            ${headerActions}
+          </div>
+        </div>
+        <div class="hr-section-label">Dịch vụ Nhân sự</div>
+        <div class="hr-service-grid">${renderCards(S.hr.services || [])}</div>
+        <div class="hr-section-label mt24">Khiếu nại &amp; Báo cáo</div>
+        <div class="hr-service-grid">${renderCards(S.hr.channels || [])}</div>
+        <div class="notice mt20 row gap12">${icon('info')}<span>${esc(S.hr.leaveNote)}</span></div>
+      </div>
     `;
   }
 
@@ -12372,7 +13252,6 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
     if (!n) return toast(S.common.notFound, true);
     setModal('Từ chối bản tin', `
       <form id="reject-news-form" data-id="${n.id}" class="stack gap12">
-        <p class="small muted">Vui lòng nhập lý do từ chối để tác giả hiệu chỉnh lại nội dung.</p>
         <div class="field">
           <label>Lý do từ chối *</label>
           <textarea name="reason" rows="3" required placeholder="Nhập lý do..."></textarea>
@@ -12662,7 +13541,6 @@ function renderNewsDetailPage(id) {
             <div class="panel panel-pad mt24 bg-soft row between items-center wrap gap12" style="border:1px solid #FCD34D;background:#FFFBEB;border-radius:8px">
               <div>
                 <strong style="color:#92400E">Phê duyệt bản tin từ cấp quản lý</strong>
-                <p class="small muted" style="margin:2px 0 0">Vui lòng kiểm tra kỹ nội dung, tài liệu đính kèm và phân quyền trước khi phê duyệt.</p>
               </div>
               <div class="row gap8">
                 <button type="button" class="btn danger" data-action="toggle-news-reject" data-id="${n.id}">${icon('close','sm')} Từ chối</button>
@@ -12751,7 +13629,7 @@ function rewardLabel(a) {
 
     const stepsHtml = PIPELINE_STEPS.map((step, i) => {
       let stateCls = 'future';
-      let iconContent = `<span class="future-num">${i + 1}</span>`;
+      let iconContent = icon(step.icon, 'xs');
 
       if (i < currentIdx || (statusId === 'hired' && i <= 4)) {
         stateCls = 'done';
@@ -12809,9 +13687,17 @@ function rewardLabel(a) {
     return S.jobs || [];
   }
 
+  const RECRUIT_NEXT_STAGE = { received: 'screening', waiting: 'screening', screening: 'interview', interview: 'probation', probation: 'hired', rejected: 'screening' };
+
+  function getNextRecruitStageId(app) {
+    const curId = getRecruitStatus(app).id;
+    if (curId === 'hired') return 'hired';
+    return RECRUIT_NEXT_STAGE[curId] || 'screening';
+  }
+
   function defaultBulkApprovedMsg(stageId, jobTitle) {
-    const st = getRecruitStatus(stageId);
-    return `Chúc mừng {Ứng viên}! Phòng Nhân sự iLD Coffee Việt Nam trân trọng thông báo hồ sơ ứng tuyển vị trí ${jobTitle} của bạn đã được lựa chọn chuyển sang bước: ${st.label}. Bộ phận Tuyển dụng sẽ phối hợp lịch cụ thể cùng bạn.`;
+    const stageText = stageId === 'next' ? '{Giai đoạn}' : getRecruitStatus(stageId).label;
+    return `Chúc mừng {Ứng viên}! Phòng Nhân sự iLD Coffee Việt Nam trân trọng thông báo hồ sơ ứng tuyển vị trí ${jobTitle} của bạn đã được lựa chọn chuyển sang giai đoạn: ${stageText}. Bộ phận Tuyển dụng sẽ phối hợp lịch cụ thể cùng bạn.`;
   }
 
   function defaultBulkRejectedMsg(jobTitle) {
@@ -12868,10 +13754,7 @@ function rewardLabel(a) {
       const openJobs = jobs.map((j, i) => ({ j, i })).filter(({ j }) => j.status !== 'closed');
       return heading(S.nav.recruitment, S.recruitment.description) + `
         <div class="between wrap gap12 mb16">
-          <div class="section-heading" style="margin-bottom:0">
-            <h1>${S.nav.recruitment}</h1>
-            <span class="small muted">${openJobs.length} vị trí đang mở</span>
-          </div>
+          <span class="small muted">${openJobs.length} vị trí đang mở</span>
         </div>
         <div class="job-list">${openJobs.map(({ j, i }) => `<article class="job"><div class="between"><span class="job-icon">${icon(['factory','tools','flask','coffee','clipboard'][i%5],'lg')}</span><span class="badge success">${icon('check','sm')}${j.openings ? j.openings + ' chỉ tiêu' : S.recruitment.openings}</span></div><span class="caption muted">${esc(j.department+S.common.dot+j.schedule)}</span><h3>${esc(j.title)}</h3><p>${esc(j.description)}</p>${j.deadline ? `<div class="caption muted mt8">${icon('clock','sm')} <span>Hạn nộp: <strong class="num">${esc(j.deadline)}</strong></span></div>` : ''}<div class="job-actions">${btn('Tự ứng tuyển','apply-job','user','primary',`data-index="${i}"`)}${btn('Giới thiệu đồng nghiệp','refer-job','users','btn-referral',`data-index="${i}"`)}</div></article>`).join('')}</div>
         <section class="mt48">
@@ -12907,15 +13790,7 @@ function rewardLabel(a) {
 
     return `
       <div class="tickets-page-container">
-        <div class="tickets-page-header mb20">
-          <div>
-            <h1 class="page-title">${S.nav.recruitment} · Quản lý theo Vị trí</h1>
-            <p class="small muted mt4">Chọn từng vị trí tuyển dụng để xem phễu ứng viên, duyệt chọn hàng loạt và gửi phản hồi tự động.</p>
-          </div>
-          <div class="row gap8 items-center">
-            ${canPostJob ? btn('Đăng vị trí mới', 'open-new-job', 'plus', 'primary') : ''}
-          </div>
-        </div>
+        ${canPostJob ? `<div class="tickets-page-header mb20" style="justify-content:flex-end"><div class="row gap8 items-center">${btn('Đăng vị trí mới', 'open-new-job', 'plus', 'primary')}</div></div>` : ''}
 
         <div class="jobin-kpi-grid mb20">
           <div class="jobin-kpi-card">
@@ -12987,7 +13862,7 @@ function rewardLabel(a) {
                     const cnt = jobApps.filter(a => getRecruitStatus(a).id === st.id).length;
                     const barH = cnt > 0 ? Math.max(10, Math.round((cnt / maxStageCount) * 38)) : 4;
                     return `
-                      <button type="button" class="jobin-bar-col ${cnt > 0 ? 'has-val' : ''}" data-action="open-job-stage" data-index="${i}" data-stage="${st.id}" title="Xem ${cnt} ứng viên ở bước ${st.label}">
+                      <button type="button" class="jobin-bar-col ${cnt > 0 ? 'has-val' : ''}" data-action="open-job-stage" data-index="${i}" data-stage="${st.id}" title="Xem ${cnt} ứng viên ở giai đoạn ${st.label}">
                         <span class="jobin-bar-num num">${cnt}</span>
                         <span class="jobin-bar-track"><span class="jobin-bar-fill" style="height:${barH}px;background:${cnt > 0 ? st.color : 'var(--line)'}"></span></span>
                         <span class="jobin-bar-lbl">${st.label}</span>
@@ -13027,7 +13902,8 @@ function rewardLabel(a) {
     const allApps = visibleApplications().filter(a => a.job === idx);
     const stageFilter = state.jobStageFilter || 'all';
     const typeFilter = state.recruitFilter?.type || 'all';
-    const searchQ = normalize(state.recruitFilter?.search || '');
+    const rawSearch = state.recruitFilter?.search || '';
+    const searchQ = normalize(rawSearch);
     const sortMode = state.recruitFilter?.sort || 'date-desc';
     const viewMode = state.recruitViewMode || 'list';
     const tab = state.jobDetailTab || 'pipeline';
@@ -13046,124 +13922,254 @@ function rewardLabel(a) {
       apps.sort((a, b) => String(b.date || b.created || '').localeCompare(String(a.date || a.created || '')));
     }
 
-    const activeUnfinished = allApps.filter(a => !['hired', 'rejected'].includes(getRecruitStatus(a).id));
-    const validSelected = (state.selectedApps || []).filter(id => allApps.some(a => a.id === id));
-    state.selectedApps = validSelected;
-    const unselectedActive = activeUnfinished.filter(a => !validSelected.includes(a.id));
-    const allVisibleSelected = apps.length > 0 && apps.every(a => validSelected.includes(a.id));
+    const allPortalApps = visibleApplications();
+    const rawDecisions = state.appDecisions && typeof state.appDecisions === 'object' ? state.appDecisions : {};
+    const cleanDecisions = {};
+    Object.keys(rawDecisions).forEach(appId => {
+      const act = rawDecisions[appId];
+      if ((act === 'advance' || act === 'reject') && allPortalApps.some(a => a.id === appId)) {
+        cleanDecisions[appId] = act;
+      }
+    });
+    state.appDecisions = cleanDecisions;
+    state.selectedApps = Object.keys(cleanDecisions);
+    const getDecision = appId => cleanDecisions[appId] || '';
 
-    const stageDotMap = { blue:'#2563EB', violet:'#7C3AED', slate:'#64748B', amber:'#D97706', green:'#16A34A', red:'#DC2626' };
-    const stagePastelMap = {
-      blue:   'jb-pill-blue',
-      violet: 'jb-pill-violet',
-      slate:  'jb-pill-slate',
-      amber:  'jb-pill-amber',
-      green:  'jb-pill-green',
-      red:    'jb-pill-red'
+    const activeUnfinished = allApps.filter(a => !['hired', 'rejected'].includes(getRecruitStatus(a).id));
+    const unselectedActive = activeUnfinished.filter(a => !getDecision(a.id));
+    const allVisibleSelected = apps.length > 0 && apps.every(a => getDecision(a.id) === 'advance');
+
+    const queuedEntries = Object.entries(cleanDecisions)
+      .map(([appId, dec]) => ({ app: allPortalApps.find(a => a.id === appId), dec }))
+      .filter(x => !!x.app);
+    const advanceItems = queuedEntries.filter(x => x.dec === 'advance');
+    const rejectItems = queuedEntries.filter(x => x.dec === 'reject');
+    const queuedJobIds = [...new Set(queuedEntries.map(x => x.app.job))];
+
+    const renderTriCheck = (appId, candName, dec, extraCls = '', isMaster = false) => {
+      if (isMaster) {
+        const cls = allVisibleSelected ? 'is-advance' : '';
+        const lbl = allVisibleSelected ? 'Bỏ chọn trang hiện tại' : `Chọn duyệt đi tiếp tất cả (${apps.length})`;
+        return `<button type="button" class="jb-tri-check ${cls} ${extraCls}" data-action="toggle-select-all-visible" data-index="${idx}" title="${esc(lbl)}" aria-label="${esc(lbl)}" aria-pressed="${allVisibleSelected ? 'true' : 'false'}">${allVisibleSelected ? '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8"/></svg>' : ''}</button>`;
+      }
+      const cls = dec === 'advance' ? 'is-advance' : (dec === 'reject' ? 'is-reject' : '');
+      const tip = dec === 'advance'
+        ? `${candName}: Duyệt đi tiếp (nhấn lần nữa để chuyển sang Từ chối)`
+        : (dec === 'reject'
+          ? `${candName}: Từ chối lịch sự (nhấn lần nữa để bỏ chọn)`
+          : `${candName}: Nhấn 1 lần để duyệt đi tiếp, nhấn 2 lần để từ chối`);
+      const glyph = dec === 'advance'
+        ? '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8"/></svg>'
+        : (dec === 'reject'
+          ? '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg>'
+          : '');
+      return `<button type="button" class="jb-tri-check app-select-check ${cls} ${extraCls}" data-action="toggle-app-select" data-id="${appId}" title="${esc(tip)}" aria-label="${esc(tip)}" aria-pressed="${dec ? 'true' : 'false'}">${glyph}</button>`;
     };
 
-    const bulkMode = state.bulkActionMode || 'advance';
-    const bulkTarget = state.bulkTargetStatus || 'interview';
-    const bulkHtml = isRec && validSelected.length > 0 ? `
+    const hiredCount = allApps.filter(a => getRecruitStatus(a).id === 'hired' || a.trialConfirmed).length;
+    const openings = Math.max(1, Number(job.openings) || 1);
+    const quotaPct = Math.min(100, Math.round((hiredCount / openings) * 100));
+
+    let deadlineDaysLeft = null;
+    const dlRaw = String(job.deadline || '31/12/2026').trim();
+    const dmy = dlRaw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const dlIso = dmy ? `${dmy[3]}-${dmy[2].padStart(2,'0')}-${dmy[1].padStart(2,'0')}` : (/^\d{4}-\d{2}-\d{2}$/.test(dlRaw) ? dlRaw : null);
+    if (dlIso) {
+      deadlineDaysLeft = Math.floor((dateObj(dlIso) - dateObj(ENV.businessDate)) / DAY);
+    }
+    const isDeadlineUrgent = deadlineDaysLeft !== null && deadlineDaysLeft <= 7;
+    const deadlineHint = deadlineDaysLeft !== null
+      ? (deadlineDaysLeft < 0 ? 'Đã quá hạn nộp hồ sơ' : `Còn ${deadlineDaysLeft} ngày so với ngày hệ thống (${dateLabel(ENV.businessDate)})`)
+      : 'Hạn nộp hồ sơ';
+
+    const stageClass = stId => 'jb-st-' + (stId || 'received');
+    const getLastDate = a => (a.history && a.history.length ? a.history[a.history.length - 1].at : null) || a.date || a.created;
+    const getLastActionInfo = a => {
+      const lastHist = a.history && a.history.length ? a.history[a.history.length - 1] : null;
+      const actLabel = lastHist ? actionLabel(lastHist.action) : 'Nộp hồ sơ';
+      const noteText = a.lastNotice || (lastHist && lastHist.note) || '';
+      return { actLabel, noteText };
+    };
+
+    const bulkTarget = state.bulkTargetStatus || 'next';
+    const advJobIds = [...new Set(advanceItems.map(x => x.app.job))];
+    const rejJobIds = [...new Set(rejectItems.map(x => x.app.job))];
+    const advJobTitle = advJobIds.length === 1 && jobs[advJobIds[0]] ? jobs[advJobIds[0]].title : '{Vị trí}';
+    const rejJobTitle = rejJobIds.length === 1 && jobs[rejJobIds[0]] ? jobs[rejJobIds[0]].title : '{Vị trí}';
+
+    const bulkHtml = isRec && queuedEntries.length > 0 ? `
       <div class="bulk-recruit-panel mb16" id="bulk-recruit-panel">
-        <div class="between wrap gap12 mb12">
-          <div class="row gap10 items-center wrap">
-            <span class="badge st-blue">Đã chọn <strong class="num">${validSelected.length}</strong> ứng viên</span>
-            <button type="button" class="text-link" data-action="select-all-job-apps" data-index="${idx}">Chọn tất cả đang xử lý (${activeUnfinished.length})</button>
-            <button type="button" class="text-link muted" data-action="clear-selected-apps">Bỏ chọn</button>
+        <div class="jb-bulk-head">
+          <div class="row gap8 items-center wrap">
+            ${advanceItems.length > 0 ? `<span class="jb-bulk-stat is-advance">✓ Duyệt đi tiếp: <strong class="num">${advanceItems.length}</strong></span>` : ''}
+            ${rejectItems.length > 0 ? `<span class="jb-bulk-stat is-reject">✕ Từ chối: <strong class="num">${rejectItems.length}</strong></span>` : ''}
+            ${queuedJobIds.length > 1 ? `<span class="jb-bulk-stat is-jobs">Trên <strong class="num">${queuedJobIds.length}</strong> vị trí</span>` : ''}
           </div>
-          <div class="mode-segmented">
-            <button type="button" class="mode-tab ${bulkMode==='advance'?'active':''}" data-action="set-bulk-mode" data-mode="advance">✓ Duyệt chọn &amp; Thông báo</button>
-            <button type="button" class="mode-tab ${bulkMode==='reject'?'active':''}" data-action="set-bulk-mode" data-mode="reject">✕ Từ chối lịch sự</button>
+          <div class="row gap10 items-center wrap">
+            <button type="button" class="text-link" data-action="toggle-select-all-visible" data-index="${idx}">${allVisibleSelected ? 'Bỏ chọn trang này' : `Duyệt tất cả đang hiển thị (${apps.length})`}</button>
+            <button type="button" class="text-link" data-action="select-all-job-apps" data-index="${idx}">Duyệt đang xử lý (${activeUnfinished.length})</button>
+            <button type="button" class="text-link muted" data-action="clear-selected-apps">Bỏ chọn tất cả</button>
           </div>
         </div>
+        <div class="jb-queue-chips" aria-label="Danh sách ứng viên đang lưu xử lý">
+          ${queuedEntries.map(x => {
+            const jObj = jobs[x.app.job];
+            const jTitle = jObj ? jObj.title : '';
+            const isCurJob = x.app.job === idx;
+            const curSt = getRecruitStatus(x.app);
+            let stepTag = '';
+            if (x.dec === 'advance') {
+              if (bulkTarget === 'next') {
+                if (curSt.id === 'hired') {
+                  stepTag = `<span class="jb-chip-step is-done">Đã tuyển · Giữ nguyên</span>`;
+                } else {
+                  const nextSt = getRecruitStatus(getNextRecruitStageId(x.app));
+                  stepTag = `<span class="jb-chip-step">${esc(curSt.label)} → ${esc(nextSt.label)}</span>`;
+                }
+              } else {
+                const fixedSt = getRecruitStatus(bulkTarget);
+                stepTag = `<span class="jb-chip-step">${esc(curSt.label)} → ${esc(fixedSt.label)}</span>`;
+              }
+            }
+            return `
+              <div class="jb-decision-chip ${x.dec==='advance'?'is-advance':'is-reject'} ${isCurJob?'is-current-job':''}">
+                <span class="jb-chip-mark" aria-hidden="true">${x.dec==='advance'?'✓':'✕'}</span>
+                <button type="button" class="jb-chip-jump" data-action="open-job-detail" data-index="${x.app.job}" title="Mở vị trí ${esc(jTitle)}">
+                  <strong>${esc(x.app.candidate)}</strong>
+                  ${jTitle ? `<span class="jb-chip-job">· ${esc(jTitle)}</span>` : ''}
+                  ${stepTag}
+                </button>
+                <button type="button" class="jb-chip-del" data-action="remove-app-decision" data-id="${x.app.id}" aria-label="Gỡ ${esc(x.app.candidate)} khỏi danh sách xử lý" title="Gỡ khỏi danh sách">×</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
         <form id="bulk-recruit-form" data-job="${idx}" novalidate>
-          ${bulkMode === 'advance' ? `
-            <div class="form-grid mb12">
-              <div class="field">
-                <label for="bulk-target-stage">Chuyển các hồ sơ đã chọn sang giai đoạn</label>
+          ${advanceItems.length > 0 ? `
+            <div class="jb-bulk-section is-advance">
+              <div class="jb-bulk-section-head">
+                <span class="jb-bulk-sec-title">✓ Duyệt &amp; Chuyển giai đoạn (${advanceItems.length} hồ sơ)</span>
+              </div>
+              <div class="field mb12">
+                <label for="bulk-target-stage">Cách chuyển giai đoạn cho các hồ sơ đã duyệt</label>
                 <select id="bulk-target-stage" name="targetStage">
-                  <option value="screening" ${bulkTarget==='screening'?'selected':''}>Thẩm định</option>
-                  <option value="interview" ${bulkTarget==='interview'?'selected':''}>Hẹn phỏng vấn</option>
-                  <option value="probation" ${bulkTarget==='probation'?'selected':''}>Thử việc</option>
-                  <option value="hired" ${bulkTarget==='hired'?'selected':''}>Đã tuyển chính thức</option>
+                  <option value="next" ${bulkTarget==='next'?'selected':''}>Tiến +1 bước kế tiếp theo lộ trình từng hồ sơ (Mặc định)</option>
+                  <option value="screening" ${bulkTarget==='screening'?'selected':''}>Đưa tất cả về mốc: Thẩm định</option>
+                  <option value="interview" ${bulkTarget==='interview'?'selected':''}>Đưa tất cả về mốc: Hẹn phỏng vấn</option>
+                  <option value="probation" ${bulkTarget==='probation'?'selected':''}>Đưa tất cả về mốc: Thử việc</option>
+                  <option value="hired" ${bulkTarget==='hired'?'selected':''}>Đưa tất cả về mốc: Đã tuyển chính thức</option>
                 </select>
               </div>
-              <div class="field">
-                <label>Biến cá nhân hóa hỗ trợ</label>
-                <div class="small muted" style="padding-top:8px">Hệ thống tự thay <code>{Ứng viên}</code> bằng tên từng người khi gửi thông báo.</div>
+              <div class="field mb12">
+                <label for="bulk-approved-msg">Nội dung thông báo gửi tới ${advanceItems.length} ứng viên được duyệt</label>
+                <textarea id="bulk-approved-msg" name="approvedMessage" rows="3">${esc(defaultBulkApprovedMsg(bulkTarget, advJobTitle))}</textarea>
               </div>
-            </div>
-            <div class="field mb12">
-              <label for="bulk-approved-msg">Nội dung thông báo gửi tới ${validSelected.length} ứng viên được chọn</label>
-              <textarea id="bulk-approved-msg" name="approvedMessage" rows="3">${esc(defaultBulkApprovedMsg(bulkTarget, job.title))}</textarea>
-            </div>
-            ${unselectedActive.length > 0 ? `
-              <div class="bulk-unselected-box mb14">
-                <label class="check">
-                  <input type="checkbox" id="bulk-notify-unselected" name="notifyUnselected" ${state.bulkNotifyUnselected ? 'checked' : ''}>
-                  <span><strong>Tự động gửi thư cảm ơn lịch sự</strong> tới <strong>${unselectedActive.length}</strong> hồ sơ còn lại chưa được chọn ở vị trí này</span>
-                </label>
-                <div id="bulk-unselected-msg-wrap" class="${state.bulkNotifyUnselected ? 'mt8' : 'hidden'}">
-                  <textarea id="bulk-unselected-msg" name="rejectedMessage" rows="2">${esc(defaultBulkRejectedMsg(job.title))}</textarea>
+              ${unselectedActive.length > 0 ? `
+                <div class="bulk-unselected-box">
+                  <label class="check">
+                    <input type="checkbox" id="bulk-notify-unselected" name="notifyUnselected" ${state.bulkNotifyUnselected ? 'checked' : ''}>
+                    <span><strong>Tự động gửi thư cảm ơn lịch sự</strong> tới <strong>${unselectedActive.length}</strong> hồ sơ còn lại chưa chọn ở vị trí hiện tại</span>
+                  </label>
+                  <div id="bulk-unselected-msg-wrap" class="${state.bulkNotifyUnselected ? 'mt8' : 'hidden'}">
+                    <textarea id="bulk-unselected-msg" name="unselectedMessage" rows="2">${esc(defaultBulkRejectedMsg(job.title))}</textarea>
+                  </div>
                 </div>
+              ` : ''}
+            </div>
+          ` : ''}
+          ${rejectItems.length > 0 ? `
+            <div class="jb-bulk-section is-reject">
+              <div class="jb-bulk-section-head">
+                <span class="jb-bulk-sec-title">✕ Từ chối lịch sự (${rejectItems.length} hồ sơ)</span>
               </div>
-            ` : ''}
-            <div class="row gap8" style="justify-content:flex-end">
-              <button type="submit" class="btn primary">${icon('send','sm')} Thực hiện duyệt &amp; Gửi thông báo</button>
+              <div class="field">
+                <label for="bulk-reject-msg">Lời nhắn từ chối lịch sự gửi tới ${rejectItems.length} ứng viên bị từ chối</label>
+                <textarea id="bulk-reject-msg" name="rejectedMessage" rows="3">${esc(defaultBulkRejectedMsg(rejJobTitle))}</textarea>
+              </div>
             </div>
-          ` : `
-            <div class="field mb12">
-              <label for="bulk-reject-msg">Lời nhắn từ chối lịch sự gửi tới ${validSelected.length} ứng viên đã chọn</label>
-              <textarea id="bulk-reject-msg" name="rejectedMessage" rows="3">${esc(defaultBulkRejectedMsg(job.title))}</textarea>
-            </div>
-            <div class="row gap8" style="justify-content:flex-end">
-              <button type="submit" class="btn danger">${icon('send','sm')} Xác nhận từ chối &amp; Gửi phản hồi</button>
-            </div>
-          `}
+          ` : ''}
+          <div class="row gap8 mt12" style="justify-content:flex-end">
+            <button type="submit" class="btn ${advanceItems.length === 0 ? 'danger' : 'primary'}">
+              ${icon('send','sm')}
+              ${advanceItems.length > 0 && rejectItems.length > 0
+                ? `Thực hiện xử lý (${advanceItems.length} duyệt · ${rejectItems.length} từ chối)`
+                : (advanceItems.length > 0
+                  ? `Thực hiện duyệt &amp; Gửi thông báo (${advanceItems.length})`
+                  : `Xác nhận từ chối &amp; Gửi phản hồi (${rejectItems.length})`)}
+            </button>
+          </div>
         </form>
       </div>
     ` : '';
+
+    const filteredEmptyHtml = allApps.length > 0
+      ? `<div class="jb-empty-state" role="status">
+           <div class="jb-empty-ico">${icon('search','md')}</div>
+           <h3>Không tìm thấy ứng viên phù hợp</h3>
+           <p>Chưa có hồ sơ nào khớp với từ khóa hoặc bộ lọc giai đoạn đang chọn.</p>
+           <button type="button" class="jb-outline-btn" data-action="reset-job-filters">Xóa bộ lọc</button>
+         </div>`
+      : empty('Chưa có hồ sơ nào cho vị trí này.');
+
+    const renderCvBadge = a => {
+      if (a.type === 'internal') {
+        return `<span class="jb-doc-pill jb-doc-internal" title="Ứng viên nội bộ sử dụng hồ sơ nhân sự sẵn có">${icon('user','xs')}<span>Hồ sơ nội bộ</span></span>`;
+      }
+      if (a.cv) {
+        return `<span class="jb-doc-pill jb-doc-submitted" title="Đã đính kèm tệp CV PDF">${icon('checkCircle','xs')}<span>Đã nộp CV</span></span>`;
+      }
+      return `<span class="jb-doc-pill jb-doc-missing" title="Ứng viên chưa nộp tệp CV">${icon('alert','xs')}<span>Thiếu CV</span></span>`;
+    };
 
     const listHtml = apps.length ? `<div class="jb-table-wrap">
       <table class="jb-table">
         <thead>
           <tr>
-            ${isRec ? `<th class="jb-th-check"><input type="checkbox" data-action="toggle-select-all-visible" data-index="${idx}" ${allVisibleSelected?'checked':''} aria-label="Chọn tất cả hồ sơ đang hiển thị"></th>` : ''}
-            <th>Ứng viên</th>
-            <th>Chuyên môn</th>
-            <th>Nguồn / Người giới thiệu</th>
+            ${isRec ? `<th class="jb-th-check"><div class="jb-check-hit">${renderTriCheck('', '', '', '', true)}</div></th>` : ''}
+            <th aria-sort="${sortMode==='name-asc'?'ascending':'none'}">
+              <button type="button" class="jb-th-sort ${sortMode==='name-asc'?'is-sorted':''}" data-action="set-job-sort" data-sort="name-asc" title="Sắp xếp theo tên ứng viên A–Z">
+                <span>Ứng viên</span>
+                <span class="jb-th-sort-ind" aria-hidden="true">${sortMode==='name-asc'?'↑':'↕'}</span>
+              </button>
+            </th>
+            <th>Giới thiệu bởi</th>
             <th>Giai đoạn</th>
             <th>Hồ sơ CV</th>
-            <th>Cập nhật</th>
+            <th aria-sort="${sortMode==='date-desc'?'descending':'none'}">
+              <button type="button" class="jb-th-sort ${sortMode==='date-desc'?'is-sorted':''}" data-action="set-job-sort" data-sort="date-desc" title="Sắp xếp theo ngày cập nhật mới nhất">
+                <span>Cập nhật</span>
+                <span class="jb-th-sort-ind" aria-hidden="true">${sortMode==='date-desc'?'↓':'↕'}</span>
+              </button>
+            </th>
             <th class="jb-th-arrow"><span class="sr-only">Chi tiết</span></th>
           </tr>
         </thead>
         <tbody>
           ${apps.map(a => {
-            const isChecked = validSelected.includes(a.id);
+            const dec = getDecision(a.id);
+            const rowDecCls = dec === 'advance' ? 'jb-row-selected' : (dec === 'reject' ? 'jb-row-reject' : '');
             const st = getRecruitStatus(a);
-            const dotColor = stageDotMap[st.hue] || '#64748B';
-            const pastelCls = stagePastelMap[st.hue] || 'jb-pill-slate';
+            const stCls = stageClass(st.id);
             const ownerPerson = person(a.owner);
             const ownerLabel = ownerPerson ? ownerPerson.name : personName(a.owner);
             const isActiveCand = !['hired', 'rejected'].includes(st.id);
-            const cvPill = a.type === 'internal'
-              ? '<span class="jb-doc-pill jb-doc-slate">Hồ sơ nội bộ</span>'
-              : (a.cv ? '<span class="jb-doc-pill jb-doc-green">Đã nộp CV</span>' : '<span class="jb-doc-pill jb-doc-red">Thiếu CV</span>');
-            const specLabel = a.specialty || job.department || job.title;
+            const lastDate = getLastDate(a);
+            const { actLabel, noteText } = getLastActionInfo(a);
+            const dateTip = `${actLabel} (${dateLabel(lastDate)})${noteText ? ' — ' + noteText : ''}`;
             return `
-              <tr class="${isChecked ? 'jb-row-selected' : ''}">
+              <tr class="jb-row ${rowDecCls}" data-action="open-application" data-id="${a.id}" tabindex="0" aria-label="Mở hồ sơ ứng viên ${esc(a.candidate)}">
                 ${isRec ? `
-                  <td class="jb-td-check">
-                    <input type="checkbox" class="app-select-check" data-action="toggle-app-select" data-id="${a.id}" ${isChecked ? 'checked' : ''} aria-label="Chọn ${esc(a.candidate)}">
+                  <td class="jb-td-check" data-label="Chọn">
+                    <div class="jb-check-hit">
+                      ${renderTriCheck(a.id, a.candidate, dec)}
+                    </div>
                   </td>
                 ` : ''}
-                <td class="clickable jb-td-name" data-action="open-application" data-id="${a.id}">
+                <td class="jb-td-name" data-label="Ứng viên">
                   <div class="jb-user-cell">
                     <span class="jb-avatar">
                       ${esc(initials(a.candidate) || 'UV')}
-                      ${isActiveCand ? '<span class="jb-online-dot" aria-hidden="true"></span>' : ''}
+                      ${isActiveCand ? '<span class="jb-online-dot" title="Đang trong quy trình tuyển dụng" aria-label="Đang trong quy trình tuyển dụng"></span>' : ''}
                     </span>
                     <div class="jb-user-meta">
                       <span class="jb-user-title">${esc(a.candidate)}</span>
@@ -13171,29 +14177,23 @@ function rewardLabel(a) {
                     </div>
                   </div>
                 </td>
-                <td class="clickable jb-td-spec" data-action="open-application" data-id="${a.id}">
-                  <span class="jb-cell-text">${esc(specLabel)}</span>
+                <td class="jb-td-source" data-label="Giới thiệu bởi">
+                  <span class="jb-source-owner">${esc(ownerLabel)}</span>
                 </td>
-                <td class="jb-td-source">
-                  <div class="jb-source-cell">
-                    <span class="jb-source-tag ${a.type==='internal'?'is-internal':'is-external'}">${a.type==='internal'?'Nội bộ':'Giới thiệu'}</span>
-                    <span class="jb-source-owner">${esc(ownerLabel)}</span>
-                  </div>
-                </td>
-                <td class="clickable" data-action="open-application" data-id="${a.id}">
-                  <span class="jb-stage-pill ${pastelCls}">
-                    <span class="jb-dot" style="background:${dotColor}"></span>
+                <td data-label="Giai đoạn">
+                  <span class="jb-stage-pill ${stCls}">
+                    <span class="jb-dot" aria-hidden="true"></span>
                     <span>${esc(st.label)}</span>
                   </span>
                 </td>
-                <td>${cvPill}</td>
-                <td class="jb-td-date">
+                <td data-label="Hồ sơ CV">${renderCvBadge(a)}</td>
+                <td class="jb-td-date" data-label="Cập nhật">
                   <div class="jb-date-cell">
-                    <span class="num">${shortDate(a.date || a.created)}</span>
+                    <time class="jb-date-val num" datetime="${esc(lastDate || '')}" title="${esc(dateTip)}">${esc(dateLabel(lastDate))}</time>
                     ${canConfirmTrial(a) ? `<button type="button" class="jb-trial-btn" data-action="confirm-trial" data-id="${a.id}">${icon('check','xs')} Qua thử việc</button>` : ''}
                   </div>
                 </td>
-                <td class="jb-td-arrow clickable" data-action="open-application" data-id="${a.id}">
+                <td class="jb-td-arrow" aria-hidden="true">
                   <span class="jb-arrow-icon">${icon('right','sm')}</span>
                 </td>
               </tr>
@@ -13201,133 +14201,199 @@ function rewardLabel(a) {
           }).join('')}
         </tbody>
       </table>
-    </div>` : empty('Chưa có hồ sơ nào trong bộ lọc này.');
+    </div>` : filteredEmptyHtml;
 
-    const cardHtml = apps.length ? `<div class="jb-card-grid">
+    const hasAnyVisibleSelection = apps.some(a => !!getDecision(a.id));
+    const cardHtml = apps.length ? `<div class="jb-card-grid ${hasAnyVisibleSelection ? 'has-selection' : ''}">
       ${apps.map(a => {
-        const isChecked = validSelected.includes(a.id);
+        const dec = getDecision(a.id);
+        const cardDecCls = dec === 'advance' ? 'is-selected' : (dec === 'reject' ? 'is-selected-reject' : '');
         const st = getRecruitStatus(a);
-        const dotColor = stageDotMap[st.hue] || '#64748B';
-        const pastelCls = stagePastelMap[st.hue] || 'jb-pill-slate';
+        const stCls = stageClass(st.id);
         const ownerPerson = person(a.owner);
         const ownerLabel = ownerPerson ? ownerPerson.name : personName(a.owner);
         const isActiveCand = !['hired', 'rejected'].includes(st.id);
         const specLabel = a.specialty || job.department || job.title;
-        const stepScore = st.id === 'hired' ? 4 : st.id === 'probation' ? 3 : st.id === 'interview' ? 2 : 1;
-        const meterBars = [1, 2, 3, 4].map(n => `<span class="jb-fit-seg ${n <= stepScore ? 'is-on' : ''}" style="${n <= stepScore ? 'background:' + (st.id==='rejected'?'#DC2626':dotColor) : ''}"></span>`).join('');
+        const lastDate = getLastDate(a);
+        const { actLabel, noteText } = getLastActionInfo(a);
+        const fullActionNote = noteText ? `${actLabel}: ${noteText}` : actLabel;
         return `
-          <article class="jb-cand-card ${isChecked ? 'is-selected' : ''}">
+          <article class="jb-cand-card ${cardDecCls}" data-action="open-application" data-id="${a.id}" tabindex="0" aria-label="Mở hồ sơ ứng viên ${esc(a.candidate)}">
             <div class="jb-card-top">
-              <div class="jb-card-person clickable" data-action="open-application" data-id="${a.id}">
+              <div class="jb-card-person">
                 <span class="jb-avatar jb-avatar-lg">
                   ${esc(initials(a.candidate) || 'UV')}
-                  ${isActiveCand ? '<span class="jb-online-dot" aria-hidden="true"></span>' : ''}
+                  ${isActiveCand ? '<span class="jb-online-dot" title="Đang trong quy trình tuyển dụng" aria-label="Đang trong quy trình tuyển dụng"></span>' : ''}
                 </span>
                 <div class="jb-card-idblock">
                   <h3 class="jb-card-name">${esc(a.candidate)}</h3>
-                  <div class="jb-card-spec">${esc(specLabel)}</div>
-                  <div class="jb-card-sub num">#${esc(a.id)} · ${shortDate(a.date || a.created)}</div>
+                  <div class="jb-card-spec" title="${esc(specLabel)}">${esc(specLabel)}</div>
+                  <div class="jb-card-sub num" title="Cập nhật: ${esc(dateLabel(lastDate))}">#${esc(a.id)} · ${esc(dateLabel(lastDate))}</div>
                 </div>
               </div>
-              ${isRec ? `<input type="checkbox" class="app-select-check jb-card-check" data-action="toggle-app-select" data-id="${a.id}" ${isChecked ? 'checked' : ''} aria-label="Chọn ${esc(a.candidate)}">` : ''}
+              ${isRec ? `
+                <div class="jb-card-check-wrap">
+                  ${renderTriCheck(a.id, a.candidate, dec, 'jb-card-check')}
+                </div>
+              ` : ''}
             </div>
-            <div class="jb-card-mid clickable" data-action="open-application" data-id="${a.id}">
-              <div class="jb-card-pills">
-                <span class="jb-stage-pill ${pastelCls}">
-                  <span class="jb-dot" style="background:${dotColor}"></span>
-                  <span>${esc(st.label)}</span>
-                </span>
-                ${a.type === 'external' && !a.cv ? '<span class="jb-doc-pill jb-doc-red">Thiếu CV</span>' : ''}
-              </div>
-              <div class="jb-fit-meter" title="Tiến độ ${stepScore}/4 bước">${meterBars}</div>
+            <div class="jb-card-badges">
+              <span class="jb-stage-pill ${stCls}">
+                <span class="jb-dot" aria-hidden="true"></span>
+                <span>${esc(st.label)}</span>
+              </span>
+              ${renderCvBadge(a)}
             </div>
-            <div class="jb-card-foot">
-              <div class="jb-source-cell">
-                <span class="jb-source-tag ${a.type==='internal'?'is-internal':'is-external'}">${a.type==='internal'?'Nội bộ':'Giới thiệu'}</span>
-                <span class="jb-source-owner">${esc(ownerLabel)}</span>
+            <div class="jb-card-source-row">
+              <div class="jb-card-source">
+                <span class="jb-source-by">Giới thiệu bởi: <strong>${esc(ownerLabel)}</strong></span>
               </div>
-              ${canConfirmTrial(a)
-                ? `<button type="button" class="jb-trial-btn" data-action="confirm-trial" data-id="${a.id}">${icon('check','xs')} Duyệt thử việc</button>`
-                : `<button type="button" class="jb-card-open" data-action="open-application" data-id="${a.id}">Chi tiết ${icon('right','xs')}</button>`}
+              ${canConfirmTrial(a) ? `<button type="button" class="jb-trial-btn" data-action="confirm-trial" data-id="${a.id}">${icon('check','xs')} Duyệt thử việc</button>` : ''}
+            </div>
+            <div class="jb-card-note" title="${esc(fullActionNote)}">
+              <span class="jb-note-act">${esc(actLabel)}:</span>
+              <span class="jb-note-txt">${esc(noteText || 'Đã tiếp nhận thông tin hồ sơ.')}</span>
             </div>
           </article>
         `;
       }).join('')}
-    </div>` : empty('Chưa có hồ sơ nào trong bộ lọc này.');
+    </div>` : filteredEmptyHtml;
 
-    const kanbanCols = [
-      { id: 'received', label: 'Tiếp nhận', dot: '#2563EB' },
-      { id: 'screening', label: 'Thẩm định', dot: '#7C3AED' },
-      { id: 'interview', label: 'Hẹn phỏng vấn', dot: '#D97706' },
-      { id: 'probation', label: 'Thử việc', dot: '#0284C7' },
-      { id: 'hired', label: 'Đã tuyển', dot: '#16A34A' }
-    ];
+    const allKanbanCols = RECRUIT_STATUSES.map(st => ({ id: st.id, label: st.label }));
+    const auxColIds = new Set(['waiting', 'rejected']);
+    const emptyAuxCols = allKanbanCols.filter(col => auxColIds.has(col.id) && !apps.some(a => getRecruitStatus(a).id === col.id));
+    const visibleKanbanCols = state.kanbanHideEmptyAux
+      ? allKanbanCols.filter(col => !(auxColIds.has(col.id) && !apps.some(a => getRecruitStatus(a).id === col.id)))
+      : allKanbanCols;
     const nextTargetMap = { received: 'screening', screening: 'interview', waiting: 'screening', interview: 'probation', probation: 'hired' };
     const nextShortLabel = { screening: 'Thẩm định', interview: 'Hẹn phỏng vấn', probation: 'Thử việc', hired: 'Đã tuyển' };
-    const kanbanHtml = `
-      <div class="jobin-kanban">
-        ${kanbanCols.map(col => {
-          const colApps = apps.filter(a => getRecruitStatus(a).id === col.id);
-          return `
-            <div class="jobin-kanban-col">
-              <div class="jobin-kanban-head">
-                <div class="row gap8 items-center">
-                  <span class="stage-dot" style="background:${col.dot}"></span>
-                  <strong>${col.label}</strong>
-                </div>
-                <span class="stage-count num">${colApps.length}</span>
-              </div>
-              <div class="jobin-kanban-cards">
-                ${colApps.length ? colApps.map(a => {
-                  const isChecked = validSelected.includes(a.id);
-                  const nextSt = nextTargetMap[col.id];
-                  return `
-                    <div class="jobin-k-card ${isChecked ? 'is-selected' : ''}">
-                      <div class="between items-center gap8 mb6">
-                        ${isRec ? `<input type="checkbox" class="app-select-check" data-action="toggle-app-select" data-id="${a.id}" ${isChecked ? 'checked' : ''} aria-label="Chọn ${esc(a.candidate)}">` : '<span></span>'}
-                        <span class="candidate-type-badge ${a.type==='internal'?'type-internal':'type-external'}">${a.type==='internal'?'Nội bộ':'Giới thiệu'}</span>
-                      </div>
-                      <button type="button" class="jobin-k-title" data-action="open-application" data-id="${a.id}">${esc(a.candidate)}</button>
-                      <div class="small muted mt4">${esc(a.specialty || job.department)} · ${esc(personName(a.owner))}</div>
-                      ${isRec && nextSt ? `
-                        <div class="mt10">
-                          <button type="button" class="btn ghost w100 jobin-k-next-btn" data-action="quick-advance-status" data-id="${a.id}" data-target="${nextSt}">
-                            Chuyển → ${nextShortLabel[nextSt] || getRecruitStatus(nextSt).label}
-                          </button>
+
+    const kanbanHtml = apps.length || stageFilter === 'all' ? `
+      <div class="jb-kanban-wrap">
+        ${emptyAuxCols.length > 0 ? `
+          <div class="jb-kanban-bar">
+            <span class="jb-kanban-summary">Đang hiển thị <strong>${visibleKanbanCols.length}/${allKanbanCols.length}</strong> cột giai đoạn</span>
+            <button type="button" class="jb-ctrl-btn" data-action="toggle-kanban-aux-cols">
+              ${state.kanbanHideEmptyAux
+                ? `Hiện cột đã ẩn (${emptyAuxCols.length}: ${emptyAuxCols.map(c => c.label).join(', ')})`
+                : `Ẩn cột phụ trống (${emptyAuxCols.length})`}
+            </button>
+          </div>
+        ` : ''}
+        <div class="jobin-kanban" style="--jb-kanban-cols:${visibleKanbanCols.length}">
+          ${visibleKanbanCols.map(col => {
+            const colApps = apps.filter(a => getRecruitStatus(a).id === col.id);
+            const colCls = stageClass(col.id);
+            return `
+              <section class="jobin-kanban-col ${colCls}" aria-label="Cột ${esc(col.label)} (${colApps.length} ứng viên)">
+                <header class="jobin-kanban-head">
+                  <div class="row gap8 items-center minw0">
+                    <span class="jb-dot" aria-hidden="true"></span>
+                    <strong class="jobin-kanban-title">${esc(col.label)}</strong>
+                  </div>
+                  <span class="jb-tab-count num">${colApps.length}</span>
+                </header>
+                <div class="jobin-kanban-cards">
+                  ${colApps.length ? colApps.map(a => {
+                    const dec = getDecision(a.id);
+                    const kDecCls = dec === 'advance' ? 'is-selected' : (dec === 'reject' ? 'is-selected-reject' : '');
+                    const nextSt = nextTargetMap[col.id];
+                    const nextLabel = nextSt ? (nextShortLabel[nextSt] || getRecruitStatus(nextSt).label) : '';
+                    const isLoading = state.advancingAppId === a.id;
+                    const ownerLabel = personName(a.owner);
+                    const specLabel = a.specialty || job.department || job.title;
+                    const { actLabel, noteText } = getLastActionInfo(a);
+                    const fullActionNote = noteText ? `${actLabel}: ${noteText}` : actLabel;
+                    return `
+                      <div class="jobin-k-card ${kDecCls}" data-action="open-application" data-id="${a.id}" tabindex="0" title="${esc(fullActionNote)}" aria-label="Mở hồ sơ ${esc(a.candidate)}">
+                        <div class="jobin-k-top">
+                          <span class="jobin-k-source">${esc(ownerLabel)}</span>
+                          ${isRec ? `
+                            <div class="jb-k-check-wrap">
+                              ${renderTriCheck(a.id, a.candidate, dec)}
+                            </div>
+                          ` : ''}
                         </div>
-                      ` : ''}
+                        <div class="jobin-k-name">${esc(a.candidate)}</div>
+                        <div class="jobin-k-dept" title="${esc(specLabel)}">${esc(specLabel)}</div>
+                        <div class="jobin-k-source" title="${a.type==='internal' ? 'Ứng tuyển nội bộ' : 'Giới thiệu bởi: ' + esc(ownerLabel)}">
+                          ${a.type==='internal' ? 'Ứng tuyển nội bộ' : `Giới thiệu bởi: <strong>${esc(ownerLabel)}</strong>`}
+                        </div>
+                        ${isRec && nextSt ? `
+                          <div class="jobin-k-actions">
+                            <button type="button" class="jb-k-advance-btn ${isLoading?'is-loading':''}" data-action="quick-advance-status" data-id="${a.id}" data-target="${nextSt}" ${isLoading?'disabled':''} title="Chuyển sang giai đoạn: ${esc(nextLabel)}" aria-label="Chuyển ${esc(a.candidate)} sang giai đoạn ${esc(nextLabel)}">
+                              ${isLoading
+                                ? '<span class="jb-spinner" aria-hidden="true"></span><span>Đang chuyển…</span>'
+                                : `<span>Chuyển</span><span aria-hidden="true">→</span><strong>${esc(nextLabel)}</strong>`}
+                            </button>
+                          </div>
+                        ` : ''}
+                      </div>
+                    `;
+                  }).join('') : `
+                    <div class="jb-k-empty">
+                      ${icon('inbox','sm')}
+                      <span>Chưa có ứng viên</span>
                     </div>
-                  `;
-                }).join('') : `<p class="small muted text-center" style="padding:16px 0">Trống</p>`}
-              </div>
-            </div>
-          `;
-        }).join('')}
+                  `}
+                </div>
+              </section>
+            `;
+          }).join('')}
+        </div>
       </div>
-    `;
+    ` : filteredEmptyHtml;
 
     const activeChips = [];
     if (stageFilter !== 'all') activeChips.push({ key: 'stage', label: 'Giai đoạn: ' + getRecruitStatus(stageFilter).label });
     if (typeFilter !== 'all') activeChips.push({ key: 'type', label: 'Nguồn: ' + (typeFilter === 'internal' ? 'Nội bộ' : 'Giới thiệu ngoài') });
-    if (searchQ) activeChips.push({ key: 'search', label: 'Từ khóa: ' + (state.recruitFilter?.search || '') });
+    if (searchQ) activeChips.push({ key: 'search', label: 'Từ khóa: ' + rawSearch });
     if (sortMode !== 'date-desc') activeChips.push({ key: 'sort', label: 'Sắp xếp: Tên A–Z' });
+    const hasAnyFilter = activeChips.length > 0;
 
     return `
       <div class="subpage-container jb-shell">
-        <!-- Row 1: Job Header -->
-        <div class="jb-row-header">
+        <!-- Header Row -->
+        <header class="jb-row-header">
           <div class="jb-header-left">
-            <button type="button" class="jb-icon-square" data-action="navigate" data-route="recruitment" title="Quay lại danh sách vị trí" aria-label="Quay lại danh sách vị trí">${icon('left','sm')}</button>
-            <h1 class="jb-job-title">${esc(job.title)}</h1>
-            <span class="jb-count-pill num">${allApps.length}</span>
-            <span class="jb-status-tag ${job.status==='closed'?'is-closed':'is-open'}">${job.status==='closed'?'Đã đóng':'Đang tuyển'}</span>
+            <button type="button" class="jb-icon-btn" data-action="navigate" data-route="recruitment" title="Quay lại danh sách vị trí" aria-label="Quay lại danh sách vị trí">${icon('left','sm')}</button>
+            <div class="jb-title-switch-wrap">
+              <h1 class="jb-job-title">
+                <button type="button" class="jb-title-trigger" data-action="toggle-job-switcher" aria-haspopup="listbox" aria-expanded="${state.jobSwitcherOpen?'true':'false'}" title="Bấm để chuyển nhanh vị trí tuyển dụng">
+                  <span>${esc(job.title)}</span>
+                  <span class="jb-title-caret" aria-hidden="true">${icon('chevron','xs')}</span>
+                </button>
+              </h1>
+              ${state.jobSwitcherOpen ? `
+                <div class="jb-title-menu" role="listbox" aria-label="Chọn vị trí tuyển dụng">
+                  ${jobs.map((j, i) => {
+                    const cnt = i === idx ? allApps.length : visibleApplications().filter(a => a.job === i).length;
+                    const isCur = i === idx;
+                    return `
+                      <button type="button" class="jb-title-option ${isCur?'is-active':''}" role="option" aria-selected="${isCur?'true':'false'}" data-action="pick-job-switcher" data-index="${i}">
+                        <span class="jb-title-opt-main">
+                          <strong>${esc(j.title)}</strong>
+                          <small>${esc(j.department)} · ${j.status==='closed'?'Đã đóng':'Đang tuyển'}</small>
+                        </span>
+                        <span class="jb-tab-count num">${cnt} ứng viên</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+            <span class="jb-count-pill num" title="Tổng cộng ${allApps.length} hồ sơ ứng tuyển vào vị trí ${esc(job.title)}">${allApps.length} ứng viên</span>
+            <span class="jb-status-tag ${job.status==='closed'?'is-closed':'is-open'}">
+              <span class="jb-status-dot" aria-hidden="true"></span>
+              <span>${job.status==='closed'?'Đã đóng':'Đang tuyển'}</span>
+            </span>
           </div>
           <div class="jb-header-right">
-            <button type="button" class="jb-icon-square ${tab==='info'?'is-active':''}" data-action="set-job-detail-tab" data-tab="${tab==='info'?'pipeline':'info'}" title="Thông tin chi tiết vị trí" aria-label="Thông tin chi tiết vị trí">${icon('info','sm')}</button>
-            ${isRec ? `<button type="button" class="jb-outline-btn" data-action="toggle-job-status" data-index="${idx}">${icon(job.status==='closed'?'unlock':'lock','xs')} <span>${job.status==='closed'?'Mở lại vị trí':'Đóng vị trí'}</span></button>` : ''}
+            <button type="button" class="jb-icon-btn ${tab==='info'?'is-active':''}" data-action="set-job-detail-tab" data-tab="${tab==='info'?'pipeline':'info'}" title="Thông tin chi tiết vị trí" aria-label="Thông tin chi tiết vị trí" aria-pressed="${tab==='info'?'true':'false'}">${icon('info','sm')}</button>
+            ${isRec ? `<button type="button" class="jb-btn-secondary-quiet" data-action="toggle-job-status" data-index="${idx}" title="${job.status==='closed'?'Mở nhận hồ sơ trở lại':'Tạm đóng nhận hồ sơ mới'}">${job.status==='closed'?'Mở lại vị trí':'Đóng vị trí'}</button>` : ''}
             ${isRec ? `<button type="button" class="jb-primary-btn" data-action="refer-job" data-index="${idx}">${icon('plus','xs')} <span>Thêm ứng viên</span></button>` : ''}
           </div>
-        </div>
+        </header>
 
         ${tab === 'info' ? `
           <div class="panel panel-pad mt16">
@@ -13340,101 +14406,105 @@ function rewardLabel(a) {
               <dt>Phân xưởng / Bộ phận</dt><dd>${esc(job.department)}</dd>
               <dt>Thời gian làm việc</dt><dd>${esc(job.schedule)}</dd>
               <dt>Hạn nộp hồ sơ</dt><dd class="num">${esc(job.deadline || '31/12/2026')}</dd>
-              <dt>Số lượng chỉ tiêu</dt><dd class="num">${job.openings || 1}</dd>
+              <dt>Số lượng chỉ tiêu</dt><dd class="num">Đã tuyển ${hiredCount}/${openings}</dd>
             </dl>
           </div>
         ` : `
-          <!-- Row 2: Utility & View Switcher Toolbar -->
-          <div class="jb-row-toolbar">
-            <div class="jb-toolbar-left">
-              <div class="jb-search">
-                <span class="jb-search-ico">${icon('search','xs')}</span>
-                <input id="recruit-search" type="search" placeholder="Tìm tên, mã hồ sơ, chuyên môn..." value="${esc(state.recruitFilter?.search || '')}">
-              </div>
-              <div class="jb-seg-group">
-                <select id="recruit-filter-type" class="jb-seg-select" aria-label="Lọc theo nguồn ứng viên">
-                  <option value="all">Nguồn: Tất cả</option>
-                  <option value="internal" ${typeFilter==='internal'?'selected':''}>Nội bộ</option>
-                  <option value="external" ${typeFilter==='external'?'selected':''}>Giới thiệu</option>
-                </select>
-                <button type="button" class="jb-seg-btn" data-action="reset-job-filters" title="Đặt lại bộ lọc" aria-label="Đặt lại bộ lọc">↻</button>
-                <button type="button" class="jb-seg-btn ${sortMode!=='date-desc'?'is-active':''}" data-action="cycle-job-sort" title="Đổi thứ tự sắp xếp">
-                  ${sortMode === 'name-asc' ? '↑ Tên A–Z' : '↓ Mới nhất'}
-                </button>
-              </div>
-              <select id="job-detail-switcher" class="jb-job-select" aria-label="Chuyển nhanh vị trí tuyển dụng">
-                ${jobs.map((j, i) => `<option value="${i}" ${i===idx?'selected':''}>${esc(j.title)} (${i===idx ? allApps.length : visibleApplications().filter(a=>a.job===i).length})</option>`).join('')}
-              </select>
+          <!-- Meta Info Bar -->
+          <div class="jb-meta-bar">
+            <div class="jb-meta-group">
+              <span class="jb-meta-item">
+                <span class="jb-meta-lbl">Phân xưởng</span>
+                <strong class="jb-meta-val">${esc(job.department)}</strong>
+              </span>
+              <span class="jb-meta-item" title="Tiến độ tuyển dụng: đã tuyển ${hiredCount} trên ${openings} chỉ tiêu">
+                <span class="jb-meta-lbl">Chỉ tiêu</span>
+                <strong class="jb-meta-val num">Đã tuyển ${hiredCount}/${openings}</strong>
+                <span class="jb-quota-bar" role="progressbar" aria-valuenow="${hiredCount}" aria-valuemin="0" aria-valuemax="${openings}" aria-label="Đã tuyển ${hiredCount} trên ${openings} chỉ tiêu">
+                  <span class="jb-quota-fill" style="width:${quotaPct}%"></span>
+                </span>
+              </span>
+              <span class="jb-meta-item ${isDeadlineUrgent?'is-urgent':''}" title="${esc(deadlineHint)}">
+                ${isDeadlineUrgent ? icon('alert','xs') : ''}
+                <span class="jb-meta-lbl">Hạn nộp</span>
+                <strong class="jb-meta-val num">${esc(job.deadline || '31/12/2026')}${isDeadlineUrgent ? (deadlineDaysLeft < 0 ? ' (Quá hạn)' : ` (Còn ${deadlineDaysLeft} ngày)`) : ''}</strong>
+              </span>
             </div>
-            <div class="jb-toolbar-right">
-              ${isRec ? `
-                <div class="jb-seg-group">
-                  <button type="button" class="jb-seg-btn ${allVisibleSelected?'is-active':''}" data-action="toggle-select-all-visible" data-index="${idx}" title="Chọn tất cả hồ sơ đang hiển thị">
-                    ${icon('check','xs')} <span>${validSelected.length ? `Đã chọn (${validSelected.length})` : 'Chọn tất cả'}</span>
-                  </button>
-                  <button type="button" class="jb-seg-btn ${validSelected.length?'is-accent':''}" data-action="focus-bulk-panel" data-index="${idx}" title="Mở khung duyệt & gửi thông báo hàng loạt">
-                    ${icon('send','xs')} <span>Phản hồi</span>
-                  </button>
-                </div>
-              ` : ''}
-              <div class="jb-view-switch" role="group" aria-label="Kiểu hiển thị hồ sơ">
-                <button type="button" class="jb-view-btn ${viewMode==='list'?'is-active':''}" data-action="set-recruit-view" data-view="list">
-                  <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                  <span>Bảng</span>
-                </button>
-                <button type="button" class="jb-view-btn ${viewMode==='card'?'is-active':''}" data-action="set-recruit-view" data-view="card">
-                  <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="2" y="2.5" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="9" y="2.5" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="2" y="9" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="9" y="9" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
-                  <span>Thẻ</span>
-                </button>
-                <button type="button" class="jb-view-btn ${viewMode==='kanban'?'is-active':''}" data-action="set-recruit-view" data-view="kanban">
-                  <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="2" y="2.5" width="3.2" height="11" rx="0.8" stroke="currentColor" stroke-width="1.3" fill="none"/><rect x="6.4" y="2.5" width="3.2" height="8" rx="0.8" stroke="currentColor" stroke-width="1.3" fill="none"/><rect x="10.8" y="2.5" width="3.2" height="9.5" rx="0.8" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
-                  <span>Kanban</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Row 3: Job Meta & Removable Filter Chips -->
-          <div class="jb-row-chips">
-            <div class="jb-context-meta">
-              <span>Phân xưởng: <strong>${esc(job.department)}</strong></span>
-              <span class="jb-sep">·</span>
-              <span>Chỉ tiêu: <strong class="num">${job.openings || 1}</strong></span>
-              <span class="jb-sep">·</span>
-              <span>Hạn nộp: <strong class="num">${esc(job.deadline || '31/12/2026')}</strong></span>
-            </div>
-            ${activeChips.length ? `
-              <div class="jb-active-chips">
+            ${hasAnyFilter ? `
+              <div class="jb-active-chips" aria-label="Bộ lọc đang áp dụng">
                 ${activeChips.map(c => `
                   <span class="jb-chip">
                     <span>${esc(c.label)}</span>
-                    <button type="button" class="jb-chip-x" data-action="clear-job-chip" data-chip="${c.key}" aria-label="Bỏ lọc ${esc(c.label)}">×</button>
+                    <button type="button" class="jb-chip-x" data-action="clear-job-chip" data-chip="${c.key}" aria-label="Bỏ lọc ${esc(c.label)}" title="Bỏ lọc">×</button>
                   </span>
                 `).join('')}
               </div>
             ` : ''}
           </div>
 
-          <!-- Row 4: Underline Stage Tabs -->
-          <div class="jb-stage-tabs" role="tablist">
-            <button type="button" class="jb-stage-tab ${stageFilter==='all'?'is-active':''}" data-action="set-job-stage-filter" data-stage="all">
-              <span>Tất cả</span>
-              <span class="jb-tab-count num">${allApps.length}</span>
-            </button>
-            ${RECRUIT_STATUSES.map(st => {
-              const cnt = allApps.filter(a => getRecruitStatus(a).id === st.id).length;
-              return `
-                <button type="button" class="jb-stage-tab ${stageFilter===st.id?'is-active':''}" data-action="set-job-stage-filter" data-stage="${st.id}">
-                  <span class="jb-dot" style="background:${stageDotMap[st.hue]||'#64748B'}"></span>
-                  <span>${esc(st.label)}</span>
-                  <span class="jb-tab-count num">${cnt}</span>
+          <!-- Single-Row Toolbar -->
+          <div class="jb-row-toolbar">
+            <div class="jb-toolbar-left">
+              <div class="jb-search">
+                <span class="jb-search-ico" aria-hidden="true">${icon('search','xs')}</span>
+                <input id="recruit-search" type="search" placeholder="Tìm ứng viên…" value="${esc(rawSearch)}" aria-label="Tìm ứng viên theo tên, mã hồ sơ hoặc chuyên môn">
+                ${rawSearch ? `<button type="button" class="jb-search-clear" data-action="clear-recruit-search" aria-label="Xóa nội dung tìm kiếm" title="Xóa tìm kiếm">×</button>` : ''}
+              </div>
+              <select id="recruit-filter-type" class="jb-filter-select" aria-label="Lọc theo nguồn ứng viên">
+                <option value="all">Nguồn: Tất cả</option>
+                <option value="internal" ${typeFilter==='internal'?'selected':''}>Ứng tuyển nội bộ</option>
+                <option value="external" ${typeFilter==='external'?'selected':''}>Giới thiệu ngoài</option>
+              </select>
+              <button type="button" class="jb-ctrl-btn ${sortMode!=='date-desc'?'is-active':''}" data-action="cycle-job-sort" title="Đổi thứ tự sắp xếp danh sách" aria-label="Đang sắp xếp: ${sortMode==='name-asc'?'Tên A đến Z':'Mới nhất'}">
+                <span>${sortMode === 'name-asc' ? '↑ Tên A–Z' : '↓ Mới nhất'}</span>
+              </button>
+              <button type="button" class="jb-icon-btn ${hasAnyFilter?'is-active':''}" data-action="reset-job-filters" title="Đặt lại bộ lọc và sắp xếp" aria-label="Đặt lại bộ lọc và sắp xếp">
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.4-3.7L2.5 5.5"/><path d="M2.5 2.5v3h3"/></svg>
+              </button>
+            </div>
+            <div class="jb-toolbar-right">
+              <div class="jb-view-switch" role="group" aria-label="Chế độ hiển thị hồ sơ">
+                <button type="button" class="jb-view-btn ${viewMode==='list'?'is-active':''}" data-action="set-recruit-view" data-view="list" aria-pressed="${viewMode==='list'?'true':'false'}">
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  <span>Bảng</span>
                 </button>
-              `;
-            }).join('')}
+                <button type="button" class="jb-view-btn ${viewMode==='card'?'is-active':''}" data-action="set-recruit-view" data-view="card" aria-pressed="${viewMode==='card'?'true':'false'}">
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="2" y="2.5" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="9" y="2.5" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="2" y="9" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="9" y="9" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+                  <span>Thẻ</span>
+                </button>
+                <button type="button" class="jb-view-btn ${viewMode==='kanban'?'is-active':''}" data-action="set-recruit-view" data-view="kanban" aria-pressed="${viewMode==='kanban'?'true':'false'}">
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="2" y="2.5" width="3.2" height="11" rx="0.8" stroke="currentColor" stroke-width="1.3" fill="none"/><rect x="6.4" y="2.5" width="3.2" height="8" rx="0.8" stroke="currentColor" stroke-width="1.3" fill="none"/><rect x="10.8" y="2.5" width="3.2" height="9.5" rx="0.8" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+                  <span>Kanban</span>
+                </button>
+              </div>
+            </div>
           </div>
 
-          ${bulkHtml}
+          <!-- Sticky Underline Stage Tabs -->
+          <div class="jb-stage-tabs-sticky">
+            <div class="jb-stage-tabs-fade-wrap">
+              <div class="jb-stage-tabs" role="tablist" aria-label="Lọc theo giai đoạn tuyển dụng">
+                <button type="button" class="jb-stage-tab ${stageFilter==='all'?'is-active':''}" role="tab" aria-selected="${stageFilter==='all'?'true':'false'}" data-action="set-job-stage-filter" data-stage="all">
+                  <span>Tất cả</span>
+                  <span class="jb-tab-count num">${allApps.length}</span>
+                </button>
+                ${RECRUIT_STATUSES.map(st => {
+                  const cnt = allApps.filter(a => getRecruitStatus(a).id === st.id).length;
+                  const isAct = stageFilter === st.id;
+                  return `
+                    <button type="button" class="jb-stage-tab ${stageClass(st.id)} ${isAct?'is-active':''} ${cnt===0 && !isAct?'is-zero':''}" role="tab" aria-selected="${isAct?'true':'false'}" data-action="set-job-stage-filter" data-stage="${st.id}">
+                      <span class="jb-dot" aria-hidden="true"></span>
+                      <span>${esc(st.label)}</span>
+                      <span class="jb-tab-count num">${cnt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
           ${viewMode === 'kanban' ? kanbanHtml : (viewMode === 'card' ? cardHtml : listHtml)}
+          ${bulkHtml}
         `}
       </div>
     `;
@@ -13448,65 +14518,59 @@ function rewardLabel(a) {
     if (!u || !recruiter(u) || !job) return toast(S.common.denied, true);
 
     const fd = new FormData(form);
-    const mode = state.bulkActionMode || 'advance';
-    const jobApps = (db.applications || []).filter(a => a.job === idx);
-    const selectedApps = jobApps.filter(a => (state.selectedApps || []).includes(a.id));
-    if (!selectedApps.length) return toast('Vui lòng tích chọn ít nhất 1 ứng viên.', true);
+    const decisions = state.appDecisions && typeof state.appDecisions === 'object' ? state.appDecisions : {};
+    const allAppsList = db.applications || [];
+    const advanceApps = allAppsList.filter(a => decisions[a.id] === 'advance');
+    const rejectApps = allAppsList.filter(a => decisions[a.id] === 'reject');
+    if (!advanceApps.length && !rejectApps.length) return toast('Vui lòng tích chọn ít nhất 1 ứng viên.', true);
 
-    const fillVars = (tpl, cand, stageLbl) => String(tpl || '')
+    const fillVars = (tpl, cand, stageLbl, jobTitleText) => String(tpl || '')
       .replace(/\{Ứng viên\}/g, cand)
-      .replace(/\{Vị trí\}/g, job.title)
+      .replace(/\{Vị trí\}/g, jobTitleText || job.title)
       .replace(/\{Giai đoạn\}/g, stageLbl || '');
 
-    if (mode === 'advance') {
-      const targetStage = String(fd.get('targetStage') || 'interview');
-      const targetSt = getRecruitStatus(targetStage);
-      const posTpl = String(fd.get('approvedMessage') || defaultBulkApprovedMsg(targetStage, job.title));
-      const statusToStep = { received: 0, screening: 1, waiting: 1, interview: 2, probation: 3, hired: 4, rejected: 1 };
+    const targetStage = String(fd.get('targetStage') || state.bulkTargetStatus || 'next');
+    const statusToStep = { received: 0, screening: 1, waiting: 1, interview: 2, probation: 3, hired: 4, rejected: 1 };
 
-      selectedApps.forEach(a => {
+    let advancedCount = 0;
+    let skippedHiredCount = 0;
+    if (advanceApps.length > 0) {
+      const advJobIds = [...new Set(advanceApps.map(a => a.job))];
+      const fallbackAdvJobTitle = advJobIds.length === 1 && jobs[advJobIds[0]] ? jobs[advJobIds[0]].title : '{Vị trí}';
+      const posTpl = String(fd.get('approvedMessage') || defaultBulkApprovedMsg(targetStage, fallbackAdvJobTitle));
+      advanceApps.forEach(a => {
+        const candJobTitle = jobs[a.job] ? jobs[a.job].title : job.title;
         const from = a.status || getRecruitStatus(a).id;
-        const msg = fillVars(posTpl, a.candidate, targetSt.label);
-        a.status = targetStage;
-        if (statusToStep[targetStage] !== undefined) a.step = statusToStep[targetStage];
-        if (targetStage === 'hired') {
+        if (targetStage === 'next' && from === 'hired') {
+          skippedHiredCount++;
+          return;
+        }
+        const resolvedStage = targetStage === 'next' ? getNextRecruitStageId(a) : targetStage;
+        const resolvedSt = getRecruitStatus(resolvedStage);
+        const msg = fillVars(posTpl, a.candidate, resolvedSt.label, candJobTitle);
+        a.status = resolvedStage;
+        if (statusToStep[resolvedStage] !== undefined) a.step = statusToStep[resolvedStage];
+        if (resolvedStage === 'hired') {
           a.trialConfirmed = true;
           a.trialConfirmedBy = u.id;
           a.trialConfirmedOn = ENV.businessDate;
         }
         a.lastNotice = msg;
         a.history = a.history || [];
-        a.history.push({ at: ENV.businessDate, by: u.id, action: 'change_status', from, to: targetStage, note: msg });
+        a.history.push({ at: ENV.businessDate, by: u.id, action: 'change_status', from, to: resolvedStage, note: msg });
         notify(a.owner, msg, 'recruitment', a.id, 'application');
+        advancedCount++;
       });
+    }
 
-      let rejectedCount = 0;
-      if (fd.has('notifyUnselected')) {
-        const rejTpl = String(fd.get('rejectedMessage') || defaultBulkRejectedMsg(job.title));
-        const unselected = jobApps.filter(a => !selectedApps.some(s => s.id === a.id) && !['hired', 'rejected'].includes(getRecruitStatus(a).id));
-        unselected.forEach(a => {
-          const from = a.status || getRecruitStatus(a).id;
-          const msg = fillVars(rejTpl, a.candidate, 'Từ chối');
-          a.status = 'rejected';
-          a.rejected = true;
-          a.rejectionReason = msg;
-          a.lastNotice = msg;
-          a.history = a.history || [];
-          a.history.push({ at: ENV.businessDate, by: u.id, action: 'reject', from, to: 'rejected', note: msg });
-          notify(a.owner, msg, 'recruitment', a.id, 'application');
-          rejectedCount++;
-        });
-      }
-      state.selectedApps = [];
-      persist();
-      renderPage(true);
-      toast(`Đã duyệt ${selectedApps.length} hồ sơ sang "${targetSt.label}"${rejectedCount ? ` & gửi thư cảm ơn tới ${rejectedCount} hồ sơ còn lại` : ''}.`);
-      playSound();
-    } else {
-      const rejTpl = String(fd.get('rejectedMessage') || defaultBulkRejectedMsg(job.title));
-      selectedApps.forEach(a => {
+    if (rejectApps.length > 0) {
+      const rejJobIds = [...new Set(rejectApps.map(a => a.job))];
+      const fallbackRejJobTitle = rejJobIds.length === 1 && jobs[rejJobIds[0]] ? jobs[rejJobIds[0]].title : '{Vị trí}';
+      const rejTpl = String(fd.get('rejectedMessage') || defaultBulkRejectedMsg(fallbackRejJobTitle));
+      rejectApps.forEach(a => {
+        const candJobTitle = jobs[a.job] ? jobs[a.job].title : job.title;
         const from = a.status || getRecruitStatus(a).id;
-        const msg = fillVars(rejTpl, a.candidate, 'Từ chối');
+        const msg = fillVars(rejTpl, a.candidate, 'Từ chối', candJobTitle);
         a.status = 'rejected';
         a.rejected = true;
         a.rejectionReason = msg;
@@ -13515,12 +14579,46 @@ function rewardLabel(a) {
         a.history.push({ at: ENV.businessDate, by: u.id, action: 'reject', from, to: 'rejected', note: msg });
         notify(a.owner, msg, 'recruitment', a.id, 'application');
       });
-      state.selectedApps = [];
-      persist();
-      renderPage(true);
-      toast(`Đã gửi phản hồi từ chối lịch sự tới ${selectedApps.length} ứng viên.`);
-      playSound();
     }
+
+    let unselectedRejectedCount = 0;
+    if (advanceApps.length > 0 && fd.has('notifyUnselected')) {
+      const currentJobApps = allAppsList.filter(a => a.job === idx);
+      const unselTpl = String(fd.get('unselectedMessage') || defaultBulkRejectedMsg(job.title));
+      const unselected = currentJobApps.filter(a => !decisions[a.id] && !['hired', 'rejected'].includes(getRecruitStatus(a).id));
+      unselected.forEach(a => {
+        const from = a.status || getRecruitStatus(a).id;
+        const msg = fillVars(unselTpl, a.candidate, 'Từ chối', job.title);
+        a.status = 'rejected';
+        a.rejected = true;
+        a.rejectionReason = msg;
+        a.lastNotice = msg;
+        a.history = a.history || [];
+        a.history.push({ at: ENV.businessDate, by: u.id, action: 'reject', from, to: 'rejected', note: msg });
+        notify(a.owner, msg, 'recruitment', a.id, 'application');
+        unselectedRejectedCount++;
+      });
+    }
+
+    state.appDecisions = {};
+    state.selectedApps = [];
+    persist();
+    renderPage(true);
+
+    const parts = [];
+    if (advancedCount > 0) {
+      parts.push(targetStage === 'next'
+        ? `tiến +1 bước cho ${advancedCount} hồ sơ theo lộ trình`
+        : `duyệt ${advancedCount} hồ sơ sang "${getRecruitStatus(targetStage).label}"`);
+    }
+    const totalRej = rejectApps.length + unselectedRejectedCount;
+    if (totalRej) parts.push(`gửi từ chối lịch sự tới ${totalRej} hồ sơ`);
+    if (parts.length) {
+      toast(`Đã ${parts.join(' và ')}${skippedHiredCount ? ` (${skippedHiredCount} hồ sơ Đã tuyển giữ nguyên)` : ''}.`);
+    } else if (skippedHiredCount > 0) {
+      toast(`${skippedHiredCount} hồ sơ đã ở mốc Đã tuyển nên được giữ nguyên.`);
+    }
+    playSound();
   }
   function applicationStatusBadge(a) {
     const st = getRecruitStatus(a);
@@ -13536,7 +14634,6 @@ function rewardLabel(a) {
       <div class="nav-back-row">
         <div>
           <h1>Đăng thông báo tuyển dụng</h1>
-          <p class="small muted mt8">Tạo vị trí tuyển dụng nội bộ và tiếp nhận ứng viên cho nhà máy iLD Coffee</p>
         </div>
         ${btn(S.common.back,'back-to-recruitment','left')}
       </div>
@@ -14143,7 +15240,6 @@ async function submitApplication(form) {
               ${inlineMode === 'reject' ? `
                 <div class="inline-panel mt16" style="border-color:var(--danger)">
                   <h4 style="color:var(--danger)">Từ chối hồ sơ ứng viên</h4>
-                  <p class="small muted">Thao tác này sẽ đóng luồng tuyển dụng của ứng viên. Bắt buộc nhập lý do.</p>
                   <form id="recruit-reject-form" data-id="${a.id}" class="mt12" novalidate>
                     <div class="field">
                       <label for="recruit-reject-reason">Lý do từ chối (bắt buộc)</label>
@@ -15570,13 +16666,11 @@ function renderCardDesigner({ kind = 'thanks', isSecret = false, defaultRecipien
         ></iframe>
       </div>
 
-      <!-- HUY HIỆU & HƯỚNG DẪN THAO TÁC -->
       <div class="row between wrap gap12 items-center mt12 p12" style="background:#FAF6F0;border-radius:8px;border:1px solid #EAE0D5;">
         <div class="row gap8 items-center">
           <span class="badge st-green" id="card-exported-badge" style="display:${cardDesignState.exportedDataUrl ? 'inline-flex' : 'none'};align-items:center;gap:4px;">
             ${icon('checkCircle', 'sm')} Đã kết xuất ảnh PNG chất lượng cao
           </span>
-          <span class="caption muted">💡 Mẹo: Nhấn nút <strong>"Hoàn Tất & Gửi Thiệp"</strong> góc phải trên thanh công cụ để tự động kết xuất ảnh và gửi thiệp ngay!</span>
         </div>
         <div class="row gap8 items-center">
           <button type="button" class="btn ghost sm" data-action="refresh-editor-template" data-kind="${kind}">
@@ -15679,18 +16773,16 @@ function renderBirthday() {
     for(let i=(start+days)%7;i>0&&i<7;i++)cells+='<div class="calendar-day"></div>';
     const wishes=db.wishes.filter(w=>w.sender===state.userId||w.recipient===state.userId||(w.secret&&db.people.find(p=>p.id===state.userId&&p.birthdayVisibility==='secret'&&p.birthday===ENV.businessDate.slice(5))));
 
-    const countWall = db.cards.filter(c => c.visibility === 'public' && c.status === 'approved').length;
-    const countMine = db.cards.filter(c => c.recipient === u.id && (c.visibility === 'private' || c.status === 'approved')).length;
+    const countWall = db.cards.filter(c => c.visibility === 'public').length;
+    const countMine = db.cards.filter(c => c.recipient === u.id).length;
     const countSent = db.cards.filter(c => c.sender === u.id).length;
-    const countPending = db.cards.filter(c => c.visibility === 'public' && c.status === 'pending').length;
     const bdayCount = db.people.filter(p => p.birthday && (p.birthdayVisibility === 'public' || p.id === u.id)).length;
 
     return `
       <div class="recognition-top between wrap gap16 mb20">
         <div>
           <div class="mb8">${btn('Quay lại Gắn kết', 'navigate', 'left', 'ghost', 'data-route="recognition"')}</div>
-          <h1 style="margin:0 0 6px 0">Lịch &amp; Sinh nhật đồng nghiệp</h1>
-          <p class="small muted" style="margin:0">Lịch kỷ niệm nhà máy, lời chúc và ngày sinh nhật của đồng nghiệp trong tháng.</p>
+          <h1 style="margin:0">Lịch &amp; Sinh nhật đồng nghiệp</h1>
         </div>
         <div class="row gap12 items-center wrap">
           ${renderSendCardDropdown()}
@@ -15984,33 +17076,29 @@ function renderSendCardDropdown() {
     `;
   }
 function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="0 0 76 96" fill="none" aria-hidden="true"><rect x="12" y="5" width="52" height="9" rx="4" stroke="currentColor" stroke-width="1.4"/><path d="M16 14c0 9-6 8-6 15v54a6 6 0 0 0 6 6h44a6 6 0 0 0 6-6V29c0-7-6-6-6-15" stroke="currentColor" stroke-width="1.4"/><path d="M16 34v46m44-46v46" stroke="currentColor" opacity=".15"/>${Array.from({length:beans},(_,i)=>{const x=17+(i%5)*10+(Math.floor(i/5)%2?1:0),y=80-Math.floor(i/5)*8;return `<g transform="translate(${x} ${y}) rotate(${i%2?25:-25})"><ellipse rx="3" ry="4" fill="var(--soft)" stroke="currentColor" stroke-width=".8"/><path d="M0-3C-2-1 2 1 0 3" stroke="currentColor" stroke-width=".7"/></g>`;}).join('')}</svg>`;}
-  function recognitionList(tab) {const u=currentUser();return visibleCards().filter(c=>tab==='wall'?c.visibility==='public'&&c.status==='approved':tab==='mine'?c.recipient===u.id&&(c.visibility==='private'||c.status==='approved'):tab==='pending'?moderator(u)&&c.visibility==='public'&&c.status==='pending':c.sender===u.id);}
+  function recognitionList(tab) {const u=currentUser();return visibleCards().filter(c=>tab==='wall'?c.visibility==='public':tab==='mine'?c.recipient===u.id:c.sender===u.id);}
   function renderRecognition() {
     const u = currentUser();
     if (!['wall', 'mine', 'sent'].includes(state.recognitionTab)) state.recognitionTab = 'wall';
     const count = db.cards.filter(c => person(c.sender)?.department === u.department).length;
     const list = recognitionList(state.recognitionTab);
-    const pendingList = moderator(u) ? recognitionList('pending') : [];
-    const countWall = db.cards.filter(c => c.visibility === 'public' && c.status === 'approved').length;
-    const countMine = db.cards.filter(c => c.recipient === u.id && (c.visibility === 'private' || c.status === 'approved')).length;
+    const countWall = db.cards.filter(c => c.visibility === 'public').length;
+    const countMine = db.cards.filter(c => c.recipient === u.id).length;
     const countSent = db.cards.filter(c => c.sender === u.id).length;
 
     const leadActions = isLeadOrHead(u) ? `${btn('Báo cáo','recognition-report','chart')}${btn('Xuất CSV','export-recognition-csv','download')}` : '';
 
     return `
       <div class="recognition-top between wrap gap16 mb20">
-        <div>
-          <h1 style="margin:0">${S.nav.recognition}</h1>
-        </div>
         <div class="row gap12 items-center wrap">
           ${renderSendCardDropdown()}
           ${leadActions}
-          <div class="bean-jar" title="${S.recognition.beanHelp}">
-            ${jarMarkup(count)}
-            <div>
-              <strong class="num">${fmt(S.recognition.beans, { n: Math.min(40, count) })}</strong>
-              <small>${esc(fmt(S.recognition.jar, { department: u.department }))}</small>
-            </div>
+        </div>
+        <div class="bean-jar" title="${S.recognition.beanHelp}">
+          ${jarMarkup(count)}
+          <div>
+            <strong class="num">${fmt(S.recognition.beans, { n: Math.min(40, count) })}</strong>
+            <small>${esc(fmt(S.recognition.jar, { department: u.department }))}</small>
           </div>
         </div>
       </div>
@@ -16030,33 +17118,23 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
         </button>
       </div>
 
-      ${state.recognitionTab === 'wall' && pendingList.length ? `
-        <div class="pending-moderation-block mb24">
-          <div class="between items-center mb12">
-            <strong>${icon('clock','sm')} Chờ duyệt (${pendingList.length})</strong>
-          </div>
-          <div class="recognition-grid">${pendingList.map(thankCard).join('')}</div>
-        </div>
-      ` : ''}
-
       ${list.length ? `<div class="recognition-grid">${list.map(thankCard).join('')}</div>` : empty('Chưa có thiệp tri ân nào trong mục này.')}
     `;
   }
   function thankCard(c) {
-    const u=currentUser(),frost=c.recipient===u.id&&c.sender!==u.id&&!c.opened.includes(u.id),isPublic=c.visibility==='public'&&c.status==='approved';
+    const u=currentUser(),frost=c.recipient===u.id&&c.sender!==u.id&&!c.opened.includes(u.id),isPublic=c.visibility==='public';
     return `<article id="card-${c.id}" class="thank-card ${frost?'frosted':''}" data-card="${c.id}">
       <div class="frost-content" ${frost?'aria-hidden="true"':''}>
         <div class="between">
           <div class="card-value">${icon(['users','shield','sprout','heartHand'][c.value])}${S.recognition.values[c.value]}</div>
-          <span class="caption muted" style="margin-bottom:24px">${c.visibility==='private'?S.common.private:c.status==='pending'?S.recognition.pendingNote:c.status==='rejected'?S.common.rejected:S.common.public}</span>
+          <span class="caption muted" style="margin-bottom:24px">${c.visibility==='private'?S.common.private:S.common.public}</span>
         </div>
         <div class="card-people">${avatar(c.recipient)}<span><span class="caption muted">${S.common.to}</span><br><strong>${esc(personName(c.recipient))}</strong></span></div>
         ${renderCardArtwork(c.design, c.message, personName(c.recipient), personName(c.sender), c.value)}
         <div class="card-bottom">
           <span class="row gap8">${avatar(c.sender,'sm')}<span>${esc(personName(c.sender))}<small class="muted" style="display:block;font-size:12px">${shortDate(c.date)}</small></span></span>
-          ${isPublic?`<div class="row gap8"><button type="button" class="reaction ${c.hearts.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="hearts" aria-label="${S.recognition.heart}" aria-pressed="${c.hearts.includes(u.id)}">${icon('heart','sm')}<span class="num">${c.hearts.length}</span></button><button type="button" class="reaction ${c.claps.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="claps" aria-label="${S.recognition.clap}" aria-pressed="${c.claps.includes(u.id)}">${icon('clap','sm')}<span class="num">${c.claps.length}</span></button></div>`:icon(c.visibility==='private'?'lock':'clock','sm')}
+          ${isPublic?`<div class="row gap8"><button type="button" class="reaction ${c.hearts.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="hearts" aria-label="${S.recognition.heart}" aria-pressed="${c.hearts.includes(u.id)}">${icon('heart','sm')}<span class="num">${c.hearts.length}</span></button><button type="button" class="reaction ${c.claps.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="claps" aria-label="${S.recognition.clap}" aria-pressed="${c.claps.includes(u.id)}">${icon('clap','sm')}<span class="num">${c.claps.length}</span></button></div>`:icon('lock','sm')}
         </div>
-        ${c.visibility==='public'&&c.status==='pending'&&moderator(u)?`<div class="row gap12 wrap mt24">${btn(S.recognition.reject,'moderate-card','close','danger',`data-id="${c.id}" data-status="rejected"`)}${btn(S.recognition.approve,'moderate-card','check','primary',`data-id="${c.id}" data-status="approved"`)}</div>`:''}
       </div>
       ${frost?`<button type="button" class="frost-overlay" data-action="reveal-card" data-id="${c.id}" aria-label="${S.recognition.open}">${icon('snow','lg')}<strong>${S.recognition.frost}</strong><span class="caption">${S.recognition.frostHelp}</span></button>`:''}
     </article>`;
@@ -16195,7 +17273,7 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
       value,
       message: wishMessage,
       visibility,
-      status: visibility === 'private' ? 'approved' : 'pending',
+      status: 'approved',
       design,
       date: ENV.businessDate,
       opened: [],
@@ -16205,11 +17283,11 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     };
 
     db.cards.unshift(c);
-    if (visibility === 'private') notify(recipient, fmt(S.recognition.notification, { sender: u.name }), 'recognition', c.id, 'card');
+    notify(recipient, fmt(S.recognition.notification, { sender: u.name }), 'recognition', c.id, 'card');
     persist();
     go('recognition');
     renderHeader();
-    toast(visibility === 'private' ? S.recognition.sent : S.recognition.queued);
+    toast(S.recognition.sent);
     playSound();
     cardDesignState.exportedDataUrl = null;
   }
@@ -16281,7 +17359,6 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
       <div class="nav-back-row">
         <div>
           <h1>Báo cáo Ghi nhận & Tri ân</h1>
-          <p class="small muted mt8">Thống kê văn hóa doanh nghiệp dành riêng cho Lead & Head quản trị.</p>
         </div>
         <div class="row gap12">
           ${btn(S.common.back,'back-to-recognition','left')}
@@ -16377,8 +17454,7 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     downloadBlob(new Blob(['\ufeff', csv], {type:'text/csv;charset=utf-8'}), 'iLD_Bao-cao-Ghi-nhan_2026-11-02.csv');
     toast('Đã xuất báo cáo CSV ghi nhận thành công.');
   }
-  function moderateCard(id,status) {const c=db.cards.find(c=>c.id===id),u=currentUser();if(!c||!moderator(u)||c.visibility!=='public'||c.status!=='pending'||!['approved','rejected'].includes(status))return toast(S.common.denied,true);c.status=status;c.moderator=u.id;notify(c.sender,status==='approved'?S.recognition.approvedNotification:S.recognition.rejected,'recognition',c.id,'card');if(status==='approved')notify(c.recipient,fmt(S.recognition.notification,{sender:personName(c.sender)}),'recognition',c.id,'card');persist();renderPage(true);toast(status==='approved'?S.recognition.approved:S.recognition.rejected);}
-  function reactCard(id,kind) {const c=db.cards.find(c=>c.id===id),u=currentUser();if(!c||!canReadCard(c,u)||c.visibility!=='public'||c.status!=='approved'||!['hearts','claps'].includes(kind))return toast(S.common.denied,true);const list=c[kind],i=list.indexOf(u.id);if(i>=0)list.splice(i,1);else list.push(u.id);persist();renderPage(true);}
+  function reactCard(id,kind) {const c=db.cards.find(c=>c.id===id),u=currentUser();if(!c||!canReadCard(c,u)||c.visibility!=='public'||!['hearts','claps'].includes(kind))return toast(S.common.denied,true);const list=c[kind],i=list.indexOf(u.id);if(i>=0)list.splice(i,1);else list.push(u.id);persist();renderPage(true);}
   function queueReveal(card,delay) {const id=card.dataset.card;if(frostTimers.has(id))clearTimeout(frostTimers.get(id));const guard=epoch;frostTimers.set(id,setTimeout(()=>{frostTimers.delete(id);if(guard===epoch)revealCard(id);},delay));}
   function cancelReveal(card) {const id=card?.dataset.card;if(!id)return;clearTimeout(frostTimers.get(id));frostTimers.delete(id);}
   function revealCard(id) {const c=db?.cards.find(c=>c.id===id),u=currentUser();if(!c||!u||!canReadCard(c,u)||c.recipient!==u.id||c.sender===u.id||c.opened.includes(u.id))return;c.opened.push(u.id);persist();const el=$('#card-'+id);if(el){el.classList.remove('frosted');el.classList.add('revealed');const content=$('.frost-content',el);if(content){content.removeAttribute('aria-hidden');content.inert=false;}const cover=$('.frost-overlay',el);if(cover){cover.setAttribute('aria-hidden','true');cover.tabIndex=-1;later(()=>cover.remove(),350);}}playSound('ting');}
@@ -16644,7 +17720,7 @@ const Settings = {
 function switchDemo(id) {
     if(!ENV.showDemo)return;if(!db)db=makeSeed();const u=person(id);
     if(!u?.username)return;
-    epoch++;timers.forEach(clearTimeout);timers.clear();frostTimers.forEach(clearTimeout);frostTimers.clear();blobUrls.forEach(url=>URL.revokeObjectURL(url));blobUrls.clear();stopCamera();if(typeof stopCremaSpeech==='function')stopCremaSpeech();closeModal(true);state.chatBusy=false;state.sendingTicket=false;state.ticketFiles=[];state.draft=null;state.ticketToken=null;state.popover=false;state.drawer=false;state.rememberAfterChange=false;if(!moderator(u))state.recognitionTab='wall';
+    epoch++;timers.forEach(clearTimeout);timers.clear();frostTimers.forEach(clearTimeout);frostTimers.clear();blobUrls.forEach(url=>URL.revokeObjectURL(url));blobUrls.clear();stopCamera();if(typeof stopCremaSpeech==='function')stopCremaSpeech();closeModal(true);state.chatBusy=false;state.sendingTicket=false;state.ticketFiles=[];state.draft=null;state.ticketToken=null;state.popover=false;state.drawer=false;state.rememberAfterChange=false;
     if(typeof clearSession==='function')clearSession();else try{sessionStorage.removeItem(STORAGE.session);localStorage.removeItem(STORAGE.session);}catch{}
     state.userId=u.id;state.cremaActiveConvId=null;state.openConvMenuId=null;state.renamingConvId=null;state.standby=false;state.pendingUserId=null;state.route=ALL_ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';renderShell();resetKioskTimer();
   }
@@ -16973,7 +18049,7 @@ function openAccount() { go("account"); return;
     if(!hasRole(currentUser(),'SUPER_ADMIN'))return heading(S.account.provision)+empty();
     return `<div class="form-page-wrap">
       <div class="nav-back-row">
-        <div><h1>${S.account.provision}</h1><p class="small muted mt8">Cấp tài khoản nhân sự mới cho hệ thống iLD Together.</p></div>
+        <div><h1>${S.account.provision}</h1></div>
         ${btn(S.common.back,'back-to-home','left')}
       </div>
       <div class="form-page-panel">
@@ -18041,6 +19117,7 @@ function resetKioskTimer() {
     const link=event.target.closest('a[href^="#"]');if(link&&ALL_ROUTES.includes(link.hash.slice(1))){event.preventDefault();go(link.hash.slice(1));return;}
     const control=event.target.closest('[data-action]');if(!control||control.disabled)return;
     const action=control.dataset.action,id=control.dataset.id,index=Number(control.dataset.index);
+    if (action === 'open-application' && event.target.closest('.jb-td-check, .jb-check-hit, .jb-card-check-wrap, .jb-k-check-wrap')) return;
     // Ngoại lệ ưu tiên cao nhất: Khóa màn hình nghỉ ngơi không bao giờ bị chặn
     if(action==='rest-lock'){event.preventDefault();animateAndTriggerRestLock(control);return;}
     if(DEMO_LOCK&&DEMO_BLOCKED_ACTIONS.has(action)){event.preventDefault();toast(S.common.denied);return;}
@@ -18238,7 +19315,17 @@ function resetKioskTimer() {
         const appId = control.dataset.id;
         const target = control.dataset.target;
         if (typeof advanceCandidateStatus === 'function') {
-          advanceCandidateStatus(appId, target);
+          const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (control.classList.contains('jb-k-advance-btn') && !reduceMotion) {
+            state.advancingAppId = appId;
+            renderPage(true);
+            later(() => {
+              state.advancingAppId = null;
+              advanceCandidateStatus(appId, target);
+            }, 160);
+          } else {
+            advanceCandidateStatus(appId, target);
+          }
         }
         break;
       }
@@ -18732,7 +19819,6 @@ function resetKioskTimer() {
         state.selectedJob = index;
         state.jobDetailTab = 'pipeline';
         state.jobStageFilter = 'all';
-        state.selectedApps = [];
         go('job-detail', String(index));
         break;
       }
@@ -18741,7 +19827,6 @@ function resetKioskTimer() {
         state.selectedJob = index;
         state.jobDetailTab = 'pipeline';
         state.jobStageFilter = control.dataset.stage || 'all';
-        state.selectedApps = [];
         go('job-detail', String(index));
         break;
       }
@@ -18763,6 +19848,39 @@ function resetKioskTimer() {
       case 'set-recruit-view': {
         const v = control.dataset.view;
         state.recruitViewMode = (v === 'kanban' || v === 'card') ? v : 'list';
+        if (canPersist(state)) {
+          try { localStorage.setItem(RECRUIT_VIEW_KEY, state.recruitViewMode); } catch {}
+        }
+        renderPage(true);
+        break;
+      }
+      case 'toggle-job-switcher': {
+        event.stopPropagation();
+        state.jobSwitcherOpen = !state.jobSwitcherOpen;
+        renderPage(true);
+        break;
+      }
+      case 'pick-job-switcher': {
+        state.jobSwitcherOpen = false;
+        state.selectedJob = index;
+        state.jobStageFilter = 'all';
+        go('job-detail', String(index));
+        break;
+      }
+      case 'clear-recruit-search': {
+        if (state.recruitFilter) state.recruitFilter.search = '';
+        renderPage(true);
+        later(() => $('#recruit-search')?.focus({ preventScroll: true }), 20);
+        break;
+      }
+      case 'set-job-sort': {
+        if (!state.recruitFilter) state.recruitFilter = { job: 'all', type: 'all', status: 'all', search: '', sort: 'date-desc' };
+        state.recruitFilter.sort = control.dataset.sort === 'name-asc' ? 'name-asc' : 'date-desc';
+        renderPage(true);
+        break;
+      }
+      case 'toggle-kanban-aux-cols': {
+        state.kanbanHideEmptyAux = !state.kanbanHideEmptyAux;
         renderPage(true);
         break;
       }
@@ -18788,25 +19906,33 @@ function resetKioskTimer() {
         break;
       }
       case 'toggle-select-all-visible': {
+        event.stopPropagation();
         let visibleApps = visibleApplications().filter(a => a.job === index);
         if ((state.jobStageFilter || 'all') !== 'all') visibleApps = visibleApps.filter(a => getRecruitStatus(a).id === state.jobStageFilter);
         if ((state.recruitFilter?.type || 'all') !== 'all') visibleApps = visibleApps.filter(a => a.type === state.recruitFilter.type);
         const q = normalize(state.recruitFilter?.search || '');
         if (q) visibleApps = visibleApps.filter(a => normalize(a.candidate + ' ' + personName(a.owner) + ' ' + (a.specialty || '') + ' ' + (a.id || '')).includes(q));
         const ids = visibleApps.map(a => a.id);
-        const allChecked = ids.length > 0 && ids.every(id => (state.selectedApps || []).includes(id));
-        state.selectedApps = allChecked ? [] : ids;
+        state.appDecisions = state.appDecisions && typeof state.appDecisions === 'object' ? state.appDecisions : {};
+        const allAdv = ids.length > 0 && ids.every(appId => state.appDecisions[appId] === 'advance');
+        ids.forEach(appId => {
+          if (allAdv) delete state.appDecisions[appId];
+          else state.appDecisions[appId] = 'advance';
+        });
+        state.selectedApps = Object.keys(state.appDecisions);
         renderPage(true);
         break;
       }
       case 'focus-bulk-panel': {
-        if (!(state.selectedApps || []).length) {
+        state.appDecisions = state.appDecisions && typeof state.appDecisions === 'object' ? state.appDecisions : {};
+        if (!Object.keys(state.appDecisions).length) {
           const jobApps = visibleApplications().filter(a => a.job === index && !['hired','rejected'].includes(getRecruitStatus(a).id));
           if (!jobApps.length) {
             toast('Không có ứng viên đang xử lý để gửi phản hồi.', true);
             break;
           }
-          state.selectedApps = jobApps.map(a => a.id);
+          jobApps.forEach(a => { state.appDecisions[a.id] = 'advance'; });
+          state.selectedApps = Object.keys(state.appDecisions);
           renderPage(true);
         }
         setTimeout(() => {
@@ -18826,29 +19952,45 @@ function resetKioskTimer() {
         break;
       }
       case 'toggle-app-select': {
-        state.selectedApps = state.selectedApps || [];
-        if (control.checked) {
-          if (!state.selectedApps.includes(id)) state.selectedApps.push(id);
-        } else {
-          state.selectedApps = state.selectedApps.filter(x => x !== id);
+        event.stopPropagation();
+        state.appDecisions = state.appDecisions && typeof state.appDecisions === 'object' ? state.appDecisions : {};
+        const cur = state.appDecisions[id];
+        if (!cur) state.appDecisions[id] = 'advance';
+        else if (cur === 'advance') state.appDecisions[id] = 'reject';
+        else delete state.appDecisions[id];
+        state.selectedApps = Object.keys(state.appDecisions);
+        renderPage(true);
+        break;
+      }
+      case 'remove-app-decision': {
+        event.stopPropagation();
+        if (state.appDecisions && typeof state.appDecisions === 'object') {
+          delete state.appDecisions[id];
         }
+        state.selectedApps = Object.keys(state.appDecisions || {});
         renderPage(true);
         break;
       }
       case 'select-all-job-apps': {
+        state.appDecisions = state.appDecisions && typeof state.appDecisions === 'object' ? state.appDecisions : {};
         const jobApps = visibleApplications().filter(a => a.job === index && !['hired','rejected'].includes(getRecruitStatus(a).id));
-        state.selectedApps = jobApps.map(a => a.id);
+        jobApps.forEach(a => { state.appDecisions[a.id] = 'advance'; });
+        state.selectedApps = Object.keys(state.appDecisions);
         renderPage(true);
         break;
       }
       case 'clear-selected-apps': {
+        state.appDecisions = {};
         state.selectedApps = [];
         renderPage(true);
         break;
       }
-      case 'set-bulk-mode': {
-        state.bulkActionMode = control.dataset.mode === 'reject' ? 'reject' : 'advance';
-        renderPage(true);
+      case 'scroll-to-top': {
+        const sc = $('#content-scroll');
+        if (sc) {
+          const rm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          sc.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
+        }
         break;
       }
       case 'apply-job':openApplicationForm(index,'internal');break;
@@ -19026,15 +20168,13 @@ function resetKioskTimer() {
       case 'wish-detail':openWishDetail(id);break;
       case 'recognition-tab':
         if(control.dataset.tab==='birthday-link'){go('birthday');break;}
-        if(['wall','mine','sent','pending'].includes(control.dataset.tab)&&!(control.dataset.tab==='pending'&&!moderator(currentUser()))){state.recognitionTab=control.dataset.tab;renderPage();}
+        if(['wall','mine','sent'].includes(control.dataset.tab)){state.recognitionTab=control.dataset.tab;renderPage(true);}
         break;
       case 'navigate-birthday':go('birthday');break;
       case 'nav-recognition-mine':state.recognitionTab='mine';go('recognition');break;
       case 'nav-recognition-sent':state.recognitionTab='sent';go('recognition');break;
-      case 'nav-recognition-pending':state.recognitionTab='pending';go('recognition');break;
       case 'new-card':state.recognitionSendMenuOpen=false;openCardForm();break;
       case 'react-card':reactCard(id,control.dataset.kind);break;
-      case 'moderate-card':moderateCard(id,control.dataset.status);break;
       case 'reveal-card':if(event.detail===0)revealCard(id);break;
       case 'home-primary':if(moderator(currentUser())){state.newsTab='pending';go('news');}else go('tickets');break;
       case 'run-tests':runAndDisplayTests();break;
@@ -19119,7 +20259,16 @@ function resetKioskTimer() {
   document.addEventListener('input',event=>{
     const id=event.target.id;
     if(id==='global-search')updateSearch(event.target.value);
-    if(id==='recruit-search'){state.recruitFilter.search=event.target.value;renderPage(true);}
+    if(id==='recruit-search'){
+      const pos = event.target.selectionStart;
+      state.recruitFilter.search=event.target.value;
+      renderPage(true);
+      const inp = $('#recruit-search');
+      if (inp) {
+        inp.focus({ preventScroll: true });
+        if (typeof pos === 'number') { try { inp.setSelectionRange(pos, pos); } catch {} }
+      }
+    }
     if(id==='crema-input'){
       const val = (event.target.value || '').trim();
       const form = event.target.closest('form');
@@ -19207,16 +20356,11 @@ function resetKioskTimer() {
     if(el.id==='job-detail-switcher'){
       state.selectedJob = Number(el.value) || 0;
       state.jobStageFilter = 'all';
-      state.selectedApps = [];
       go('job-detail', String(state.selectedJob));
     }
     if(el.id==='bulk-target-stage'){
       state.bulkTargetStatus = el.value;
-      const ta = $('#bulk-approved-msg');
-      const job = (typeof getJobs === 'function' ? getJobs() : S.jobs)[state.selectedJob || 0];
-      if (ta && job && typeof defaultBulkApprovedMsg === 'function') {
-        ta.value = defaultBulkApprovedMsg(el.value, job.title);
-      }
+      renderPage(true);
     }
     if(el.id==='bulk-notify-unselected'){
       state.bulkNotifyUnselected = el.checked;
@@ -19248,6 +20392,12 @@ function resetKioskTimer() {
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();if(currentUser())openSearch();else $('#login-username')?.focus();return;}
     if((event.ctrlKey||event.metaKey)&&event.key===','){event.preventDefault();go('settings');return;}
     if(event.key==='Escape'){
+      if(state.jobSwitcherOpen){
+        state.jobSwitcherOpen = false;
+        renderPage(true);
+        later(() => $('.jb-title-trigger')?.focus({ preventScroll: true }), 20);
+        return;
+      }
       if(state.cremaAttachMenuOpen){
         state.cremaAttachMenuOpen = false;
         renderPage(true);
@@ -19366,7 +20516,7 @@ function resetKioskTimer() {
     }
     if(event.key==='Tab'&&state.modal){const nodes=$$('button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea,a[href],[tabindex="0"]',$('#modal-root')).filter(el=>el.getClientRects().length&&!el.closest('[aria-hidden="true"]'));const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}
     if(event.key==='Enter'&&event.target.closest('#login-form')){event.preventDefault();const lf=$('#login-form');if(lf)authenticate(lf);return;}
-    if((event.key==='Enter'||event.key===' ')&&event.target.matches('tr[data-action],g[data-action]')){event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
+    if((event.key==='Enter'||event.key===' ')&&event.target.matches('tr[data-action],article[data-action],div.jb-k-card[data-action],g[data-action]')){event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
   });
   document.addEventListener('focusin', event => {
     if (event.target && event.target.id === 'crema-input') {
@@ -19488,6 +20638,7 @@ function resetKioskTimer() {
     if(state.topnavMoreOpen&&!event.target.closest('.topnav-more-wrap')){state.topnavMoreOpen=false;renderHeader();}
     if(state.recognitionSendMenuOpen&&!event.target.closest('.dropdown-action-wrap')){state.recognitionSendMenuOpen=false;renderPage(true);}
     if(state.dragShelfOpen&&!event.target.closest('.morph-tray')){state.dragShelfOpen=false;renderHeader();}
+    if(state.jobSwitcherOpen&&!event.target.closest('.jb-title-switch-wrap')){state.jobSwitcherOpen=false;renderPage(true);}
     if(state.popover&&!event.target.closest('.bell-wrap')){state.popover=false;renderHeader();}});
   document.addEventListener('pointerover',event=>{const card=event.target.closest('.thank-card.frosted');if(card&&event.pointerType==='mouse'&&matchMedia('(hover:hover)').matches&&(!event.relatedTarget||!card.contains(event.relatedTarget)))queueReveal(card,500);});
   document.addEventListener('pointerout',event=>{const card=event.target.closest('.thank-card.frosted');if(card&&(!event.relatedTarget||!card.contains(event.relatedTarget)))cancelReveal(card);});

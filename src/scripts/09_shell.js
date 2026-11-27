@@ -102,18 +102,6 @@ function renderDemo() {
     loader.innerHTML = '';
   }
 
-function footerMarkup() {
-    return `<footer class="footer">
-      ${doorHTML()}
-      <span>${S.prototype}</span>
-      <div class="footer-links">
-        <button type="button" data-action="privacy">${S.common.privacy}</button>
-        <span class="footer-dot" aria-hidden="true">${S.common.dot}</span>
-        <button type="button" data-action="help">${S.common.help}</button>
-      </div>
-    </footer>`;
-  }
-  
   function renderHeader() {
     renderTopnav();
   }
@@ -291,6 +279,6 @@ function footerMarkup() {
 
 function renderShell() {
     if(!currentUser()){state.standby?renderStandby():renderLogin();return;}
-    renderDemo();$('#app').innerHTML=`<div class="shell no-sidebar"><header id="topnav" class="topnav morph-header ${state.headerCondensed?'is-condensed':''} ${(state.popover||state.profileMenuOpen||state.dragShelfOpen)?'has-tray-open':''}"></header><div class="workspace"><div id="content-scroll" class="content-scroll"><main id="page" class="page"></main><div class="mobile-only footer-in-scroll">${footerMarkup()}</div></div><div class="desktop-only">${footerMarkup()}</div></div>${tabbarMarkup()}</div>`;
+    renderDemo();$('#app').innerHTML=`<div class="shell no-sidebar"><header id="topnav" class="topnav morph-header ${state.headerCondensed?'is-condensed':''} ${(state.popover||state.profileMenuOpen||state.dragShelfOpen)?'has-tray-open':''}"></header><div class="workspace"><div id="content-scroll" class="content-scroll"><main id="page" class="page"></main></div></div><button type="button" id="scroll-top-btn" class="scroll-top-btn" data-action="scroll-to-top" aria-label="Cuộn lên đầu trang" title="Lên đầu trang" hidden>${icon('chevronUp','sm')}</button>${tabbarMarkup()}</div>`;
     renderHeader();renderPage();updateStatusbar();
   }

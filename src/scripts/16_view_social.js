@@ -221,13 +221,11 @@ function renderCardDesigner({ kind = 'thanks', isSecret = false, defaultRecipien
         ></iframe>
       </div>
 
-      <!-- HUY HIỆU & HƯỚNG DẪN THAO TÁC -->
       <div class="row between wrap gap12 items-center mt12 p12" style="background:#FAF6F0;border-radius:8px;border:1px solid #EAE0D5;">
         <div class="row gap8 items-center">
           <span class="badge st-green" id="card-exported-badge" style="display:${cardDesignState.exportedDataUrl ? 'inline-flex' : 'none'};align-items:center;gap:4px;">
             ${icon('checkCircle', 'sm')} Đã kết xuất ảnh PNG chất lượng cao
           </span>
-          <span class="caption muted">💡 Mẹo: Nhấn nút <strong>"Hoàn Tất & Gửi Thiệp"</strong> góc phải trên thanh công cụ để tự động kết xuất ảnh và gửi thiệp ngay!</span>
         </div>
         <div class="row gap8 items-center">
           <button type="button" class="btn ghost sm" data-action="refresh-editor-template" data-kind="${kind}">
@@ -330,18 +328,16 @@ function renderBirthday() {
     for(let i=(start+days)%7;i>0&&i<7;i++)cells+='<div class="calendar-day"></div>';
     const wishes=db.wishes.filter(w=>w.sender===state.userId||w.recipient===state.userId||(w.secret&&db.people.find(p=>p.id===state.userId&&p.birthdayVisibility==='secret'&&p.birthday===ENV.businessDate.slice(5))));
 
-    const countWall = db.cards.filter(c => c.visibility === 'public' && c.status === 'approved').length;
-    const countMine = db.cards.filter(c => c.recipient === u.id && (c.visibility === 'private' || c.status === 'approved')).length;
+    const countWall = db.cards.filter(c => c.visibility === 'public').length;
+    const countMine = db.cards.filter(c => c.recipient === u.id).length;
     const countSent = db.cards.filter(c => c.sender === u.id).length;
-    const countPending = db.cards.filter(c => c.visibility === 'public' && c.status === 'pending').length;
     const bdayCount = db.people.filter(p => p.birthday && (p.birthdayVisibility === 'public' || p.id === u.id)).length;
 
     return `
       <div class="recognition-top between wrap gap16 mb20">
         <div>
           <div class="mb8">${btn('Quay lại Gắn kết', 'navigate', 'left', 'ghost', 'data-route="recognition"')}</div>
-          <h1 style="margin:0 0 6px 0">Lịch &amp; Sinh nhật đồng nghiệp</h1>
-          <p class="small muted" style="margin:0">Lịch kỷ niệm nhà máy, lời chúc và ngày sinh nhật của đồng nghiệp trong tháng.</p>
+          <h1 style="margin:0">Lịch &amp; Sinh nhật đồng nghiệp</h1>
         </div>
         <div class="row gap12 items-center wrap">
           ${renderSendCardDropdown()}
@@ -635,33 +631,29 @@ function renderSendCardDropdown() {
     `;
   }
 function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="0 0 76 96" fill="none" aria-hidden="true"><rect x="12" y="5" width="52" height="9" rx="4" stroke="currentColor" stroke-width="1.4"/><path d="M16 14c0 9-6 8-6 15v54a6 6 0 0 0 6 6h44a6 6 0 0 0 6-6V29c0-7-6-6-6-15" stroke="currentColor" stroke-width="1.4"/><path d="M16 34v46m44-46v46" stroke="currentColor" opacity=".15"/>${Array.from({length:beans},(_,i)=>{const x=17+(i%5)*10+(Math.floor(i/5)%2?1:0),y=80-Math.floor(i/5)*8;return `<g transform="translate(${x} ${y}) rotate(${i%2?25:-25})"><ellipse rx="3" ry="4" fill="var(--soft)" stroke="currentColor" stroke-width=".8"/><path d="M0-3C-2-1 2 1 0 3" stroke="currentColor" stroke-width=".7"/></g>`;}).join('')}</svg>`;}
-  function recognitionList(tab) {const u=currentUser();return visibleCards().filter(c=>tab==='wall'?c.visibility==='public'&&c.status==='approved':tab==='mine'?c.recipient===u.id&&(c.visibility==='private'||c.status==='approved'):tab==='pending'?moderator(u)&&c.visibility==='public'&&c.status==='pending':c.sender===u.id);}
+  function recognitionList(tab) {const u=currentUser();return visibleCards().filter(c=>tab==='wall'?c.visibility==='public':tab==='mine'?c.recipient===u.id:c.sender===u.id);}
   function renderRecognition() {
     const u = currentUser();
     if (!['wall', 'mine', 'sent'].includes(state.recognitionTab)) state.recognitionTab = 'wall';
     const count = db.cards.filter(c => person(c.sender)?.department === u.department).length;
     const list = recognitionList(state.recognitionTab);
-    const pendingList = moderator(u) ? recognitionList('pending') : [];
-    const countWall = db.cards.filter(c => c.visibility === 'public' && c.status === 'approved').length;
-    const countMine = db.cards.filter(c => c.recipient === u.id && (c.visibility === 'private' || c.status === 'approved')).length;
+    const countWall = db.cards.filter(c => c.visibility === 'public').length;
+    const countMine = db.cards.filter(c => c.recipient === u.id).length;
     const countSent = db.cards.filter(c => c.sender === u.id).length;
 
     const leadActions = isLeadOrHead(u) ? `${btn('Báo cáo','recognition-report','chart')}${btn('Xuất CSV','export-recognition-csv','download')}` : '';
 
     return `
       <div class="recognition-top between wrap gap16 mb20">
-        <div>
-          <h1 style="margin:0">${S.nav.recognition}</h1>
-        </div>
         <div class="row gap12 items-center wrap">
           ${renderSendCardDropdown()}
           ${leadActions}
-          <div class="bean-jar" title="${S.recognition.beanHelp}">
-            ${jarMarkup(count)}
-            <div>
-              <strong class="num">${fmt(S.recognition.beans, { n: Math.min(40, count) })}</strong>
-              <small>${esc(fmt(S.recognition.jar, { department: u.department }))}</small>
-            </div>
+        </div>
+        <div class="bean-jar" title="${S.recognition.beanHelp}">
+          ${jarMarkup(count)}
+          <div>
+            <strong class="num">${fmt(S.recognition.beans, { n: Math.min(40, count) })}</strong>
+            <small>${esc(fmt(S.recognition.jar, { department: u.department }))}</small>
           </div>
         </div>
       </div>
@@ -681,33 +673,23 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
         </button>
       </div>
 
-      ${state.recognitionTab === 'wall' && pendingList.length ? `
-        <div class="pending-moderation-block mb24">
-          <div class="between items-center mb12">
-            <strong>${icon('clock','sm')} Chờ duyệt (${pendingList.length})</strong>
-          </div>
-          <div class="recognition-grid">${pendingList.map(thankCard).join('')}</div>
-        </div>
-      ` : ''}
-
       ${list.length ? `<div class="recognition-grid">${list.map(thankCard).join('')}</div>` : empty('Chưa có thiệp tri ân nào trong mục này.')}
     `;
   }
   function thankCard(c) {
-    const u=currentUser(),frost=c.recipient===u.id&&c.sender!==u.id&&!c.opened.includes(u.id),isPublic=c.visibility==='public'&&c.status==='approved';
+    const u=currentUser(),frost=c.recipient===u.id&&c.sender!==u.id&&!c.opened.includes(u.id),isPublic=c.visibility==='public';
     return `<article id="card-${c.id}" class="thank-card ${frost?'frosted':''}" data-card="${c.id}">
       <div class="frost-content" ${frost?'aria-hidden="true"':''}>
         <div class="between">
           <div class="card-value">${icon(['users','shield','sprout','heartHand'][c.value])}${S.recognition.values[c.value]}</div>
-          <span class="caption muted" style="margin-bottom:24px">${c.visibility==='private'?S.common.private:c.status==='pending'?S.recognition.pendingNote:c.status==='rejected'?S.common.rejected:S.common.public}</span>
+          <span class="caption muted" style="margin-bottom:24px">${c.visibility==='private'?S.common.private:S.common.public}</span>
         </div>
         <div class="card-people">${avatar(c.recipient)}<span><span class="caption muted">${S.common.to}</span><br><strong>${esc(personName(c.recipient))}</strong></span></div>
         ${renderCardArtwork(c.design, c.message, personName(c.recipient), personName(c.sender), c.value)}
         <div class="card-bottom">
           <span class="row gap8">${avatar(c.sender,'sm')}<span>${esc(personName(c.sender))}<small class="muted" style="display:block;font-size:12px">${shortDate(c.date)}</small></span></span>
-          ${isPublic?`<div class="row gap8"><button type="button" class="reaction ${c.hearts.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="hearts" aria-label="${S.recognition.heart}" aria-pressed="${c.hearts.includes(u.id)}">${icon('heart','sm')}<span class="num">${c.hearts.length}</span></button><button type="button" class="reaction ${c.claps.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="claps" aria-label="${S.recognition.clap}" aria-pressed="${c.claps.includes(u.id)}">${icon('clap','sm')}<span class="num">${c.claps.length}</span></button></div>`:icon(c.visibility==='private'?'lock':'clock','sm')}
+          ${isPublic?`<div class="row gap8"><button type="button" class="reaction ${c.hearts.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="hearts" aria-label="${S.recognition.heart}" aria-pressed="${c.hearts.includes(u.id)}">${icon('heart','sm')}<span class="num">${c.hearts.length}</span></button><button type="button" class="reaction ${c.claps.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="claps" aria-label="${S.recognition.clap}" aria-pressed="${c.claps.includes(u.id)}">${icon('clap','sm')}<span class="num">${c.claps.length}</span></button></div>`:icon('lock','sm')}
         </div>
-        ${c.visibility==='public'&&c.status==='pending'&&moderator(u)?`<div class="row gap12 wrap mt24">${btn(S.recognition.reject,'moderate-card','close','danger',`data-id="${c.id}" data-status="rejected"`)}${btn(S.recognition.approve,'moderate-card','check','primary',`data-id="${c.id}" data-status="approved"`)}</div>`:''}
       </div>
       ${frost?`<button type="button" class="frost-overlay" data-action="reveal-card" data-id="${c.id}" aria-label="${S.recognition.open}">${icon('snow','lg')}<strong>${S.recognition.frost}</strong><span class="caption">${S.recognition.frostHelp}</span></button>`:''}
     </article>`;
@@ -846,7 +828,7 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
       value,
       message: wishMessage,
       visibility,
-      status: visibility === 'private' ? 'approved' : 'pending',
+      status: 'approved',
       design,
       date: ENV.businessDate,
       opened: [],
@@ -856,11 +838,11 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     };
 
     db.cards.unshift(c);
-    if (visibility === 'private') notify(recipient, fmt(S.recognition.notification, { sender: u.name }), 'recognition', c.id, 'card');
+    notify(recipient, fmt(S.recognition.notification, { sender: u.name }), 'recognition', c.id, 'card');
     persist();
     go('recognition');
     renderHeader();
-    toast(visibility === 'private' ? S.recognition.sent : S.recognition.queued);
+    toast(S.recognition.sent);
     playSound();
     cardDesignState.exportedDataUrl = null;
   }
@@ -932,7 +914,6 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
       <div class="nav-back-row">
         <div>
           <h1>Báo cáo Ghi nhận & Tri ân</h1>
-          <p class="small muted mt8">Thống kê văn hóa doanh nghiệp dành riêng cho Lead & Head quản trị.</p>
         </div>
         <div class="row gap12">
           ${btn(S.common.back,'back-to-recognition','left')}
@@ -1028,8 +1009,7 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     downloadBlob(new Blob(['\ufeff', csv], {type:'text/csv;charset=utf-8'}), 'iLD_Bao-cao-Ghi-nhan_2026-11-02.csv');
     toast('Đã xuất báo cáo CSV ghi nhận thành công.');
   }
-  function moderateCard(id,status) {const c=db.cards.find(c=>c.id===id),u=currentUser();if(!c||!moderator(u)||c.visibility!=='public'||c.status!=='pending'||!['approved','rejected'].includes(status))return toast(S.common.denied,true);c.status=status;c.moderator=u.id;notify(c.sender,status==='approved'?S.recognition.approvedNotification:S.recognition.rejected,'recognition',c.id,'card');if(status==='approved')notify(c.recipient,fmt(S.recognition.notification,{sender:personName(c.sender)}),'recognition',c.id,'card');persist();renderPage(true);toast(status==='approved'?S.recognition.approved:S.recognition.rejected);}
-  function reactCard(id,kind) {const c=db.cards.find(c=>c.id===id),u=currentUser();if(!c||!canReadCard(c,u)||c.visibility!=='public'||c.status!=='approved'||!['hearts','claps'].includes(kind))return toast(S.common.denied,true);const list=c[kind],i=list.indexOf(u.id);if(i>=0)list.splice(i,1);else list.push(u.id);persist();renderPage(true);}
+  function reactCard(id,kind) {const c=db.cards.find(c=>c.id===id),u=currentUser();if(!c||!canReadCard(c,u)||c.visibility!=='public'||!['hearts','claps'].includes(kind))return toast(S.common.denied,true);const list=c[kind],i=list.indexOf(u.id);if(i>=0)list.splice(i,1);else list.push(u.id);persist();renderPage(true);}
   function queueReveal(card,delay) {const id=card.dataset.card;if(frostTimers.has(id))clearTimeout(frostTimers.get(id));const guard=epoch;frostTimers.set(id,setTimeout(()=>{frostTimers.delete(id);if(guard===epoch)revealCard(id);},delay));}
   function cancelReveal(card) {const id=card?.dataset.card;if(!id)return;clearTimeout(frostTimers.get(id));frostTimers.delete(id);}
   function revealCard(id) {const c=db?.cards.find(c=>c.id===id),u=currentUser();if(!c||!u||!canReadCard(c,u)||c.recipient!==u.id||c.sender===u.id||c.opened.includes(u.id))return;c.opened.push(u.id);persist();const el=$('#card-'+id);if(el){el.classList.remove('frosted');el.classList.add('revealed');const content=$('.frost-content',el);if(content){content.removeAttribute('aria-hidden');content.inert=false;}const cover=$('.frost-overlay',el);if(cover){cover.setAttribute('aria-hidden','true');cover.tabIndex=-1;later(()=>cover.remove(),350);}}playSound('ting');}

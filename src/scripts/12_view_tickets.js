@@ -189,9 +189,6 @@ function statusBadge(t) {
                       if (t.status === 'done' && t.autoClosed) {
                         return `<div class="csat-note caption muted">${S.tickets.closureAutoBadge}</div>`;
                       }
-                      if (t.status !== 'done' && (!t.received || t.status === 'new')) {
-                        return `<div class="csat-note caption muted">Chờ tiếp nhận &amp; phân loại</div>`;
-                      }
                       return '';
                     })()}
                   </div>
@@ -240,7 +237,7 @@ function statusBadge(t) {
     }
     if (showPrio && state.ticketPriorityFilter && state.ticketPriorityFilter !== 'all') list = list.filter(t => (t.ticketType || 'request') === 'request' && (t.priority === 'high' ? 'high' : 'normal') === state.ticketPriorityFilter);
     const hrPills = u ? `
-      <div class="subpage-nav-pills tickets-subnav mb20">
+      <div class="subpage-nav-pills tickets-subnav">
         <button type="button" class="subpage-pill active" data-action="navigate" data-route="tickets">
           ${icon('ticket','sm')} Danh sách phiếu sự vụ
         </button>
@@ -259,14 +256,11 @@ function statusBadge(t) {
     return `
       <div class="tickets-page-container">
         <div class="tickets-page-header mb20">
-          <div class="tickets-header-main">
-            <h1 class="page-title">${S.nav.tickets}</h1>
-          </div>
+          ${hrPills}
           <div class="tickets-header-actions row gap8 items-center">
             ${headerActions}
           </div>
         </div>
-        ${hrPills}
         ${stats}
         <div class="ticket-stage-pills mb16" role="tablist" aria-label="Lọc theo giai đoạn xử lý">
           ${stagePills.map(sp => {
@@ -710,10 +704,9 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
                 ${handler && t.status !== 'done' ? `
                   ${(!t.received || t.status === 'new') ? `
                     <div class="triage-box mb16">
-                      <div class="triage-box-head">
+                      <div class="triage-box-head mb12">
                         <span class="badge st-blue">${icon('filter','xs')} Chờ tiếp nhận &amp; phân loại</span>
                       </div>
-                      <p class="small muted mt6 mb12">Xác nhận đơn vị chủ trì, mức ưu tiên và chuyên viên phụ trách để bắt đầu xử lý theo SLA.</p>
                       <div class="field mb10">
                         <label for="triage-primary-dept">${S.tickets.primaryDept}</label>
                         <select id="triage-primary-dept" ${t.anonymous ? 'disabled' : ''}>
@@ -814,8 +807,7 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
       <div class="subpage-container">
         ${backRow(S.tickets.lookup, 'tickets')}
         <div class="panel panel-pad" style="max-width:560px;margin:0 auto">
-          <h3>${S.tickets.lookup}</h3>
-          <p class="small muted mt4 mb20">${S.tickets.codeHelp}</p>
+          <h3 class="mb16">${S.tickets.lookup}</h3>
           <form id="lookup-form" novalidate>
             <div class="field">
               <label for="lookup-code">${S.tickets.code}</label>
@@ -837,8 +829,7 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
       <div class="subpage-container">
         ${backRow(S.qr.title, 'tickets')}
         <div class="panel panel-pad" style="max-width:560px;margin:0 auto;text-align:center">
-          <h3>${S.qr.title}</h3>
-          <p class="small muted mt4 mb20">${S.qr.scanning}</p>
+          <h3 class="mb16">${S.qr.title}</h3>
           <div style="background:#000;border-radius:8px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:16px">
             <div>
               ${icon('qr','lg')}
@@ -1248,15 +1239,21 @@ function renderTicketFormPage() {
     const csv=rows.map(row=>row.map(v=>{let str=String(v);if(/^[=+@\-\t\r]/.test(str))str="'"+str;return '"'+str.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');downloadBlob(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),S.tickets.csvFile);toast(S.tickets.exported);
   }
   function renderHR() {
+    const u = currentUser();
     const hrPills = `
-      <div class="subpage-nav-pills mb20">
+      <div class="subpage-nav-pills tickets-subnav">
         <button type="button" class="subpage-pill" data-action="navigate" data-route="tickets">
-          ${icon('ticket','sm')} Danh sách phiếu
+          ${icon('ticket','sm')} Danh sách phiếu sự vụ
         </button>
         <button type="button" class="subpage-pill active" data-action="navigate" data-route="hr">
           ${icon('briefcase','sm')} Dịch vụ Nhân sự
         </button>
       </div>
+    `;
+    const headerActions = `
+      ${confidential(u) ? btn(S.tickets.report, 'sla-report', 'chart') : ''}
+      ${btn('Tra cứu', 'lookup-ticket', 'search')}
+      ${btn(S.tickets.create, 'new-ticket', 'plus', 'primary')}
     `;
     const renderCards = (items) => items.map(s => `
       <button type="button" class="hr-service-card ${s.sensitive ? 'is-sensitive' : ''}" data-action="new-service-ticket" data-ticket-type="${s.ticketType || 'request'}" data-service="${s.key}" data-anonymous="${s.anonymous ? 'true' : 'false'}">
@@ -1269,12 +1266,19 @@ function renderTicketFormPage() {
       </button>
     `).join('');
     return `
-      ${hrPills}
-      <div class="hr-section-label">Dịch vụ Nhân sự</div>
-      <div class="hr-service-grid">${renderCards(S.hr.services || [])}</div>
-      <div class="hr-section-label mt24">Khiếu nại &amp; Báo cáo</div>
-      <div class="hr-service-grid">${renderCards(S.hr.channels || [])}</div>
-      <div class="notice mt20 row gap12">${icon('info')}<span>${esc(S.hr.leaveNote)}</span></div>
+      <div class="tickets-page-container">
+        <div class="tickets-page-header mb20">
+          ${hrPills}
+          <div class="tickets-header-actions row gap8 items-center">
+            ${headerActions}
+          </div>
+        </div>
+        <div class="hr-section-label">Dịch vụ Nhân sự</div>
+        <div class="hr-service-grid">${renderCards(S.hr.services || [])}</div>
+        <div class="hr-section-label mt24">Khiếu nại &amp; Báo cáo</div>
+        <div class="hr-service-grid">${renderCards(S.hr.channels || [])}</div>
+        <div class="notice mt20 row gap12">${icon('info')}<span>${esc(S.hr.leaveNote)}</span></div>
+      </div>
     `;
   }
 

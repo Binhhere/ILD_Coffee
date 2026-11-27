@@ -102,6 +102,12 @@ function renderPage(keepScroll=false) {
             const navEl = $('#topnav');
             if (navEl) navEl.classList.toggle('is-condensed', condensed);
           }
+          const topBtn = $('#scroll-top-btn');
+          if (topBtn) {
+            const showTop = scroll.scrollTop > 180;
+            topBtn.hidden = !showTop;
+            topBtn.classList.toggle('is-visible', showTop);
+          }
         });
       };
     }
@@ -142,10 +148,22 @@ function renderPage(keepScroll=false) {
       'birthday-secret': renderBirthdaySecretPage,
       'plant-telemetry': renderPlantTelemetryPage
     };
+    const routeChanged = !keepScroll && state.lastRenderedRoute !== state.route;
+    state.lastRenderedRoute = state.route;
     root.classList.remove('entering');
     const fn = renderers[state.route] || renderHome;
     root.innerHTML = fn(state.routeParam);
-    void root.offsetWidth; root.classList.add('entering'); scroll.scrollTop = top;
+    if (routeChanged) {
+      void root.offsetWidth;
+      root.classList.add('entering');
+    }
+    scroll.scrollTop = top;
+    const topBtnInit = $('#scroll-top-btn');
+    if (topBtnInit) {
+      const showTopInit = scroll.scrollTop > 180;
+      topBtnInit.hidden = !showTopInit;
+      topBtnInit.classList.toggle('is-visible', showTopInit);
+    }
     if (!keepScroll) {
       state.headerCondensed = false;
       $('#topnav')?.classList.remove('is-condensed');

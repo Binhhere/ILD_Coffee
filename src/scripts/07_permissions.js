@@ -120,7 +120,7 @@ const hasRole = (user,...roles) => !!user&&roles.includes(user.role);
   function canReadNews(n,u=currentUser()) {return !!n&&!!u&&((n.status==='published'&&n.effective<=ENV.businessDate)||n.author===u.id||n.approver===u.id||canApproveNews(n,u));}
   function visibleNews(u=currentUser(),data=db) {return (data?.news||[]).filter(n=>canReadNews(n,u));}
   function activeDocuments(data=db) {return (data?.documents||[]).filter(d=>d.effective<=ENV.businessDate&&d.expires>=ENV.businessDate);}
-  function canReadCard(c,u=currentUser()) {return !!u&&((c.visibility==='public'&&c.status==='approved')||c.sender===u.id||c.recipient===u.id&&(c.visibility==='private'||c.status==='approved')||c.visibility==='public'&&c.status==='pending'&&moderator(u));}
+  function canReadCard(c,u=currentUser()) {return !!u&&(c.visibility==='public'||c.sender===u.id||c.recipient===u.id);}
   function visibleCards(u=currentUser(),data=db) {return (data?.cards||[]).filter(c=>canReadCard(c,u));}
   function visibleApplications(u=currentUser(),data=db) {return (data?.applications||[]).filter(a=>u&&(a.owner===u.id||hrStaff(u)));}
   function canConfirmTrial(a,u=currentUser()) {

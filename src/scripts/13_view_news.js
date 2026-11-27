@@ -522,7 +522,6 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
     if (!n) return toast(S.common.notFound, true);
     setModal('Từ chối bản tin', `
       <form id="reject-news-form" data-id="${n.id}" class="stack gap12">
-        <p class="small muted">Vui lòng nhập lý do từ chối để tác giả hiệu chỉnh lại nội dung.</p>
         <div class="field">
           <label>Lý do từ chối *</label>
           <textarea name="reason" rows="3" required placeholder="Nhập lý do..."></textarea>
@@ -812,7 +811,6 @@ function renderNewsDetailPage(id) {
             <div class="panel panel-pad mt24 bg-soft row between items-center wrap gap12" style="border:1px solid #FCD34D;background:#FFFBEB;border-radius:8px">
               <div>
                 <strong style="color:#92400E">Phê duyệt bản tin từ cấp quản lý</strong>
-                <p class="small muted" style="margin:2px 0 0">Vui lòng kiểm tra kỹ nội dung, tài liệu đính kèm và phân quyền trước khi phê duyệt.</p>
               </div>
               <div class="row gap8">
                 <button type="button" class="btn danger" data-action="toggle-news-reject" data-id="${n.id}">${icon('close','sm')} Từ chối</button>

@@ -55,7 +55,7 @@ function rewardLabel(a) {
 
     const stepsHtml = PIPELINE_STEPS.map((step, i) => {
       let stateCls = 'future';
-      let iconContent = `<span class="future-num">${i + 1}</span>`;
+      let iconContent = icon(step.icon, 'xs');
 
       if (i < currentIdx || (statusId === 'hired' && i <= 4)) {
         stateCls = 'done';
@@ -113,9 +113,17 @@ function rewardLabel(a) {
     return S.jobs || [];
   }
 
+  const RECRUIT_NEXT_STAGE = { received: 'screening', waiting: 'screening', screening: 'interview', interview: 'probation', probation: 'hired', rejected: 'screening' };
+
+  function getNextRecruitStageId(app) {
+    const curId = getRecruitStatus(app).id;
+    if (curId === 'hired') return 'hired';
+    return RECRUIT_NEXT_STAGE[curId] || 'screening';
+  }
+
   function defaultBulkApprovedMsg(stageId, jobTitle) {
-    const st = getRecruitStatus(stageId);
-    return `Chúc mừng {Ứng viên}! Phòng Nhân sự iLD Coffee Việt Nam trân trọng thông báo hồ sơ ứng tuyển vị trí ${jobTitle} của bạn đã được lựa chọn chuyển sang bước: ${st.label}. Bộ phận Tuyển dụng sẽ phối hợp lịch cụ thể cùng bạn.`;
+    const stageText = stageId === 'next' ? '{Giai đoạn}' : getRecruitStatus(stageId).label;
+    return `Chúc mừng {Ứng viên}! Phòng Nhân sự iLD Coffee Việt Nam trân trọng thông báo hồ sơ ứng tuyển vị trí ${jobTitle} của bạn đã được lựa chọn chuyển sang giai đoạn: ${stageText}. Bộ phận Tuyển dụng sẽ phối hợp lịch cụ thể cùng bạn.`;
   }
 
   function defaultBulkRejectedMsg(jobTitle) {
@@ -172,10 +180,7 @@ function rewardLabel(a) {
       const openJobs = jobs.map((j, i) => ({ j, i })).filter(({ j }) => j.status !== 'closed');
       return heading(S.nav.recruitment, S.recruitment.description) + `
         <div class="between wrap gap12 mb16">
-          <div class="section-heading" style="margin-bottom:0">
-            <h1>${S.nav.recruitment}</h1>
-            <span class="small muted">${openJobs.length} vị trí đang mở</span>
-          </div>
+          <span class="small muted">${openJobs.length} vị trí đang mở</span>
         </div>
         <div class="job-list">${openJobs.map(({ j, i }) => `<article class="job"><div class="between"><span class="job-icon">${icon(['factory','tools','flask','coffee','clipboard'][i%5],'lg')}</span><span class="badge success">${icon('check','sm')}${j.openings ? j.openings + ' chỉ tiêu' : S.recruitment.openings}</span></div><span class="caption muted">${esc(j.department+S.common.dot+j.schedule)}</span><h3>${esc(j.title)}</h3><p>${esc(j.description)}</p>${j.deadline ? `<div class="caption muted mt8">${icon('clock','sm')} <span>Hạn nộp: <strong class="num">${esc(j.deadline)}</strong></span></div>` : ''}<div class="job-actions">${btn('Tự ứng tuyển','apply-job','user','primary',`data-index="${i}"`)}${btn('Giới thiệu đồng nghiệp','refer-job','users','btn-referral',`data-index="${i}"`)}</div></article>`).join('')}</div>
         <section class="mt48">
@@ -211,15 +216,7 @@ function rewardLabel(a) {
 
     return `
       <div class="tickets-page-container">
-        <div class="tickets-page-header mb20">
-          <div>
-            <h1 class="page-title">${S.nav.recruitment} · Quản lý theo Vị trí</h1>
-            <p class="small muted mt4">Chọn từng vị trí tuyển dụng để xem phễu ứng viên, duyệt chọn hàng loạt và gửi phản hồi tự động.</p>
-          </div>
-          <div class="row gap8 items-center">
-            ${canPostJob ? btn('Đăng vị trí mới', 'open-new-job', 'plus', 'primary') : ''}
-          </div>
-        </div>
+        ${canPostJob ? `<div class="tickets-page-header mb20" style="justify-content:flex-end"><div class="row gap8 items-center">${btn('Đăng vị trí mới', 'open-new-job', 'plus', 'primary')}</div></div>` : ''}
 
         <div class="jobin-kpi-grid mb20">
           <div class="jobin-kpi-card">
@@ -291,7 +288,7 @@ function rewardLabel(a) {
                     const cnt = jobApps.filter(a => getRecruitStatus(a).id === st.id).length;
                     const barH = cnt > 0 ? Math.max(10, Math.round((cnt / maxStageCount) * 38)) : 4;
                     return `
-                      <button type="button" class="jobin-bar-col ${cnt > 0 ? 'has-val' : ''}" data-action="open-job-stage" data-index="${i}" data-stage="${st.id}" title="Xem ${cnt} ứng viên ở bước ${st.label}">
+                      <button type="button" class="jobin-bar-col ${cnt > 0 ? 'has-val' : ''}" data-action="open-job-stage" data-index="${i}" data-stage="${st.id}" title="Xem ${cnt} ứng viên ở giai đoạn ${st.label}">
                         <span class="jobin-bar-num num">${cnt}</span>
                         <span class="jobin-bar-track"><span class="jobin-bar-fill" style="height:${barH}px;background:${cnt > 0 ? st.color : 'var(--line)'}"></span></span>
                         <span class="jobin-bar-lbl">${st.label}</span>
@@ -331,7 +328,8 @@ function rewardLabel(a) {
     const allApps = visibleApplications().filter(a => a.job === idx);
     const stageFilter = state.jobStageFilter || 'all';
     const typeFilter = state.recruitFilter?.type || 'all';
-    const searchQ = normalize(state.recruitFilter?.search || '');
+    const rawSearch = state.recruitFilter?.search || '';
+    const searchQ = normalize(rawSearch);
     const sortMode = state.recruitFilter?.sort || 'date-desc';
     const viewMode = state.recruitViewMode || 'list';
     const tab = state.jobDetailTab || 'pipeline';
@@ -350,124 +348,254 @@ function rewardLabel(a) {
       apps.sort((a, b) => String(b.date || b.created || '').localeCompare(String(a.date || a.created || '')));
     }
 
-    const activeUnfinished = allApps.filter(a => !['hired', 'rejected'].includes(getRecruitStatus(a).id));
-    const validSelected = (state.selectedApps || []).filter(id => allApps.some(a => a.id === id));
-    state.selectedApps = validSelected;
-    const unselectedActive = activeUnfinished.filter(a => !validSelected.includes(a.id));
-    const allVisibleSelected = apps.length > 0 && apps.every(a => validSelected.includes(a.id));
+    const allPortalApps = visibleApplications();
+    const rawDecisions = state.appDecisions && typeof state.appDecisions === 'object' ? state.appDecisions : {};
+    const cleanDecisions = {};
+    Object.keys(rawDecisions).forEach(appId => {
+      const act = rawDecisions[appId];
+      if ((act === 'advance' || act === 'reject') && allPortalApps.some(a => a.id === appId)) {
+        cleanDecisions[appId] = act;
+      }
+    });
+    state.appDecisions = cleanDecisions;
+    state.selectedApps = Object.keys(cleanDecisions);
+    const getDecision = appId => cleanDecisions[appId] || '';
 
-    const stageDotMap = { blue:'#2563EB', violet:'#7C3AED', slate:'#64748B', amber:'#D97706', green:'#16A34A', red:'#DC2626' };
-    const stagePastelMap = {
-      blue:   'jb-pill-blue',
-      violet: 'jb-pill-violet',
-      slate:  'jb-pill-slate',
-      amber:  'jb-pill-amber',
-      green:  'jb-pill-green',
-      red:    'jb-pill-red'
+    const activeUnfinished = allApps.filter(a => !['hired', 'rejected'].includes(getRecruitStatus(a).id));
+    const unselectedActive = activeUnfinished.filter(a => !getDecision(a.id));
+    const allVisibleSelected = apps.length > 0 && apps.every(a => getDecision(a.id) === 'advance');
+
+    const queuedEntries = Object.entries(cleanDecisions)
+      .map(([appId, dec]) => ({ app: allPortalApps.find(a => a.id === appId), dec }))
+      .filter(x => !!x.app);
+    const advanceItems = queuedEntries.filter(x => x.dec === 'advance');
+    const rejectItems = queuedEntries.filter(x => x.dec === 'reject');
+    const queuedJobIds = [...new Set(queuedEntries.map(x => x.app.job))];
+
+    const renderTriCheck = (appId, candName, dec, extraCls = '', isMaster = false) => {
+      if (isMaster) {
+        const cls = allVisibleSelected ? 'is-advance' : '';
+        const lbl = allVisibleSelected ? 'Bỏ chọn trang hiện tại' : `Chọn duyệt đi tiếp tất cả (${apps.length})`;
+        return `<button type="button" class="jb-tri-check ${cls} ${extraCls}" data-action="toggle-select-all-visible" data-index="${idx}" title="${esc(lbl)}" aria-label="${esc(lbl)}" aria-pressed="${allVisibleSelected ? 'true' : 'false'}">${allVisibleSelected ? '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8"/></svg>' : ''}</button>`;
+      }
+      const cls = dec === 'advance' ? 'is-advance' : (dec === 'reject' ? 'is-reject' : '');
+      const tip = dec === 'advance'
+        ? `${candName}: Duyệt đi tiếp (nhấn lần nữa để chuyển sang Từ chối)`
+        : (dec === 'reject'
+          ? `${candName}: Từ chối lịch sự (nhấn lần nữa để bỏ chọn)`
+          : `${candName}: Nhấn 1 lần để duyệt đi tiếp, nhấn 2 lần để từ chối`);
+      const glyph = dec === 'advance'
+        ? '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8"/></svg>'
+        : (dec === 'reject'
+          ? '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6"/></svg>'
+          : '');
+      return `<button type="button" class="jb-tri-check app-select-check ${cls} ${extraCls}" data-action="toggle-app-select" data-id="${appId}" title="${esc(tip)}" aria-label="${esc(tip)}" aria-pressed="${dec ? 'true' : 'false'}">${glyph}</button>`;
     };
 
-    const bulkMode = state.bulkActionMode || 'advance';
-    const bulkTarget = state.bulkTargetStatus || 'interview';
-    const bulkHtml = isRec && validSelected.length > 0 ? `
+    const hiredCount = allApps.filter(a => getRecruitStatus(a).id === 'hired' || a.trialConfirmed).length;
+    const openings = Math.max(1, Number(job.openings) || 1);
+    const quotaPct = Math.min(100, Math.round((hiredCount / openings) * 100));
+
+    let deadlineDaysLeft = null;
+    const dlRaw = String(job.deadline || '31/12/2026').trim();
+    const dmy = dlRaw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const dlIso = dmy ? `${dmy[3]}-${dmy[2].padStart(2,'0')}-${dmy[1].padStart(2,'0')}` : (/^\d{4}-\d{2}-\d{2}$/.test(dlRaw) ? dlRaw : null);
+    if (dlIso) {
+      deadlineDaysLeft = Math.floor((dateObj(dlIso) - dateObj(ENV.businessDate)) / DAY);
+    }
+    const isDeadlineUrgent = deadlineDaysLeft !== null && deadlineDaysLeft <= 7;
+    const deadlineHint = deadlineDaysLeft !== null
+      ? (deadlineDaysLeft < 0 ? 'Đã quá hạn nộp hồ sơ' : `Còn ${deadlineDaysLeft} ngày so với ngày hệ thống (${dateLabel(ENV.businessDate)})`)
+      : 'Hạn nộp hồ sơ';
+
+    const stageClass = stId => 'jb-st-' + (stId || 'received');
+    const getLastDate = a => (a.history && a.history.length ? a.history[a.history.length - 1].at : null) || a.date || a.created;
+    const getLastActionInfo = a => {
+      const lastHist = a.history && a.history.length ? a.history[a.history.length - 1] : null;
+      const actLabel = lastHist ? actionLabel(lastHist.action) : 'Nộp hồ sơ';
+      const noteText = a.lastNotice || (lastHist && lastHist.note) || '';
+      return { actLabel, noteText };
+    };
+
+    const bulkTarget = state.bulkTargetStatus || 'next';
+    const advJobIds = [...new Set(advanceItems.map(x => x.app.job))];
+    const rejJobIds = [...new Set(rejectItems.map(x => x.app.job))];
+    const advJobTitle = advJobIds.length === 1 && jobs[advJobIds[0]] ? jobs[advJobIds[0]].title : '{Vị trí}';
+    const rejJobTitle = rejJobIds.length === 1 && jobs[rejJobIds[0]] ? jobs[rejJobIds[0]].title : '{Vị trí}';
+
+    const bulkHtml = isRec && queuedEntries.length > 0 ? `
       <div class="bulk-recruit-panel mb16" id="bulk-recruit-panel">
-        <div class="between wrap gap12 mb12">
-          <div class="row gap10 items-center wrap">
-            <span class="badge st-blue">Đã chọn <strong class="num">${validSelected.length}</strong> ứng viên</span>
-            <button type="button" class="text-link" data-action="select-all-job-apps" data-index="${idx}">Chọn tất cả đang xử lý (${activeUnfinished.length})</button>
-            <button type="button" class="text-link muted" data-action="clear-selected-apps">Bỏ chọn</button>
+        <div class="jb-bulk-head">
+          <div class="row gap8 items-center wrap">
+            ${advanceItems.length > 0 ? `<span class="jb-bulk-stat is-advance">✓ Duyệt đi tiếp: <strong class="num">${advanceItems.length}</strong></span>` : ''}
+            ${rejectItems.length > 0 ? `<span class="jb-bulk-stat is-reject">✕ Từ chối: <strong class="num">${rejectItems.length}</strong></span>` : ''}
+            ${queuedJobIds.length > 1 ? `<span class="jb-bulk-stat is-jobs">Trên <strong class="num">${queuedJobIds.length}</strong> vị trí</span>` : ''}
           </div>
-          <div class="mode-segmented">
-            <button type="button" class="mode-tab ${bulkMode==='advance'?'active':''}" data-action="set-bulk-mode" data-mode="advance">✓ Duyệt chọn &amp; Thông báo</button>
-            <button type="button" class="mode-tab ${bulkMode==='reject'?'active':''}" data-action="set-bulk-mode" data-mode="reject">✕ Từ chối lịch sự</button>
+          <div class="row gap10 items-center wrap">
+            <button type="button" class="text-link" data-action="toggle-select-all-visible" data-index="${idx}">${allVisibleSelected ? 'Bỏ chọn trang này' : `Duyệt tất cả đang hiển thị (${apps.length})`}</button>
+            <button type="button" class="text-link" data-action="select-all-job-apps" data-index="${idx}">Duyệt đang xử lý (${activeUnfinished.length})</button>
+            <button type="button" class="text-link muted" data-action="clear-selected-apps">Bỏ chọn tất cả</button>
           </div>
         </div>
+        <div class="jb-queue-chips" aria-label="Danh sách ứng viên đang lưu xử lý">
+          ${queuedEntries.map(x => {
+            const jObj = jobs[x.app.job];
+            const jTitle = jObj ? jObj.title : '';
+            const isCurJob = x.app.job === idx;
+            const curSt = getRecruitStatus(x.app);
+            let stepTag = '';
+            if (x.dec === 'advance') {
+              if (bulkTarget === 'next') {
+                if (curSt.id === 'hired') {
+                  stepTag = `<span class="jb-chip-step is-done">Đã tuyển · Giữ nguyên</span>`;
+                } else {
+                  const nextSt = getRecruitStatus(getNextRecruitStageId(x.app));
+                  stepTag = `<span class="jb-chip-step">${esc(curSt.label)} → ${esc(nextSt.label)}</span>`;
+                }
+              } else {
+                const fixedSt = getRecruitStatus(bulkTarget);
+                stepTag = `<span class="jb-chip-step">${esc(curSt.label)} → ${esc(fixedSt.label)}</span>`;
+              }
+            }
+            return `
+              <div class="jb-decision-chip ${x.dec==='advance'?'is-advance':'is-reject'} ${isCurJob?'is-current-job':''}">
+                <span class="jb-chip-mark" aria-hidden="true">${x.dec==='advance'?'✓':'✕'}</span>
+                <button type="button" class="jb-chip-jump" data-action="open-job-detail" data-index="${x.app.job}" title="Mở vị trí ${esc(jTitle)}">
+                  <strong>${esc(x.app.candidate)}</strong>
+                  ${jTitle ? `<span class="jb-chip-job">· ${esc(jTitle)}</span>` : ''}
+                  ${stepTag}
+                </button>
+                <button type="button" class="jb-chip-del" data-action="remove-app-decision" data-id="${x.app.id}" aria-label="Gỡ ${esc(x.app.candidate)} khỏi danh sách xử lý" title="Gỡ khỏi danh sách">×</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
         <form id="bulk-recruit-form" data-job="${idx}" novalidate>
-          ${bulkMode === 'advance' ? `
-            <div class="form-grid mb12">
-              <div class="field">
-                <label for="bulk-target-stage">Chuyển các hồ sơ đã chọn sang giai đoạn</label>
+          ${advanceItems.length > 0 ? `
+            <div class="jb-bulk-section is-advance">
+              <div class="jb-bulk-section-head">
+                <span class="jb-bulk-sec-title">✓ Duyệt &amp; Chuyển giai đoạn (${advanceItems.length} hồ sơ)</span>
+              </div>
+              <div class="field mb12">
+                <label for="bulk-target-stage">Cách chuyển giai đoạn cho các hồ sơ đã duyệt</label>
                 <select id="bulk-target-stage" name="targetStage">
-                  <option value="screening" ${bulkTarget==='screening'?'selected':''}>Thẩm định</option>
-                  <option value="interview" ${bulkTarget==='interview'?'selected':''}>Hẹn phỏng vấn</option>
-                  <option value="probation" ${bulkTarget==='probation'?'selected':''}>Thử việc</option>
-                  <option value="hired" ${bulkTarget==='hired'?'selected':''}>Đã tuyển chính thức</option>
+                  <option value="next" ${bulkTarget==='next'?'selected':''}>Tiến +1 bước kế tiếp theo lộ trình từng hồ sơ (Mặc định)</option>
+                  <option value="screening" ${bulkTarget==='screening'?'selected':''}>Đưa tất cả về mốc: Thẩm định</option>
+                  <option value="interview" ${bulkTarget==='interview'?'selected':''}>Đưa tất cả về mốc: Hẹn phỏng vấn</option>
+                  <option value="probation" ${bulkTarget==='probation'?'selected':''}>Đưa tất cả về mốc: Thử việc</option>
+                  <option value="hired" ${bulkTarget==='hired'?'selected':''}>Đưa tất cả về mốc: Đã tuyển chính thức</option>
                 </select>
               </div>
-              <div class="field">
-                <label>Biến cá nhân hóa hỗ trợ</label>
-                <div class="small muted" style="padding-top:8px">Hệ thống tự thay <code>{Ứng viên}</code> bằng tên từng người khi gửi thông báo.</div>
+              <div class="field mb12">
+                <label for="bulk-approved-msg">Nội dung thông báo gửi tới ${advanceItems.length} ứng viên được duyệt</label>
+                <textarea id="bulk-approved-msg" name="approvedMessage" rows="3">${esc(defaultBulkApprovedMsg(bulkTarget, advJobTitle))}</textarea>
               </div>
-            </div>
-            <div class="field mb12">
-              <label for="bulk-approved-msg">Nội dung thông báo gửi tới ${validSelected.length} ứng viên được chọn</label>
-              <textarea id="bulk-approved-msg" name="approvedMessage" rows="3">${esc(defaultBulkApprovedMsg(bulkTarget, job.title))}</textarea>
-            </div>
-            ${unselectedActive.length > 0 ? `
-              <div class="bulk-unselected-box mb14">
-                <label class="check">
-                  <input type="checkbox" id="bulk-notify-unselected" name="notifyUnselected" ${state.bulkNotifyUnselected ? 'checked' : ''}>
-                  <span><strong>Tự động gửi thư cảm ơn lịch sự</strong> tới <strong>${unselectedActive.length}</strong> hồ sơ còn lại chưa được chọn ở vị trí này</span>
-                </label>
-                <div id="bulk-unselected-msg-wrap" class="${state.bulkNotifyUnselected ? 'mt8' : 'hidden'}">
-                  <textarea id="bulk-unselected-msg" name="rejectedMessage" rows="2">${esc(defaultBulkRejectedMsg(job.title))}</textarea>
+              ${unselectedActive.length > 0 ? `
+                <div class="bulk-unselected-box">
+                  <label class="check">
+                    <input type="checkbox" id="bulk-notify-unselected" name="notifyUnselected" ${state.bulkNotifyUnselected ? 'checked' : ''}>
+                    <span><strong>Tự động gửi thư cảm ơn lịch sự</strong> tới <strong>${unselectedActive.length}</strong> hồ sơ còn lại chưa chọn ở vị trí hiện tại</span>
+                  </label>
+                  <div id="bulk-unselected-msg-wrap" class="${state.bulkNotifyUnselected ? 'mt8' : 'hidden'}">
+                    <textarea id="bulk-unselected-msg" name="unselectedMessage" rows="2">${esc(defaultBulkRejectedMsg(job.title))}</textarea>
+                  </div>
                 </div>
+              ` : ''}
+            </div>
+          ` : ''}
+          ${rejectItems.length > 0 ? `
+            <div class="jb-bulk-section is-reject">
+              <div class="jb-bulk-section-head">
+                <span class="jb-bulk-sec-title">✕ Từ chối lịch sự (${rejectItems.length} hồ sơ)</span>
               </div>
-            ` : ''}
-            <div class="row gap8" style="justify-content:flex-end">
-              <button type="submit" class="btn primary">${icon('send','sm')} Thực hiện duyệt &amp; Gửi thông báo</button>
+              <div class="field">
+                <label for="bulk-reject-msg">Lời nhắn từ chối lịch sự gửi tới ${rejectItems.length} ứng viên bị từ chối</label>
+                <textarea id="bulk-reject-msg" name="rejectedMessage" rows="3">${esc(defaultBulkRejectedMsg(rejJobTitle))}</textarea>
+              </div>
             </div>
-          ` : `
-            <div class="field mb12">
-              <label for="bulk-reject-msg">Lời nhắn từ chối lịch sự gửi tới ${validSelected.length} ứng viên đã chọn</label>
-              <textarea id="bulk-reject-msg" name="rejectedMessage" rows="3">${esc(defaultBulkRejectedMsg(job.title))}</textarea>
-            </div>
-            <div class="row gap8" style="justify-content:flex-end">
-              <button type="submit" class="btn danger">${icon('send','sm')} Xác nhận từ chối &amp; Gửi phản hồi</button>
-            </div>
-          `}
+          ` : ''}
+          <div class="row gap8 mt12" style="justify-content:flex-end">
+            <button type="submit" class="btn ${advanceItems.length === 0 ? 'danger' : 'primary'}">
+              ${icon('send','sm')}
+              ${advanceItems.length > 0 && rejectItems.length > 0
+                ? `Thực hiện xử lý (${advanceItems.length} duyệt · ${rejectItems.length} từ chối)`
+                : (advanceItems.length > 0
+                  ? `Thực hiện duyệt &amp; Gửi thông báo (${advanceItems.length})`
+                  : `Xác nhận từ chối &amp; Gửi phản hồi (${rejectItems.length})`)}
+            </button>
+          </div>
         </form>
       </div>
     ` : '';
+
+    const filteredEmptyHtml = allApps.length > 0
+      ? `<div class="jb-empty-state" role="status">
+           <div class="jb-empty-ico">${icon('search','md')}</div>
+           <h3>Không tìm thấy ứng viên phù hợp</h3>
+           <p>Chưa có hồ sơ nào khớp với từ khóa hoặc bộ lọc giai đoạn đang chọn.</p>
+           <button type="button" class="jb-outline-btn" data-action="reset-job-filters">Xóa bộ lọc</button>
+         </div>`
+      : empty('Chưa có hồ sơ nào cho vị trí này.');
+
+    const renderCvBadge = a => {
+      if (a.type === 'internal') {
+        return `<span class="jb-doc-pill jb-doc-internal" title="Ứng viên nội bộ sử dụng hồ sơ nhân sự sẵn có">${icon('user','xs')}<span>Hồ sơ nội bộ</span></span>`;
+      }
+      if (a.cv) {
+        return `<span class="jb-doc-pill jb-doc-submitted" title="Đã đính kèm tệp CV PDF">${icon('checkCircle','xs')}<span>Đã nộp CV</span></span>`;
+      }
+      return `<span class="jb-doc-pill jb-doc-missing" title="Ứng viên chưa nộp tệp CV">${icon('alert','xs')}<span>Thiếu CV</span></span>`;
+    };
 
     const listHtml = apps.length ? `<div class="jb-table-wrap">
       <table class="jb-table">
         <thead>
           <tr>
-            ${isRec ? `<th class="jb-th-check"><input type="checkbox" data-action="toggle-select-all-visible" data-index="${idx}" ${allVisibleSelected?'checked':''} aria-label="Chọn tất cả hồ sơ đang hiển thị"></th>` : ''}
-            <th>Ứng viên</th>
-            <th>Chuyên môn</th>
-            <th>Nguồn / Người giới thiệu</th>
+            ${isRec ? `<th class="jb-th-check"><div class="jb-check-hit">${renderTriCheck('', '', '', '', true)}</div></th>` : ''}
+            <th aria-sort="${sortMode==='name-asc'?'ascending':'none'}">
+              <button type="button" class="jb-th-sort ${sortMode==='name-asc'?'is-sorted':''}" data-action="set-job-sort" data-sort="name-asc" title="Sắp xếp theo tên ứng viên A–Z">
+                <span>Ứng viên</span>
+                <span class="jb-th-sort-ind" aria-hidden="true">${sortMode==='name-asc'?'↑':'↕'}</span>
+              </button>
+            </th>
+            <th>Giới thiệu bởi</th>
             <th>Giai đoạn</th>
             <th>Hồ sơ CV</th>
-            <th>Cập nhật</th>
+            <th aria-sort="${sortMode==='date-desc'?'descending':'none'}">
+              <button type="button" class="jb-th-sort ${sortMode==='date-desc'?'is-sorted':''}" data-action="set-job-sort" data-sort="date-desc" title="Sắp xếp theo ngày cập nhật mới nhất">
+                <span>Cập nhật</span>
+                <span class="jb-th-sort-ind" aria-hidden="true">${sortMode==='date-desc'?'↓':'↕'}</span>
+              </button>
+            </th>
             <th class="jb-th-arrow"><span class="sr-only">Chi tiết</span></th>
           </tr>
         </thead>
         <tbody>
           ${apps.map(a => {
-            const isChecked = validSelected.includes(a.id);
+            const dec = getDecision(a.id);
+            const rowDecCls = dec === 'advance' ? 'jb-row-selected' : (dec === 'reject' ? 'jb-row-reject' : '');
             const st = getRecruitStatus(a);
-            const dotColor = stageDotMap[st.hue] || '#64748B';
-            const pastelCls = stagePastelMap[st.hue] || 'jb-pill-slate';
+            const stCls = stageClass(st.id);
             const ownerPerson = person(a.owner);
             const ownerLabel = ownerPerson ? ownerPerson.name : personName(a.owner);
             const isActiveCand = !['hired', 'rejected'].includes(st.id);
-            const cvPill = a.type === 'internal'
-              ? '<span class="jb-doc-pill jb-doc-slate">Hồ sơ nội bộ</span>'
-              : (a.cv ? '<span class="jb-doc-pill jb-doc-green">Đã nộp CV</span>' : '<span class="jb-doc-pill jb-doc-red">Thiếu CV</span>');
-            const specLabel = a.specialty || job.department || job.title;
+            const lastDate = getLastDate(a);
+            const { actLabel, noteText } = getLastActionInfo(a);
+            const dateTip = `${actLabel} (${dateLabel(lastDate)})${noteText ? ' — ' + noteText : ''}`;
             return `
-              <tr class="${isChecked ? 'jb-row-selected' : ''}">
+              <tr class="jb-row ${rowDecCls}" data-action="open-application" data-id="${a.id}" tabindex="0" aria-label="Mở hồ sơ ứng viên ${esc(a.candidate)}">
                 ${isRec ? `
-                  <td class="jb-td-check">
-                    <input type="checkbox" class="app-select-check" data-action="toggle-app-select" data-id="${a.id}" ${isChecked ? 'checked' : ''} aria-label="Chọn ${esc(a.candidate)}">
+                  <td class="jb-td-check" data-label="Chọn">
+                    <div class="jb-check-hit">
+                      ${renderTriCheck(a.id, a.candidate, dec)}
+                    </div>
                   </td>
                 ` : ''}
-                <td class="clickable jb-td-name" data-action="open-application" data-id="${a.id}">
+                <td class="jb-td-name" data-label="Ứng viên">
                   <div class="jb-user-cell">
                     <span class="jb-avatar">
                       ${esc(initials(a.candidate) || 'UV')}
-                      ${isActiveCand ? '<span class="jb-online-dot" aria-hidden="true"></span>' : ''}
+                      ${isActiveCand ? '<span class="jb-online-dot" title="Đang trong quy trình tuyển dụng" aria-label="Đang trong quy trình tuyển dụng"></span>' : ''}
                     </span>
                     <div class="jb-user-meta">
                       <span class="jb-user-title">${esc(a.candidate)}</span>
@@ -475,29 +603,23 @@ function rewardLabel(a) {
                     </div>
                   </div>
                 </td>
-                <td class="clickable jb-td-spec" data-action="open-application" data-id="${a.id}">
-                  <span class="jb-cell-text">${esc(specLabel)}</span>
+                <td class="jb-td-source" data-label="Giới thiệu bởi">
+                  <span class="jb-source-owner">${esc(ownerLabel)}</span>
                 </td>
-                <td class="jb-td-source">
-                  <div class="jb-source-cell">
-                    <span class="jb-source-tag ${a.type==='internal'?'is-internal':'is-external'}">${a.type==='internal'?'Nội bộ':'Giới thiệu'}</span>
-                    <span class="jb-source-owner">${esc(ownerLabel)}</span>
-                  </div>
-                </td>
-                <td class="clickable" data-action="open-application" data-id="${a.id}">
-                  <span class="jb-stage-pill ${pastelCls}">
-                    <span class="jb-dot" style="background:${dotColor}"></span>
+                <td data-label="Giai đoạn">
+                  <span class="jb-stage-pill ${stCls}">
+                    <span class="jb-dot" aria-hidden="true"></span>
                     <span>${esc(st.label)}</span>
                   </span>
                 </td>
-                <td>${cvPill}</td>
-                <td class="jb-td-date">
+                <td data-label="Hồ sơ CV">${renderCvBadge(a)}</td>
+                <td class="jb-td-date" data-label="Cập nhật">
                   <div class="jb-date-cell">
-                    <span class="num">${shortDate(a.date || a.created)}</span>
+                    <time class="jb-date-val num" datetime="${esc(lastDate || '')}" title="${esc(dateTip)}">${esc(dateLabel(lastDate))}</time>
                     ${canConfirmTrial(a) ? `<button type="button" class="jb-trial-btn" data-action="confirm-trial" data-id="${a.id}">${icon('check','xs')} Qua thử việc</button>` : ''}
                   </div>
                 </td>
-                <td class="jb-td-arrow clickable" data-action="open-application" data-id="${a.id}">
+                <td class="jb-td-arrow" aria-hidden="true">
                   <span class="jb-arrow-icon">${icon('right','sm')}</span>
                 </td>
               </tr>
@@ -505,133 +627,199 @@ function rewardLabel(a) {
           }).join('')}
         </tbody>
       </table>
-    </div>` : empty('Chưa có hồ sơ nào trong bộ lọc này.');
+    </div>` : filteredEmptyHtml;
 
-    const cardHtml = apps.length ? `<div class="jb-card-grid">
+    const hasAnyVisibleSelection = apps.some(a => !!getDecision(a.id));
+    const cardHtml = apps.length ? `<div class="jb-card-grid ${hasAnyVisibleSelection ? 'has-selection' : ''}">
       ${apps.map(a => {
-        const isChecked = validSelected.includes(a.id);
+        const dec = getDecision(a.id);
+        const cardDecCls = dec === 'advance' ? 'is-selected' : (dec === 'reject' ? 'is-selected-reject' : '');
         const st = getRecruitStatus(a);
-        const dotColor = stageDotMap[st.hue] || '#64748B';
-        const pastelCls = stagePastelMap[st.hue] || 'jb-pill-slate';
+        const stCls = stageClass(st.id);
         const ownerPerson = person(a.owner);
         const ownerLabel = ownerPerson ? ownerPerson.name : personName(a.owner);
         const isActiveCand = !['hired', 'rejected'].includes(st.id);
         const specLabel = a.specialty || job.department || job.title;
-        const stepScore = st.id === 'hired' ? 4 : st.id === 'probation' ? 3 : st.id === 'interview' ? 2 : 1;
-        const meterBars = [1, 2, 3, 4].map(n => `<span class="jb-fit-seg ${n <= stepScore ? 'is-on' : ''}" style="${n <= stepScore ? 'background:' + (st.id==='rejected'?'#DC2626':dotColor) : ''}"></span>`).join('');
+        const lastDate = getLastDate(a);
+        const { actLabel, noteText } = getLastActionInfo(a);
+        const fullActionNote = noteText ? `${actLabel}: ${noteText}` : actLabel;
         return `
-          <article class="jb-cand-card ${isChecked ? 'is-selected' : ''}">
+          <article class="jb-cand-card ${cardDecCls}" data-action="open-application" data-id="${a.id}" tabindex="0" aria-label="Mở hồ sơ ứng viên ${esc(a.candidate)}">
             <div class="jb-card-top">
-              <div class="jb-card-person clickable" data-action="open-application" data-id="${a.id}">
+              <div class="jb-card-person">
                 <span class="jb-avatar jb-avatar-lg">
                   ${esc(initials(a.candidate) || 'UV')}
-                  ${isActiveCand ? '<span class="jb-online-dot" aria-hidden="true"></span>' : ''}
+                  ${isActiveCand ? '<span class="jb-online-dot" title="Đang trong quy trình tuyển dụng" aria-label="Đang trong quy trình tuyển dụng"></span>' : ''}
                 </span>
                 <div class="jb-card-idblock">
                   <h3 class="jb-card-name">${esc(a.candidate)}</h3>
-                  <div class="jb-card-spec">${esc(specLabel)}</div>
-                  <div class="jb-card-sub num">#${esc(a.id)} · ${shortDate(a.date || a.created)}</div>
+                  <div class="jb-card-spec" title="${esc(specLabel)}">${esc(specLabel)}</div>
+                  <div class="jb-card-sub num" title="Cập nhật: ${esc(dateLabel(lastDate))}">#${esc(a.id)} · ${esc(dateLabel(lastDate))}</div>
                 </div>
               </div>
-              ${isRec ? `<input type="checkbox" class="app-select-check jb-card-check" data-action="toggle-app-select" data-id="${a.id}" ${isChecked ? 'checked' : ''} aria-label="Chọn ${esc(a.candidate)}">` : ''}
+              ${isRec ? `
+                <div class="jb-card-check-wrap">
+                  ${renderTriCheck(a.id, a.candidate, dec, 'jb-card-check')}
+                </div>
+              ` : ''}
             </div>
-            <div class="jb-card-mid clickable" data-action="open-application" data-id="${a.id}">
-              <div class="jb-card-pills">
-                <span class="jb-stage-pill ${pastelCls}">
-                  <span class="jb-dot" style="background:${dotColor}"></span>
-                  <span>${esc(st.label)}</span>
-                </span>
-                ${a.type === 'external' && !a.cv ? '<span class="jb-doc-pill jb-doc-red">Thiếu CV</span>' : ''}
-              </div>
-              <div class="jb-fit-meter" title="Tiến độ ${stepScore}/4 bước">${meterBars}</div>
+            <div class="jb-card-badges">
+              <span class="jb-stage-pill ${stCls}">
+                <span class="jb-dot" aria-hidden="true"></span>
+                <span>${esc(st.label)}</span>
+              </span>
+              ${renderCvBadge(a)}
             </div>
-            <div class="jb-card-foot">
-              <div class="jb-source-cell">
-                <span class="jb-source-tag ${a.type==='internal'?'is-internal':'is-external'}">${a.type==='internal'?'Nội bộ':'Giới thiệu'}</span>
-                <span class="jb-source-owner">${esc(ownerLabel)}</span>
+            <div class="jb-card-source-row">
+              <div class="jb-card-source">
+                <span class="jb-source-by">Giới thiệu bởi: <strong>${esc(ownerLabel)}</strong></span>
               </div>
-              ${canConfirmTrial(a)
-                ? `<button type="button" class="jb-trial-btn" data-action="confirm-trial" data-id="${a.id}">${icon('check','xs')} Duyệt thử việc</button>`
-                : `<button type="button" class="jb-card-open" data-action="open-application" data-id="${a.id}">Chi tiết ${icon('right','xs')}</button>`}
+              ${canConfirmTrial(a) ? `<button type="button" class="jb-trial-btn" data-action="confirm-trial" data-id="${a.id}">${icon('check','xs')} Duyệt thử việc</button>` : ''}
+            </div>
+            <div class="jb-card-note" title="${esc(fullActionNote)}">
+              <span class="jb-note-act">${esc(actLabel)}:</span>
+              <span class="jb-note-txt">${esc(noteText || 'Đã tiếp nhận thông tin hồ sơ.')}</span>
             </div>
           </article>
         `;
       }).join('')}
-    </div>` : empty('Chưa có hồ sơ nào trong bộ lọc này.');
+    </div>` : filteredEmptyHtml;
 
-    const kanbanCols = [
-      { id: 'received', label: 'Tiếp nhận', dot: '#2563EB' },
-      { id: 'screening', label: 'Thẩm định', dot: '#7C3AED' },
-      { id: 'interview', label: 'Hẹn phỏng vấn', dot: '#D97706' },
-      { id: 'probation', label: 'Thử việc', dot: '#0284C7' },
-      { id: 'hired', label: 'Đã tuyển', dot: '#16A34A' }
-    ];
+    const allKanbanCols = RECRUIT_STATUSES.map(st => ({ id: st.id, label: st.label }));
+    const auxColIds = new Set(['waiting', 'rejected']);
+    const emptyAuxCols = allKanbanCols.filter(col => auxColIds.has(col.id) && !apps.some(a => getRecruitStatus(a).id === col.id));
+    const visibleKanbanCols = state.kanbanHideEmptyAux
+      ? allKanbanCols.filter(col => !(auxColIds.has(col.id) && !apps.some(a => getRecruitStatus(a).id === col.id)))
+      : allKanbanCols;
     const nextTargetMap = { received: 'screening', screening: 'interview', waiting: 'screening', interview: 'probation', probation: 'hired' };
     const nextShortLabel = { screening: 'Thẩm định', interview: 'Hẹn phỏng vấn', probation: 'Thử việc', hired: 'Đã tuyển' };
-    const kanbanHtml = `
-      <div class="jobin-kanban">
-        ${kanbanCols.map(col => {
-          const colApps = apps.filter(a => getRecruitStatus(a).id === col.id);
-          return `
-            <div class="jobin-kanban-col">
-              <div class="jobin-kanban-head">
-                <div class="row gap8 items-center">
-                  <span class="stage-dot" style="background:${col.dot}"></span>
-                  <strong>${col.label}</strong>
-                </div>
-                <span class="stage-count num">${colApps.length}</span>
-              </div>
-              <div class="jobin-kanban-cards">
-                ${colApps.length ? colApps.map(a => {
-                  const isChecked = validSelected.includes(a.id);
-                  const nextSt = nextTargetMap[col.id];
-                  return `
-                    <div class="jobin-k-card ${isChecked ? 'is-selected' : ''}">
-                      <div class="between items-center gap8 mb6">
-                        ${isRec ? `<input type="checkbox" class="app-select-check" data-action="toggle-app-select" data-id="${a.id}" ${isChecked ? 'checked' : ''} aria-label="Chọn ${esc(a.candidate)}">` : '<span></span>'}
-                        <span class="candidate-type-badge ${a.type==='internal'?'type-internal':'type-external'}">${a.type==='internal'?'Nội bộ':'Giới thiệu'}</span>
-                      </div>
-                      <button type="button" class="jobin-k-title" data-action="open-application" data-id="${a.id}">${esc(a.candidate)}</button>
-                      <div class="small muted mt4">${esc(a.specialty || job.department)} · ${esc(personName(a.owner))}</div>
-                      ${isRec && nextSt ? `
-                        <div class="mt10">
-                          <button type="button" class="btn ghost w100 jobin-k-next-btn" data-action="quick-advance-status" data-id="${a.id}" data-target="${nextSt}">
-                            Chuyển → ${nextShortLabel[nextSt] || getRecruitStatus(nextSt).label}
-                          </button>
+
+    const kanbanHtml = apps.length || stageFilter === 'all' ? `
+      <div class="jb-kanban-wrap">
+        ${emptyAuxCols.length > 0 ? `
+          <div class="jb-kanban-bar">
+            <span class="jb-kanban-summary">Đang hiển thị <strong>${visibleKanbanCols.length}/${allKanbanCols.length}</strong> cột giai đoạn</span>
+            <button type="button" class="jb-ctrl-btn" data-action="toggle-kanban-aux-cols">
+              ${state.kanbanHideEmptyAux
+                ? `Hiện cột đã ẩn (${emptyAuxCols.length}: ${emptyAuxCols.map(c => c.label).join(', ')})`
+                : `Ẩn cột phụ trống (${emptyAuxCols.length})`}
+            </button>
+          </div>
+        ` : ''}
+        <div class="jobin-kanban" style="--jb-kanban-cols:${visibleKanbanCols.length}">
+          ${visibleKanbanCols.map(col => {
+            const colApps = apps.filter(a => getRecruitStatus(a).id === col.id);
+            const colCls = stageClass(col.id);
+            return `
+              <section class="jobin-kanban-col ${colCls}" aria-label="Cột ${esc(col.label)} (${colApps.length} ứng viên)">
+                <header class="jobin-kanban-head">
+                  <div class="row gap8 items-center minw0">
+                    <span class="jb-dot" aria-hidden="true"></span>
+                    <strong class="jobin-kanban-title">${esc(col.label)}</strong>
+                  </div>
+                  <span class="jb-tab-count num">${colApps.length}</span>
+                </header>
+                <div class="jobin-kanban-cards">
+                  ${colApps.length ? colApps.map(a => {
+                    const dec = getDecision(a.id);
+                    const kDecCls = dec === 'advance' ? 'is-selected' : (dec === 'reject' ? 'is-selected-reject' : '');
+                    const nextSt = nextTargetMap[col.id];
+                    const nextLabel = nextSt ? (nextShortLabel[nextSt] || getRecruitStatus(nextSt).label) : '';
+                    const isLoading = state.advancingAppId === a.id;
+                    const ownerLabel = personName(a.owner);
+                    const specLabel = a.specialty || job.department || job.title;
+                    const { actLabel, noteText } = getLastActionInfo(a);
+                    const fullActionNote = noteText ? `${actLabel}: ${noteText}` : actLabel;
+                    return `
+                      <div class="jobin-k-card ${kDecCls}" data-action="open-application" data-id="${a.id}" tabindex="0" title="${esc(fullActionNote)}" aria-label="Mở hồ sơ ${esc(a.candidate)}">
+                        <div class="jobin-k-top">
+                          <span class="jobin-k-source">${esc(ownerLabel)}</span>
+                          ${isRec ? `
+                            <div class="jb-k-check-wrap">
+                              ${renderTriCheck(a.id, a.candidate, dec)}
+                            </div>
+                          ` : ''}
                         </div>
-                      ` : ''}
+                        <div class="jobin-k-name">${esc(a.candidate)}</div>
+                        <div class="jobin-k-dept" title="${esc(specLabel)}">${esc(specLabel)}</div>
+                        <div class="jobin-k-source" title="${a.type==='internal' ? 'Ứng tuyển nội bộ' : 'Giới thiệu bởi: ' + esc(ownerLabel)}">
+                          ${a.type==='internal' ? 'Ứng tuyển nội bộ' : `Giới thiệu bởi: <strong>${esc(ownerLabel)}</strong>`}
+                        </div>
+                        ${isRec && nextSt ? `
+                          <div class="jobin-k-actions">
+                            <button type="button" class="jb-k-advance-btn ${isLoading?'is-loading':''}" data-action="quick-advance-status" data-id="${a.id}" data-target="${nextSt}" ${isLoading?'disabled':''} title="Chuyển sang giai đoạn: ${esc(nextLabel)}" aria-label="Chuyển ${esc(a.candidate)} sang giai đoạn ${esc(nextLabel)}">
+                              ${isLoading
+                                ? '<span class="jb-spinner" aria-hidden="true"></span><span>Đang chuyển…</span>'
+                                : `<span>Chuyển</span><span aria-hidden="true">→</span><strong>${esc(nextLabel)}</strong>`}
+                            </button>
+                          </div>
+                        ` : ''}
+                      </div>
+                    `;
+                  }).join('') : `
+                    <div class="jb-k-empty">
+                      ${icon('inbox','sm')}
+                      <span>Chưa có ứng viên</span>
                     </div>
-                  `;
-                }).join('') : `<p class="small muted text-center" style="padding:16px 0">Trống</p>`}
-              </div>
-            </div>
-          `;
-        }).join('')}
+                  `}
+                </div>
+              </section>
+            `;
+          }).join('')}
+        </div>
       </div>
-    `;
+    ` : filteredEmptyHtml;
 
     const activeChips = [];
     if (stageFilter !== 'all') activeChips.push({ key: 'stage', label: 'Giai đoạn: ' + getRecruitStatus(stageFilter).label });
     if (typeFilter !== 'all') activeChips.push({ key: 'type', label: 'Nguồn: ' + (typeFilter === 'internal' ? 'Nội bộ' : 'Giới thiệu ngoài') });
-    if (searchQ) activeChips.push({ key: 'search', label: 'Từ khóa: ' + (state.recruitFilter?.search || '') });
+    if (searchQ) activeChips.push({ key: 'search', label: 'Từ khóa: ' + rawSearch });
     if (sortMode !== 'date-desc') activeChips.push({ key: 'sort', label: 'Sắp xếp: Tên A–Z' });
+    const hasAnyFilter = activeChips.length > 0;
 
     return `
       <div class="subpage-container jb-shell">
-        <!-- Row 1: Job Header -->
-        <div class="jb-row-header">
+        <!-- Header Row -->
+        <header class="jb-row-header">
           <div class="jb-header-left">
-            <button type="button" class="jb-icon-square" data-action="navigate" data-route="recruitment" title="Quay lại danh sách vị trí" aria-label="Quay lại danh sách vị trí">${icon('left','sm')}</button>
-            <h1 class="jb-job-title">${esc(job.title)}</h1>
-            <span class="jb-count-pill num">${allApps.length}</span>
-            <span class="jb-status-tag ${job.status==='closed'?'is-closed':'is-open'}">${job.status==='closed'?'Đã đóng':'Đang tuyển'}</span>
+            <button type="button" class="jb-icon-btn" data-action="navigate" data-route="recruitment" title="Quay lại danh sách vị trí" aria-label="Quay lại danh sách vị trí">${icon('left','sm')}</button>
+            <div class="jb-title-switch-wrap">
+              <h1 class="jb-job-title">
+                <button type="button" class="jb-title-trigger" data-action="toggle-job-switcher" aria-haspopup="listbox" aria-expanded="${state.jobSwitcherOpen?'true':'false'}" title="Bấm để chuyển nhanh vị trí tuyển dụng">
+                  <span>${esc(job.title)}</span>
+                  <span class="jb-title-caret" aria-hidden="true">${icon('chevron','xs')}</span>
+                </button>
+              </h1>
+              ${state.jobSwitcherOpen ? `
+                <div class="jb-title-menu" role="listbox" aria-label="Chọn vị trí tuyển dụng">
+                  ${jobs.map((j, i) => {
+                    const cnt = i === idx ? allApps.length : visibleApplications().filter(a => a.job === i).length;
+                    const isCur = i === idx;
+                    return `
+                      <button type="button" class="jb-title-option ${isCur?'is-active':''}" role="option" aria-selected="${isCur?'true':'false'}" data-action="pick-job-switcher" data-index="${i}">
+                        <span class="jb-title-opt-main">
+                          <strong>${esc(j.title)}</strong>
+                          <small>${esc(j.department)} · ${j.status==='closed'?'Đã đóng':'Đang tuyển'}</small>
+                        </span>
+                        <span class="jb-tab-count num">${cnt} ứng viên</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+            <span class="jb-count-pill num" title="Tổng cộng ${allApps.length} hồ sơ ứng tuyển vào vị trí ${esc(job.title)}">${allApps.length} ứng viên</span>
+            <span class="jb-status-tag ${job.status==='closed'?'is-closed':'is-open'}">
+              <span class="jb-status-dot" aria-hidden="true"></span>
+              <span>${job.status==='closed'?'Đã đóng':'Đang tuyển'}</span>
+            </span>
           </div>
           <div class="jb-header-right">
-            <button type="button" class="jb-icon-square ${tab==='info'?'is-active':''}" data-action="set-job-detail-tab" data-tab="${tab==='info'?'pipeline':'info'}" title="Thông tin chi tiết vị trí" aria-label="Thông tin chi tiết vị trí">${icon('info','sm')}</button>
-            ${isRec ? `<button type="button" class="jb-outline-btn" data-action="toggle-job-status" data-index="${idx}">${icon(job.status==='closed'?'unlock':'lock','xs')} <span>${job.status==='closed'?'Mở lại vị trí':'Đóng vị trí'}</span></button>` : ''}
+            <button type="button" class="jb-icon-btn ${tab==='info'?'is-active':''}" data-action="set-job-detail-tab" data-tab="${tab==='info'?'pipeline':'info'}" title="Thông tin chi tiết vị trí" aria-label="Thông tin chi tiết vị trí" aria-pressed="${tab==='info'?'true':'false'}">${icon('info','sm')}</button>
+            ${isRec ? `<button type="button" class="jb-btn-secondary-quiet" data-action="toggle-job-status" data-index="${idx}" title="${job.status==='closed'?'Mở nhận hồ sơ trở lại':'Tạm đóng nhận hồ sơ mới'}">${job.status==='closed'?'Mở lại vị trí':'Đóng vị trí'}</button>` : ''}
             ${isRec ? `<button type="button" class="jb-primary-btn" data-action="refer-job" data-index="${idx}">${icon('plus','xs')} <span>Thêm ứng viên</span></button>` : ''}
           </div>
-        </div>
+        </header>
 
         ${tab === 'info' ? `
           <div class="panel panel-pad mt16">
@@ -644,101 +832,105 @@ function rewardLabel(a) {
               <dt>Phân xưởng / Bộ phận</dt><dd>${esc(job.department)}</dd>
               <dt>Thời gian làm việc</dt><dd>${esc(job.schedule)}</dd>
               <dt>Hạn nộp hồ sơ</dt><dd class="num">${esc(job.deadline || '31/12/2026')}</dd>
-              <dt>Số lượng chỉ tiêu</dt><dd class="num">${job.openings || 1}</dd>
+              <dt>Số lượng chỉ tiêu</dt><dd class="num">Đã tuyển ${hiredCount}/${openings}</dd>
             </dl>
           </div>
         ` : `
-          <!-- Row 2: Utility & View Switcher Toolbar -->
-          <div class="jb-row-toolbar">
-            <div class="jb-toolbar-left">
-              <div class="jb-search">
-                <span class="jb-search-ico">${icon('search','xs')}</span>
-                <input id="recruit-search" type="search" placeholder="Tìm tên, mã hồ sơ, chuyên môn..." value="${esc(state.recruitFilter?.search || '')}">
-              </div>
-              <div class="jb-seg-group">
-                <select id="recruit-filter-type" class="jb-seg-select" aria-label="Lọc theo nguồn ứng viên">
-                  <option value="all">Nguồn: Tất cả</option>
-                  <option value="internal" ${typeFilter==='internal'?'selected':''}>Nội bộ</option>
-                  <option value="external" ${typeFilter==='external'?'selected':''}>Giới thiệu</option>
-                </select>
-                <button type="button" class="jb-seg-btn" data-action="reset-job-filters" title="Đặt lại bộ lọc" aria-label="Đặt lại bộ lọc">↻</button>
-                <button type="button" class="jb-seg-btn ${sortMode!=='date-desc'?'is-active':''}" data-action="cycle-job-sort" title="Đổi thứ tự sắp xếp">
-                  ${sortMode === 'name-asc' ? '↑ Tên A–Z' : '↓ Mới nhất'}
-                </button>
-              </div>
-              <select id="job-detail-switcher" class="jb-job-select" aria-label="Chuyển nhanh vị trí tuyển dụng">
-                ${jobs.map((j, i) => `<option value="${i}" ${i===idx?'selected':''}>${esc(j.title)} (${i===idx ? allApps.length : visibleApplications().filter(a=>a.job===i).length})</option>`).join('')}
-              </select>
+          <!-- Meta Info Bar -->
+          <div class="jb-meta-bar">
+            <div class="jb-meta-group">
+              <span class="jb-meta-item">
+                <span class="jb-meta-lbl">Phân xưởng</span>
+                <strong class="jb-meta-val">${esc(job.department)}</strong>
+              </span>
+              <span class="jb-meta-item" title="Tiến độ tuyển dụng: đã tuyển ${hiredCount} trên ${openings} chỉ tiêu">
+                <span class="jb-meta-lbl">Chỉ tiêu</span>
+                <strong class="jb-meta-val num">Đã tuyển ${hiredCount}/${openings}</strong>
+                <span class="jb-quota-bar" role="progressbar" aria-valuenow="${hiredCount}" aria-valuemin="0" aria-valuemax="${openings}" aria-label="Đã tuyển ${hiredCount} trên ${openings} chỉ tiêu">
+                  <span class="jb-quota-fill" style="width:${quotaPct}%"></span>
+                </span>
+              </span>
+              <span class="jb-meta-item ${isDeadlineUrgent?'is-urgent':''}" title="${esc(deadlineHint)}">
+                ${isDeadlineUrgent ? icon('alert','xs') : ''}
+                <span class="jb-meta-lbl">Hạn nộp</span>
+                <strong class="jb-meta-val num">${esc(job.deadline || '31/12/2026')}${isDeadlineUrgent ? (deadlineDaysLeft < 0 ? ' (Quá hạn)' : ` (Còn ${deadlineDaysLeft} ngày)`) : ''}</strong>
+              </span>
             </div>
-            <div class="jb-toolbar-right">
-              ${isRec ? `
-                <div class="jb-seg-group">
-                  <button type="button" class="jb-seg-btn ${allVisibleSelected?'is-active':''}" data-action="toggle-select-all-visible" data-index="${idx}" title="Chọn tất cả hồ sơ đang hiển thị">
-                    ${icon('check','xs')} <span>${validSelected.length ? `Đã chọn (${validSelected.length})` : 'Chọn tất cả'}</span>
-                  </button>
-                  <button type="button" class="jb-seg-btn ${validSelected.length?'is-accent':''}" data-action="focus-bulk-panel" data-index="${idx}" title="Mở khung duyệt & gửi thông báo hàng loạt">
-                    ${icon('send','xs')} <span>Phản hồi</span>
-                  </button>
-                </div>
-              ` : ''}
-              <div class="jb-view-switch" role="group" aria-label="Kiểu hiển thị hồ sơ">
-                <button type="button" class="jb-view-btn ${viewMode==='list'?'is-active':''}" data-action="set-recruit-view" data-view="list">
-                  <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-                  <span>Bảng</span>
-                </button>
-                <button type="button" class="jb-view-btn ${viewMode==='card'?'is-active':''}" data-action="set-recruit-view" data-view="card">
-                  <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="2" y="2.5" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="9" y="2.5" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="2" y="9" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="9" y="9" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
-                  <span>Thẻ</span>
-                </button>
-                <button type="button" class="jb-view-btn ${viewMode==='kanban'?'is-active':''}" data-action="set-recruit-view" data-view="kanban">
-                  <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="2" y="2.5" width="3.2" height="11" rx="0.8" stroke="currentColor" stroke-width="1.3" fill="none"/><rect x="6.4" y="2.5" width="3.2" height="8" rx="0.8" stroke="currentColor" stroke-width="1.3" fill="none"/><rect x="10.8" y="2.5" width="3.2" height="9.5" rx="0.8" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
-                  <span>Kanban</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Row 3: Job Meta & Removable Filter Chips -->
-          <div class="jb-row-chips">
-            <div class="jb-context-meta">
-              <span>Phân xưởng: <strong>${esc(job.department)}</strong></span>
-              <span class="jb-sep">·</span>
-              <span>Chỉ tiêu: <strong class="num">${job.openings || 1}</strong></span>
-              <span class="jb-sep">·</span>
-              <span>Hạn nộp: <strong class="num">${esc(job.deadline || '31/12/2026')}</strong></span>
-            </div>
-            ${activeChips.length ? `
-              <div class="jb-active-chips">
+            ${hasAnyFilter ? `
+              <div class="jb-active-chips" aria-label="Bộ lọc đang áp dụng">
                 ${activeChips.map(c => `
                   <span class="jb-chip">
                     <span>${esc(c.label)}</span>
-                    <button type="button" class="jb-chip-x" data-action="clear-job-chip" data-chip="${c.key}" aria-label="Bỏ lọc ${esc(c.label)}">×</button>
+                    <button type="button" class="jb-chip-x" data-action="clear-job-chip" data-chip="${c.key}" aria-label="Bỏ lọc ${esc(c.label)}" title="Bỏ lọc">×</button>
                   </span>
                 `).join('')}
               </div>
             ` : ''}
           </div>
 
-          <!-- Row 4: Underline Stage Tabs -->
-          <div class="jb-stage-tabs" role="tablist">
-            <button type="button" class="jb-stage-tab ${stageFilter==='all'?'is-active':''}" data-action="set-job-stage-filter" data-stage="all">
-              <span>Tất cả</span>
-              <span class="jb-tab-count num">${allApps.length}</span>
-            </button>
-            ${RECRUIT_STATUSES.map(st => {
-              const cnt = allApps.filter(a => getRecruitStatus(a).id === st.id).length;
-              return `
-                <button type="button" class="jb-stage-tab ${stageFilter===st.id?'is-active':''}" data-action="set-job-stage-filter" data-stage="${st.id}">
-                  <span class="jb-dot" style="background:${stageDotMap[st.hue]||'#64748B'}"></span>
-                  <span>${esc(st.label)}</span>
-                  <span class="jb-tab-count num">${cnt}</span>
+          <!-- Single-Row Toolbar -->
+          <div class="jb-row-toolbar">
+            <div class="jb-toolbar-left">
+              <div class="jb-search">
+                <span class="jb-search-ico" aria-hidden="true">${icon('search','xs')}</span>
+                <input id="recruit-search" type="search" placeholder="Tìm ứng viên…" value="${esc(rawSearch)}" aria-label="Tìm ứng viên theo tên, mã hồ sơ hoặc chuyên môn">
+                ${rawSearch ? `<button type="button" class="jb-search-clear" data-action="clear-recruit-search" aria-label="Xóa nội dung tìm kiếm" title="Xóa tìm kiếm">×</button>` : ''}
+              </div>
+              <select id="recruit-filter-type" class="jb-filter-select" aria-label="Lọc theo nguồn ứng viên">
+                <option value="all">Nguồn: Tất cả</option>
+                <option value="internal" ${typeFilter==='internal'?'selected':''}>Ứng tuyển nội bộ</option>
+                <option value="external" ${typeFilter==='external'?'selected':''}>Giới thiệu ngoài</option>
+              </select>
+              <button type="button" class="jb-ctrl-btn ${sortMode!=='date-desc'?'is-active':''}" data-action="cycle-job-sort" title="Đổi thứ tự sắp xếp danh sách" aria-label="Đang sắp xếp: ${sortMode==='name-asc'?'Tên A đến Z':'Mới nhất'}">
+                <span>${sortMode === 'name-asc' ? '↑ Tên A–Z' : '↓ Mới nhất'}</span>
+              </button>
+              <button type="button" class="jb-icon-btn ${hasAnyFilter?'is-active':''}" data-action="reset-job-filters" title="Đặt lại bộ lọc và sắp xếp" aria-label="Đặt lại bộ lọc và sắp xếp">
+                <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.4-3.7L2.5 5.5"/><path d="M2.5 2.5v3h3"/></svg>
+              </button>
+            </div>
+            <div class="jb-toolbar-right">
+              <div class="jb-view-switch" role="group" aria-label="Chế độ hiển thị hồ sơ">
+                <button type="button" class="jb-view-btn ${viewMode==='list'?'is-active':''}" data-action="set-recruit-view" data-view="list" aria-pressed="${viewMode==='list'?'true':'false'}">
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                  <span>Bảng</span>
                 </button>
-              `;
-            }).join('')}
+                <button type="button" class="jb-view-btn ${viewMode==='card'?'is-active':''}" data-action="set-recruit-view" data-view="card" aria-pressed="${viewMode==='card'?'true':'false'}">
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="2" y="2.5" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="9" y="2.5" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="2" y="9" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/><rect x="9" y="9" width="5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+                  <span>Thẻ</span>
+                </button>
+                <button type="button" class="jb-view-btn ${viewMode==='kanban'?'is-active':''}" data-action="set-recruit-view" data-view="kanban" aria-pressed="${viewMode==='kanban'?'true':'false'}">
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="2" y="2.5" width="3.2" height="11" rx="0.8" stroke="currentColor" stroke-width="1.3" fill="none"/><rect x="6.4" y="2.5" width="3.2" height="8" rx="0.8" stroke="currentColor" stroke-width="1.3" fill="none"/><rect x="10.8" y="2.5" width="3.2" height="9.5" rx="0.8" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+                  <span>Kanban</span>
+                </button>
+              </div>
+            </div>
           </div>
 
-          ${bulkHtml}
+          <!-- Sticky Underline Stage Tabs -->
+          <div class="jb-stage-tabs-sticky">
+            <div class="jb-stage-tabs-fade-wrap">
+              <div class="jb-stage-tabs" role="tablist" aria-label="Lọc theo giai đoạn tuyển dụng">
+                <button type="button" class="jb-stage-tab ${stageFilter==='all'?'is-active':''}" role="tab" aria-selected="${stageFilter==='all'?'true':'false'}" data-action="set-job-stage-filter" data-stage="all">
+                  <span>Tất cả</span>
+                  <span class="jb-tab-count num">${allApps.length}</span>
+                </button>
+                ${RECRUIT_STATUSES.map(st => {
+                  const cnt = allApps.filter(a => getRecruitStatus(a).id === st.id).length;
+                  const isAct = stageFilter === st.id;
+                  return `
+                    <button type="button" class="jb-stage-tab ${stageClass(st.id)} ${isAct?'is-active':''} ${cnt===0 && !isAct?'is-zero':''}" role="tab" aria-selected="${isAct?'true':'false'}" data-action="set-job-stage-filter" data-stage="${st.id}">
+                      <span class="jb-dot" aria-hidden="true"></span>
+                      <span>${esc(st.label)}</span>
+                      <span class="jb-tab-count num">${cnt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
           ${viewMode === 'kanban' ? kanbanHtml : (viewMode === 'card' ? cardHtml : listHtml)}
+          ${bulkHtml}
         `}
       </div>
     `;
@@ -752,65 +944,59 @@ function rewardLabel(a) {
     if (!u || !recruiter(u) || !job) return toast(S.common.denied, true);
 
     const fd = new FormData(form);
-    const mode = state.bulkActionMode || 'advance';
-    const jobApps = (db.applications || []).filter(a => a.job === idx);
-    const selectedApps = jobApps.filter(a => (state.selectedApps || []).includes(a.id));
-    if (!selectedApps.length) return toast('Vui lòng tích chọn ít nhất 1 ứng viên.', true);
+    const decisions = state.appDecisions && typeof state.appDecisions === 'object' ? state.appDecisions : {};
+    const allAppsList = db.applications || [];
+    const advanceApps = allAppsList.filter(a => decisions[a.id] === 'advance');
+    const rejectApps = allAppsList.filter(a => decisions[a.id] === 'reject');
+    if (!advanceApps.length && !rejectApps.length) return toast('Vui lòng tích chọn ít nhất 1 ứng viên.', true);
 
-    const fillVars = (tpl, cand, stageLbl) => String(tpl || '')
+    const fillVars = (tpl, cand, stageLbl, jobTitleText) => String(tpl || '')
       .replace(/\{Ứng viên\}/g, cand)
-      .replace(/\{Vị trí\}/g, job.title)
+      .replace(/\{Vị trí\}/g, jobTitleText || job.title)
       .replace(/\{Giai đoạn\}/g, stageLbl || '');
 
-    if (mode === 'advance') {
-      const targetStage = String(fd.get('targetStage') || 'interview');
-      const targetSt = getRecruitStatus(targetStage);
-      const posTpl = String(fd.get('approvedMessage') || defaultBulkApprovedMsg(targetStage, job.title));
-      const statusToStep = { received: 0, screening: 1, waiting: 1, interview: 2, probation: 3, hired: 4, rejected: 1 };
+    const targetStage = String(fd.get('targetStage') || state.bulkTargetStatus || 'next');
+    const statusToStep = { received: 0, screening: 1, waiting: 1, interview: 2, probation: 3, hired: 4, rejected: 1 };
 
-      selectedApps.forEach(a => {
+    let advancedCount = 0;
+    let skippedHiredCount = 0;
+    if (advanceApps.length > 0) {
+      const advJobIds = [...new Set(advanceApps.map(a => a.job))];
+      const fallbackAdvJobTitle = advJobIds.length === 1 && jobs[advJobIds[0]] ? jobs[advJobIds[0]].title : '{Vị trí}';
+      const posTpl = String(fd.get('approvedMessage') || defaultBulkApprovedMsg(targetStage, fallbackAdvJobTitle));
+      advanceApps.forEach(a => {
+        const candJobTitle = jobs[a.job] ? jobs[a.job].title : job.title;
         const from = a.status || getRecruitStatus(a).id;
-        const msg = fillVars(posTpl, a.candidate, targetSt.label);
-        a.status = targetStage;
-        if (statusToStep[targetStage] !== undefined) a.step = statusToStep[targetStage];
-        if (targetStage === 'hired') {
+        if (targetStage === 'next' && from === 'hired') {
+          skippedHiredCount++;
+          return;
+        }
+        const resolvedStage = targetStage === 'next' ? getNextRecruitStageId(a) : targetStage;
+        const resolvedSt = getRecruitStatus(resolvedStage);
+        const msg = fillVars(posTpl, a.candidate, resolvedSt.label, candJobTitle);
+        a.status = resolvedStage;
+        if (statusToStep[resolvedStage] !== undefined) a.step = statusToStep[resolvedStage];
+        if (resolvedStage === 'hired') {
           a.trialConfirmed = true;
           a.trialConfirmedBy = u.id;
           a.trialConfirmedOn = ENV.businessDate;
         }
         a.lastNotice = msg;
         a.history = a.history || [];
-        a.history.push({ at: ENV.businessDate, by: u.id, action: 'change_status', from, to: targetStage, note: msg });
+        a.history.push({ at: ENV.businessDate, by: u.id, action: 'change_status', from, to: resolvedStage, note: msg });
         notify(a.owner, msg, 'recruitment', a.id, 'application');
+        advancedCount++;
       });
+    }
 
-      let rejectedCount = 0;
-      if (fd.has('notifyUnselected')) {
-        const rejTpl = String(fd.get('rejectedMessage') || defaultBulkRejectedMsg(job.title));
-        const unselected = jobApps.filter(a => !selectedApps.some(s => s.id === a.id) && !['hired', 'rejected'].includes(getRecruitStatus(a).id));
-        unselected.forEach(a => {
-          const from = a.status || getRecruitStatus(a).id;
-          const msg = fillVars(rejTpl, a.candidate, 'Từ chối');
-          a.status = 'rejected';
-          a.rejected = true;
-          a.rejectionReason = msg;
-          a.lastNotice = msg;
-          a.history = a.history || [];
-          a.history.push({ at: ENV.businessDate, by: u.id, action: 'reject', from, to: 'rejected', note: msg });
-          notify(a.owner, msg, 'recruitment', a.id, 'application');
-          rejectedCount++;
-        });
-      }
-      state.selectedApps = [];
-      persist();
-      renderPage(true);
-      toast(`Đã duyệt ${selectedApps.length} hồ sơ sang "${targetSt.label}"${rejectedCount ? ` & gửi thư cảm ơn tới ${rejectedCount} hồ sơ còn lại` : ''}.`);
-      playSound();
-    } else {
-      const rejTpl = String(fd.get('rejectedMessage') || defaultBulkRejectedMsg(job.title));
-      selectedApps.forEach(a => {
+    if (rejectApps.length > 0) {
+      const rejJobIds = [...new Set(rejectApps.map(a => a.job))];
+      const fallbackRejJobTitle = rejJobIds.length === 1 && jobs[rejJobIds[0]] ? jobs[rejJobIds[0]].title : '{Vị trí}';
+      const rejTpl = String(fd.get('rejectedMessage') || defaultBulkRejectedMsg(fallbackRejJobTitle));
+      rejectApps.forEach(a => {
+        const candJobTitle = jobs[a.job] ? jobs[a.job].title : job.title;
         const from = a.status || getRecruitStatus(a).id;
-        const msg = fillVars(rejTpl, a.candidate, 'Từ chối');
+        const msg = fillVars(rejTpl, a.candidate, 'Từ chối', candJobTitle);
         a.status = 'rejected';
         a.rejected = true;
         a.rejectionReason = msg;
@@ -819,12 +1005,46 @@ function rewardLabel(a) {
         a.history.push({ at: ENV.businessDate, by: u.id, action: 'reject', from, to: 'rejected', note: msg });
         notify(a.owner, msg, 'recruitment', a.id, 'application');
       });
-      state.selectedApps = [];
-      persist();
-      renderPage(true);
-      toast(`Đã gửi phản hồi từ chối lịch sự tới ${selectedApps.length} ứng viên.`);
-      playSound();
     }
+
+    let unselectedRejectedCount = 0;
+    if (advanceApps.length > 0 && fd.has('notifyUnselected')) {
+      const currentJobApps = allAppsList.filter(a => a.job === idx);
+      const unselTpl = String(fd.get('unselectedMessage') || defaultBulkRejectedMsg(job.title));
+      const unselected = currentJobApps.filter(a => !decisions[a.id] && !['hired', 'rejected'].includes(getRecruitStatus(a).id));
+      unselected.forEach(a => {
+        const from = a.status || getRecruitStatus(a).id;
+        const msg = fillVars(unselTpl, a.candidate, 'Từ chối', job.title);
+        a.status = 'rejected';
+        a.rejected = true;
+        a.rejectionReason = msg;
+        a.lastNotice = msg;
+        a.history = a.history || [];
+        a.history.push({ at: ENV.businessDate, by: u.id, action: 'reject', from, to: 'rejected', note: msg });
+        notify(a.owner, msg, 'recruitment', a.id, 'application');
+        unselectedRejectedCount++;
+      });
+    }
+
+    state.appDecisions = {};
+    state.selectedApps = [];
+    persist();
+    renderPage(true);
+
+    const parts = [];
+    if (advancedCount > 0) {
+      parts.push(targetStage === 'next'
+        ? `tiến +1 bước cho ${advancedCount} hồ sơ theo lộ trình`
+        : `duyệt ${advancedCount} hồ sơ sang "${getRecruitStatus(targetStage).label}"`);
+    }
+    const totalRej = rejectApps.length + unselectedRejectedCount;
+    if (totalRej) parts.push(`gửi từ chối lịch sự tới ${totalRej} hồ sơ`);
+    if (parts.length) {
+      toast(`Đã ${parts.join(' và ')}${skippedHiredCount ? ` (${skippedHiredCount} hồ sơ Đã tuyển giữ nguyên)` : ''}.`);
+    } else if (skippedHiredCount > 0) {
+      toast(`${skippedHiredCount} hồ sơ đã ở mốc Đã tuyển nên được giữ nguyên.`);
+    }
+    playSound();
   }
   function applicationStatusBadge(a) {
     const st = getRecruitStatus(a);
@@ -840,7 +1060,6 @@ function rewardLabel(a) {
       <div class="nav-back-row">
         <div>
           <h1>Đăng thông báo tuyển dụng</h1>
-          <p class="small muted mt8">Tạo vị trí tuyển dụng nội bộ và tiếp nhận ứng viên cho nhà máy iLD Coffee</p>
         </div>
         ${btn(S.common.back,'back-to-recruitment','left')}
       </div>
@@ -1447,7 +1666,6 @@ async function submitApplication(form) {
               ${inlineMode === 'reject' ? `
                 <div class="inline-panel mt16" style="border-color:var(--danger)">
                   <h4 style="color:var(--danger)">Từ chối hồ sơ ứng viên</h4>
-                  <p class="small muted">Thao tác này sẽ đóng luồng tuyển dụng của ứng viên. Bắt buộc nhập lý do.</p>
                   <form id="recruit-reject-form" data-id="${a.id}" class="mt12" novalidate>
                     <div class="field">
                       <label for="recruit-reject-reason">Lý do từ chối (bắt buộc)</label>

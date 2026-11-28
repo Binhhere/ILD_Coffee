@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #fbf7f1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    /* Lớp SVG Vector cho 2 dòng chữ đồng bộ chính xác với hệ tọa độ 1600x960 của Canvas */
+    #textOverlay {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 10;
+    }
+    /* Ẩn hoàn toàn nút Replay cũ để tránh xung đột với cơ chế tua theo chuột */
+    .replay-btn {
+      display: none !important;
+      pointer-events: none !important;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- Lớp hiển thị 2 dòng chữ cảm ơn SVG Vector mọc từng chữ cái -->
+  <svg id="textOverlay" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid meet"></svg>
+
+  <script>
+    // =========================================================================
+    // CẤU HÌNH NỘI DUNG CHỮ HIỂN THỊ (HỖ TRỢ DYNAMIC URL PARAMS HOẶC MẶC ĐỊNH)
+    // =========================================================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramTo = urlParams.get("to") || urlParams.get("name") || "";
+    const paramMsg = urlParams.get("msg") || "";
+    const MAIN_TITLE = urlParams.get("title") || "Thank you";
+    const SUB_MESSAGE = paramMsg || (paramTo ? `Tri ân Kỹ sư ${paramTo}` : "Cảm ơn sự đóng góp bền bỉ của bạn");
+
+    (() => {
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+      const textOverlay = document.getElementById('textOverlay');
+
+      // Hệ tọa độ thiết kế chuẩn 1600x960 khóa chặt tỷ lệ khung hình & tọa độ 5 hộp quà
+      const DESIGN_W = 1600;
+      const DESIGN_H = 960;
+      const HORIZON_Y = 704; // Đường chân trời mặt sàn gỗ ấm
+      const INK = '#2b1b17'; // Nét viền nâu sẫm đồng bộ ảnh mẫu
+
+      // Cấu hình dòng thời gian & giới hạn mốc 3/4 (75% thời lượng hoạt ảnh gốc)
+      const BAKE_FPS = 120;
+      const TOTAL_ANIMATION_DURATION = 4.6; // Tổng thời lượng 100% cảnh gốc (giây)
+      const TOTAL_FRAMES = Math.round(TOTAL_ANIMATION_DURATION * BAKE_FPS);
+      const ENDPOINT_RATIO = 0.75; // Khóa điểm cuối ở mốc 3/4 (75% hoạt ảnh gốc)
+      const MAX_SCRUB_FRAME = Math.round(TOTAL_FRAMES * ENDPOINT_RATIO);
+
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let scale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        canvas.width = vw * dpr;
+        canvas.height = vh * dpr;
+        scale = Math.min(vw / DESIGN_W, vh / DESIGN_H);
+        offsetX = (vw - DESIGN_W * scale) * 0.5;
+        offsetY = (vh - DESIGN_H * scale) * 0.5;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // Thông số hình học 5 hộp quà giữ nguyên 100% từ ảnh mẫu & cảnh gốc
+      const BOX_SPECS = [
+        {
+          id: 1,
+          orderIndex: 0,
+          zIndex: 2,
+          spineX: 458,
+          topY: 486,
+          leftW: 112,
+          rightW: 192,
+          dyLeft: -8,
+          dyRight: -8,
+          bodyH: 256,
+          lidH: 48,
+          overhang: 8,
+          ribbonRatioL: 0.48,
+          ribbonRatioR: 0.44,
+          ribbonWidth: 26,
+          bowStyle: 'classic',
+          bowScale: 1.0,
+          colors: {
+            leftWall: '#d93223',
+            leftShade: '#b82216',
+            rightWall: '#e63a29',
+            rightShade: '#c6281c',
+            topCap: '#ee4332',
+            innerLeft: '#c7291c',
+            innerRight: '#d93223',
+            ribbonL: '#e9dfd2',
+            ribbonR: '#f6efe6',
+            ribbonTop: '#f3ebe0',
+            bowMain: '#c4291d',
+            bowDark: '#8b1810',
+            bowLight: '#e65a49',
+            knot: '#efe6da'
+          },
+          ejectVx: -215,
+          ejectVy: -750,
+          airSpinRate: -2.15,
+          settledAngle: -2.93,
+          landingFloorY: 826
+        },
+        {
+          id: 2,
+          orderIndex: 1,
+          zIndex: 4,
+          spineX: 708,
+          topY: 608,
+          leftW: 200,
+          rightW: 54,
+          dyLeft: -4,
+          dyRight: -10,
+          bodyH: 160,
+          lidH: 42,
+          overhang: 6,
+          ribbonRatioL: 0.50,
+          ribbonRatioR: 0.50,
+          ribbonWidth: 24,
+          bowStyle: 'classic',
+          bowScale: 0.88,
+          colors: {
+            leftWall: '#f5efe6',
+            leftShade: '#e5ddd0',
+            rightWall: '#dfd6c8',
+            rightShade: '#cbc0b0',
+            topCap: '#faf5ee',
+            innerLeft: '#e4dbd0',
+            innerRight: '#d5cbbd',
+            ribbonL: '#df3526',
+            ribbonR: '#b82217',
+            ribbonTop: '#e33b2b',
+            bowMain: '#d63122',
+            bowDark: '#921b12',
+            bowLight: '#ef5b4b',
+            knot: '#d63122'
+          },
+          ejectVx: -175,
+          ejectVy: -700,
+          airSpinRate: -1.55,
+          settledAngle: -0.18,
+          landingFloorY: 874
+        },
+        {
+          id: 3,
+          orderIndex: 2,
+          zIndex: 1,
+          spineX: 744,
+          topY: 352,
+          leftW: 112,
+          rightW: 206,
+          dyLeft: -10,
+          dyRight: -10,
+          bodyH: 374,
+          lidH: 54,
+          overhang: 9,
+          ribbonRatioL: 0.48,
+          ribbonRatioR: 0.45,
+          ribbonWidth: 28,
+          bowStyle: 'grand',
+          bowScale: 1.15,
+          colors: {
+            leftWall: '#e7dfd4',
+            leftShade: '#d5cbbd',
+            rightWall: '#f6f0e8',
+            rightShade: '#e6ddd1',
+            topCap: '#fbf7f1',
+            innerLeft: '#d5cbbd',
+            innerRight: '#e7dfd4',
+            ribbonL: '#df4a27',
+            ribbonR: '#eb5a32',
+            ribbonTop: '#ea5730',
+            bowMain: '#ea5931',
+            bowDark: '#ad3316',
+            bowLight: '#f7815c',
+            knot: '#eb5a32'
+          },
+          ejectVx: -22,
+          ejectVy: -840,
+          airSpinRate: 2.05,
+          settledAngle: 2.94,
+          landingFloorY: 882
+        },
+        {
+          id: 4,
+          orderIndex: 3,
+          zIndex: 5,
+          spineX: 916,
+          topY: 642,
+          leftW: 172,
+          rightW: 24,
+          dyLeft: -3,
+          dyRight: -7,
+          bodyH: 138,
+          lidH: 36,
+          overhang: 6,
+          ribbonRatioL: 0.50,
+          ribbonRatioR: 0.50,
+          ribbonWidth: 15,
+          bowStyle: 'delicate-tails',
+          bowScale: 0.78,
+          colors: {
+            leftWall: '#d83324',
+            leftShade: '#b52216',
+            rightWall: '#b82317',
+            rightShade: '#981a10',
+            topCap: '#e43b2b',
+            innerLeft: '#bc2519',
+            innerRight: '#9e1c12',
+            ribbonL: '#f5eee4',
+            ribbonR: '#dfd6c8',
+            ribbonTop: '#f5eee4',
+            bowMain: '#c82b1e',
+            bowDark: '#8c1911',
+            bowLight: '#f5eee4',
+            knot: '#efe6da'
+          },
+          ejectVx: 145,
+          ejectVy: -680,
+          airSpinRate: 1.62,
+          settledAngle: 0.19,
+          landingFloorY: 874
+        },
+        {
+          id: 5,
+          orderIndex: 4,
+          zIndex: 3,
+          spineX: 1042,
+          topY: 514,
+          leftW: 170,
+          rightW: 160,
+          dyLeft: -12,
+          dyRight: -12,
+          bodyH: 256,
+          lidH: 48,
+          overhang: 8,
+          ribbonRatioL: 0.52,
+          ribbonRatioR: 0.48,
+          ribbonWidth: 27,
+          bowStyle: 'classic',
+          bowScale: 1.02,
+          colors: {
+            leftWall: '#e53827',
+            leftShade: '#c52619',
+            rightWall: '#cc291b',
+            rightShade: '#a71d12',
+            topCap: '#ee4332',
+            innerLeft: '#c7291c',
+            innerRight: '#b02014',
+            ribbonL: '#f5eee4',
+            ribbonR: '#e2d8ca',
+            ribbonTop: '#f5eee4',
+            bowMain: '#efe7dc',
+            bowDark: '#b9aea0',
+            bowLight: '#ffffff',
+            knot: '#e5dcd0'
+          },
+          ejectVx: 215,
+          ejectVy: -760,
+          airSpinRate: 2.18,
+          settledAngle: 2.92,
+          landingFloorY: 828
+        }
+      ];
+
+      function buildBoxGeometry(s) {
+        const pFront = { x: s.spineX, y: s.topY };
+        const pLeft = { x: s.spineX - s.leftW, y: s.topY + s.dyLeft };
+        const pRight = { x: s.spineX + s.rightW, y: s.topY + s.dyRight };
+        const pBack = {
+          x: pLeft.x + (pRight.x - pFront.x),
+          y: pLeft.y + (pRight.y - pFront.y)
+        };
+
+        const bFront = { x: pFront.x, y: pFront.y + s.bodyH };
+        const bLeft = { x: pLeft.x, y: pLeft.y + s.bodyH };
+        const bRight = { x: pRight.x, y: pRight.y + s.bodyH };
+
+        const uL = { x: (pLeft.x - pFront.x) / s.leftW, y: (pLeft.y - pFront.y) / s.leftW };
+        const uR = { x: (pRight.x - pFront.x) / s.rightW, y: (pRight.y - pFront.y) / s.rightW };
+        const oh = s.overhang;
+
+        const lFront = {
+          x: pFront.x - (uL.x + uR.x) * oh,
+          y: pFront.y - (uL.y + uR.y) * oh - 2
+        };
+        const lLeft = {
+          x: pLeft.x + (uL.x - uR.x) * oh,
+          y: pLeft.y + (uL.y - uR.y) * oh - 2
+        };
+        const lRight = {
+          x: pRight.x + (uR.x - uL.x) * oh,
+          y: pRight.y + (uR.y - uL.y) * oh - 2
+        };
+        const lBack = {
+          x: lLeft.x + (lRight.x - lFront.x),
+          y: lLeft.y + (lRight.y - lFront.y)
+        };
+
+        const lidCenter = {
+          x: (lLeft.x + lRight.x) * 0.5,
+          y: (lBack.y + lFront.y) * 0.5 + s.lidH * 0.25
+        };
+
+        const bowTopY = (lBack.y - lidCenter.y) - 46 * s.bowScale;
+        const bowKnotY = (lBack.y - lidCenter.y) - 18 * s.bowScale;
+        const localHull = [
+          { x: lLeft.x - lidCenter.x, y: lLeft.y - lidCenter.y },
+          { x: lLeft.x - lidCenter.x, y: lLeft.y + s.lidH - lidCenter.y },
+          { x: lFront.x - lidCenter.x, y: lFront.y + s.lidH - lidCenter.y },
+          { x: lRight.x - lidCenter.x, y: lRight.y + s.lidH - lidCenter.y },
+          { x: lRight.x - lidCenter.x, y: lRight.y - lidCenter.y },
+          { x: lBack.x - lidCenter.x, y: lBack.y - lidCenter.y },
+          { x: -56 * s.bowScale, y: bowTopY },
+          { x: 0, y: bowKnotY },
+          { x: 56 * s.bowScale, y: bowTopY }
+        ];
+
+        return {
+          pFront, pLeft, pRight, pBack,
+          bFront, bLeft, bRight,
+          lFront, lLeft, lRight, lBack,
+          lidCenter,
+          localHull
+        };
+      }
+
+      // Bộ sinh số ngẫu nhiên xác định để quỹ đạo pháo giấy đồng nhất tuyệt đối khi tua xuôi/ngược
+      function createSeededRandom(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      let rand = createSeededRandom(20261114);
+      let boxes = [];
+      let confetti = [];
+      let elapsed = 0;
+      let bakedFrames = [];
+
+      function initSimulation() {
+        rand = createSeededRandom(20261114);
+        elapsed = 0;
+        confetti = [];
+        boxes = BOX_SPECS.map((spec) => {
+          const geom = buildBoxGeometry(spec);
+          return {
+            spec,
+            geom,
+            triggerTime: 0.45 + spec.orderIndex * 0.30,
+            popped: false,
+            lidX: 0,
+            lidY: 0,
+            vx: 0,
+            vy: 0,
+            angle: 0,
+            vAngle: 0,
+            bounces: 0,
+            settled: false,
+            squash: 0,
+            squashVel: 0
+          };
+        });
+      }
+
+      function spawnConfettiBurst(box) {
+        const { pLeft, pRight, pFront, pBack } = box.geom;
+        const mouthX = (pLeft.x + pRight.x) * 0.5;
+        const mouthY = (pFront.y + pBack.y) * 0.5 + 10;
+        const mouthSpan = (pRight.x - pLeft.x) * 0.55;
+
+        const palette = [
+          '#e53928',
+          '#f2643d',
+          '#e3b24c',
+          '#f7f0e6',
+          '#c9281b'
+        ];
+
+        const count = 46;
+        for (let i = 0; i < count; i++) {
+          const isRibbon = i % 4 === 0;
+          const spread = (rand() - 0.5) * 0.68;
+          const speed = 620 + rand() * 460;
+          const launchAngle = -Math.PI * 0.5 + spread;
+
+          confetti.push({
+            boxId: box.spec.id,
+            x: mouthX + (rand() - 0.5) * mouthSpan,
+            y: mouthY + (rand() - 0.5) * 8,
+            vx: Math.cos(launchAngle) * speed + (rand() - 0.5) * 60,
+            vy: Math.sin(launchAngle) * speed,
+            w: isRibbon ? 5.5 : (8 + rand() * 6),
+            h: isRibbon ? (19 + rand() * 10) : (5.5 + rand() * 4),
+            isRibbon,
+            color: palette[Math.floor(rand() * palette.length)],
+            rot: rand() * Math.PI * 2,
+            vRot: (rand() - 0.5) * 11,
+            flipPhase: rand() * Math.PI * 2,
+            flipSpeed: 6 + rand() * 7,
+            swayPhase: rand() * Math.PI * 2,
+            swayFreq: 2.3 + rand() * 2.1,
+            swayAmp: 36 + rand() * 46,
+            floorY: HORIZON_Y + 26 + rand() * 195,
+            landed: false,
+            emerging: true
+          });
+        }
+      }
+
+      // =========================================================================
+      // PHẦN 1: MẶT ĐẤT TỰ VẼ & TRANG TRÍ TĨNH XUNG QUANH (GIỮ NGUYÊN 100%)
+      // =========================================================================
+      function drawEnvironmentAndDecorations() {
+        const wallGrad = ctx.createLinearGradient(0, 0, 0, HORIZON_Y);
+        wallGrad.addColorStop(0, '#fcf8f2');
+        wallGrad.addColorStop(1, '#f4ebe0');
+        ctx.fillStyle = wallGrad;
+        ctx.fillRect(0, 0, DESIGN_W, HORIZON_Y);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(234, 215, 193, 0.34)';
+        ctx.beginPath();
+        ctx.arc(800, HORIZON_Y, 475, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        const floorGrad = ctx.createLinearGradient(0, HORIZON_Y, 0, DESIGN_H);
+        floorGrad.addColorStop(0, '#ead8c3');
+        floorGrad.addColorStop(0.32, '#e2ccb3');
+        floorGrad.addColorStop(1, '#d5ba9b');
+        ctx.fillStyle = floorGrad;
+        ctx.fillRect(0, HORIZON_Y, DESIGN_W, DESIGN_H - HORIZON_Y);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(138, 102, 74, 0.22)';
+        ctx.lineWidth = 1.6;
+        [746, 796, 854, 918].forEach((py) => {
+          ctx.beginPath();
+          ctx.moveTo(0, py);
+          ctx.lineTo(DESIGN_W, py);
+          ctx.stroke();
+        });
+
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(0, HORIZON_Y);
+        ctx.lineTo(DESIGN_W, HORIZON_Y);
+        ctx.stroke();
+        ctx.restore();
+
+        drawBunting(0, 24, 460, 174, 1);
+        drawBunting(DESIGN_W, 24, DESIGN_W - 460, 174, -1);
+        drawLaurelAndMedalLeft(130, 658);
+        drawWaxSealedEnvelopeRight(1465, 678);
+      }
+
+      function quadPoint(x0, y0, cx, cy, x1, y1, t) {
+        const mt = 1 - t;
+        return {
+          x: mt * mt * x0 + 2 * mt * t * cx + t * t * x1,
+          y: mt * mt * y0 + 2 * mt * t * cy + t * t * y1
+        };
+      }
+
+      function drawBunting(startX, startY, endX, endY, dir) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const ctrlX = (startX + endX) * 0.5;
+        const ctrlY = Math.max(startY, endY) + 54;
+
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
+        ctx.stroke();
+
+        const flagColors = ['#df3827', '#f6efe4', '#e3b04b', '#c6281c', '#f6efe4', '#e86038', '#e3b04b'];
+        const count = 7;
+        for (let i = 0; i < count; i++) {
+          const t1 = (i + 0.35) / (count + 0.5);
+          const t2 = (i + 1.15) / (count + 0.5);
+          const tm = (t1 + t2) * 0.5;
+
+          const p1 = quadPoint(startX, startY, ctrlX, ctrlY, endX, endY, t1);
+          const p2 = quadPoint(startX, startY, ctrlX, ctrlY, endX, endY, t2);
+          const pm = quadPoint(startX, startY, ctrlX, ctrlY, endX, endY, tm);
+
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = (-dy / len) * dir;
+          const ny = Math.abs(dx / len);
+
+          const tipX = pm.x + nx * 11;
+          const tipY = pm.y + ny * 42;
+
+          ctx.fillStyle = flagColors[i % flagColors.length];
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.lineTo(tipX, tipY);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawLaurelAndMedalLeft(cx, cy) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.fillStyle = 'rgba(68, 43, 29, 0.17)';
+        ctx.beginPath();
+        ctx.ellipse(0, 74, 82, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        [-1, 1].forEach((side) => {
+          ctx.save();
+          ctx.scale(side, 1);
+          ctx.strokeStyle = '#9c7127';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(4, 58);
+          ctx.bezierCurveTo(52, 48, 74, 4, 52, -46);
+          ctx.stroke();
+
+          const leaves = [
+            { x: 25, y: 48, a: -0.5 },
+            { x: 44, y: 32, a: -0.85 },
+            { x: 56, y: 10, a: -1.15 },
+            { x: 59, y: -14, a: -1.45 },
+            { x: 53, y: -38, a: -1.8 }
+          ];
+          leaves.forEach((lf) => {
+            ctx.save();
+            ctx.translate(lf.x, lf.y);
+            ctx.rotate(lf.a);
+            ctx.fillStyle = '#e5b54f';
+            ctx.strokeStyle = INK;
+            ctx.lineWidth = 1.9;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(13, -8, 25, 0);
+            ctx.quadraticCurveTo(13, 8, 0, 0);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          });
+          ctx.restore();
+        });
+
+        ctx.fillStyle = '#d93425';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.1;
+        [-1, 1].forEach((side) => {
+          ctx.save();
+          ctx.scale(side, 1);
+          ctx.beginPath();
+          ctx.moveTo(15, 22);
+          ctx.lineTo(27, 70);
+          ctx.lineTo(14, 62);
+          ctx.lineTo(4, 72);
+          ctx.lineTo(0, 24);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        const teeth = 16;
+        const rOuter = 29;
+        const rInner = 25.5;
+        ctx.fillStyle = '#ecc05c';
+        ctx.beginPath();
+        for (let i = 0; i < teeth * 2; i++) {
+          const r = i % 2 === 0 ? rOuter : rInner;
+          const ang = (i * Math.PI) / teeth;
+          const px = Math.cos(ang) * r;
+          const py = 4 + Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#f6d889';
+        ctx.beginPath();
+        ctx.arc(0, 4, 18.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        drawStar(0, 4, 5, 10.5, 4.8, '#d93425');
+        ctx.restore();
+      }
+
+      function drawWaxSealedEnvelopeRight(cx, cy) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.fillStyle = 'rgba(68, 43, 29, 0.17)';
+        ctx.beginPath();
+        ctx.ellipse(-6, 56, 86, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(46, 36);
+        ctx.strokeStyle = '#5c7849';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(0, 14);
+        ctx.quadraticCurveTo(18, -28, 12, -74);
+        ctx.stroke();
+
+        const sprigLeaves = [
+          { x: 10, y: -18, a: -0.5, flip: 1 },
+          { x: 13, y: -42, a: -0.65, flip: 1 },
+          { x: 11, y: -32, a: 0.65, flip: -1 },
+          { x: 13, y: -58, a: 0.5, flip: -1 }
+        ];
+        sprigLeaves.forEach((lf) => {
+          ctx.save();
+          ctx.translate(lf.x, lf.y);
+          ctx.scale(lf.flip, 1);
+          ctx.rotate(lf.a);
+          ctx.fillStyle = '#8aa86f';
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(12, -8, 24, 0);
+          ctx.quadraticCurveTo(12, 8, 0, 0);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        ctx.translate(12, -76);
+        for (let p = 0; p < 5; p++) {
+          ctx.save();
+          ctx.rotate((p * Math.PI * 2) / 5);
+          ctx.fillStyle = '#f2643d';
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.7;
+          ctx.beginPath();
+          ctx.ellipse(0, -8, 4.5, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.fillStyle = '#ecc05c';
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(-14, 14);
+        ctx.rotate(-0.08);
+
+        const ew = 114;
+        const eh = 74;
+        const x0 = -ew * 0.5;
+        const y0 = -eh * 0.5;
+
+        ctx.fillStyle = '#f6efe5';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(x0, y0, ew, eh, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ebe1d3';
+        ctx.beginPath();
+        ctx.moveTo(x0, y0 + eh);
+        ctx.lineTo(0, 4);
+        ctx.lineTo(x0 + ew, y0 + eh);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbf6ef';
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(0, 12);
+        ctx.lineTo(x0 + ew, y0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#d43022';
+        ctx.beginPath();
+        ctx.arc(0, 11, 14.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = '#991c12';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(0, 11, 10, 0, Math.PI * 2);
+        ctx.stroke();
+
+        drawStar(0, 11, 5, 6.2, 2.8, '#f06354');
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawStar(cx, cy, spikes, outerR, innerR, fill) {
+        ctx.save();
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const angle = -Math.PI / 2 + (i * Math.PI) / spikes;
+          const x = cx + Math.cos(angle) * r;
+          const y = cy + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // PHẦN 2: VẼ 3 LỚP HỘP QUÀ RỖNG TRỰC GIAO (GIỮ NGUYÊN 100%)
+      // =========================================================================
+      function drawBoxGroundShadow(box) {
+        const { bLeft, bFront, bRight } = box.geom;
+        ctx.save();
+        ctx.fillStyle = 'rgba(58, 36, 24, 0.24)';
+        ctx.beginPath();
+        ctx.moveTo(bLeft.x - 8, bLeft.y + 1);
+        ctx.lineTo(bFront.x, bFront.y + 8);
+        ctx.lineTo(bRight.x + 8, bRight.y + 1);
+        ctx.lineTo(bRight.x + 2, bRight.y - 4);
+        ctx.lineTo(bFront.x, bFront.y + 1);
+        ctx.lineTo(bLeft.x - 2, bLeft.y - 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawLidGroundShadow(box) {
+        if (!box.popped) return;
+        const { spec, geom } = box;
+        const cx = geom.lidCenter.x + box.lidX;
+        const cy = geom.lidCenter.y + box.lidY;
+        const floorY = spec.landingFloorY;
+        const heightAboveFloor = Math.max(0, floorY - cy - 18);
+        const proximity = Math.max(0.18, 1 - heightAboveFloor / 460);
+        const spanW = (spec.leftW + spec.rightW) * 0.46 * proximity;
+
+        ctx.save();
+        ctx.fillStyle = `rgba(58, 36, 24, ${0.26 * proximity})`;
+        ctx.beginPath();
+        ctx.ellipse(cx, floorY + 2, spanW, 9 * proximity, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBoxInterior(box) {
+        const { spec, geom } = box;
+        const { pLeft, pBack, pRight } = geom;
+        const c = spec.colors;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const innerDepth = Math.min(spec.bodyH * 0.62, 130);
+        const iLeftBot = { x: pLeft.x, y: pLeft.y + innerDepth };
+        const iBackBot = { x: pBack.x, y: pBack.y + innerDepth };
+        const iRightBot = { x: pRight.x, y: pRight.y + innerDepth };
+
+        ctx.fillStyle = c.innerLeft;
+        ctx.beginPath();
+        ctx.moveTo(pLeft.x, pLeft.y);
+        ctx.lineTo(pBack.x, pBack.y);
+        ctx.lineTo(iBackBot.x, iBackBot.y);
+        ctx.lineTo(iLeftBot.x, iLeftBot.y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = c.innerRight;
+        ctx.beginPath();
+        ctx.moveTo(pBack.x, pBack.y);
+        ctx.lineTo(pRight.x, pRight.y);
+        ctx.lineTo(iRightBot.x, iRightBot.y);
+        ctx.lineTo(iBackBot.x, iBackBot.y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.moveTo(pLeft.x, pLeft.y);
+        ctx.lineTo(pBack.x, pBack.y);
+        ctx.lineTo(pRight.x, pRight.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(43, 27, 23, 0.72)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(pBack.x, pBack.y);
+        ctx.lineTo(iBackBot.x, iBackBot.y);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawBoxExteriorBody(box) {
+        const { spec, geom } = box;
+        const { pLeft, pFront, pRight, bLeft, bFront, bRight } = geom;
+        const c = spec.colors;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (box.squash !== 0) {
+          const pivotX = bFront.x;
+          const pivotY = bFront.y;
+          ctx.translate(pivotX, pivotY);
+          ctx.scale(1 + box.squash * 0.55, 1 - box.squash);
+          ctx.translate(-pivotX, -pivotY);
+        }
+
+        ctx.fillStyle = c.leftWall;
+        ctx.beginPath();
+        ctx.moveTo(pLeft.x, pLeft.y);
+        ctx.lineTo(pFront.x, pFront.y);
+        ctx.lineTo(bFront.x, bFront.y);
+        ctx.lineTo(bLeft.x, bLeft.y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = c.leftShade;
+        ctx.beginPath();
+        ctx.moveTo(pLeft.x, pLeft.y);
+        ctx.lineTo(lerp(pLeft.x, pFront.x, 0.22), lerp(pLeft.y, pFront.y, 0.22));
+        ctx.lineTo(lerp(bLeft.x, bFront.x, 0.22), lerp(bLeft.y, bFront.y, 0.22));
+        ctx.lineTo(bLeft.x, bLeft.y);
+        ctx.closePath();
+        ctx.fill();
+
+        drawWallRibbon(pLeft, pFront, bLeft, bFront, spec.ribbonRatioL, spec.ribbonWidth, c.ribbonL, spec.bowStyle === 'delicate-tails');
+
+        ctx.fillStyle = c.rightWall;
+        ctx.beginPath();
+        ctx.moveTo(pFront.x, pFront.y);
+        ctx.lineTo(pRight.x, pRight.y);
+        ctx.lineTo(bRight.x, bRight.y);
+        ctx.lineTo(bFront.x, bFront.y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = c.rightShade;
+        ctx.beginPath();
+        ctx.moveTo(lerp(pFront.x, pRight.x, 0.78), lerp(pFront.y, pRight.y, 0.78));
+        ctx.lineTo(pRight.x, pRight.y);
+        ctx.lineTo(bRight.x, bRight.y);
+        ctx.lineTo(lerp(bFront.x, bRight.x, 0.78), lerp(bFront.y, bRight.y, 0.78));
+        ctx.closePath();
+        ctx.fill();
+
+        if (spec.rightW >= 70) {
+          drawWallRibbon(pFront, pRight, bFront, bRight, spec.ribbonRatioR, spec.ribbonWidth, c.ribbonR, false);
+        }
+
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.4;
+
+        ctx.beginPath();
+        ctx.moveTo(pLeft.x, pLeft.y);
+        ctx.lineTo(bLeft.x, bLeft.y);
+        ctx.lineTo(bFront.x, bFront.y);
+        ctx.lineTo(bRight.x, bRight.y);
+        ctx.lineTo(pRight.x, pRight.y);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(pFront.x, pFront.y);
+        ctx.lineTo(bFront.x, bFront.y);
+        ctx.stroke();
+
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pLeft.x, pLeft.y);
+        ctx.lineTo(pFront.x, pFront.y);
+        ctx.lineTo(pRight.x, pRight.y);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawWallRibbon(tA, tB, bA, bB, ratio, widthPx, fillColor, hasRedCore) {
+        const span = Math.max(Math.abs(tB.x - tA.x), 1);
+        const halfT = Math.min((widthPx * 0.5) / span, 0.42);
+        const t1 = Math.max(0.05, ratio - halfT);
+        const t2 = Math.min(0.95, ratio + halfT);
+
+        const p1 = { x: lerp(tA.x, tB.x, t1), y: lerp(tA.y, tB.y, t1) };
+        const p2 = { x: lerp(tA.x, tB.x, t2), y: lerp(tA.y, tB.y, t2) };
+        const q2 = { x: lerp(bA.x, bB.x, t2), y: lerp(bA.y, bB.y, t2) };
+        const q1 = { x: lerp(bA.x, bB.x, t1), y: lerp(bA.y, bB.y, t1) };
+
+        ctx.fillStyle = fillColor;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(q2.x, q2.y);
+        ctx.lineTo(q1.x, q1.y);
+        ctx.closePath();
+        ctx.fill();
+
+        if (hasRedCore) {
+          const tm = (t1 + t2) * 0.5;
+          ctx.strokeStyle = '#c82b1e';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(lerp(tA.x, tB.x, tm), lerp(tA.y, tB.y, tm));
+          ctx.lineTo(lerp(bA.x, bB.x, tm), lerp(bA.y, bB.y, tm));
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(q1.x, q1.y);
+        ctx.moveTo(p2.x, p2.y);
+        ctx.lineTo(q2.x, q2.y);
+        ctx.stroke();
+      }
+
+      function drawBoxLidAndBow(box) {
+        const { spec, geom } = box;
+        const { lLeft, lFront, lRight, lBack, lidCenter } = geom;
+        const c = spec.colors;
+        const lh = spec.lidH;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.translate(lidCenter.x + box.lidX, lidCenter.y + box.lidY);
+        ctx.rotate(box.angle);
+        ctx.translate(-lidCenter.x, -lidCenter.y);
+
+        ctx.fillStyle = c.topCap;
+        ctx.beginPath();
+        ctx.moveTo(lLeft.x, lLeft.y);
+        ctx.lineTo(lBack.x, lBack.y);
+        ctx.lineTo(lRight.x, lRight.y);
+        ctx.lineTo(lFront.x, lFront.y);
+        ctx.closePath();
+        ctx.fill();
+
+        drawLidTopRibbons(lLeft, lBack, lRight, lFront, spec.ribbonRatioL, spec.ribbonRatioR, spec.ribbonWidth, c.ribbonTop, spec.rightW >= 70);
+
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.moveTo(lLeft.x, lLeft.y);
+        ctx.lineTo(lBack.x, lBack.y);
+        ctx.lineTo(lRight.x, lRight.y);
+        ctx.lineTo(lFront.x, lFront.y);
+        ctx.closePath();
+        ctx.stroke();
+
+        const lbLeft = { x: lLeft.x, y: lLeft.y + lh };
+        const lbFront = { x: lFront.x, y: lFront.y + lh };
+        const lbRight = { x: lRight.x, y: lRight.y + lh };
+
+        ctx.fillStyle = c.leftWall;
+        ctx.beginPath();
+        ctx.moveTo(lLeft.x, lLeft.y);
+        ctx.lineTo(lFront.x, lFront.y);
+        ctx.lineTo(lbFront.x, lbFront.y);
+        ctx.lineTo(lbLeft.x, lbLeft.y);
+        ctx.closePath();
+        ctx.fill();
+
+        drawWallRibbon(lLeft, lFront, lbLeft, lbFront, spec.ribbonRatioL, spec.ribbonWidth, c.ribbonL, spec.bowStyle === 'delicate-tails');
+
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.moveTo(lLeft.x, lLeft.y);
+        ctx.lineTo(lFront.x, lFront.y);
+        ctx.lineTo(lbFront.x, lbFront.y);
+        ctx.lineTo(lbLeft.x, lbLeft.y);
+        ctx.closePath();
+        ctx.stroke();
+
+        ctx.fillStyle = c.rightWall;
+        ctx.beginPath();
+        ctx.moveTo(lFront.x, lFront.y);
+        ctx.lineTo(lRight.x, lRight.y);
+        ctx.lineTo(lbRight.x, lbRight.y);
+        ctx.lineTo(lbFront.x, lbFront.y);
+        ctx.closePath();
+        ctx.fill();
+
+        if (spec.rightW >= 70) {
+          drawWallRibbon(lFront, lRight, lbFront, lbRight, spec.ribbonRatioR, spec.ribbonWidth, c.ribbonR, false);
+        }
+
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.moveTo(lFront.x, lFront.y);
+        ctx.lineTo(lRight.x, lRight.y);
+        ctx.lineTo(lbRight.x, lbRight.y);
+        ctx.lineTo(lbFront.x, lbFront.y);
+        ctx.closePath();
+        ctx.stroke();
+
+        const bowAnchorX = (lLeft.x + lRight.x) * 0.5;
+        const bowAnchorY = (lBack.y + lFront.y) * 0.5 + 2;
+        drawSculptedBow(bowAnchorX, bowAnchorY, spec.bowScale, c, spec.bowStyle);
+
+        ctx.restore();
+      }
+
+      function drawLidTopRibbons(lLeft, lBack, lRight, lFront, ratioL, ratioR, widthPx, color, crossBoth) {
+        const spanL = Math.max(Math.abs(lFront.x - lLeft.x), 1);
+        const halfL = Math.min((widthPx * 0.5) / spanL, 0.42);
+        const a1 = Math.max(0.05, ratioL - halfL);
+        const a2 = Math.min(0.95, ratioL + halfL);
+
+        ctx.fillStyle = color;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.7;
+
+        const p1 = { x: lerp(lLeft.x, lFront.x, a1), y: lerp(lLeft.y, lFront.y, a1) };
+        const p2 = { x: lerp(lLeft.x, lFront.x, a2), y: lerp(lLeft.y, lFront.y, a2) };
+        const q2 = { x: lerp(lBack.x, lRight.x, a2), y: lerp(lBack.y, lRight.y, a2) };
+        const q1 = { x: lerp(lBack.x, lRight.x, a1), y: lerp(lBack.y, lRight.y, a1) };
+
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(q2.x, q2.y);
+        ctx.lineTo(q1.x, q1.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        if (crossBoth) {
+          const spanR = Math.max(Math.abs(lRight.x - lFront.x), 1);
+          const halfR = Math.min((widthPx * 0.5) / spanR, 0.42);
+          const b1 = Math.max(0.05, ratioR - halfR);
+          const b2 = Math.min(0.95, ratioR + halfR);
+
+          const r1 = { x: lerp(lFront.x, lRight.x, b1), y: lerp(lFront.y, lRight.y, b1) };
+          const r2 = { x: lerp(lFront.x, lRight.x, b2), y: lerp(lFront.y, lRight.y, b2) };
+          const s2 = { x: lerp(lLeft.x, lBack.x, b2), y: lerp(lLeft.y, lBack.y, b2) };
+          const s1 = { x: lerp(lLeft.x, lBack.x, b1), y: lerp(lLeft.y, lBack.y, b1) };
+
+          ctx.beginPath();
+          ctx.moveTo(r1.x, r1.y);
+          ctx.lineTo(r2.x, r2.y);
+          ctx.lineTo(s2.x, s2.y);
+          ctx.lineTo(s1.x, s1.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      function drawSculptedBow(cx, cy, s, c, style) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(s, s);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (style === 'delicate-tails') {
+          ctx.fillStyle = c.bowLight;
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 2.0;
+
+          ctx.beginPath();
+          ctx.moveTo(6, -4);
+          ctx.quadraticCurveTo(36, 4, 58, 22);
+          ctx.lineTo(48, 29);
+          ctx.quadraticCurveTo(26, 12, 4, 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(4, -2);
+          ctx.quadraticCurveTo(28, 12, 46, 34);
+          ctx.lineTo(35, 38);
+          ctx.quadraticCurveTo(20, 18, 2, 3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        [-1, 1].forEach((side) => {
+          ctx.save();
+          ctx.scale(side, 1);
+
+          ctx.fillStyle = c.bowMain;
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 2.2 / s;
+          ctx.beginPath();
+          ctx.moveTo(6, -3);
+          ctx.bezierCurveTo(22, -42, 66, -64, 80, -34);
+          ctx.bezierCurveTo(90, -14, 62, 4, 8, 1);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = c.bowLight;
+          ctx.beginPath();
+          ctx.moveTo(14, -14);
+          ctx.bezierCurveTo(32, -44, 60, -54, 71, -35);
+          ctx.bezierCurveTo(60, -45, 36, -34, 18, -11);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = c.bowDark;
+          ctx.beginPath();
+          ctx.moveTo(12, -4);
+          ctx.bezierCurveTo(28, -24, 54, -30, 62, -18);
+          ctx.bezierCurveTo(66, -9, 44, -2, 11, -1);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.7 / s;
+          ctx.beginPath();
+          ctx.moveTo(15, -5);
+          ctx.quadraticCurveTo(42, -22, 58, -15);
+          ctx.stroke();
+
+          ctx.restore();
+        });
+
+        ctx.fillStyle = c.knot;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.2 / s;
+        ctx.beginPath();
+        ctx.roundRect(-10, -13, 20, 17, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function getLowestHullY(box, offsetXVal, offsetYVal, ang) {
+        const cy = box.geom.lidCenter.y + offsetYVal;
+        const cosA = Math.cos(ang);
+        const sinA = Math.sin(ang);
+        let lowestY = -Infinity;
+        for (const pt of box.geom.localHull) {
+          const wy = cy + pt.x * sinA + pt.y * cosA;
+          if (wy > lowestY) lowestY = wy;
+        }
+        return lowestY;
+      }
+
+      // =========================================================================
+      // PHẦN 3: MÔ PHỎNG VẬT LÝ GỐC & GHI LẠI TOÀN BỘ KHUNG HÌNH (BAKE TIMELINE)
+      // =========================================================================
+      function stepPhysics(dt) {
+        elapsed += dt;
+
+        const GRAVITY_LID = 1780;
+
+        for (const box of boxes) {
+          if (!box.popped && elapsed >= box.triggerTime) {
+            box.popped = true;
+            box.vx = box.spec.ejectVx;
+            box.vy = box.spec.ejectVy;
+            box.vAngle = box.spec.airSpinRate;
+            box.squashVel = 1.65;
+            spawnConfettiBurst(box);
+          }
+
+          if (box.popped) {
+            const springForce = -110 * box.squash - 12 * box.squashVel;
+            box.squashVel += springForce * dt;
+            box.squash += box.squashVel * dt;
+            if (Math.abs(box.squash) < 0.001 && Math.abs(box.squashVel) < 0.01) {
+              box.squash = 0;
+              box.squashVel = 0;
+            }
+          }
+
+          if (box.popped && !box.settled) {
+            box.vy += GRAVITY_LID * dt;
+            box.lidX += box.vx * dt;
+            box.lidY += box.vy * dt;
+
+            if (box.bounces === 0) {
+              box.angle += box.vAngle * dt;
+            } else {
+              const angleDiff = box.spec.settledAngle - box.angle;
+              box.angle += angleDiff * Math.min(1, dt * 13);
+            }
+
+            const lowestY = getLowestHullY(box, box.lidX, box.lidY, box.angle);
+            const floorY = box.spec.landingFloorY;
+
+            if (lowestY >= floorY && box.vy >= 0) {
+              box.lidY -= (lowestY - floorY);
+
+              if (box.bounces < 2 && Math.abs(box.vy) > 95) {
+                box.vy = -box.vy * 0.30;
+                box.vx *= 0.56;
+                box.bounces++;
+              } else {
+                box.vy = 0;
+                box.vx *= Math.pow(0.03, dt);
+                const angleDiff = box.spec.settledAngle - box.angle;
+                box.angle += angleDiff * Math.min(1, dt * 16);
+
+                const updatedLowestY = getLowestHullY(box, box.lidX, box.lidY, box.angle);
+                box.lidY -= (updatedLowestY - floorY);
+
+                if (Math.abs(box.vx) < 2.0 && Math.abs(angleDiff) < 0.012) {
+                  box.vx = 0;
+                  box.angle = box.spec.settledAngle;
+                  const finalLowestY = getLowestHullY(box, box.lidX, box.lidY, box.angle);
+                  box.lidY -= (finalLowestY - floorY);
+                  box.settled = true;
+                }
+              }
+            }
+          }
+        }
+
+        for (const p of confetti) {
+          if (p.landed) continue;
+
+          if (p.vy < 0) {
+            const upwardDrag = Math.exp(-4.6 * dt);
+            p.vx *= upwardDrag;
+            p.vy *= upwardDrag;
+            p.vy += 420 * dt;
+          } else {
+            p.emerging = false;
+            p.vx *= Math.exp(-3.2 * dt);
+            p.vy = Math.min(p.vy + 165 * dt, 118);
+          }
+
+          const swayVx = p.vy >= -40 ? Math.sin(elapsed * p.swayFreq + p.swayPhase) * p.swayAmp : 0;
+          p.x += (p.vx + swayVx) * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vRot * dt;
+          p.flipPhase += p.flipSpeed * dt;
+
+          const ownerBox = boxes.find((b) => b.spec.id === p.boxId);
+          if (ownerBox && p.y < ownerBox.geom.pFront.y - 6) {
+            p.emerging = false;
+          }
+
+          if (!p.emerging && p.y >= p.floorY && p.vy > 0) {
+            p.y = p.floorY;
+            p.landed = true;
+            p.flipPhase = 0.25;
+          }
+        }
+      }
+
+      function captureSnapshot() {
+        return {
+          boxes: boxes.map((b) => ({
+            popped: b.popped,
+            lidX: b.lidX,
+            lidY: b.lidY,
+            angle: b.angle,
+            squash: b.squash
+          })),
+          confetti: confetti.map((p) => ({
+            boxId: p.boxId,
+            x: p.x,
+            y: p.y,
+            w: p.w,
+            h: p.h,
+            isRibbon: p.isRibbon,
+            color: p.color,
+            rot: p.rot,
+            flipPhase: p.flipPhase,
+            landed: p.landed,
+            emerging: p.emerging
+          }))
+        };
+      }
+
+      function applySnapshot(snapshot) {
+        for (let i = 0; i < boxes.length; i++) {
+          const src = snapshot.boxes[i];
+          const dst = boxes[i];
+          dst.popped = src.popped;
+          dst.lidX = src.lidX;
+          dst.lidY = src.lidY;
+          dst.angle = src.angle;
+          dst.squash = src.squash;
+        }
+        confetti = snapshot.confetti;
+      }
+
+      function bakeTimeline() {
+        initSimulation();
+        bakedFrames = [captureSnapshot()];
+        const fixedDt = 1 / BAKE_FPS;
+        for (let f = 1; f <= TOTAL_FRAMES; f++) {
+          stepPhysics(fixedDt);
+          bakedFrames.push(captureSnapshot());
+        }
+        applySnapshot(bakedFrames[0]);
+      }
+
+      function drawConfettiList(list) {
+        ctx.save();
+        for (const p of list) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          const flipScale = p.landed ? 0.55 : Math.max(0.22, Math.abs(Math.cos(p.flipPhase)));
+          ctx.scale(1, flipScale);
+
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 1.25;
+
+          if (p.isRibbon) {
+            ctx.beginPath();
+            ctx.moveTo(-p.w * 0.5, -p.h * 0.5);
+            ctx.quadraticCurveTo(p.w * 0.9, 0, -p.w * 0.5, p.h * 0.5);
+            ctx.lineTo(p.w * 0.5, p.h * 0.5);
+            ctx.quadraticCurveTo(p.w * 1.9, 0, p.w * 0.5, -p.h * 0.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.rect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function renderScene() {
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = '#fbf7f1';
+        ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+
+        drawEnvironmentAndDecorations();
+
+        const orderedBoxes = [...boxes].sort((a, b) => a.spec.zIndex - b.spec.zIndex);
+
+        for (const box of orderedBoxes) {
+          drawBoxGroundShadow(box);
+        }
+
+        for (const box of orderedBoxes) {
+          if (box.popped) {
+            drawBoxInterior(box);
+          }
+
+          const emergingConfetti = confetti.filter((p) => p.boxId === box.spec.id && p.emerging);
+          if (emergingConfetti.length > 0) {
+            drawConfettiList(emergingConfetti);
+          }
+
+          drawBoxExteriorBody(box);
+
+          if (!box.popped) {
+            drawBoxLidAndBow(box);
+          }
+        }
+
+        const airborneAndLandedConfetti = confetti.filter((p) => !p.emerging);
+        drawConfettiList(airborneAndLandedConfetti);
+
+        const poppedBoxes = orderedBoxes
+          .filter((b) => b.popped)
+          .sort((a, b) => a.spec.landingFloorY - b.spec.landingFloorY);
+
+        for (const box of poppedBoxes) {
+          drawLidGroundShadow(box);
+        }
+        for (const box of poppedBoxes) {
+          drawBoxLidAndBow(box);
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // PHẦN 4: DỰNG CHỮ SVG VECTOR MỌC TỪNG KÝ TỰ SẮC NÉT (PAINT-ORDER: STROKE FILL)
+      // =========================================================================
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      let charNodes = [];
+
+      function buildVectorTypography() {
+        textOverlay.innerHTML = '';
+        charNodes = [];
+
+        const defs = document.createElementNS(SVG_NS, 'defs');
+        textOverlay.appendChild(defs);
+
+        const linesConfig = [
+          {
+            id: 'main',
+            text: MAIN_TITLE,
+            centerX: 800,
+            baselineY: 144,
+            fontSize: 88,
+            fontFamily: "'Georgia', 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif",
+            fontStyle: 'italic',
+            fontWeight: '700',
+            letterSpacing: 1.5,
+            fillColor: '#d93223',
+            highlightColor: '#e3b04b',
+            strokeColor: '#2b1b17',
+            strokeWidth: 4.2, // Vẽ phía sau fill nhờ paint-order="stroke fill" -> viền ngoài mảnh ~2.1px cực sắc nét
+            maxWidth: 600
+          },
+          {
+            id: 'sub',
+            text: SUB_MESSAGE,
+            centerX: 800,
+            baselineY: 202,
+            fontSize: 22.5,
+            fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif",
+            fontStyle: 'normal',
+            fontWeight: '600',
+            letterSpacing: 0.5,
+            fillColor: '#5a382c',
+            highlightColor: null,
+            strokeColor: null,
+            strokeWidth: 0,
+            maxWidth: 610
+          }
+        ];
+
+        linesConfig.forEach((cfg) => {
+          const chars = Array.from(cfg.text || '');
+          if (chars.length === 0) return;
+
+          // Đo chính xác độ rộng từng ký tự với cùng thuộc tính font
+          const measureEl = document.createElementNS(SVG_NS, 'text');
+          measureEl.setAttribute('x', '0');
+          measureEl.setAttribute('y', String(cfg.baselineY));
+          measureEl.setAttribute('font-family', cfg.fontFamily);
+          measureEl.setAttribute('font-style', cfg.fontStyle);
+          measureEl.setAttribute('font-size', String(cfg.fontSize));
+          measureEl.setAttribute('font-weight', cfg.fontWeight);
+          measureEl.setAttribute('xml:space', 'preserve');
+          textOverlay.appendChild(measureEl);
+
+          const rawWidths = chars.map((ch) => {
+            measureEl.textContent = ch === ' ' ? '\u00A0' : ch;
+            const w = measureEl.getComputedTextLength();
+            const baseW = w > 0 ? w : cfg.fontSize * 0.30;
+            return baseW + cfg.letterSpacing;
+          });
+          textOverlay.removeChild(measureEl);
+
+          const rawTotalW = rawWidths.reduce((acc, w) => acc + w, 0) - cfg.letterSpacing;
+          const fitScale = rawTotalW > cfg.maxWidth ? cfg.maxWidth / rawTotalW : 1;
+          const totalW = rawTotalW * fitScale;
+          let cursorX = cfg.centerX - totalW * 0.5;
+
+          const lineGroup = document.createElementNS(SVG_NS, 'g');
+          textOverlay.appendChild(lineGroup);
+
+          const visibleIndices = [];
+          chars.forEach((ch, idx) => {
+            if (ch.trim().length > 0) visibleIndices.push(idx);
+          });
+          const visibleCount = Math.max(visibleIndices.length, 1);
+          const windowSpan = visibleCount === 1 ? 1.0 : Math.min(0.32, Math.max(0.14, 2.0 / visibleCount));
+
+          let visibleOrder = 0;
+
+          chars.forEach((ch, idx) => {
+            const charW = rawWidths[idx] * fitScale;
+            const charX = cursorX;
+            cursorX += charW;
+
+            if (ch.trim().length === 0) return;
+
+            const vIdx = visibleOrder++;
+            const startT = visibleCount === 1
+              ? 0.0
+              : (vIdx / (visibleCount - 1)) * (1.0 - windowSpan);
+            const endT = startT + windowSpan;
+
+            const originX = charX + charW * 0.48;
+            const originY = cfg.baselineY;
+
+            // Mặt nạ quét mọc mượt mà từ chân chữ lên trên
+            const clipId = `clip-${cfg.id}-${idx}`;
+            const clipPath = document.createElementNS(SVG_NS, 'clipPath');
+            clipPath.setAttribute('id', clipId);
+
+            const padLeft = cfg.fontSize * 0.38;
+            const padRight = cfg.fontSize * 0.48;
+            const padTop = cfg.fontSize * 1.25;
+            const padBot = cfg.fontSize * 0.45;
+            const fullBoxW = charW + padLeft + padRight;
+            const fullBoxH = padTop + padBot;
+
+            const clipRect = document.createElementNS(SVG_NS, 'rect');
+            clipRect.setAttribute('x', String(charX - padLeft));
+            clipRect.setAttribute('y', String(cfg.baselineY + padBot));
+            clipRect.setAttribute('width', String(fullBoxW));
+            clipRect.setAttribute('height', '0');
+            clipPath.appendChild(clipRect);
+            defs.appendChild(clipPath);
+
+            const clipWrapper = document.createElementNS(SVG_NS, 'g');
+            clipWrapper.setAttribute('clip-path', `url(#${clipId})`);
+
+            const charGroup = document.createElementNS(SVG_NS, 'g');
+            charGroup.setAttribute(
+              'transform',
+              `translate(${originX}, ${originY}) scale(0, 0) translate(${-originX}, ${-originY})`
+            );
+
+            const createStyledText = () => {
+              const t = document.createElementNS(SVG_NS, 'text');
+              t.setAttribute('x', String(charX));
+              t.setAttribute('y', String(cfg.baselineY));
+              t.setAttribute('font-family', cfg.fontFamily);
+              t.setAttribute('font-style', cfg.fontStyle);
+              t.setAttribute('font-size', String(cfg.fontSize * fitScale));
+              t.setAttribute('font-weight', cfg.fontWeight);
+              t.textContent = ch;
+              return t;
+            };
+
+            // Lớp bóng nổi vàng đồng phía sau tiêu đề chính
+            if (cfg.highlightColor) {
+              const shadowText = createStyledText();
+              shadowText.setAttribute('dx', '3.0');
+              shadowText.setAttribute('dy', '3.5');
+              shadowText.setAttribute('fill', cfg.highlightColor);
+              shadowText.setAttribute('stroke', cfg.strokeColor);
+              shadowText.setAttribute('stroke-width', String(cfg.strokeWidth * 0.85));
+              shadowText.setAttribute('stroke-linejoin', 'round');
+              shadowText.setAttribute('paint-order', 'stroke fill');
+              charGroup.appendChild(shadowText);
+            }
+
+            // Lớp chữ chính với paint-order="stroke fill" đảm bảo màu mặt chữ luôn sạch 100%
+            const mainText = createStyledText();
+            mainText.setAttribute('fill', cfg.fillColor);
+            if (cfg.strokeColor && cfg.strokeWidth > 0) {
+              mainText.setAttribute('stroke', cfg.strokeColor);
+              mainText.setAttribute('stroke-width', String(cfg.strokeWidth * fitScale));
+              mainText.setAttribute('stroke-linejoin', 'round');
+              mainText.setAttribute('stroke-linecap', 'round');
+              mainText.setAttribute('paint-order', 'stroke fill');
+            }
+            charGroup.appendChild(mainText);
+
+            clipWrapper.appendChild(charGroup);
+            lineGroup.appendChild(clipWrapper);
+
+            charNodes.push({
+              startT,
+              endT,
+              originX,
+              originY,
+              boxX: charX - padLeft,
+              boxBottomY: cfg.baselineY + padBot,
+              fullBoxW,
+              fullBoxH,
+              charGroup,
+              clipRect
+            });
+          });
+        });
+      }
+
+      // Hàm nở mầm đàn hồi nhẹ (từ 0 -> 1.06 -> 1.0)
+      function easeOutBloom(t) {
+        if (t <= 0) return 0;
+        if (t >= 1) return 1;
+        const c1 = 1.35;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      }
+
+      function updateTypographyProgress(progress) {
+        const p = Math.min(1, Math.max(0, progress));
+
+        for (let i = 0; i < charNodes.length; i++) {
+          const node = charNodes[i];
+          const rawLocal = (p - node.startT) / (node.endT - node.startT);
+          const localT = Math.min(1, Math.max(0, rawLocal));
+
+          if (localT <= 0) {
+            node.charGroup.setAttribute(
+              'transform',
+              `translate(${node.originX}, ${node.originY}) scale(0, 0) translate(${-node.originX}, ${-node.originY})`
+            );
+            node.clipRect.setAttribute('height', '0');
+            continue;
+          }
+
+          // 1. Từng chữ cái nảy mầm lớn lên từ chân chữ (scale 0 -> 1)
+          const bloom = easeOutBloom(localT);
+          const scaleX = Math.max(0, bloom * 0.96 + localT * 0.04);
+          const scaleY = Math.max(0, bloom);
+          const tiltDeg = (1 - Math.min(1, localT * 1.3)) * -7;
+
+          node.charGroup.setAttribute(
+            'transform',
+            `translate(${node.originX}, ${node.originY}) rotate(${tiltDeg.toFixed(2)}) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)}) translate(${-node.originX}, ${-node.originY})`
+          );
+
+          // 2. Quét mở mặt nạ mọc dần từ gốc lên ngọn & từ trái sang phải
+          const growthSweep = Math.min(1, Math.pow(localT, 0.85));
+          const curW = node.fullBoxW * (0.35 + 0.65 * growthSweep);
+          const curH = node.fullBoxH * growthSweep;
+          node.clipRect.setAttribute('x', node.boxX.toFixed(1));
+          node.clipRect.setAttribute('y', (node.boxBottomY - curH).toFixed(1));
+          node.clipRect.setAttribute('width', curW.toFixed(1));
+          node.clipRect.setAttribute('height', curH.toFixed(1));
+        }
+      }
+
+      // =========================================================================
+      // PHẦN 5: ĐIỀU KHIỂN DÒNG THỜI GIAN THEO TỌA ĐỘ NGANG CHUỘT / CẢM ỨNG
+      // =========================================================================
+      let targetMouseProgress = 0.0;
+      let smoothMouseProgress = 0.0;
+      let lastRenderedFrame = -1;
+      let lastRenderedTextProgress = -1;
+
+      function updateTargetFromClientX(clientX) {
+        const vw = Math.max(window.innerWidth, 1);
+        const leftDeadzone = vw * 0.10;  // <= 10% mép trái -> 0.0
+        const rightDeadzone = vw * 0.90; // >= 90% mép phải -> 1.0
+        const activeSpan = Math.max(rightDeadzone - leftDeadzone, 1);
+
+        const raw = (clientX - leftDeadzone) / activeSpan;
+        targetMouseProgress = Math.min(1.0, Math.max(0.0, raw));
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        updateTargetFromClientX(e.clientX);
+      }, { passive: true });
+
+      window.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          updateTargetFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          updateTargetFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      function scrubLoop() {
+        const diff = targetMouseProgress - smoothMouseProgress;
+        if (Math.abs(diff) < 0.0004) {
+          smoothMouseProgress = targetMouseProgress;
+        } else {
+          smoothMouseProgress += diff * 0.14;
+        }
+
+        // Ánh xạ thời gian hoạt ảnh bị giới hạn tối đa tại mốc 3/4 (0.75) của video gốc
+        const currentFrame = Math.min(
+          MAX_SCRUB_FRAME,
+          Math.max(0, Math.round(smoothMouseProgress * (TOTAL_FRAMES * ENDPOINT_RATIO)))
+        );
+
+        if (currentFrame !== lastRenderedFrame) {
+          applySnapshot(bakedFrames[currentFrame]);
+          renderScene();
+          lastRenderedFrame = currentFrame;
+        }
+
+        if (Math.abs(smoothMouseProgress - lastRenderedTextProgress) > 0.0002) {
+          updateTypographyProgress(smoothMouseProgress);
+          lastRenderedTextProgress = smoothMouseProgress;
+        }
+
+        requestAnimationFrame(scrubLoop);
+      }
+
+      bakeTimeline();
+      buildVectorTypography();
+      updateTypographyProgress(0.0);
+      renderScene();
+      requestAnimationFrame(scrubLoop);
+    })();
+  </script>
+</body>
+</html>

@@ -111,7 +111,7 @@ function makeSeed() {
         id:'A3',job:1,type:'external',owner:'ILD-002',candidate:S.recruitment.candidateNames[1],specialty:'Kỹ sư cơ điện công nghiệp & PLC',status:'interview',step:2,phone:'0912345678',cv:null,trialConfirmed:false,
         interviewDate:'30/10/2026 · 09:30',
         interviewLocation:'Phòng Kỹ thuật & Phân xưởng cơ điện',
-        interviewPanel:'Trần Thị Mai Phương (HR), Nguyễn Minh Hoàng (Trưởng bộ phận Sản xuất)',
+        interviewPanel:'Chị B (HR), Nguyễn Minh Hoàng (Trưởng bộ phận Sản xuất)',
         interviewFormat:'Phỏng vấn chuyên môn & Kiểm tra tay nghề vận hành tủ điện',
         history:[
           {at:'2026-10-28',by:'ILD-002',action:'create',from:null,to:'received',note:'Tiếp nhận hồ sơ kỹ sư cơ điện qua kênh giới thiệu chuyên môn.'},
@@ -123,7 +123,7 @@ function makeSeed() {
         id:'A4',job:2,type:'external',owner:'ILD-006',candidate:S.recruitment.candidateNames[2],specialty:'Cử nhân Công nghệ thực phẩm · QA Lab',status:'probation',step:3,phone:'0923456789',cv:null,trialConfirmed:false,
         probationPeriod:'01/11/2026 – 31/12/2026 (60 ngày)',
         probationDept:'Phòng kiểm nghiệm QA lab',
-        probationMentor:'Lê Thị Yến (HRM) & Giám sát QA Lab',
+        probationMentor:'Chị C (HRM) & Giám sát QA Lab',
         probationTarget:'Nắm vững quy trình lấy mẫu, kiểm tra chỉ tiêu vi sinh và an toàn thực phẩm FSSC 22000.',
         history:[
           {at:'2026-10-28',by:'ILD-006',action:'create',from:null,to:'received',note:'Giới thiệu ứng viên cử nhân công nghệ sinh học / thực phẩm cho vị trí QA lab.'},
@@ -179,7 +179,7 @@ function makeSeed() {
     const old=input.data&&typeof input.data==='object'?input.data:input;
     const data={...makeSeed(),...old,version:ENV.version};
     ['people','tickets','news','cards','applications','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=makeSeed()[k];});
-    data.cards = data.cards.map(c => c && c.status === 'pending' ? { ...c, status: 'approved', moderator: null } : c);
+    data.cards = data.cards.map(c => c ? { ...c, status: c.status || 'approved' } : c);
     if (!Array.isArray(data.jobs) || !data.jobs.length) data.jobs = makeSeed().jobs;
     S.jobs = data.jobs;
     if (!data.cremaConversations || data.cremaConversations.length === 0) {
@@ -188,9 +188,25 @@ function makeSeed() {
       data.cremaMessages = seed.messages;
     }
     if(!data.news || data.news.length < 9 || !data.news[0]?.lead){ data.news = makeSeed().news; }
+    const legacyCoreNames = {
+      'ILD-001': 'Nguyễn Văn An',
+      'ILD-002': 'Trần Thị Mai Phương',
+      'ILD-003': 'Lê Thị Yến',
+      'ILD-004': 'Đặng Quốc Dũng'
+    };
+    const coreSeedById = Object.fromEntries(
+      ['ILD-001','ILD-002','ILD-003','ILD-004']
+        .map(id => [id, S.people.find(x => x.id === id)])
+        .filter(([, p]) => !!p)
+    );
     data.people=data.people.map(p=>{
       if(p.job==='Kỹ sư ca xưởng'||p.job==='Kỹ sư ca xưởng · Sấy lạnh')p.job='Kỹ sư vận hành';
       const {password,secret,...safe}=p;
+      if (coreSeedById[safe.id] && safe.name === legacyCoreNames[safe.id]) {
+        safe.name = coreSeedById[safe.id].name;
+        safe.short = coreSeedById[safe.id].short;
+        safe.username = coreSeedById[safe.id].username;
+      }
       let bVis = safe.birthdayVisibility;
       if (!bVis) {
         bVis = safe.showBirthday === false ? 'hidden' : (safe.id === 'ILD-024' ? 'secret' : 'public');
@@ -206,6 +222,21 @@ function makeSeed() {
         birthdayVisibility: bVis,
         settings
       };
+    });
+    data.news = data.news.map(n => {
+      if (!n) return n;
+      let signedBy = n.signedBy;
+      if (signedBy === 'Đặng Quốc Dũng') signedBy = 'Anh D';
+      else if (signedBy === 'Lê Thị Yến') signedBy = 'Chị C';
+      return { ...n, signedBy };
+    });
+    data.applications = data.applications.map(a => {
+      if (!a) return a;
+      const next = { ...a };
+      if (next.id === 'A1' && next.candidate === 'Nguyễn Văn An') next.candidate = 'Anh A';
+      if (typeof next.interviewPanel === 'string') next.interviewPanel = next.interviewPanel.replace('Trần Thị Mai Phương', 'Chị B');
+      if (typeof next.probationMentor === 'string') next.probationMentor = next.probationMentor.replace('Lê Thị Yến', 'Chị C');
+      return next;
     });
     data.tickets=data.tickets.map((t,i)=>{
       const done=t.status==='done'||t.status==='closed';
@@ -326,73 +357,73 @@ function makeSeed() {
 
   function makeCremaSeed() {
     const conversations = [
-      // ILD-001 (An)
+      // ILD-001 (Anh A)
       { id: 'CONV-001-1', userId: 'ILD-001', title: 'Cần mang PPE gì tại…', isRenamed: false, isPinned: true, pinnedAt: '2026-11-01T08:00:00Z', createdAt: '2026-10-31T09:00:00Z', updatedAt: '2026-11-01T08:00:00Z' },
       { id: 'CONV-001-2', userId: 'ILD-001', title: 'Lối thoát hiểm và điểm…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-30T14:20:00Z', updatedAt: '2026-10-30T14:21:00Z' },
       { id: 'CONV-001-3', userId: 'ILD-001', title: 'Thủ tục ra vào đối…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-28T10:15:00Z', updatedAt: '2026-10-28T10:16:00Z' },
 
-      // ILD-002 (Mai Phương)
+      // ILD-002 (Chị B)
       { id: 'CONV-002-1', userId: 'ILD-002', title: 'Công việc hàn cắt phát…', isRenamed: false, isPinned: true, pinnedAt: '2026-11-01T10:00:00Z', createdAt: '2026-10-30T11:00:00Z', updatedAt: '2026-11-01T10:00:00Z' },
       { id: 'CONV-002-2', userId: 'ILD-002', title: 'Kiểm tra an toàn khu…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-29T08:30:00Z', updatedAt: '2026-10-29T08:31:00Z' },
       { id: 'CONV-002-3', userId: 'ILD-002', title: 'Quy định bảo hộ bản…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-25T16:00:00Z', updatedAt: '2026-10-25T16:01:00Z' },
 
-      // ILD-003 (Chị Yến)
+      // ILD-003 (Chị C)
       { id: 'CONV-003-1', userId: 'ILD-003', title: 'Lối thoát nạn và điểm…', isRenamed: false, isPinned: true, pinnedAt: '2026-11-02T08:00:00Z', createdAt: '2026-10-31T08:00:00Z', updatedAt: '2026-11-02T08:00:00Z' },
       { id: 'CONV-003-2', userId: 'ILD-003', title: 'Quy trình khóa và gắn…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-30T09:10:00Z', updatedAt: '2026-10-30T09:11:00Z' },
       { id: 'CONV-003-3', userId: 'ILD-003', title: 'Đăng ký nhà thầu thi…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-27T14:00:00Z', updatedAt: '2026-10-27T14:01:00Z' },
 
-      // ILD-006 (Anh Dũng)
+      // ILD-006 (Minh Hoàng)
       { id: 'CONV-006-1', userId: 'ILD-006', title: 'Khóa cô lập năng lượng…', isRenamed: false, isPinned: true, pinnedAt: '2026-11-02T09:00:00Z', createdAt: '2026-11-01T15:00:00Z', updatedAt: '2026-11-02T09:00:00Z' },
       { id: 'CONV-006-2', userId: 'ILD-006', title: 'Kiểm tra an toàn bồn…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-31T16:20:00Z', updatedAt: '2026-10-31T16:21:00Z' },
       { id: 'CONV-006-3', userId: 'ILD-006', title: 'Giấy phép hàn cắt trong…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-29T11:45:00Z', updatedAt: '2026-10-29T11:46:00Z' }
     ];
 
     const messages = [
-      // CONV-001-1 (An)
+      // CONV-001-1 (Anh A)
       { id: 'MSG-001-1-1', conversationId: 'CONV-001-1', role: 'user', text: 'Cần mang PPE gì tại phân xưởng?', date: '2026-10-31', createdAt: '2026-10-31T09:00:00Z' },
       { id: 'MSG-001-1-2', conversationId: 'CONV-001-1', role: 'assistant', text: 'Tại phân xưởng, người lao động phải sử dụng đầy đủ mũ bảo hộ, giày bảo hộ, kính và trang phục phù hợp với biển báo tại vị trí làm việc. Kiểm tra tình trạng PPE trước giờ vận hành; không dùng trang bị hư hỏng.', doc: 'ATLD-QD-01', clause: '4.2', kind: 'answer', date: '2026-10-31', createdAt: '2026-10-31T09:00:05Z' },
 
-      // CONV-001-2 (An)
+      // CONV-001-2 (Anh A)
       { id: 'MSG-001-2-1', conversationId: 'CONV-001-2', role: 'user', text: 'Lối thoát hiểm và điểm tập trung ở đâu?', date: '2026-10-30', createdAt: '2026-10-30T14:20:00Z' },
       { id: 'MSG-001-2-2', conversationId: 'CONV-001-2', role: 'assistant', text: 'Giữ thông thoáng lối thoát hiểm và cửa thoát nạn. Khi có báo động, dừng công việc an toàn, đi theo chỉ dẫn thoát hiểm đến điểm tập trung được niêm yết trên sơ đồ tại khu vực. Báo cáo quản lý phân xưởng để điểm danh; không tự ý quay lại.', doc: 'PCCC-QD-02', clause: '3.1', kind: 'answer', date: '2026-10-30', createdAt: '2026-10-30T14:20:04Z' },
 
-      // CONV-001-3 (An)
+      // CONV-001-3 (Anh A)
       { id: 'MSG-001-3-1', conversationId: 'CONV-001-3', role: 'user', text: 'Thủ tục ra vào đối tác nhà thầu thế nào?', date: '2026-10-28', createdAt: '2026-10-28T10:15:00Z' },
       { id: 'MSG-001-3-2', conversationId: 'CONV-001-3', role: 'assistant', text: 'Nhà thầu đăng ký danh sách nhân sự và phạm vi công việc với đơn vị phụ trách trước khi vào nhà máy. Hoàn tất hướng dẫn an toàn, nhận và đeo thẻ nhà thầu trong suốt thời gian làm việc. Chỉ di chuyển trong khu vực đã được cho phép.', doc: 'NT-QD-03', clause: '2.4', kind: 'answer', date: '2026-10-28', createdAt: '2026-10-28T10:15:04Z' },
 
-      // CONV-002-1 (Mai Phương)
+      // CONV-002-1 (Chị B)
       { id: 'MSG-002-1-1', conversationId: 'CONV-002-1', role: 'user', text: 'Công việc hàn cắt phát sinh tia lửa cần giấy tờ gì?', date: '2026-10-30', createdAt: '2026-10-30T11:00:00Z' },
       { id: 'MSG-002-1-2', conversationId: 'CONV-002-1', role: 'assistant', text: 'Công việc hàn, cắt hoặc phát sinh tia lửa phải có giấy phép làm việc nóng được phê duyệt trước khi bắt đầu. Kiểm soát vật liệu dễ cháy, bố trí phương tiện PCCC và người giám sát theo giấy phép. Dừng công việc khi điều kiện không còn bảo đảm.', doc: 'NT-QD-03', clause: '5.4', kind: 'answer', date: '2026-10-30', createdAt: '2026-10-30T11:00:04Z' },
 
-      // CONV-002-2 (Mai Phương)
+      // CONV-002-2 (Chị B)
       { id: 'MSG-002-2-1', conversationId: 'CONV-002-2', role: 'user', text: 'Kiểm tra an toàn khu vực lò hơi và kho lạnh?', date: '2026-10-29', createdAt: '2026-10-29T08:30:00Z' },
       { id: 'MSG-002-2-2', conversationId: 'CONV-002-2', role: 'assistant', text: 'Tại khu lò hơi và kho lạnh, kiểm tra lối thoát, tín hiệu cảnh báo và phương tiện chữa cháy theo phân công công việc. Không che khuất thiết bị PCCC. Khi phát hiện bất thường, báo giám sát phân xưởng và đội an toàn HSE; không tự xử lý ngoài phạm vi được đào tạo.', doc: 'PCCC-QD-02', clause: '5.3', kind: 'answer', date: '2026-10-29', createdAt: '2026-10-29T08:30:05Z' },
 
-      // CONV-002-3 (Mai Phương - P2: Cites expired doc ATLD-QD-00)
+      // CONV-002-3 (Chị B - P2: Cites expired doc ATLD-QD-00)
       { id: 'MSG-002-3-1', conversationId: 'CONV-002-3', role: 'user', text: 'Quy định bảo hộ bản cũ trước đây lưu ở đâu?', date: '2026-10-25', createdAt: '2026-10-25T16:00:00Z' },
       { id: 'MSG-002-3-2', conversationId: 'CONV-002-3', role: 'assistant', text: 'Văn bản đã hết hạn, được lưu trữ để đối chiếu lịch sử. Không sử dụng làm hướng dẫn hiện hành.', doc: 'ATLD-QD-00', clause: '4.2', kind: 'answer', date: '2026-10-25', createdAt: '2026-10-25T16:00:04Z' },
 
-      // CONV-003-1 (Chị Yến)
+      // CONV-003-1 (Chị C)
       { id: 'MSG-003-1-1', conversationId: 'CONV-003-1', role: 'user', text: 'Lối thoát nạn và điểm tập trung khi có diễn tập PCCC?', date: '2026-10-31', createdAt: '2026-10-31T08:00:00Z' },
       { id: 'MSG-003-1-2', conversationId: 'CONV-003-1', role: 'assistant', text: 'Giữ thông thoáng lối thoát hiểm và cửa thoát nạn. Khi có báo động, dừng công việc an toàn, đi theo chỉ dẫn thoát hiểm đến điểm tập trung được niêm yết trên sơ đồ tại khu vực. Báo cáo quản lý phân xưởng để điểm danh; không tự ý quay lại.', doc: 'PCCC-QD-02', clause: '3.1', kind: 'answer', date: '2026-10-31', createdAt: '2026-10-31T08:00:04Z' },
 
-      // CONV-003-2 (Chị Yến)
+      // CONV-003-2 (Chị C)
       { id: 'MSG-003-2-1', conversationId: 'CONV-003-2', role: 'user', text: 'Quy trình khóa và gắn thẻ LOTO khi nghiệm thu xưởng?', date: '2026-10-30', createdAt: '2026-10-30T09:10:00Z' },
       { id: 'MSG-003-2-2', conversationId: 'CONV-003-2', role: 'assistant', text: 'Trước khi bảo trì, cô lập mọi nguồn năng lượng, khóa và gắn thẻ theo quy trình LOTO. Kiểm tra trạng thái không còn năng lượng trước khi thao tác. Chỉ người có trách nhiệm mới được tháo khóa của mình.', doc: 'ATLD-QD-01', clause: '6.1', kind: 'answer', date: '2026-10-30', createdAt: '2026-10-30T09:10:05Z' },
 
-      // CONV-003-3 (Chị Yến)
+      // CONV-003-3 (Chị C)
       { id: 'MSG-003-3-1', conversationId: 'CONV-003-3', role: 'user', text: 'Đăng ký nhà thầu thi công lắp đặt thiết bị mới?', date: '2026-10-27', createdAt: '2026-10-27T14:00:00Z' },
       { id: 'MSG-003-3-2', conversationId: 'CONV-003-3', role: 'assistant', text: 'Nhà thầu đăng ký danh sách nhân sự và phạm vi công việc với đơn vị phụ trách trước khi vào nhà máy. Hoàn tất hướng dẫn an toàn, nhận và đeo thẻ nhà thầu trong suốt thời gian làm việc. Chỉ di chuyển trong khu vực đã được cho phép.', doc: 'NT-QD-03', clause: '2.4', kind: 'answer', date: '2026-10-27', createdAt: '2026-10-27T14:00:04Z' },
 
-      // CONV-006-1 (Anh Dũng)
+      // CONV-006-1 (Minh Hoàng)
       { id: 'MSG-006-1-1', conversationId: 'CONV-006-1', role: 'user', text: 'Khóa cô lập năng lượng tiêu chuẩn bảo dưỡng toàn xưởng?', date: '2026-11-01', createdAt: '2026-11-01T15:00:00Z' },
       { id: 'MSG-006-1-2', conversationId: 'CONV-006-1', role: 'assistant', text: 'Trước khi bảo trì, cô lập mọi nguồn năng lượng, khóa và gắn thẻ theo quy trình LOTO. Kiểm tra trạng thái không còn năng lượng trước khi thao tác. Chỉ người có trách nhiệm mới được tháo khóa của mình.', doc: 'ATLD-QD-01', clause: '6.1', kind: 'answer', date: '2026-11-01', createdAt: '2026-11-01T15:00:05Z' },
 
-      // CONV-006-2 (Anh Dũng)
+      // CONV-006-2 (Minh Hoàng)
       { id: 'MSG-006-2-1', conversationId: 'CONV-006-2', role: 'user', text: 'Kiểm tra an toàn bồn sấy và phòng cháy chữa cháy?', date: '2026-10-31', createdAt: '2026-10-31T16:20:00Z' },
       { id: 'MSG-006-2-2', conversationId: 'CONV-006-2', role: 'assistant', text: 'Tại khu lò hơi và kho lạnh, kiểm tra lối thoát, tín hiệu cảnh báo và phương tiện chữa cháy theo phân công công việc. Không che khuất thiết bị PCCC. Khi phát hiện bất thường, báo giám sát phân xưởng và đội an toàn HSE; không tự xử lý ngoài phạm vi được đào tạo.', doc: 'PCCC-QD-02', clause: '5.3', kind: 'answer', date: '2026-10-31', createdAt: '2026-10-31T16:20:04Z' },
 
-      // CONV-006-3 (Anh Dũng)
+      // CONV-006-3 (Minh Hoàng)
       { id: 'MSG-006-3-1', conversationId: 'CONV-006-3', role: 'user', text: 'Giấy phép hàn cắt trong khu vực sản xuất tự động?', date: '2026-10-29', createdAt: '2026-10-29T11:45:00Z' },
       { id: 'MSG-006-3-2', conversationId: 'CONV-006-3', role: 'assistant', text: 'Công việc hàn, cắt hoặc phát sinh tia lửa phải có giấy phép làm việc nóng được phê duyệt trước khi bắt đầu. Kiểm soát vật liệu dễ cháy, bố trí phương tiện PCCC và người giám sát theo giấy phép. Dừng công việc khi điều kiện không còn bảo đảm.', doc: 'NT-QD-03', clause: '5.4', kind: 'answer', date: '2026-10-29', createdAt: '2026-10-29T11:45:05Z' }
     ];

@@ -1,7 +1,7 @@
 /* === RESPONSIVE BREAKPOINTS & MEDIA QUERIES === */
 @media(max-width:1200px) { .header { padding:0 24px; gap:12px; } .profile-copy { display:none; } .shift { padding-right:12px; } .page { padding:24px; } .footer { padding:4px 24px; } .quick-action { padding:20px 16px; gap:12px; } .quick-arrow { display:none; } .chat-layout { grid-template-columns:minmax(0,1fr) 270px; gap:24px; } .home-grid { gap:24px; } }
-    @media(max-width:1020px) and (min-width:761px) { .header .optional-tool { display:none; } .shift { display:none; } .search-trigger { width:44px; justify-content:center; } .search-trigger kbd { display:none; } .job-list { gap:12px; } .job { padding:16px; } .job .job-actions { flex-direction:column; } .chat-layout { grid-template-columns:1fr; } .chat-sidebar { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .home-grid { grid-template-columns:1.3fr 1fr; } .quick-action { gap:8px; } .quick-action small { display:none; } .birthday-layout { grid-template-columns:1fr; } .demo-date { display:none; } }
-    @media(max-width:760px) {
+    @media(max-width:1024px) and (min-width:769px) { .header .optional-tool { display:none; } .shift { display:none; } .search-trigger { width:44px; justify-content:center; } .search-trigger kbd { display:none; } .job-list { gap:12px; } .job { padding:16px; } .job .job-actions { flex-direction:column; } .chat-layout { grid-template-columns:1fr; } .chat-sidebar { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .home-grid { grid-template-columns:1.3fr 1fr; } .quick-action { gap:8px; } .quick-action small { display:none; } .birthday-layout { grid-template-columns:1fr; } .demo-date { display:none; } }
+    @media(max-width:768px) {
       #device:not(.is-phone) { padding-top:env(safe-area-inset-top,0px); padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); }
       .demo-bar { padding:0 8px; gap:8px; overflow-x:auto; scrollbar-width:none; justify-content:flex-start; -webkit-overflow-scrolling:touch; }
       .demo-brand,.demo-date { display:none; } .demo-roles { gap:8px; min-width:max-content; } .demo-role { padding:0 8px; } .demo-roles select { width:170px; font-size:16px; }
@@ -83,7 +83,7 @@
       .modal-body .table-wrap table td:nth-child(2)::before { content:attr(data-label); font-size:12px; color:var(--muted); }
       .modal-body .table-wrap table td:nth-child(3)::before { content:attr(data-label); font-size:12px; color:var(--muted); }
       .modal-body .table-wrap table td:nth-child(4)::before { content:attr(data-label); font-size:12px; color:var(--muted); font-weight:600; }
-      @media (max-width:760px) {
+      @media (max-width:768px) {
         .badge { font-size:13px!important; padding:5px 10px!important; min-height:28px!important; font-weight:600!important; }
       }
       .modal-body .table-wrap table td:nth-child(4) { font-weight:700; color:var(--ink); }

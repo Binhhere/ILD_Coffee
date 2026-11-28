@@ -25,7 +25,7 @@ function runLogicTests(data = db) {
       // 6. SLA loại thứ Bảy và Chủ nhật
       () => workDays('2026-10-30', '2026-11-02') === 1 && workDays('2026-10-30', '2026-11-01') === 0,
       // 7. Nguồn Crema loại văn bản đã hết hạn
-      () => activeDocuments(data).length === 3 && !activeDocuments(data).some(d => d.id === 'ATLD-QD-00') && classifyCrema(S.crema.sampleQuestions[0], data).doc === 'ATLD-QD-01',
+      () => activeDocuments(data).filter(d => !d.simulatedUpload).length === 3 && !activeDocuments(data).some(d => d.id === 'ATLD-QD-00') && classifyCrema(S.crema.sampleQuestions[0], data).doc === 'ATLD-QD-01',
       // 8. Phiếu hoàn thành có CSAT, bị khóa và không mở lại
       () => {
         const pending = clone(data.tickets.find(t => t.pendingClosure));
@@ -110,6 +110,27 @@ function runLogicTests(data = db) {
         const migrated = migrateData(clone(sim));
         const migT = migrated.tickets.find(t => t.id === pendingSeed.id);
         return autoClosedOk && migT && migT.status === 'done' && migT.autoClosed === true && !migT.pendingClosure;
+      },
+      // 16. Thiệp công khai mới tạo ở trạng thái pending được ẩn khỏi nhân sự thường cho đến khi quản lý duyệt
+      () => {
+        const pendingCard = { id: 'CTEST', sender: factoryEmp.id, recipient: hr.id, value: 0, visibility: 'public', status: 'pending', message: 'Test', date: ENV.businessDate, opened: [], hearts: [], claps: [], moderator: null };
+        const otherEmp = data.people.find(p => p.id !== factoryEmp.id && p.role === 'ENGINEER');
+        return canReadCard(pendingCard, factoryEmp) && canReadCard(pendingCard, hm) && !canReadCard(pendingCard, otherEmp) && !canModerateCard(pendingCard, factoryEmp) && canModerateCard(pendingCard, hm) && canModerateCard(pendingCard, dept);
+      },
+      // 17. Cấu hình tùy chọn thông báo đồng bộ theo từng người dùng nhưng vẫn cho qua tin Khẩn cấp
+      () => {
+        const mutedUser = clone(factoryEmp);
+        mutedUser.settings = { notify: { ticket: true, news: false, social: false, recruit: true } };
+        return !isNotificationAllowed('news', 'news', mutedUser, false) &&
+          isNotificationAllowed('news', 'news', mutedUser, true) &&
+          !isNotificationAllowed('card', 'recognition', mutedUser, false) &&
+          isNotificationAllowed('ticket', 'tickets', mutedUser, false);
+      },
+      // 18. Phân tầng cảnh báo & chuyển cấp quá hạn SLA (Cấp 2 >7d làm việc, Cấp 3 >15d dương lịch) và phân quyền Crema Admin
+      () => {
+        const overdueHard = data.tickets.find(t => t.id === 'T1');
+        const escHard = ticketEscalationInfo(overdueHard, ENV.businessDate);
+        return !!escHard && escHard.level === 3 && !hrStaff(factoryEmp) && hrStaff(hr) && hrStaff(hm) && hrStaff(director);
       }
     ];
 
@@ -128,7 +149,10 @@ function runLogicTests(data = db) {
       'Migrate cấu hình Settings mượt mà và Kiosk chặn lưu prefs',
       'Thư viện phân loại Còn/Hết hiệu lực chuẩn xác và Crema loại văn bản cũ',
       'Ghi chú nội bộ và mức ưu tiên (2 mức) ẩn với người gửi; HR lọc/sắp xếp ưu tiên & phân luồng phòng ban',
-      'Thời hạn đóng phiếu 3 ngày: tính đếm ngược và tự động đóng, khóa phiếu khi quá hạn'
+      'Thời hạn đóng phiếu 3 ngày: tính đếm ngược và tự động đóng, khóa phiếu khi quá hạn',
+      'Thiệp tri ân công khai chờ duyệt ẩn với người ngoài cho tới khi Quản lý phê duyệt',
+      'Tùy chọn thông báo đồng bộ theo từng tài khoản và không tắt được thông báo khẩn cấp',
+      'Chuyển cấp quá hạn SLA 3 tầng (Cấp 2/Cấp 3) và bảo vệ quyền Quản trị tri thức Crema AI'
     ];
 
     return checks.map((check, i) => {

@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Thiệp Sinh Nhật Bản Đồ Sao</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #050814;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #F4EBD9;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .star-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(42, 34, 94, 0.45) 0%, rgba(10, 14, 38, 0.85) 55%, #040610 100%);
+      overflow: hidden;
+    }
+
+    /* Lớp họa tiết thiên văn tĩnh */
+    #static-astro-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Lớp Canvas bầu trời sao, la bàn tụ sao & pháo sáng */
+    #zodiac-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      cursor: pointer;
+    }
+
+    /* =========================================================================
+       MÀN HÌNH 1: CHẾ ĐỘ TẠO THIỆP (DÀNH CHO NGƯỜI GỬI)
+       ========================================================================= */
+    .creator-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 8, 20, 0.55);
+      backdrop-filter: blur(8px);
+      touch-action: auto;
+    }
+
+    .creator-overlay.active {
+      display: flex;
+    }
+
+    .creator-card {
+      width: min(440px, 94vw);
+      padding: 28px 26px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(19, 25, 62, 0.94) 0%, rgba(10, 13, 36, 0.97) 100%);
+      border: 1px solid rgba(247, 217, 140, 0.34);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(247, 206, 114, 0.14);
+      text-align: center;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .creator-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(247, 217, 140, 0.12);
+      border: 1px solid rgba(247, 217, 140, 0.3);
+      color: #F7D98C;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .creator-card h1 {
+      font-size: 23px;
+      font-weight: 700;
+      color: #FFF4D2;
+      margin-bottom: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    .creator-card p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(244, 235, 217, 0.78);
+      margin-bottom: 20px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #sender-name-input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(247, 217, 140, 0.36);
+      background: rgba(5, 8, 22, 0.75);
+      color: #FFFDF7;
+      font-size: 15.5px;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #sender-name-input:focus {
+      border-color: #FCE39D;
+      box-shadow: 0 0 16px rgba(247, 206, 114, 0.28);
+    }
+
+    #sender-name-input::placeholder {
+      color: rgba(244, 235, 217, 0.38);
+      font-weight: 400;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FCE39D 0%, #E5A93C 100%);
+      color: #16120A;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(229, 169, 60, 0.32);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(229, 169, 60, 0.44);
+    }
+
+    .link-result-box {
+      display: none;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(247, 217, 140, 0.24);
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .link-result-box.visible {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .link-preview-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    #generated-link-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(247, 217, 140, 0.25);
+      background: rgba(5, 8, 22, 0.85);
+      color: #F7D98C;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .copy-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(247, 217, 140, 0.45);
+      background: rgba(247, 217, 140, 0.16);
+      color: #FFF3C4;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(247, 217, 140, 0.28);
+    }
+
+    .preview-link-btn {
+      display: inline-block;
+      margin-top: 2px;
+      color: #FCE39D;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .creator-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: rgba(244, 235, 217, 0.55);
+    }
+
+    /* =========================================================================
+       MÀN HÌNH 2: CHẾ ĐỘ NHẬN THIỆP (DÀNH CHO NGƯỜI ĐƯỢC CHÚC)
+       ========================================================================= */
+    .message-overlay {
+      position: absolute;
+      top: 4.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    #title-svg {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 0 18px rgba(246, 206, 114, 0.35));
+    }
+
+    #name-svg {
+      width: min(680px, 86vw);
+      height: auto;
+      margin-top: -8px;
+      margin-bottom: 4px;
+      overflow: visible;
+      filter: drop-shadow(0 0 14px rgba(255, 224, 150, 0.4));
+    }
+
+    #sign-badge {
+      margin-top: 2px;
+      margin-bottom: 6px;
+      padding: 4px 16px;
+      border-radius: 999px;
+      background: rgba(255, 224, 150, 0.10);
+      border: 1px solid rgba(255, 224, 150, 0.32);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #F7D98C;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    #sign-badge.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #subtitle-svg {
+      width: min(790px, 91vw);
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.65));
+    }
+
+    /* Nút quay lại tạo thiệp mới (nhỏ gọn góc trái cho người nhận nếu muốn gửi lại cho người khác) */
+    #create-own-btn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      z-index: 6;
+      appearance: none;
+      border: 1px solid rgba(247, 217, 140, 0.28);
+      background: rgba(13, 18, 46, 0.72);
+      color: rgba(247, 217, 140, 0.85);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease, background 0.2s ease;
+    }
+
+    #create-own-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #create-own-btn:hover {
+      background: rgba(247, 217, 140, 0.18);
+    }
+
+    /* Cụm nút góc trên bên phải sau khi mở thiệp */
+    .top-actions {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .top-actions.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 1px solid rgba(247, 217, 140, 0.34);
+      background: rgba(13, 18, 46, 0.80);
+      color: #F7D98C;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      background: rgba(247, 217, 140, 0.20);
+      transform: scale(1.03);
+    }
+
+    /* Thanh hướng dẫn tương tác phía dưới */
+    #hint-pill {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      pointer-events: none;
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: rgba(13, 18, 46, 0.82);
+      border: 1px solid rgba(247, 217, 140, 0.34);
+      color: #F7D98C;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+      transition: opacity 0.3s ease;
+    }
+
+    @media (max-width: 600px) {
+      #create-own-btn {
+        top: 12px;
+        left: 12px;
+        padding: 6px 10px;
+        font-size: 11.5px;
+      }
+      .top-actions {
+        top: 12px;
+        right: 12px;
+        gap: 5px;
+      }
+      .action-btn {
+        padding: 6px 10px;
+        font-size: 11.5px;
+      }
+      #hint-pill {
+        font-size: 12.5px;
+        padding: 8px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="star-stage" id="stage">
+    <!-- 1. KHUNG THIÊN VĂN TĨNH -->
+    <svg id="static-astro-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="astro-glow" cx="50%" cy="54%" r="45%">
+          <stop offset="0%" stop-color="#F7D98C" stop-opacity="0.14" />
+          <stop offset="65%" stop-color="#6C5CE7" stop-opacity="0.05" />
+          <stop offset="100%" stop-color="#050814" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <circle cx="720" cy="490" r="390" fill="url(#astro-glow)" />
+
+      <rect x="22" y="22" width="1396" height="856" rx="26" fill="none" stroke="rgba(247, 217, 140, 0.18)" stroke-width="1.5" />
+      <rect x="32" y="32" width="1376" height="836" rx="20" fill="none" stroke="rgba(247, 217, 140, 0.08)" stroke-width="1" stroke-dasharray="6 8" />
+
+      <g transform="translate(720, 495)" fill="none" stroke="rgba(247, 217, 140, 0.12)">
+        <circle r="335" stroke-width="1" stroke-dasharray="3 9" />
+        <circle r="275" stroke-width="1.2" />
+        <circle r="215" stroke-width="0.9" stroke-dasharray="12 6" />
+        <line x1="-355" y1="0" x2="355" y2="0" stroke-width="0.8" />
+        <line x1="0" y1="-355" x2="0" y2="355" stroke-width="0.8" />
+        <line x1="-250" y1="-250" x2="250" y2="250" stroke-width="0.6" />
+        <line x1="250" y1="-250" x2="-250" y2="250" stroke-width="0.6" />
+      </g>
+
+      <g transform="translate(108, 118)" opacity="0.58">
+        <path d="M 10 -28 A 30 30 0 1 0 32 22 A 24 24 0 1 1 10 -28 Z" fill="#F7D98C" />
+        <circle cx="38" cy="-12" r="2.2" fill="#FCE39D" />
+        <circle cx="48" cy="6" r="1.5" fill="#FCE39D" />
+      </g>
+    </svg>
+
+    <!-- 2. SÂN KHẤU BẦU TRỜI SAO & LA BÀN TỤ SAO -->
+    <canvas id="zodiac-canvas"></canvas>
+
+    <!-- =========================================================================
+         MÀN HÌNH 1: KHUNG TẠO LINK GỬI TẶNG (CHỈ HIỆN KHI MỞ LINK GỐC)
+         ========================================================================= -->
+    <div class="creator-overlay" id="creator-overlay">
+      <div class="creator-card">
+        <div class="creator-badge" id="creator-zodiac-badge">✦ Thiệp Sao Vũ Trụ</div>
+        <h1>Tạo thiệp chúc mừng sinh nhật</h1>
+        <p>Nhập tên người bạn muốn chúc. Hệ thống sẽ tạo một đường link bí mật để <strong>chính tay họ nhấn giữ thu sao</strong> và mở ra lời chúc riêng!</p>
+
+        <div class="input-group">
+          <input
+            id="sender-name-input"
+            type="text"
+            maxlength="28"
+            placeholder="Ví dụ: Minh Anh, Bảo Châu..."
+            autocomplete="off"
+          />
+          <button class="primary-btn" id="generate-link-btn" type="button">✦ Tạo link thiệp bí mật</button>
+        </div>
+
+        <div class="link-result-box" id="link-result-box">
+          <div class="link-preview-row">
+            <input id="generated-link-input" type="text" readonly />
+            <button class="copy-btn" id="copy-link-btn" type="button">Copy link</button>
+          </div>
+          <a class="preview-link-btn" id="preview-recipient-btn">Xem thử dưới góc nhìn người nhận →</a>
+        </div>
+
+        <div class="creator-note">
+          Cung hoàng đạo tự động khớp theo ngày mở thiệp • 50 lời chúc ngẫu nhiên cho mỗi người mở
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+         MÀN HÌNH 2: TRẢI NGHIỆM NHẬN THIỆP (CHỈ HIỆN KHI MỞ LINK CÓ TÊN NGƯỜI NHẬN)
+         ========================================================================= -->
+    <button id="create-own-btn" type="button">+ Tạo thiệp khác</button>
+
+    <div class="top-actions" id="top-actions">
+      <button class="action-btn" id="shuffle-wish-btn" type="button">🎲 Lời chúc khác</button>
+      <button class="action-btn" id="replay-btn" type="button">↻ Thu sao lại</button>
+    </div>
+
+    <div class="message-overlay">
+      <svg id="title-svg" viewBox="165 22 510 245" aria-label="Happy Birthday">
+        <defs>
+          <linearGradient id="star-gold-grad" x1="0%" y1="0%" x2="100%" y2="85%">
+            <stop offset="0%" stop-color="#FFF3C4" />
+            <stop offset="50%" stop-color="#F7C95C" />
+            <stop offset="100%" stop-color="#D98A2B" />
+          </linearGradient>
+        </defs>
+
+        <g id="title-paths" fill="none" stroke="url(#star-gold-grad)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- H -->
+          <path data-start="0.02" data-end="0.34" d="M 272 52 C 278 36, 294 34, 292 54 C 289 78, 282 102, 278 114" />
+          <path data-start="0.06" data-end="0.38" d="M 332 40 C 326 64, 319 94, 317 114" />
+          <path data-start="0.10" data-end="0.42" d="M 274 82 C 292 76, 318 74, 342 78" />
+          <!-- a -->
+          <path data-start="0.14" data-end="0.48" d="M 380 76 C 368 66, 346 72, 344 92 C 342 110, 360 116, 374 104 C 380 96, 383 82, 384 74 C 382 92, 381 108, 392 112 C 398 113, 404 107, 408 100" />
+          <!-- p -->
+          <path data-start="0.20" data-end="0.52" d="M 414 72 C 411 98, 406 128, 402 146" />
+          <path data-start="0.23" data-end="0.55" d="M 413 84 C 422 68, 446 68, 448 88 C 450 106, 432 115, 415 108" />
+          <!-- p -->
+          <path data-start="0.28" data-end="0.60" d="M 464 72 C 461 98, 456 128, 452 146" />
+          <path data-start="0.31" data-end="0.63" d="M 463 84 C 472 68, 496 68, 498 88 C 500 106, 482 115, 465 108" />
+          <!-- y -->
+          <path data-start="0.36" data-end="0.72" d="M 510 74 C 508 94, 514 112, 528 112 C 540 112, 548 96, 552 74 C 548 104, 544 134, 534 148 C 524 160, 506 154, 512 140 C 518 128, 542 118, 566 108" />
+
+          <!-- B -->
+          <path data-start="0.16" data-end="0.48" d="M 212 150 C 207 174, 201 202, 197 222" />
+          <path data-start="0.20" data-end="0.58" d="M 198 156 C 216 144, 248 146, 246 166 C 244 180, 224 185, 208 184 C 232 183, 254 190, 250 208 C 246 224, 214 226, 196 218" />
+          <!-- i -->
+          <path data-start="0.28" data-end="0.60" d="M 268 182 C 265 198, 263 216, 274 220 C 280 221, 286 216, 290 210" />
+          <path data-start="0.34" data-end="0.62" d="M 271 163 L 272 165" />
+          <!-- r -->
+          <path data-start="0.34" data-end="0.66" d="M 294 220 C 297 204, 300 188, 302 180 C 308 184, 318 180, 324 182 C 320 196, 318 214, 328 219 C 334 221, 340 216, 344 210" />
+          <!-- t -->
+          <path data-start="0.40" data-end="0.72" d="M 362 154 C 358 176, 353 202, 356 216 C 358 222, 368 222, 376 214" />
+          <path data-start="0.44" data-end="0.74" d="M 345 180 C 358 178, 372 177, 382 178" />
+          <!-- h -->
+          <path data-start="0.46" data-end="0.80" d="M 390 220 C 396 194, 405 164, 404 150 C 402 144, 396 150, 393 168 C 390 188, 387 208, 386 220 C 394 198, 412 180, 422 184 C 428 187, 424 208, 428 218 C 432 222, 439 218, 444 212" />
+          <!-- d -->
+          <path data-start="0.52" data-end="0.86" d="M 484 186 C 472 176, 450 182, 448 202 C 446 218, 464 224, 478 212 C 486 196, 492 168, 494 150 C 490 174, 485 202, 490 218 C 494 223, 502 218, 506 212" />
+          <!-- a -->
+          <path data-start="0.58" data-end="0.90" d="M 544 186 C 532 176, 510 182, 508 202 C 506 218, 524 224, 538 212 C 544 204, 547 190, 548 182 C 546 200, 545 216, 556 220 C 562 221, 568 215, 572 208" />
+          <!-- y -->
+          <path data-start="0.64" data-end="0.98" d="M 576 182 C 574 202, 580 220, 594 220 C 606 220, 614 204, 618 182 C 614 212, 610 240, 600 252 C 590 262, 572 256, 578 242 C 584 230, 614 222, 646 214" />
+        </g>
+      </svg>
+
+      <!-- Tên người nhận mọc nét -->
+      <svg id="name-svg" viewBox="0 0 820 56" aria-label="Tên người nhận"></svg>
+
+      <!-- Huy hiệu cung hoàng đạo & mã số thông điệp -->
+      <div id="sign-badge"></div>
+
+      <!-- Lời chúc mọc nét ngẫu nhiên trong 50 câu -->
+      <svg id="subtitle-svg" viewBox="0 0 820 110" aria-label="Lời chúc sinh nhật"></svg>
+    </div>
+
+    <div id="hint-pill">✦ Nhấn giữ vào la bàn giữa trời sao để mở thiệp sinh nhật</div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       [KHO 50 LỜI CHÚC SINH NHẬT KHÁC NHAU]
+       Mỗi lần người nhận mở link sẽ tự động bốc ngẫu nhiên 1 trong 50 câu này
+       ========================================================================= */
+    const BIRTHDAY_WISHES_50 = [
+      "Chúc tuổi mới của bạn rực sáng như những vì sao đêm nay và mọi ước nguyện đều thành sự thật!",
+      "Vũ trụ đã sắp đặt những điều tuyệt vời nhất để gửi tới bạn trong hành trình tuổi mới rực rỡ này!",
+      "Chúc bạn luôn giữ được ánh sáng riêng của mình, đi qua mọi mùa giông bão vẫn bình yên và tỏa nắng!",
+      "Mỗi ngôi sao trên trời hôm nay đều đang thầm chúc bạn một tuổi mới an nhiên, rạng rỡ và thật nhiều niềm vui!",
+      "Chúc tuổi mới mang đến cho bạn bầu trời rộng mở, những chuyến đi đáng nhớ và những người bạn tri kỷ!",
+      "Mong rằng mọi điều tốt đẹp nhất của giải ngân hà sẽ dịu dàng tìm đến gõ cửa cuộc đời bạn năm nay!",
+      "Tuổi mới chúc bạn luôn kiêu hãnh như ánh trăng rằm, dịu dàng nhưng chưa bao giờ ngừng tỏa sáng!",
+      "Chúc cho mỗi ngày trong tuổi mới của bạn đều lấp lánh niềm vui như bầu trời đầy sao đêm nay!",
+      "Gửi tới bạn một dải ngân hà bình yên, chúc tuổi mới vạn sự hanh thông và trái tim luôn ấm áp!",
+      "Chúc bạn bước sang trang mới với thật nhiều năng lượng tích cực, rực rỡ và tự do như gió trời!",
+      "Chúc bạn sinh nhật thật ấm áp, luôn được yêu thương, trân trọng và mỉm cười thật tươi mỗi ngày!",
+      "Tuổi mới không mong gì hơn ngoài việc bạn luôn khỏe mạnh, bình an và sống trọn vẹn với những gì mình yêu!",
+      "Chúc cho những nỗ lực thầm lặng của bạn trong suốt thời gian qua đều đơm hoa kết trái ngọt ngào!",
+      "Mong tuổi mới sẽ đối xử với bạn thật dịu dàng, mang đi mọi muộn phiền và giữ lại toàn những điều dễ thương!",
+      "Chúc bạn một đời an yên, một năm rực rỡ, sáng thức dậy thấy lòng nhẹ nhõm và tối ngủ ngon giấc bình yên!",
+      "Sinh nhật vui vẻ nhé! Chúc bạn luôn đủ mạnh mẽ để vượt qua thử thách và đủ mềm mại để tận hưởng hạnh phúc!",
+      "Chúc tuổi mới của bạn ngập tràn tiếng cười, những bữa ăn ngon và những cái ôm thật chặt từ người thương!",
+      "Mong bạn của tuổi mới sẽ yêu bản thân nhiều hơn, bớt lo âu và luôn tự hào về chính mình!",
+      "Chúc mọi điều bạn thầm ước khi thổi nến hôm nay đều sẽ lần lượt trở thành hiện thực trong năm tới!",
+      "Tuổi mới chúc bạn tâm an, trí sáng, lòng nhẹ nhàng và lúc nào cũng có lý do để mỉm cười!",
+      "Chúc bạn tuổi mới bứt phá ngoạn mục, công việc hanh thông, tiền tài rủng rỉnh và chạm tay tới mọi mục tiêu!",
+      "Sang tuổi mới chúc bạn chân cứng đá mềm, ý tưởng tuôn trào, làm đâu thắng đó và luôn dẫn đầu cuộc chơi!",
+      "Chúc bạn một năm mới đầy bản lĩnh: dám nghĩ, dám làm, dám bước ra khỏi vùng an toàn để gặt hái vinh quang!",
+      "Tuổi mới chúc ví luôn dày, deadline luôn nhẹ, sếp luôn thương và đồng nghiệp luôn hết mình ủng hộ!",
+      "Chúc sự nghiệp của bạn trong tuổi mới cất cánh vút cao, cơ hội tốt tự tìm đến và may mắn luôn song hành!",
+      "Mong tuổi mới mang đến cho bạn những cột mốc rực rỡ, những dự án thành công vang dội và niềm vui bất tận!",
+      "Chúc bạn luôn giữ vững ngọn lửa đam mê, biến mọi hoài bão lớn lao thành những thành tựu đáng tự hào!",
+      "Tuổi mới chúc bạn học gì hiểu nấy, làm gì suôn sẻ nấy, tài lộc gõ cửa quanh năm không ngớt!",
+      "Chúc bạn đủ bản lĩnh để biến mọi áp lực thành kim cương và tỏa sáng rực rỡ trên con đường đã chọn!",
+      "Chúc mừng sinh nhật! Tuổi mới chúc bạn thăng hoa trong công việc, viên mãn trong cuộc sống và rạng ngời khí chất!",
+      "Chúc mừng sinh nhật! Tuổi mới chúc bạn nhan sắc thăng hạng, thần thái ngút ngàn và trẻ mãi không chịu già!",
+      "Tuổi mới chúc bạn ăn mãi không béo, ngủ luôn thẳng giấc, tiền tiêu không phải nghĩ và niềm vui ngập tràn!",
+      "Chúc bạn sinh nhật vui vẻ, bớt nghĩ ngợi vu vơ, thêm thật nhiều cuộc vui và những chuyến du lịch để đời!",
+      "Chúc mừng bạn đã thăng cấp thêm một level mới! Chúc năm nay mở khóa được thật nhiều niềm vui và may mắn!",
+      "Tuổi mới chúc bạn sáng rạng ngời, trưa phơi phới, chiều thảnh thơi và tối ngủ thật ngon không mộng mị!",
+      "Chúc bạn năm nay tình duyên phơi phới, sự nghiệp lên hương, đi đâu cũng gặp quý nhân phù trợ!",
+      "Sinh nhật vui vẻ! Chúc bạn luôn giữ được tâm hồn phơi phới như tuổi đôi mươi và nụ cười tỏa nắng!",
+      "Tuổi mới chúc bạn hết sạch nỗi lo, nhân đôi niềm vui, nhân ba may mắn và hạnh phúc ngập tràn quanh năm!",
+      "Chúc bạn một ngày sinh nhật thật chill, nhận quà mỏi tay, nhận lời chúc mỏi mắt và vui suốt cả năm!",
+      "Chúc mừng ngày bạn chính thức xuất hiện trên thế giới này để làm cuộc sống của mọi người thêm rực rỡ!",
+      "Chúc bạn tuổi mới luôn giữ được trái tim lương thiện, đôi mắt trong veo và niềm tin vào những điều tử tế!",
+      "Hành trình phía trước còn dài, chúc bạn luôn có ánh sao dẫn lối và những người bạn đồng hành chân thành!",
+      "Tuổi mới chúc bạn học được cách buông bỏ những điều không xứng đáng để đón nhận những chân trời rực rỡ hơn!",
+      "Chúc cho mỗi buổi sáng của bạn đều bắt đầu bằng một nụ cười và mỗi buổi tối đều khép lại bằng sự hài lòng!",
+      "Mong rằng tuổi mới sẽ viết nên những chương thật đẹp, thật đáng nhớ trong cuốn sách cuộc đời của riêng bạn!",
+      "Chúc bạn luôn tìm thấy niềm vui trong những điều bình dị nhất và giữ được sự bình tĩnh giữa thế giới vội vã!",
+      "Tuổi mới chúc bạn tự do làm điều mình thích, thích điều mình làm và luôn hạnh phúc với lựa chọn của mình!",
+      "Chúc bạn đi qua mọi thăng trầm vẫn giữ nguyên sự rạng rỡ, bản lĩnh và trái tim ấm áp như thuở ban đầu!",
+      "Mong mọi ngã rẽ bạn đi qua trong tuổi mới đều dẫn tới bình yên, yêu thương và những bất ngờ ngọt ngào!",
+      "Chúc mừng sinh nhật! Mong bạn luôn là phiên bản hạnh phúc nhất, rực rỡ nhất và tự hào nhất của chính mình!"
+    ];
+
+    /* =========================================================================
+       [DỮ LIỆU 12 CUNG HOÀNG ĐẠO - KHÓA THEO THỜI GIAN HIỆN TẠI]
+       ========================================================================= */
+    const ZODIAC_SIGNS = [
+      {
+        id: "aries", name: "Bạch Dương", symbol: "♈", dates: "21/03 - 19/04",
+        color: "#FF7B54", glow: "rgba(255, 123, 84, 0.45)",
+        stars: [[-0.65, -0.25, 1.0], [-0.15, -0.05, 1.3], [0.35, 0.18, 1.1], [0.55, 0.42, 0.9]],
+        lines: [[0, 1], [1, 2], [2, 3]]
+      },
+      {
+        id: "taurus", name: "Kim Ngưu", symbol: "♉", dates: "20/04 - 20/05",
+        color: "#6EE7B7", glow: "rgba(110, 231, 183, 0.42)",
+        stars: [[-0.68, -0.45, 1.0], [-0.22, -0.12, 1.1], [0.05, 0.05, 1.4], [-0.18, 0.22, 1.0], [-0.62, 0.35, 1.1], [0.38, 0.25, 1.0], [0.68, 0.42, 1.2]],
+        lines: [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6]]
+      },
+      {
+        id: "gemini", name: "Song Tử", symbol: "♊", dates: "21/05 - 21/06",
+        color: "#FDE047", glow: "rgba(253, 224, 71, 0.42)",
+        stars: [[-0.35, -0.55, 1.4], [0.25, -0.50, 1.4], [-0.30, -0.10, 1.0], [0.22, -0.05, 1.0], [-0.38, 0.45, 1.1], [0.18, 0.48, 1.2], [-0.55, 0.55, 0.9], [0.42, 0.55, 0.9]],
+        lines: [[0, 1], [0, 2], [2, 4], [4, 6], [1, 3], [3, 5], [5, 7], [2, 3]]
+      },
+      {
+        id: "cancer", name: "Cự Giải", symbol: "♋", dates: "22/06 - 22/07",
+        color: "#93C5FD", glow: "rgba(147, 197, 253, 0.45)",
+        stars: [[-0.10, -0.55, 1.0], [-0.05, -0.10, 1.3], [0.02, 0.15, 1.2], [-0.45, 0.48, 1.1], [0.45, 0.42, 1.1]],
+        lines: [[0, 1], [1, 2], [2, 3], [2, 4]]
+      },
+      {
+        id: "leo", name: "Sư Tử", symbol: "♌", dates: "23/07 - 22/08",
+        color: "#FBBF24", glow: "rgba(251, 191, 36, 0.48)",
+        stars: [[0.35, -0.52, 1.0], [0.15, -0.45, 1.1], [0.12, -0.20, 1.2], [0.32, -0.05, 1.1], [0.25, 0.25, 1.4], [-0.25, 0.12, 1.0], [-0.58, 0.35, 1.3], [-0.22, 0.35, 1.0]],
+        lines: [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [6, 7], [7, 4]]
+      },
+      {
+        id: "virgo", name: "Xử Nữ", symbol: "♍", dates: "23/08 - 22/09",
+        color: "#A7F3D0", glow: "rgba(167, 243, 208, 0.42)",
+        stars: [[-0.55, -0.35, 1.0], [-0.25, -0.22, 1.1], [0.05, -0.32, 1.0], [-0.12, 0.05, 1.2], [0.25, 0.02, 1.1], [0.55, -0.15, 1.0], [0.18, 0.38, 1.4], [-0.28, 0.35, 1.0]],
+        lines: [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5], [4, 6], [3, 7], [7, 6]]
+      },
+      {
+        id: "libra", name: "Thiên Bình", symbol: "♎", dates: "23/09 - 23/10",
+        color: "#F9A8D4", glow: "rgba(249, 168, 212, 0.45)",
+        stars: [[0.0, -0.50, 1.3], [-0.48, -0.12, 1.3], [0.48, -0.12, 1.2], [-0.32, 0.35, 1.0], [0.32, 0.35, 1.0], [-0.45, 0.55, 0.9], [0.45, 0.55, 0.9]],
+        lines: [[0, 1], [0, 2], [1, 2], [1, 3], [3, 5], [2, 4], [4, 6]]
+      },
+      {
+        id: "scorpio", name: "Bọ Cạp", symbol: "♏", dates: "24/10 - 21/11",
+        color: "#C084FC", glow: "rgba(192, 132, 252, 0.48)",
+        stars: [[-0.55, -0.45, 1.1], [-0.38, -0.22, 1.1], [-0.52, 0.05, 1.0], [-0.22, -0.18, 1.4], [0.02, 0.05, 1.1], [0.12, 0.35, 1.1], [0.35, 0.48, 1.2], [0.58, 0.38, 1.3], [0.62, 0.20, 1.1]],
+        lines: [[0, 3], [1, 3], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8]]
+      },
+      {
+        id: "sagittarius", name: "Nhân Mã", symbol: "♐", dates: "22/11 - 21/12",
+        color: "#F472B6", glow: "rgba(244, 114, 182, 0.45)",
+        stars: [[-0.15, -0.48, 1.1], [0.22, -0.35, 1.2], [0.02, -0.08, 1.3], [-0.38, -0.05, 1.0], [0.35, 0.05, 1.2], [-0.15, 0.25, 1.1], [0.15, 0.42, 1.3], [-0.45, 0.45, 1.0]],
+        lines: [[0, 1], [1, 2], [2, 3], [3, 0], [1, 4], [4, 6], [2, 5], [5, 6], [5, 7]]
+      },
+      {
+        id: "capricorn", name: "Ma Kết", symbol: "♑", dates: "22/12 - 19/01",
+        color: "#FCD34D", glow: "rgba(252, 211, 77, 0.42)",
+        stars: [[-0.60, -0.35, 1.2], [-0.15, -0.22, 1.0], [0.25, -0.28, 1.1], [0.62, -0.38, 1.3], [0.38, 0.12, 1.1], [0.05, 0.48, 1.3], [-0.32, 0.10, 1.0]],
+        lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0]]
+      },
+      {
+        id: "aquarius", name: "Bảo Bình", symbol: "♒", dates: "20/01 - 18/02",
+        color: "#67E8F9", glow: "rgba(103, 232, 249, 0.45)",
+        stars: [[-0.55, -0.35, 1.2], [-0.20, -0.45, 1.1], [0.15, -0.20, 1.3], [0.55, -0.25, 1.1], [-0.35, 0.15, 1.0], [0.05, 0.25, 1.2], [0.45, 0.45, 1.1]],
+        lines: [[0, 1], [1, 2], [2, 3], [0, 4], [4, 5], [5, 6], [2, 5]]
+      },
+      {
+        id: "pisces", name: "Song Ngư", symbol: "♓", dates: "19/02 - 20/03",
+        color: "#818CF8", glow: "rgba(129, 140, 248, 0.45)",
+        stars: [[-0.55, -0.42, 1.2], [-0.42, -0.30, 1.0], [-0.35, 0.05, 1.1], [-0.20, 0.45, 1.3], [0.18, 0.25, 1.1], [0.52, 0.12, 1.2], [0.62, 0.24, 1.0]],
+        lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 4]]
+      }
+    ];
+
+    function getCurrentZodiacId() {
+      const today = new Date();
+      const m = today.getMonth() + 1;
+      const d = today.getDate();
+
+      if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return "aries";
+      if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return "taurus";
+      if ((m === 5 && d >= 21) || (m === 6 && d <= 21)) return "gemini";
+      if ((m === 6 && d >= 22) || (m === 7 && d <= 22)) return "cancer";
+      if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return "leo";
+      if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return "virgo";
+      if ((m === 9 && d >= 23) || (m === 10 && d <= 23)) return "libra";
+      if ((m === 10 && d >= 24) || (m === 11 && d <= 21)) return "scorpio";
+      if ((m === 11 && d >= 22) || (m === 12 && d <= 21)) return "sagittarius";
+      if ((m === 12 && d >= 22) || (m === 1 && d <= 19)) return "capricorn";
+      if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return "aquarius";
+      return "pisces";
+    }
+
+    /* =========================================================================
+       [BỘ BIÊN DỊCH CHỮ TIẾNG VIỆT MONOLINE -> SVG PATHS]
+       ========================================================================= */
+    const VECTOR_GLYPHS = {
+      a: ["M 15 16 C 12 12, 4 13, 4 20 C 4 26, 12 27, 15 22 L 15 13 L 16 25 C 17 26, 19 25, 20 23"],
+      b: ["M 5 4 L 5 25", "M 5 17 C 8 12, 16 13, 16 20 C 16 26, 8 27, 5 22"],
+      c: ["M 16 16 C 13 12, 5 13, 5 20 C 5 26, 13 27, 17 23"],
+      d: ["M 15 16 C 12 12, 4 13, 4 20 C 4 26, 12 27, 15 22", "M 15 4 L 15 25"],
+      đ: ["M 15 16 C 12 12, 4 13, 4 20 C 4 26, 12 27, 15 22", "M 15 4 L 15 25", "M 11 8 L 19 8"],
+      e: ["M 5 19 L 16 19 C 16 13, 6 12, 5 19 C 4 26, 13 27, 17 23"],
+      f: ["M 15 7 C 13 4, 9 5, 9 10 L 9 26", "M 5 14 L 14 14"],
+      g: ["M 15 16 C 12 12, 4 13, 4 20 C 4 26, 12 27, 15 22 L 15 28 C 15 33, 7 34, 5 30"],
+      h: ["M 5 4 L 5 25", "M 5 18 C 8 13, 15 13, 15 19 L 15 25"],
+      i: ["M 8 14 L 8 25", "M 8 9 L 8 10"],
+      j: ["M 10 14 L 10 28 C 10 32, 6 33, 4 30", "M 10 9 L 10 10"],
+      k: ["M 5 4 L 5 25", "M 15 13 L 6 20 L 16 25"],
+      l: ["M 8 4 L 8 23 C 8 25, 10 26, 12 24"],
+      m: ["M 3 14 L 3 25", "M 3 18 C 5 13, 10 13, 10 18 L 10 25", "M 10 18 C 12 13, 17 13, 17 18 L 17 25"],
+      n: ["M 5 14 L 5 25", "M 5 18 C 8 13, 15 13, 15 19 L 15 25"],
+      o: ["M 10 13 C 4 13, 4 26, 10 26 C 16 26, 16 13, 10 13"],
+      p: ["M 5 14 L 5 32", "M 5 17 C 8 12, 16 13, 16 20 C 16 26, 8 27, 5 22"],
+      q: ["M 15 17 C 12 12, 4 13, 4 20 C 4 26, 12 27, 15 22", "M 15 14 L 15 32"],
+      r: ["M 6 14 L 6 25", "M 6 18 C 8 14, 12 13, 15 15"],
+      s: ["M 15 15 C 12 12, 5 13, 6 17 C 7 20, 15 20, 15 23 C 15 26, 7 27, 4 24"],
+      t: ["M 9 7 L 9 22 C 9 25, 12 26, 15 24", "M 5 14 L 14 14"],
+      u: ["M 5 14 L 5 21 C 5 26, 13 26, 15 21", "M 15 14 L 15 25"],
+      v: ["M 4 14 L 10 25 L 16 14"],
+      w: ["M 2 14 L 6 25 L 10 16 L 14 25 L 18 14"],
+      x: ["M 4 14 L 16 25", "M 16 14 L 4 25"],
+      y: ["M 4 14 L 10 25", "M 16 14 L 7 32"],
+      z: ["M 4 14 L 16 14 L 4 25 L 16 25"],
+      A: ["M 3 25 L 11 5 L 19 25", "M 6 18 L 16 18"],
+      B: ["M 5 5 L 5 25", "M 5 5 L 13 5 C 18 5, 18 14, 12 14 L 5 14", "M 12 14 C 19 14, 19 25, 13 25 L 5 25"],
+      C: ["M 18 9 C 14 4, 5 5, 5 15 C 5 25, 14 26, 18 21"],
+      D: ["M 5 5 L 5 25", "M 5 5 L 11 5 C 19 5, 19 25, 11 25 L 5 25"],
+      Đ: ["M 5 5 L 5 25", "M 5 5 L 11 5 C 19 5, 19 25, 11 25 L 5 25", "M 2 15 L 10 15"],
+      E: ["M 17 5 L 6 5 L 6 25 L 17 25", "M 6 15 L 15 15"],
+      F: ["M 17 5 L 6 5 L 6 25", "M 6 15 L 15 15"],
+      G: ["M 18 9 C 14 4, 5 5, 5 15 C 5 25, 15 26, 18 21 L 18 16 L 12 16"],
+      H: ["M 5 5 L 5 25", "M 17 5 L 17 25", "M 5 15 L 17 15"],
+      I: ["M 10 5 L 10 25", "M 6 5 L 14 5", "M 6 25 L 14 25"],
+      J: ["M 14 5 L 14 20 C 14 26, 6 26, 5 21"],
+      K: ["M 5 5 L 5 25", "M 17 5 L 6 16 L 18 25"],
+      L: ["M 6 5 L 6 25 L 17 25"],
+      M: ["M 4 25 L 4 5 L 11 18 L 18 5 L 18 25"],
+      N: ["M 5 25 L 5 5 L 17 25 L 17 5"],
+      O: ["M 11 5 C 3 5, 3 25, 11 25 C 19 25, 19 5, 11 5"],
+      P: ["M 5 25 L 5 5 L 13 5 C 18 5, 18 15, 13 15 L 5 15"],
+      Q: ["M 11 5 C 3 5, 3 25, 11 25 C 19 25, 19 5, 11 5", "M 13 20 L 19 26"],
+      R: ["M 5 25 L 5 5 L 13 5 C 18 5, 18 15, 13 15 L 5 15", "M 12 15 L 18 25"],
+      S: ["M 17 8 C 14 4, 5 5, 6 11 C 7 15, 17 15, 17 20 C 17 26, 7 26, 4 22"],
+      T: ["M 3 5 L 19 5", "M 11 5 L 11 25"],
+      U: ["M 5 5 L 5 19 C 5 26, 17 26, 17 19 L 17 5"],
+      V: ["M 4 5 L 11 25 L 18 5"],
+      W: ["M 2 5 L 6 25 L 11 12 L 16 25 L 20 5"],
+      X: ["M 4 5 L 18 25", "M 18 5 L 4 25"],
+      Y: ["M 4 5 L 11 15 L 18 5", "M 11 15 L 11 25"],
+      Z: ["M 4 5 L 18 5 L 4 25 L 18 25"],
+      "0": ["M 10 5 C 4 5, 4 25, 10 25 C 16 25, 16 5, 10 5"],
+      "1": ["M 7 9 L 11 5 L 11 25", "M 7 25 L 15 25"],
+      "2": ["M 5 10 C 6 5, 15 5, 15 11 C 15 16, 5 21, 5 25 L 16 25"],
+      "3": ["M 5 8 C 8 4, 15 5, 15 10 C 15 14, 10 15, 8 15 C 12 15, 16 17, 16 21 C 16 26, 7 26, 4 22"],
+      "4": ["M 14 25 L 14 5 L 4 19 L 17 19"],
+      "5": ["M 15 5 L 6 5 L 6 14 C 10 12, 16 14, 16 20 C 16 26, 7 26, 4 22"],
+      "6": ["M 15 8 C 12 4, 5 6, 5 16 C 5 25, 15 26, 15 20 C 15 15, 7 15, 5 19"],
+      "7": ["M 4 5 L 16 5 L 8 25"],
+      "8": ["M 10 15 C 5 14, 5 5, 10 5 C 15 5, 15 14, 10 15 C 4 16, 4 25, 10 25 C 16 25, 16 16, 10 15"],
+      "9": ["M 15 12 C 13 16, 5 16, 5 10 C 5 4, 15 4, 15 14 C 15 24, 8 26, 5 23"],
+      ",": ["M 7 24 C 8 26, 7 29, 5 30"],
+      ".": ["M 7 24 L 7 25.5"],
+      "!": ["M 8 5 L 8 19", "M 8 24 L 8 25.5"],
+      ":": ["M 8 14 L 8 15.5", "M 8 23 L 8 24.5"],
+      ";": ["M 8 14 L 8 15.5", "M 8 23 C 9 25, 8 28, 6 29"],
+      "-": ["M 5 17 L 14 17"],
+      "~": ["M 4 16 C 7 13, 11 19, 15 16"],
+      "♥": ["M 11 24 C 4 18, 2 11, 7 9 C 9 8, 11 10, 11 12 C 11 10, 13 8, 15 9 C 20 11, 18 18, 11 24 Z"]
+    };
+
+    const GLYPH_ADVANCE = {
+      i: 12, j: 13, l: 13, f: 15, t: 16, r: 16, I: 16,
+      m: 22, w: 22, M: 23, W: 24,
+      ",": 11, ".": 11, "!": 13, ":": 12, ";": 12, " ": 13
+    };
+
+    function getDiacriticPaths(mark, isUpper, hasShapeMark) {
+      const yBase = isUpper ? 1 : 9;
+      const yTone = hasShapeMark ? yBase - 4.5 : yBase;
+      const xShift = hasShapeMark ? 2.5 : 0;
+
+      switch (mark) {
+        case "̂": return [`M ${6} ${yBase + 1} L ${10} ${yBase - 3} L ${14} ${yBase + 1}`];
+        case "̆": return [`M ${6} ${yBase - 2} C ${8} ${yBase + 2}, ${12} ${yBase + 2}, ${14} ${yBase - 2}`];
+        case "̛": return [`M ${15} ${yBase + 3} C ${18} ${yBase + 2}, ${19} ${yBase + 5}, ${16} ${yBase + 7}`];
+        case "̀": return [`M ${7 + xShift} ${yTone - 3} L ${11 + xShift} ${yTone + 1}`];
+        case "́": return [`M ${12 + xShift} ${yTone - 3} L ${8 + xShift} ${yTone + 1}`];
+        case "̉": return [`M ${9 + xShift} ${yTone - 3} C ${13 + xShift} ${yTone - 4}, ${13 + xShift} ${yTone}, ${10 + xShift} ${yTone} L ${10 + xShift} ${yTone + 2}`];
+        case "̃": return [`M ${6 + xShift} ${yTone} C ${8 + xShift} ${yTone - 3}, ${11 + xShift} ${yTone + 1}, ${14 + xShift} ${yTone - 2}`];
+        case "̣": return [`M 10 29.5 L 10 31`];
+        default: return [];
+      }
+    }
+
+    function compileVectorTextSVG(svgEl, message, options = {}) {
+      svgEl.innerHTML = "";
+      const cleanText = (message || "").trim();
+      if (!cleanText) return [];
+
+      const maxCharsPerLine = options.maxChars || 44;
+      const strokeColor = options.color || "#F7E4BA";
+      const strokeWidth = options.strokeWidth || "2.1";
+      const scale = options.scale || 1.0;
+      const startMin = options.startMin ?? 0.25;
+      const span = options.span ?? 0.45;
+
+      const words = cleanText.split(/\s+/);
+      const lines = [];
+      let currentLine = "";
+      for (const word of words) {
+        if (!currentLine) currentLine = word;
+        else if ((currentLine + " " + word).length <= maxCharsPerLine) currentLine += " " + word;
+        else { lines.push(currentLine); currentLine = word; }
+      }
+      if (currentLine) lines.push(currentLine);
+
+      const lineHeight = 42 * scale;
+      const viewBoxWidth = 840;
+      const viewBoxHeight = Math.max(46 * scale, lines.length * lineHeight + 16);
+      svgEl.setAttribute("viewBox", `0 0 ${viewBoxWidth} ${viewBoxHeight}`);
+
+      const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      group.setAttribute("fill", "none");
+      group.setAttribute("stroke", strokeColor);
+      group.setAttribute("stroke-width", strokeWidth);
+      group.setAttribute("stroke-linecap", "round");
+      group.setAttribute("stroke-linejoin", "round");
+      svgEl.appendChild(group);
+
+      const compiledLines = lines.map((lineStr) => {
+        const glyphs = [];
+        let totalWidth = 0;
+        for (const ch of lineStr) {
+          if (ch === " ") {
+            const adv = GLYPH_ADVANCE[" "] * scale;
+            glyphs.push({ adv, paths: [] });
+            totalWidth += adv;
+            continue;
+          }
+          if (ch === "đ" || ch === "Đ") {
+            const adv = 19 * scale;
+            glyphs.push({ adv, paths: VECTOR_GLYPHS[ch] });
+            totalWidth += adv;
+            continue;
+          }
+          const nfd = ch.normalize("NFD");
+          const baseChar = nfd[0];
+          const marks = nfd.slice(1).split("");
+          const isUpper = baseChar >= "A" && baseChar <= "Z";
+          const basePaths = VECTOR_GLYPHS[baseChar] || VECTOR_GLYPHS[baseChar.toLowerCase()] || [];
+          const adv = (GLYPH_ADVANCE[baseChar] || (isUpper ? 21 : 19)) * scale;
+          const hasShapeMark = marks.some((m) => m === "̂" || m === "̆" || m === "̛");
+          const allPaths = [...basePaths];
+          for (const m of marks) allPaths.push(...getDiacriticPaths(m, isUpper, hasShapeMark));
+          glyphs.push({ adv, paths: allPaths });
+          totalWidth += adv;
+        }
+        return { glyphs, totalWidth };
+      });
+
+      const totalChars = compiledLines.reduce((sum, l) => sum + l.glyphs.length, 0) || 1;
+      let charCounter = 0;
+      const strokeItems = [];
+
+      compiledLines.forEach((lineObj, lineIdx) => {
+        let cursorX = (viewBoxWidth - lineObj.totalWidth) / 2;
+        const offsetY = 6 + lineIdx * lineHeight;
+
+        lineObj.glyphs.forEach((g) => {
+          const ratio = charCounter / totalChars;
+          const startP = startMin + ratio * span;
+          const endP = Math.min(1.0, startP + 0.28);
+
+          for (const d of g.paths) {
+            const pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            pathEl.setAttribute("d", d);
+            pathEl.setAttribute("transform", `translate(${cursorX.toFixed(1)}, ${offsetY.toFixed(1)}) scale(${scale})`);
+            group.appendChild(pathEl);
+
+            const len = pathEl.getTotalLength();
+            pathEl.style.strokeDasharray = `${len}`;
+            pathEl.style.strokeDashoffset = `${len}`;
+            strokeItems.push({ el: pathEl, len, startP, endP });
+          }
+
+          cursorX += g.adv;
+          charCounter++;
+        });
+      });
+
+      return strokeItems;
+    }
+
+    /* =========================================================================
+       [PHÂN TÁCH 2 CHẾ ĐỘ: NGƯỜI TẠO LINK vs NGƯỜI ĐƯỢC CHÚC]
+       ========================================================================= */
+    const canvas = document.getElementById("zodiac-canvas");
+    const ctx = canvas.getContext("2d");
+    const badgeEl = document.getElementById("sign-badge");
+    const hintEl = document.getElementById("hint-pill");
+    const topActionsEl = document.getElementById("top-actions");
+    const shuffleWishBtn = document.getElementById("shuffle-wish-btn");
+    const replayBtn = document.getElementById("replay-btn");
+    const createOwnBtn = document.getElementById("create-own-btn");
+    const nameSvg = document.getElementById("name-svg");
+    const subtitleSvg = document.getElementById("subtitle-svg");
+
+    // Các phần tử của Màn hình 1 (Chế độ tạo thiệp)
+    const creatorOverlay = document.getElementById("creator-overlay");
+    const creatorZodiacBadge = document.getElementById("creator-zodiac-badge");
+    const senderNameInput = document.getElementById("sender-name-input");
+    const generateLinkBtn = document.getElementById("generate-link-btn");
+    const linkResultBox = document.getElementById("link-result-box");
+    const generatedLinkInput = document.getElementById("generated-link-input");
+    const copyLinkBtn = document.getElementById("copy-link-btn");
+    const previewRecipientBtn = document.getElementById("preview-recipient-btn");
+
+    const titlePaths = Array.from(document.querySelectorAll("#title-paths path")).map((el) => {
+      const len = el.getTotalLength();
+      el.style.strokeDasharray = `${len}`;
+      el.style.strokeDashoffset = `${len}`;
+      return {
+        el,
+        len,
+        startP: parseFloat(el.dataset.start || "0"),
+        endP: parseFloat(el.dataset.end || "1")
+      };
+    });
+
+    let namePaths = [];
+    let subtitlePaths = [];
+    let allStrokePaths = [];
+
+    // Khóa duy nhất 1 cung hoàng đạo của khoảng thời gian hiện tại
+    const activeSignId = getCurrentZodiacId();
+    const activeSign = ZODIAC_SIGNS.find((s) => s.id === activeSignId) || ZODIAC_SIGNS[0];
+    creatorZodiacBadge.textContent = `${activeSign.symbol} Cung hiện tại: ${activeSign.name} (${activeSign.dates})`;
+
+    // Bốc ngẫu nhiên 1 trong 50 lời chúc cho mỗi phiên mở thiệp
+    let currentWishIndex = Math.floor(Math.random() * BIRTHDAY_WISHES_50.length);
+    try {
+      const lastIdx = parseInt(sessionStorage.getItem("last_birthday_wish_idx") || "-1", 10);
+      if (currentWishIndex === lastIdx) {
+        currentWishIndex = (currentWishIndex + 1 + Math.floor(Math.random() * (BIRTHDAY_WISHES_50.length - 1))) % BIRTHDAY_WISHES_50.length;
+      }
+      sessionStorage.setItem("last_birthday_wish_idx", String(currentWishIndex));
+    } catch (_) {}
+
+    let recipientName = "";
+    let isCreatorMode = true;
+
+    function updateBadgeText() {
+      const wishNumber = String(currentWishIndex + 1).padStart(2, "0");
+      badgeEl.textContent = `${activeSign.symbol} ${activeSign.name} (${activeSign.dates}) • THÔNG ĐIỆP #${wishNumber}/50`;
+    }
+
+    function rebuildAllTextPaths(rawName) {
+      const trimmedName = (rawName || "").trim();
+      if (trimmedName) {
+        nameSvg.style.display = "block";
+        namePaths = compileVectorTextSVG(nameSvg, `~ ${trimmedName} ~`, {
+          maxChars: 30,
+          color: "#FCE39D",
+          strokeWidth: "2.4",
+          scale: 1.22,
+          startMin: 0.14,
+          span: 0.35
+        });
+      } else {
+        nameSvg.style.display = "none";
+        namePaths = [];
+      }
+
+      const chosenWish = BIRTHDAY_WISHES_50[currentWishIndex];
+      subtitlePaths = compileVectorTextSVG(subtitleSvg, chosenWish, {
+        maxChars: 44,
+        color: "#F7E4BA",
+        strokeWidth: "2.05",
+        scale: 0.96,
+        startMin: 0.26,
+        span: 0.46
+      });
+
+      allStrokePaths = [...titlePaths, ...namePaths, ...subtitlePaths];
+    }
+
+
+
+    let burstParticles = [];
+    let shootingStars = [];
+
+    let isHolding = false;
+    let isUnlocked = false;
+    let charge = 0.0;
+    let revealProgress = 0.0;
+    let compassAngle = 0.0;
+    let lastTime = performance.now();
+
+    function resetExperience(rerollWish = true) {
+      isHolding = false;
+      isUnlocked = false;
+      charge = 0.0;
+      revealProgress = 0.0;
+      burstParticles = [];
+      badgeEl.classList.remove("visible");
+      topActionsEl.classList.remove("visible");
+      createOwnBtn.classList.remove("visible");
+
+      if (!isCreatorMode) {
+        hintEl.style.opacity = "1";
+        hintEl.textContent = recipientName
+          ? `✦ ${recipientName} ơi, nhấn giữ vào la bàn giữa trời sao để mở thiệp!`
+          : "✦ Nhấn giữ vào la bàn giữa trời sao để mở thiệp sinh nhật";
+      }
+
+      if (rerollWish) {
+        currentWishIndex = (currentWishIndex + 1 + Math.floor(Math.random() * (BIRTHDAY_WISHES_50.length - 1))) % BIRTHDAY_WISHES_50.length;
+        updateBadgeText();
+        rebuildAllTextPaths(recipientName);
+      }
+    }
+
+    function enterCreatorMode() {
+      isCreatorMode = true;
+      creatorOverlay.classList.add("active");
+      hintEl.style.display = "none";
+      topActionsEl.classList.remove("visible");
+      createOwnBtn.classList.remove("visible");
+      badgeEl.classList.remove("visible");
+      senderNameInput.value = recipientName || "";
+    }
+
+    function enterRecipientMode(targetName) {
+      isCreatorMode = false;
+      recipientName = (targetName || "").trim();
+      creatorOverlay.classList.remove("active");
+      hintEl.style.display = "block";
+      hintEl.style.opacity = "1";
+      hintEl.textContent = recipientName
+        ? `✦ ${recipientName} ơi, nhấn giữ vào la bàn giữa trời sao để mở thiệp!`
+        : "✦ Nhấn giữ vào la bàn giữa trời sao để mở thiệp sinh nhật";
+
+      updateBadgeText();
+      rebuildAllTextPaths(recipientName);
+      resetExperience(false);
+    }
+
+    // Kiểm tra URL lúc tải trang: có ?name=... -> Chế độ Người Nhận; không có -> Chế độ Người Tạo Link
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramName = (urlParams.get("name") || "").trim();
+
+    if (paramName) {
+      enterRecipientMode(paramName);
+    } else {
+      enterCreatorMode();
+    }
+
+    // Logic tạo link ở Màn hình 1
+    function buildShareableUrl(nameStr) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("name", nameStr.trim());
+      return url.toString();
+    }
+
+    function handleGenerateLink() {
+      const val = senderNameInput.value.trim();
+      if (!val) {
+        senderNameInput.focus();
+        senderNameInput.style.borderColor = "#FF7B54";
+        return;
+      }
+      senderNameInput.style.borderColor = "rgba(247, 217, 140, 0.36)";
+      const shareUrl = buildShareableUrl(val);
+      generatedLinkInput.value = shareUrl;
+      linkResultBox.classList.add("visible");
+      copyLinkBtn.textContent = "Copy link";
+    }
+
+    generateLinkBtn.addEventListener("click", handleGenerateLink);
+    senderNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleGenerateLink();
+    });
+
+    copyLinkBtn.addEventListener("click", async () => {
+      const textToCopy = generatedLinkInput.value;
+      if (!textToCopy) return;
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        copyLinkBtn.textContent = "✓ Đã copy!";
+      } catch (_) {
+        generatedLinkInput.select();
+        document.execCommand("copy");
+        copyLinkBtn.textContent = "✓ Đã copy!";
+      }
+      setTimeout(() => {
+        copyLinkBtn.textContent = "Copy link";
+      }, 2200);
+    });
+
+    previewRecipientBtn.addEventListener("click", () => {
+      const val = senderNameInput.value.trim();
+      if (!val) return;
+      const newUrl = buildShareableUrl(val);
+      window.history.pushState({}, "", newUrl);
+      enterRecipientMode(val);
+    });
+
+    createOwnBtn.addEventListener("click", () => {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("name");
+      window.history.pushState({}, "", cleanUrl);
+      enterCreatorMode();
+    });
+
+    function pickAnotherRandomWish() {
+      let nextIdx = Math.floor(Math.random() * BIRTHDAY_WISHES_50.length);
+      if (nextIdx === currentWishIndex) {
+        nextIdx = (currentWishIndex + 1) % BIRTHDAY_WISHES_50.length;
+      }
+      currentWishIndex = nextIdx;
+      try {
+        sessionStorage.setItem("last_birthday_wish_idx", String(currentWishIndex));
+      } catch (_) {}
+
+      updateBadgeText();
+      rebuildAllTextPaths(recipientName);
+      if (isUnlocked) {
+        revealProgress = 0.22;
+        triggerStarBurst(activeSign.color);
+      }
+    }
+
+    /* =========================================================================
+       [HỆ THỐNG ĐỒ HỌA BẦU TRỜI SAO & LA BÀN TỤ SAO]
+       ========================================================================= */
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    let compassX = viewW * 0.5;
+    let compassY = viewH * 0.62;
+    let constellationRadius = Math.min(viewW, viewH) * 0.22;
+
+    function updateViewport() {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      compassX = viewW * 0.5;
+      compassY = viewH * 0.62;
+      constellationRadius = Math.max(118, Math.min(viewW * 0.36, viewH * 0.22));
+    }
+    updateViewport();
+    window.addEventListener("resize", updateViewport);
+
+    const ambientStars = Array.from({ length: 140 }, (_, i) => {
+      const s1 = Math.sin(i * 12.9898) * 43758.5453;
+      const s2 = Math.sin(i * 78.233) * 19341.123;
+      const s3 = Math.sin(i * 45.164) * 91823.412;
+      return {
+        nx: s1 - Math.floor(s1),
+        ny: s2 - Math.floor(s2),
+        size: 0.7 + (s3 - Math.floor(s3)) * 1.6,
+        phase: (s1 - Math.floor(s1)) * Math.PI * 2,
+        speed: 1.5 + (s2 - Math.floor(s2)) * 2.5
+      };
+    });
+
+    const starNodes = activeSign.stars.map((st, idx) => {
+      const angle = (idx / activeSign.stars.length) * Math.PI * 2 + 0.4;
+      const driftDist = constellationRadius * (1.45 + (idx % 3) * 0.25);
+      return {
+        targetNx: st[0],
+        targetNy: st[1],
+        bright: st[2],
+        driftX: Math.cos(angle) * driftDist,
+        driftY: Math.sin(angle) * driftDist,
+        wobblePhase: idx * 1.7
+      };
+    });
+
+    const energyDust = Array.from({ length: 55 }, (_, i) => {
+      const ang = (i / 55) * Math.PI * 2 + (i % 5) * 0.3;
+      const dist = constellationRadius * (1.2 + (i % 7) * 0.22);
+      return {
+        ang,
+        dist,
+        size: 1.5 + (i % 3) * 1.1,
+        speedOffset: (i % 10) * 0.04
+      };
+    });
+
+
+
+    function startHold() {
+      if (isCreatorMode || isUnlocked) return;
+      isHolding = true;
+      hintEl.textContent = "✦ Đang tụ năng lượng sao... Giữ thêm chút nữa!";
+    }
+
+    function endHold() {
+      if (isCreatorMode || isUnlocked) return;
+      if (isHolding) {
+        isHolding = false;
+        if (charge < 1.0) {
+          hintEl.textContent = recipientName
+            ? `✦ ${recipientName} ơi, nhấn giữ vào la bàn giữa trời sao để mở thiệp!`
+            : "✦ Nhấn giữ vào la bàn giữa trời sao để mở thiệp sinh nhật";
+        }
+      }
+    }
+
+    canvas.addEventListener("pointerdown", startHold);
+    window.addEventListener("pointerup", endHold);
+    window.addEventListener("pointercancel", endHold);
+    replayBtn.addEventListener("click", () => resetExperience(true));
+    shuffleWishBtn.addEventListener("click", pickAnotherRandomWish);
+
+    function triggerStarBurst(accentColor) {
+      const colors = ["#FFF6D6", "#F7C95C", accentColor, "#FFFFFF"];
+      for (let i = 0; i < 85; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 90 + Math.random() * 340;
+        burstParticles.push({
+          x: compassX,
+          y: compassY,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 2 + Math.random() * 4.5,
+          color: colors[i % colors.length],
+          life: 1.0,
+          decay: 0.45 + Math.random() * 0.55,
+          isFourPoint: i % 3 === 0
+        });
+      }
+    }
+
+    function spawnShootingStar() {
+      shootingStars.push({
+        x: Math.random() * viewW * 0.8,
+        y: Math.random() * viewH * 0.35,
+        vx: 420 + Math.random() * 260,
+        vy: 190 + Math.random() * 140,
+        life: 1.0
+      });
+    }
+
+    function drawFourPointStar(x, y, r, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const rIn = r * 0.28;
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : rIn;
+        const a = (i * Math.PI) / 4;
+        if (i === 0) ctx.moveTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+        else ctx.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       [VÒNG LẶP RENDER CHÍNH]
+       ========================================================================= */
+    function render(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const tSec = now / 1000;
+
+      if (!isCreatorMode) {
+        if (!isUnlocked) {
+          if (isHolding) {
+            charge = Math.min(1.0, charge + dt * 0.52);
+            if (charge >= 1.0) {
+              isUnlocked = true;
+              isHolding = false;
+              hintEl.style.opacity = "0";
+              badgeEl.classList.add("visible");
+              topActionsEl.classList.add("visible");
+              createOwnBtn.classList.add("visible");
+              triggerStarBurst(activeSign.color);
+            }
+          } else {
+            charge = Math.max(0.0, charge - dt * 0.85);
+          }
+        } else {
+          revealProgress = Math.min(1.0, revealProgress + dt * 0.82);
+          if (Math.random() < 0.015) spawnShootingStar();
+        }
+      }
+
+      const spinSpeed = isUnlocked ? 0.18 : (0.22 + charge * 3.8);
+      compassAngle += dt * spinSpeed;
+
+      const shakeAmt = (!isUnlocked && isHolding) ? Math.pow(charge, 2) * 4.5 : 0;
+      const cx = compassX + (Math.random() - 0.5) * shakeAmt;
+      const cy = compassY + (Math.random() - 0.5) * shakeAmt;
+
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      for (const st of ambientStars) {
+        const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(tSec * st.speed + st.phase));
+        ctx.fillStyle = `rgba(255, 245, 220, ${(twinkle * 0.75).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(st.nx * viewW, st.ny * viewH, st.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const ss = shootingStars[i];
+        ss.x += ss.vx * dt;
+        ss.y += ss.vy * dt;
+        ss.life -= dt * 1.1;
+        if (ss.life <= 0) {
+          shootingStars.splice(i, 1);
+          continue;
+        }
+        const grad = ctx.createLinearGradient(ss.x, ss.y, ss.x - ss.vx * 0.18, ss.y - ss.vy * 0.18);
+        grad.addColorStop(0, `rgba(255, 244, 210, ${ss.life})`);
+        grad.addColorStop(1, "rgba(255, 244, 210, 0)");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ss.x, ss.y);
+        ctx.lineTo(ss.x - ss.vx * 0.18, ss.y - ss.vy * 0.18);
+        ctx.stroke();
+      }
+
+      const baseCompassR = Math.min(72, constellationRadius * 0.42);
+      const pulseR = baseCompassR * (1 + charge * 0.25 + (isUnlocked ? 0.18 : 0));
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      const auraGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, pulseR * 2.4);
+      auraGrad.addColorStop(0, activeSign.glow);
+      auraGrad.addColorStop(1, "rgba(5, 8, 20, 0)");
+      ctx.fillStyle = auraGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, pulseR * 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!isUnlocked) {
+        ctx.beginPath();
+        ctx.arc(0, 0, baseCompassR + 14, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(247, 217, 140, 0.16)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        if (charge > 0.005) {
+          ctx.beginPath();
+          ctx.arc(0, 0, baseCompassR + 14, -Math.PI / 2, -Math.PI / 2 + charge * Math.PI * 2);
+          ctx.strokeStyle = "#FCE39D";
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+      }
+
+      ctx.save();
+      ctx.rotate(compassAngle);
+      ctx.strokeStyle = `rgba(247, 217, 140, ${isUnlocked ? 0.28 : 0.45 + charge * 0.45})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, baseCompassR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      for (let k = 0; k < 12; k++) {
+        const a = (k * Math.PI) / 6;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (baseCompassR - 7), Math.sin(a) * (baseCompassR - 7));
+        ctx.lineTo(Math.cos(a) * (baseCompassR + 3), Math.sin(a) * (baseCompassR + 3));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.rotate(-compassAngle * 1.4);
+      ctx.strokeStyle = `rgba(252, 227, 157, ${isUnlocked ? 0.22 : 0.35 + charge * 0.5})`;
+      ctx.lineWidth = 1.2;
+      for (let sq = 0; sq < 2; sq++) {
+        ctx.rotate((sq * Math.PI) / 4);
+        const s = baseCompassR * 0.62;
+        ctx.strokeRect(-s * 0.5, -s * 0.5, s, s);
+      }
+      ctx.restore();
+
+      ctx.fillStyle = `rgba(255, 242, 204, ${isUnlocked ? 0.22 : 0.65 + charge * 0.35})`;
+      ctx.font = `600 ${Math.round(baseCompassR * 0.56)}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(activeSign.symbol, 0, 2);
+
+      ctx.restore();
+
+      if (!isUnlocked && charge > 0.01) {
+        for (const d of energyDust) {
+          const localP = Math.max(0, Math.min(1, (charge - d.speedOffset) / (1 - d.speedOffset)));
+          const curDist = d.dist * (1 - Math.pow(localP, 1.6));
+          const swirlAng = d.ang + localP * 2.4;
+          const px = cx + Math.cos(swirlAng) * curDist;
+          const py = cy + Math.sin(swirlAng) * curDist;
+
+          ctx.fillStyle = `rgba(255, 236, 179, ${(0.85 * Math.sin(localP * Math.PI)).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, d.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const gatherEase = 1 - Math.pow(1 - charge, 3);
+      const currentStarPos = starNodes.map((node) => {
+        const targetX = cx + node.targetNx * constellationRadius;
+        const targetY = cy + node.targetNy * constellationRadius;
+        const idleX = cx + node.driftX + Math.cos(tSec * 1.1 + node.wobblePhase) * 10;
+        const idleY = cy + node.driftY + Math.sin(tSec * 1.1 + node.wobblePhase) * 10;
+
+        return {
+          x: idleX + (targetX - idleX) * gatherEase,
+          y: idleY + (targetY - idleY) * gatherEase,
+          bright: node.bright
+        };
+      });
+
+      const lineAlpha = isUnlocked
+        ? 0.45 + 0.55 * revealProgress
+        : Math.max(0, (charge - 0.45) / 0.55) * 0.45;
+
+      if (lineAlpha > 0.01) {
+        ctx.save();
+        ctx.strokeStyle = activeSign.color;
+        ctx.shadowColor = activeSign.color;
+        ctx.shadowBlur = isUnlocked ? 14 : 6;
+        ctx.lineWidth = isUnlocked ? 2.2 : 1.5;
+        ctx.globalAlpha = lineAlpha;
+
+        for (const [iA, iB] of activeSign.lines) {
+          const pA = currentStarPos[iA];
+          const pB = currentStarPos[iB];
+          if (!pA || !pB) continue;
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      for (let i = 0; i < currentStarPos.length; i++) {
+        const pt = currentStarPos[i];
+        const starR = (5.5 + pt.bright * 3.5) * (0.65 + 0.35 * gatherEase);
+
+        const g = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, starR * 2.8);
+        g.addColorStop(0, "#FFFFFF");
+        g.addColorStop(0.35, activeSign.color);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, starR * 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawFourPointStar(pt.x, pt.y, starR * 1.35, "#FFFDF5", 0.55 + 0.45 * gatherEase);
+      }
+
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const bp = burstParticles[i];
+        bp.x += bp.vx * dt;
+        bp.y += bp.vy * dt;
+        bp.vx *= 0.96;
+        bp.vy *= 0.96;
+        bp.life -= bp.decay * dt;
+        if (bp.life <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+        if (bp.isFourPoint) {
+          drawFourPointStar(bp.x, bp.y, bp.size * 1.8, bp.color, bp.life);
+        } else {
+          ctx.fillStyle = bp.color;
+          ctx.globalAlpha = Math.max(0, bp.life);
+          ctx.beginPath();
+          ctx.arc(bp.x, bp.y, bp.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      for (const item of allStrokePaths) {
+        const localP = Math.max(0, Math.min(1, (revealProgress - item.startP) / (item.endP - item.startP)));
+        item.el.style.strokeDashoffset = (item.len * (1 - localP)).toFixed(2);
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

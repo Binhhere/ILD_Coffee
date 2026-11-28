@@ -74,6 +74,7 @@ function renderCrema(convIdParam) {
     n.status === 'published' && 
     (!n.expires || n.expires >= ENV.businessDate)
   ).length;
+  const unresolvedFaqCount = (db.faqs || []).filter(f => !f.resolved).length;
 
   return `
     <div class="crema-workspace ${isSidebarCollapsed ? 'sidebar-collapsed' : ''} ${hasMessages ? 'has-conversation' : 'is-empty-state'}">
@@ -97,10 +98,19 @@ function renderCrema(convIdParam) {
           </button>
 
           <!-- Item 3: Liên hệ HR (with tooltip) -->
-          <button type="button" class="crema-nav-btn" data-action="new-named-ticket" title="Lương, nghỉ phép, BHXH và sự vụ cá nhân được tiếp nhận qua phiếu HR.">
+          <button type="button" class="crema-nav-btn" data-action="new-named-ticket" title="Lương, công, bảo hiểm và sự vụ cá nhân được tiếp nhận qua phiếu HR.">
             <span class="nav-btn-icon text-muted" aria-hidden="true">${icon('ticket', 'sm')}</span>
             <span class="nav-btn-text">Liên hệ HR</span>
           </button>
+
+          ${hrStaff(u) ? `
+            <!-- Item 4: Quản trị tri thức & FAQ (Chỉ HR & TGĐ) -->
+            <button type="button" class="crema-nav-btn" data-action="open-crema-admin" title="Nạp tài liệu chính sách mới cho Crema AI và xử lý FAQ Backlog">
+              <span class="nav-btn-icon text-muted" aria-hidden="true">${icon('database', 'sm')}</span>
+              <span class="nav-btn-text grow text-left">Quản trị tri thức &amp; FAQ</span>
+              ${unresolvedFaqCount > 0 ? `<span class="crema-nav-badge num" title="${unresolvedFaqCount} câu hỏi FAQ chờ bổ sung">${unresolvedFaqCount}</span>` : ''}
+            </button>
+          ` : ''}
         </div>
 
         <div class="crema-sidebar-nav-divider"></div>
@@ -1038,7 +1048,273 @@ function citationMarkup(d, c, isDocExpired = false) {
     }, 3000);
   }
   function scrollChat() {const el=$('#chat-messages');if(el)el.scrollTop=el.scrollHeight;}
-  function resolveFaq(id) {if(!hrStaff(currentUser()))return toast(S.common.denied,true);const f=db.faqs.find(f=>f.id===id);if(!f)return;f.resolved=true;f.resolvedBy=state.userId;f.resolvedOn=ENV.businessDate;persist();renderPage(true);toast(S.crema.resolved);}
+  function resolveFaq(id) {
+    if(!hrStaff(currentUser()))return toast(S.common.denied,true);
+    const f=db.faqs.find(f=>f.id===id);
+    if(!f)return;
+    f.resolved=true;
+    f.resolvedBy=state.userId;
+    f.resolvedOn=ENV.businessDate;
+    persist();
+    renderPage(true);
+    toast(S.crema.resolved);
+  }
+  function submitCremaIngest(form) {
+    const u = currentUser();
+    if (!hrStaff(u)) return toast(S.common.denied, true);
+    const fd = new FormData(form);
+    const docCode = String(fd.get('docCode') || '').trim().toUpperCase();
+    const docTitle = String(fd.get('docTitle') || '').trim();
+    const dept = String(fd.get('dept') || 'HSE').trim();
+    const effective = String(fd.get('effective') || ENV.businessDate).trim();
+    const expires = String(fd.get('expires') || '2027-12-31').trim();
+    const clauseTitle = String(fd.get('clauseTitle') || 'Quy định chung').trim();
+    const clauseText = String(fd.get('clauseText') || '').trim();
+    const fileInput = $('#ingestFile');
+    const chosenFile = fileInput?.files?.[0];
+    const msgEl = $('#ingestMsg');
+
+    if (!docCode || !docTitle || !clauseText) {
+      const err = 'Vui lòng nhập đầy đủ Mã văn bản, Tên tài liệu và Nội dung điều khoản mẫu để lập chỉ mục.';
+      if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = err; }
+      return toast(err, true);
+    }
+    if (expires < effective) {
+      const err = 'Ngày hết hiệu lực phải lớn hơn hoặc bằng ngày bắt đầu hiệu lực.';
+      if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = err; }
+      return toast(err, true);
+    }
+    if ((db.documents || []).some(d => d.id === docCode)) {
+      const err = `Mã văn bản ${docCode} đã tồn tại trong Kho tri thức.`;
+      if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = err; }
+      return toast(err, true);
+    }
+
+    const fileName = chosenFile ? chosenFile.name : `${docCode}_${normalize(docTitle).replace(/[^a-z0-9]+/g, '_')}.pdf`;
+    const newDoc = {
+      id: docCode,
+      title: docTitle,
+      name: fileName,
+      dept,
+      effective,
+      expires,
+      pages: 1,
+      simulatedUpload: true,
+      uploadedBy: u.id,
+      clauses: [{ id: '1.1', code: 'Điều 1.1', title: clauseTitle, page: 1, text: clauseText }]
+    };
+    db.documents.unshift(newDoc);
+    persist();
+    state.lastIngestFeedback = `Thành công: Đã nạp "${docTitle}" (${docCode}, +1 đoạn quy chuẩn · ${fileName}) và kích hoạt trích dẫn cho Crema AI.`;
+    toast(`Đã nạp nóng ${docCode} vào kho tri thức Crema AI`);
+    renderPage(true);
+  }
+  function ingestPresetDoc() {
+    const u = currentUser();
+    if (!hrStaff(u)) return toast(S.common.denied, true);
+    const presetId = 'NT-QD-05';
+    if ((db.documents || []).some(d => d.id === presetId)) {
+      state.lastIngestFeedback = `Tài liệu mẫu ${presetId} (Sổ tay An toàn Nhà thầu Không gian kín) đã được nạp trước đó.`;
+      toast(`Tài liệu ${presetId} đã có trong kho tri thức`);
+      renderPage(true);
+      return;
+    }
+    db.documents.unshift({
+      id: presetId,
+      title: 'Sổ tay An toàn Nhà thầu — Không gian kín & Khí O2',
+      name: 'extra_05_So_tay_An_toan_Nha_thau_Khong_gian_kin.pdf',
+      dept: 'HSE',
+      effective: ENV.businessDate,
+      expires: '2027-12-31',
+      pages: 1,
+      simulatedUpload: true,
+      uploadedBy: u.id,
+      clauses: [
+        {
+          id: '2.1',
+          code: 'Điều 2.1',
+          title: 'Ngưỡng nồng độ khí Oxy (O2) an toàn trong không gian kín',
+          page: 1,
+          text: 'Trước khi nhà thầu bước vào bồn chứa hoặc khu vực không gian kín, đội HSE phải đo kiểm nồng độ khí Oxy (O2) đạt mức an toàn từ 19,5% đến 23,5% và duy trì thông gió liên tục.'
+        }
+      ]
+    });
+    persist();
+    state.lastIngestFeedback = `Thành công: Đã nạp nhanh ${presetId} — Sổ tay An toàn Nhà thầu (+1 điều khoản chuẩn · sẵn sàng nhúng RAG).`;
+    toast('Đã nạp nhanh tài liệu mẫu NT-QD-05 vào kho tri thức');
+    renderPage(true);
+  }
+  function renderCremaAdminPage() {
+    const u = currentUser();
+    if (!hrStaff(u)) {
+      toast(S.common.denied, true);
+      go('chatbot');
+      return '';
+    }
+    const allDocs = db.documents || [];
+    const activeDocs = allDocs.filter(d => docStatus(d) === 'valid');
+    const expiredDocs = allDocs.filter(d => docStatus(d) === 'expired');
+    const totalClauses = allDocs.reduce((sum, d) => sum + (d.clauses?.length || 0), 0);
+    const allFaqs = db.faqs || [];
+    const unresolvedFaqs = allFaqs.filter(f => !f.resolved);
+    const kAnonFaqs = allFaqs.filter(f => f.count >= 2 && !f.resolved);
+    const faqFilter = state.faqBacklogFilter || 'pending';
+    const shownFaqs = faqFilter === 'all' ? allFaqs : (faqFilter === 'kanon' ? kAnonFaqs : unresolvedFaqs);
+
+    return `
+      <div class="subpage-container">
+        ${backRow('Quản trị Tri thức & Nạp tài liệu Crema AI', 'chatbot', btn('Thư viện quy chế', 'open-library', 'book', 'ghost'))}
+
+        <div class="panel panel-pad mb20">
+          <div class="between wrap gap12 items-center mb16">
+            <div class="row gap8 items-center wrap">
+              <span class="badge st-green">${icon('bean','sm')} Trạng thái Kho tri thức</span>
+              <span id="healthStatus" class="small muted num">Sẵn sàng · ${activeDocs.length} tài liệu hiệu lực (${totalClauses} điều khoản) · ${expiredDocs.length} lưu trữ · Ngưỡng cos ≥ 0.72</span>
+            </div>
+            <span class="badge st-slate">${icon('lock','xs')} k-anonymity · Đã khử định danh PII</span>
+          </div>
+          <div class="stats" style="margin-bottom:0">
+            <div class="stat"><div class="value num success">${activeDocs.length}</div><small>Văn bản đang kích hoạt</small></div>
+            <div class="stat"><div class="value num">${expiredDocs.length}</div><small>Hết hiệu lực (ngưng trích dẫn)</small></div>
+            <div class="stat"><div class="value num warning">${unresolvedFaqs.length}</div><small>Câu hỏi FAQ chờ bổ sung</small></div>
+            <div class="stat"><div class="value num">${kAnonFaqs.length}</div><small>Chủ đề lặp ≥2 lượt cần ưu tiên</small></div>
+          </div>
+        </div>
+
+        <div class="crema-admin-grid mb20">
+          <!-- Left: Hot-Ingest Shell (Compatible with crema_rag/src/static/index.html IDs) -->
+          <section class="panel panel-pad">
+            <div class="between wrap gap8 items-center mb12">
+              <h3 style="margin:0">${icon('upload','sm')} Nạp nóng Tài liệu Chính sách</h3>
+              <span class="badge st-blue">HR / Admin Only</span>
+            </div>
+            <p class="small muted mb16">Nạp văn bản mới để cập nhật thư viện quy chuẩn và mô phỏng kích hoạt chỉ mục cho trợ lý Crema AI (giữ sẵn các điểm kết nối chuẩn cho máy chủ RAG).</p>
+
+            <form id="crema-ingest-form" class="stack gap12" novalidate>
+              <div class="field">
+                <label for="apiKeyInput">Khóa kết nối RAG nội bộ (tùy chọn khi nhúng backend)</label>
+                <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Để trống ở chế độ Nguyên mẫu cục bộ (nhập X-API-Key khi nối server)">
+              </div>
+              <div class="field">
+                <label for="ingestFile">Chọn tệp tài liệu (.pdf, .docx, .md, .txt)</label>
+                <input id="ingestFile" type="file" accept=".pdf,.docx,.md,.txt">
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="ingest-doc-code">Mã văn bản <span style="color:#DC2626">*</span></label>
+                  <input id="ingest-doc-code" name="docCode" type="text" placeholder="VD: ATLD-QD-04" value="ATLD-QD-04" required>
+                </div>
+                <div class="field">
+                  <label for="ingest-doc-dept">Khối ban hành</label>
+                  <select id="ingest-doc-dept" name="dept">
+                    <option value="HSE">An toàn Lao động (HSE)</option>
+                    <option value="HR">Nhân sự (HR)</option>
+                    <option value="PRODUCTION">Phân xưởng Sản xuất</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="ingest-doc-title">Tiêu đề văn bản quy định <span style="color:#DC2626">*</span></label>
+                <input id="ingest-doc-title" name="docTitle" type="text" placeholder="Ví dụ: Quy định kiểm soát an toàn kho lạnh -25°C" required>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="ingest-effective">Ngày hiệu lực</label>
+                  <input id="ingest-effective" name="effective" type="date" value="${ENV.businessDate}" required>
+                </div>
+                <div class="field">
+                  <label for="ingest-expires">Ngày hết hạn</label>
+                  <input id="ingest-expires" name="expires" type="date" value="2027-12-31" required>
+                </div>
+              </div>
+              <div class="field">
+                <label for="ingest-clause-title">Tiêu đề điều khoản trọng tâm</label>
+                <input id="ingest-clause-title" name="clauseTitle" type="text" placeholder="Ví dụ: Thời gian làm việc tối đa trong kho lạnh" value="Quy định bảo hộ &amp; kiểm soát an toàn">
+              </div>
+              <div class="field">
+                <label for="ingest-clause-text">Nội dung tóm tắt điều khoản <span style="color:#DC2626">*</span></label>
+                <textarea id="ingest-clause-text" name="clauseText" rows="3" placeholder="Nhập nội dung cốt lõi để Crema trích dẫn nguyên văn..." required></textarea>
+              </div>
+              <div class="row gap8 wrap mt4">
+                <button type="submit" id="uploadIngestBtn" class="btn primary">${icon('upload','sm')} Nạp nóng vào Kho tri thức</button>
+                <button type="button" id="presetIngestBtn" class="btn ghost" data-action="ingest-preset-doc">${icon('bean','sm')} Nạp nhanh Sổ tay Nhà thầu</button>
+              </div>
+              <div class="notice mt8" id="ingestMsg" style="display:${state.lastIngestFeedback ? 'block' : 'none'}">${esc(state.lastIngestFeedback || '')}</div>
+            </form>
+          </section>
+
+          <!-- Right: FAQ Backlog -->
+          <section class="panel panel-pad">
+            <div class="between wrap gap8 items-center mb12">
+              <h3 style="margin:0">${icon('help','sm')} FAQ Backlog (Chưa có quy định)</h3>
+              <button type="button" id="loadBacklogBtn" class="btn ghost sm" data-action="refresh-faq-backlog">${icon('refresh','xs')} Tải Backlog</button>
+            </div>
+            <p id="backlogMsg" class="small muted mb12">Các câu hỏi ngoài phạm vi/chưa đủ điều khoản được tự động xóa SĐT, email, mã nhân viên để bảo mật danh tính kỹ sư trước khi tổng hợp.</p>
+
+            <div class="mode-segmented mb16" role="tablist" aria-label="Lọc FAQ Backlog">
+              <button type="button" class="mode-tab ${faqFilter==='pending'?'active':''}" data-action="set-faq-filter" data-filter="pending">Chờ bổ sung (${unresolvedFaqs.length})</button>
+              <button type="button" class="mode-tab ${faqFilter==='kanon'?'active':''}" data-action="set-faq-filter" data-filter="kanon">Lặp ≥ 2 lượt (${kAnonFaqs.length})</button>
+              <button type="button" class="mode-tab ${faqFilter==='all'?'active':''}" data-action="set-faq-filter" data-filter="all">Tất cả (${allFaqs.length})</button>
+            </div>
+
+            <div id="backlogBody" class="faq-backlog-list stack gap10">
+              ${shownFaqs.length ? shownFaqs.map(f => `
+                <div class="faq-backlog-item">
+                  <div class="faq-backlog-q">
+                    <strong>${esc(f.question)}</strong>
+                  </div>
+                  <div class="between wrap gap8 items-center mt8">
+                    <div class="row gap8 items-center wrap">
+                      <span class="caption muted num">${shortDate(f.date)}</span>
+                      <span class="badge ${f.count >= 3 ? 'st-red' : 'st-amber'} num">${f.count} lượt hỏi</span>
+                      ${f.resolved ? `<span class="badge st-green">Đã bổ sung (${dateLabel(f.resolvedOn || f.date)})</span>` : `<span class="badge neutral">Chờ bổ sung</span>`}
+                    </div>
+                    ${f.resolved
+                      ? `<span class="small muted">Hoàn tất</span>`
+                      : `<button type="button" class="btn ghost sm" data-action="resolve-faq" data-id="${f.id}">${icon('check','xs')} Đã xử lý</button>`}
+                  </div>
+                </div>
+              `).join('') : `<div class="p-4 text-center muted small" style="border:1px dashed var(--line);border-radius:8px">Không có câu hỏi nào trong mục lọc này.</div>`}
+            </div>
+          </section>
+        </div>
+
+        <!-- Bottom: Indexed Documents Catalog -->
+        <section class="panel panel-pad">
+          <div class="between wrap gap12 items-center mb16">
+            <h3 style="margin:0">${icon('file','sm')} Danh mục Văn bản Nguồn của Crema AI (${allDocs.length})</h3>
+            <span class="caption muted">Văn bản hết hạn được giữ để tra cứu lịch sử nhưng tự động khóa trích dẫn trên AI.</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Mã VB</th><th>Tên văn bản quy chế</th><th>Hiệu lực</th><th>Điều khoản</th><th>Trạng thái AI</th><th>Thao tác</th></tr></thead>
+              <tbody>
+                ${allDocs.map(d => {
+                  const st = docStatus(d);
+                  const isExp = st === 'expired';
+                  return `
+                    <tr>
+                      <td data-label="Mã VB" class="num"><strong>${esc(d.id)}</strong></td>
+                      <td data-label="Tên văn bản">${esc(d.title)}${d.simulatedUpload ? ' <span class="badge st-blue">Vừa nạp</span>' : ''}</td>
+                      <td data-label="Hiệu lực" class="num">${dateLabel(d.effective)} – ${dateLabel(d.expires)}</td>
+                      <td data-label="Điều khoản" class="num">${d.clauses?.length || 0}</td>
+                      <td data-label="Trạng thái AI"><span class="badge ${isExp ? 'st-red' : 'st-green'}">${isExp ? 'Ngưng trích dẫn' : 'Đang kích hoạt'}</span></td>
+                      <td data-label="Thao tác">
+                        <div class="row gap8">
+                          <button type="button" class="btn ghost sm" data-action="read-document" data-id="${d.id}">Xem</button>
+                          <button type="button" class="btn ghost sm" data-action="download-document" data-id="${d.id}">${icon('download','xs')}</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    `;
+  }
   function openDocument(id,clause=null) { go("doc", id); return; if(!currentUser())return;const d=db.documents.find(d=>d.id===id);if(!d)return toast(S.common.notFound,true);setModal(d.title,`<p class="small muted" style="overflow-wrap:anywhere">${esc(d.name)}</p><p class="caption muted mt8">${fmt(S.crema.effectiveDates,{from:dateLabel(d.effective),to:dateLabel(d.expires)})}</p>${d.expires<ENV.businessDate?`<div class="notice warning mt16">${S.common.expired}${S.common.dot}${S.crema.archive}</div>`:''}<div class="article-content">${d.clauses.map(c=>`<section class="section mt24" id="clause-${c.id.replace('.','-')}"><div class="between"><h3>${esc(c.code+S.common.dot+c.title)}</h3><span class="badge neutral">${fmt(S.common.page,{n:c.page})}</span></div><p>${esc(c.text)}</p></section>`).join('')}</div><div class="notice">${S.crema.mockPdf}</div><div class="modal-actions">${btn(S.common.download,'download-document','download','primary',`data-id="${d.id}"`)}</div>`,{wide:true,type:'document',id:d.id});if(clause)later(()=>$('#clause-'+clause.replace('.','-'))?.scrollIntoView({block:'start'}),80);}
   function openDocumentArchive() {if(!currentUser())return;const docs=db.documents.filter(d=>d.expires<ENV.businessDate);setModal(S.news.archive,`<p class="modal-description">${S.crema.archive}</p>${docs.length?docs.map(d=>`<button class="source" data-action="read-document" data-id="${d.id}">${icon('file')}<span><strong>${esc(d.title)}</strong><small class="muted">${esc(d.name)}</small><small class="muted" style="display:block">${S.common.expired}${S.common.dot}${dateLabel(d.expires)}</small></span></button>`).join(''):empty()}`,{type:'document-archive'});}
   function pdfAscii(value) {return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\x20-\x7E]/g,' ').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
@@ -1068,7 +1344,7 @@ function renderLibraryPage() {
 
     return `
       <div class="subpage-container">
-        ${backRow('Thư viện quy chế & chính sách iLD', 'chatbot')}
+        ${backRow('Thư viện quy chế & chính sách iLD', 'chatbot', hrStaff(currentUser()) ? btn('Nạp tài liệu & FAQ Backlog', 'open-crema-admin', 'upload', 'primary') : '')}
         <div class="panel panel-pad mb20">
           <div class="between wrap gap16 mb20">
             <div class="mode-segmented">

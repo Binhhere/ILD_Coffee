@@ -62,6 +62,38 @@ function statusBadge(t) {
   function serviceTypeLabel(t) {
     return S.tickets.serviceTypes?.[t?.serviceType] || S.tickets.categories?.[t?.category] || 'Yêu cầu HR';
   }
+  function ticketEscalationInfo(t, asOf = ENV.businessDate) {
+    if (!t || t.status === 'done') return null;
+    const s = ticketSla(t, asOf);
+    if (s.hard < 0) {
+      return {
+        level: 3,
+        cls: 'st-red',
+        shortLabel: 'Cấp 3 · Báo cáo TGĐ',
+        label: 'Cấp 3 · Vượt trần 15 ngày · Báo cáo Tổng Giám đốc',
+        detail: 'Phiếu đã vượt trần cứng 15 ngày dương lịch — hệ thống tự động chuyển cấp Tổng Giám đốc giám sát.'
+      };
+    }
+    if (s.remaining < 0) {
+      return {
+        level: 2,
+        cls: 'st-red',
+        shortLabel: 'Chuyển cấp HRM',
+        label: 'Cấp 2 · Quá hạn 7 ngày làm việc · Chuyển cấp Trưởng phòng HR',
+        detail: 'Phiếu đã vượt SLA chuẩn 7 ngày làm việc — tự động chuyển cấp Trưởng phòng Nhân sự đôn đốc.'
+      };
+    }
+    if (s.soon) {
+      return {
+        level: 1,
+        cls: 'st-amber',
+        shortLabel: 'Cảnh báo sớm SLA',
+        label: 'Cấp 1 · Cảnh báo sớm (≤ 1 ngày làm việc)',
+        detail: 'Sắp chạm hạn cam kết — nhắc nhở người thụ lý ưu tiên phản hồi.'
+      };
+    }
+    return null;
+  }
   function slaMarkup(t) {
     const s = ticketSla(t);
     if (t.status === 'done') {
@@ -156,6 +188,7 @@ function statusBadge(t) {
           <tbody>
             ${sortTickets(list).map(t => {
               const prio = priorityBadge(t);
+              const escInfo = ticketEscalationInfo(t);
               const deptPill = t.primaryDept && t.primaryDept !== 'HR' ? `<span class="badge st-slate">${esc(S.tickets.depts[t.primaryDept] || t.primaryDept)}</span>` : '';
               return `
               <tr class="clickable" data-action="open-ticket" data-id="${t.id}" tabindex="0" aria-label="${esc(t.title)}">
@@ -171,6 +204,7 @@ function statusBadge(t) {
                       ${t.anonymous ? S.tickets.secure : esc(serviceTypeLabel(t))}
                     </span>
                     ${prio ? `<span class="meta-dot" aria-hidden="true">·</span>${prio}` : ''}
+                    ${escInfo && escInfo.level >= 2 ? `<span class="meta-dot" aria-hidden="true">·</span><span class="badge ${escInfo.cls}">${icon('alert','xs')} ${esc(escInfo.shortLabel)}</span>` : ''}
                     ${deptPill ? `<span class="meta-dot" aria-hidden="true">·</span>${deptPill}` : ''}
                     <span class="meta-dot" aria-hidden="true">·</span>
                     <span class="ticket-date num" title="Ngày tạo: ${dateLabel(t.created)}">
@@ -426,6 +460,7 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
     const showDeptReceive = canDeptReceiveTicket(t, u);
     const visibleHistory = (t.history || []).filter(h => canViewPriority(u) || h.event !== 'eventPriority');
     const cw = ticketClosureWindow(t);
+    const escInfo = ticketEscalationInfo(t);
 
     return `
       <div class="subpage-container">
@@ -510,6 +545,7 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
                   </div>
                 ` : ''}
               </div>
+              ${escInfo && escInfo.level >= 2 ? `<div class="notice warning mb12" style="background:var(--st-red-bg);border-color:var(--st-red-bd);color:var(--st-red-fg)"><strong>${esc(escInfo.label)}:</strong> ${esc(escInfo.detail)}</div>` : ''}
               ${s.frozen ? `<div class="freeze-note mb12">${icon('snow')}<span>${S.tickets.frozen}</span></div>` : ''}
               ${s.soon && s.remaining > 0 ? `<div class="notice mb12">${esc(fmt(S.tickets.soonMessage, { n: s.remaining }))}</div>` : ''}
               ${s.soon && s.remaining === 0 ? `<div class="notice warning mb12">${S.tickets.dueToday}</div>` : ''}
@@ -852,17 +888,65 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
 
   /* === SLA REPORT PAGE === */
   function renderSlaReportPage() {
-    const total = db.tickets.length;
-    const done = db.tickets.filter(t => t.status==='done').length;
-    const rate = total ? Math.round((done / total) * 100) : 100;
+    const u = currentUser();
+    if (!confidential(u)) {
+      toast(S.common.denied, true);
+      go('tickets');
+      return '';
+    }
+    const list = visibleTickets(u);
+    const escalated = sortTickets(list).filter(t => {
+      const e = ticketEscalationInfo(t);
+      return e && e.level >= 2;
+    });
     return `
       <div class="subpage-container">
-        ${backRow('Báo cáo SLA & Đánh giá Dịch vụ', 'tickets')}
-        <div class="stats mb24">
-          <div class="stat"><div class="value num">${total}</div><small>Tổng số sự vụ</small></div>
-          <div class="stat"><div class="value num success">${rate}%</div><small>Tỷ lệ đúng hạn SLA</small></div>
-          <div class="stat"><div class="value num">${done}</div><small>Đã đóng hoàn tất</small></div>
+        ${backRow('Báo cáo SLA, CSAT & Chuyển cấp Quá hạn', 'tickets', btn('Xuất CSV', 'export-sla', 'download', 'primary'))}
+
+        <div class="panel panel-pad mb20">
+          ${reportMarkup()}
         </div>
+
+        <div class="panel panel-pad mb20">
+          <div class="between wrap gap8 items-center mb16">
+            <h3>Quy tắc chuyển cấp (Escalation 3 tầng)</h3>
+            <span class="badge ${escalated.length ? 'st-red' : 'st-green'}">${escalated.length ? `${escalated.length} phiếu đang chuyển cấp` : 'Không có phiếu quá hạn'}</span>
+          </div>
+          <div class="escalation-tiers-grid mb16">
+            <div class="escalation-tier-card is-tier1">
+              <span class="badge st-amber">Cấp 1 · Cảnh báo sớm</span>
+              <strong>Còn ≤ 1 ngày làm việc</strong>
+              <p class="small muted">Nhắc nhở chuyên viên thụ lý ưu tiên phản hồi đúng cam kết SLA.</p>
+            </div>
+            <div class="escalation-tier-card is-tier2">
+              <span class="badge st-red">Cấp 2 · Chuyển cấp HRM</span>
+              <strong>Vượt 7 ngày làm việc chuẩn</strong>
+              <p class="small muted">Cảnh báo đỏ & tự động chuyển cấp Trưởng phòng HR đôn đốc xử lý.</p>
+            </div>
+            <div class="escalation-tier-card is-tier3">
+              <span class="badge st-red">Cấp 3 · Báo cáo TGĐ</span>
+              <strong>Chạm/vượt trần 15 ngày dương lịch</strong>
+              <p class="small muted">Bắt buộc báo cáo Tổng Giám đốc giám sát trực tiếp kể cả khi đóng băng.</p>
+            </div>
+          </div>
+          ${escalated.length ? `
+            <div class="stack gap8">
+              ${escalated.map(t => {
+                const escInfo = ticketEscalationInfo(t);
+                return `
+                  <div class="between wrap gap12 items-center p-2 ticket-row-hover" style="border:1px solid var(--st-red-bd);background:var(--st-red-bg);border-radius:8px;cursor:pointer;padding:10px 14px" data-action="open-ticket" data-id="${t.id}">
+                    <div class="row gap8 items-center wrap">
+                      <span class="ticket-code num">${esc(t.code)}</span>
+                      <strong style="color:var(--ink)">${esc(t.title)}</strong>
+                    </div>
+                    <span class="badge ${escInfo.cls}">${esc(escInfo.label)}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>
+
         <div class="panel panel-pad">
           <div class="between wrap gap8 items-center mb16">
             <h3>${S.tickets.reportTitle}</h3>
@@ -870,17 +954,18 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
           </div>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Mã phiếu</th><th>Tiêu đề</th><th>Trạng thái</th><th>SLA còn lại</th></tr></thead>
+              <thead><tr><th>Mã phiếu</th><th>Tiêu đề</th><th>Trạng thái</th><th>SLA &amp; Chuyển cấp</th></tr></thead>
               <tbody>
-                ${sortTickets(db.tickets).slice(0, 10).map(t => {
+                ${sortTickets(list).slice(0, 10).map(t => {
                   const s = ticketSla(t);
+                  const escInfo = ticketEscalationInfo(t);
                   const slaText = t.status === 'done' ? S.tickets.completed : (s.overdue ? fmt(S.tickets.late, { n: Math.abs(Math.min(s.remaining, s.hard)) }) : fmt(S.tickets.remaining, { n: Math.min(s.remaining, s.hard) }));
                   return `
-                  <tr>
-                    <td class="num"><strong>${t.code}</strong></td>
-                    <td>${esc(t.title)}</td>
-                    <td>${statusBadge(t)}</td>
-                    <td class="num">${esc(slaText)}</td>
+                  <tr class="clickable" data-action="open-ticket" data-id="${t.id}">
+                    <td data-label="Mã phiếu" class="num"><strong>${t.code}</strong></td>
+                    <td data-label="Tiêu đề">${esc(t.title)}</td>
+                    <td data-label="Trạng thái">${statusBadge(t)}</td>
+                    <td data-label="SLA & Chuyển cấp" class="num">${esc(slaText)}${escInfo && escInfo.level >= 2 ? ` <span class="badge st-red">${esc(escInfo.shortLabel)}</span>` : ''}</td>
                   </tr>
                 `;
                 }).join('')}
@@ -1288,7 +1373,8 @@ function claimTicket(id) {
     if (!t || !u || !canAssignTicket(t, u.id)) return toast(S.common.denied, true);
     t.assignee = u.id;
     if (t.status === 'new') t.status = 'assigned';
-    t.history.push({ at: ENV.businessDate, by: u.id, action: 'claim', note: `${u.name} tự nhận xử lý phiếu.` });
+    t.history = t.history || [];
+    t.history.push({ date: ENV.businessDate, event: 'eventAssigned', actor: u.id, note: `${u.name} tự nhận thụ lý phiếu.` });
     persist();
     renderPage(true);
     toast(`Đã nhận xử lý phiếu ${t.code}`);

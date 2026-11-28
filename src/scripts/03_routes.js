@@ -2,7 +2,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
   const PSEUDO_ROUTES = [
     'hr', 'birthday', 'job-new', 'job-detail',
     'ticket-new', 'application-new', 'news-compose', 'card-new', 'birthday-new', 'provision-new', 'recognition-report',
-    'ticket', 'ticket-lookup', 'scan', 'application', 'news-article', 'doc', 'library', 'sla-report',
+    'ticket', 'ticket-lookup', 'scan', 'application', 'news-article', 'doc', 'library', 'crema-admin', 'sla-report',
     'help', 'privacy', 'forgot', 'account', 'password', 'wish', 'more', 'settings', 'birthday-secret', 'plant-telemetry'
   ];
   const ALL_ROUTES = [...MAIN_ROUTES, ...PSEUDO_ROUTES];
@@ -28,6 +28,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
     'wish': 'recognition',
     'library': 'chatbot',
     'doc': 'chatbot',
+    'crema-admin': 'chatbot',
     'provision-new': 'settings',
     'account': 'settings',
     'password': 'settings',
@@ -57,6 +58,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
     'wish': 'Chi tiết lời chúc',
     'library': 'Thư viện quy chế',
     'doc': 'Văn bản quy định nội bộ',
+    'crema-admin': 'Quản trị Tri thức & Nạp tài liệu Crema AI',
     'provision-new': 'Cấp tài khoản mới',
     'recognition-report': 'Báo cáo Ghi nhận',
     'account': 'Hồ sơ tài khoản',

@@ -137,7 +137,7 @@ function rewardLabel(a) {
     const jobs = getJobs();
     const allApps = visibleApplications();
 
-    // 1. GÓC NHÌN NHÂN VIÊN (An): Danh sách Job mở để ứng tuyển/giới thiệu + Hồ sơ của tôi
+    // 1. GÓC NHÌN NHÂN VIÊN (Anh A): Danh sách Job mở để ứng tuyển/giới thiệu + Hồ sơ của tôi
     if (!isManager) {
       const myApps = u ? allApps.filter(a => a.owner === u.id) : [];
       const employeeTable = myApps.length ? `<div class="jb-table-wrap">
@@ -1119,7 +1119,7 @@ function rewardLabel(a) {
 
   function submitNewJob(form) {
     const u = currentUser();
-    // Phân quyền: CHỈ CÓ HR RECRUITER (Mai Phương & Chị Yến) được đăng tin tuyển dụng. Giám đốc KHÔNG có quyền đăng.
+    // Phân quyền: CHỈ CÓ HR RECRUITER (Chị B & Chị C) được đăng tin tuyển dụng. Giám đốc KHÔNG có quyền đăng.
     if (!u || !recruiter(u)) {
       return toast(S.common.denied, true);
     }
@@ -1412,7 +1412,7 @@ async function submitApplication(form) {
       if (!a.interviewDate) {
         a.interviewDate = '30/10/2026 · 09:30';
         a.interviewLocation = 'Phòng Kỹ thuật & Phân xưởng cơ điện';
-        a.interviewPanel = 'Trần Thị Mai Phương (HR), Nguyễn Minh Hoàng (Trưởng BP Sản xuất)';
+        a.interviewPanel = 'Chị B (HR), Nguyễn Minh Hoàng (Trưởng BP Sản xuất)';
         a.interviewFormat = 'Phỏng vấn chuyên môn & Kiểm tra tay nghề vận hành tủ điện';
       }
     } else if (nextStatus === 'probation') {
@@ -1420,7 +1420,7 @@ async function submitApplication(form) {
       if (!a.probationPeriod) {
         a.probationPeriod = '01/11/2026 – 31/12/2026 (60 ngày)';
         a.probationDept = S.jobs[a.job]?.department ? 'Phân xưởng ' + S.jobs[a.job]?.department : 'Khối Sản xuất';
-        a.probationMentor = 'Lê Thị Yến (HRM) & Giám sát phân xưởng';
+        a.probationMentor = 'Chị C (HRM) & Giám sát phân xưởng';
         a.probationTarget = 'Nắm vững quy trình vận hành và kiểm soát an toàn HSE phân xưởng.';
       }
     } else if (nextStatus === 'hired') {
@@ -1478,7 +1478,7 @@ async function submitApplication(form) {
             </div>
             <div class="stage-info-item">
               <span class="info-label">Hội đồng đánh giá:</span>
-              <span class="info-val">${esc(a.interviewPanel || 'Trần Thị Mai Phương (HR), Nguyễn Minh Hoàng (Trưởng BP Sản xuất)')}</span>
+              <span class="info-val">${esc(a.interviewPanel || 'Chị B (HR), Nguyễn Minh Hoàng (Trưởng BP Sản xuất)')}</span>
             </div>
             <div class="stage-info-item">
               <span class="info-label">Hình thức:</span>
@@ -1507,7 +1507,7 @@ async function submitApplication(form) {
             </div>
             <div class="stage-info-item">
               <span class="info-label">Người hướng dẫn (Mentor):</span>
-              <span class="info-val">${esc(a.probationMentor || 'Lê Thị Yến (HRM) & Giám sát phân xưởng')}</span>
+              <span class="info-val">${esc(a.probationMentor || 'Chị C (HRM) & Giám sát phân xưởng')}</span>
             </div>
             <div class="stage-info-item">
               <span class="info-label">Mục tiêu đánh giá:</span>

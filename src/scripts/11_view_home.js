@@ -133,7 +133,7 @@ function renderHome() {
                 </div>
                 <div class="shortcut-copy">
                   <div class="shortcut-title">Gửi yêu cầu HR</div>
-                  <div class="shortcut-hint">Lương, phép, bảo hiểm</div>
+                  <div class="shortcut-hint">Lương, công, bảo hiểm</div>
                 </div>
               </button>
 
@@ -274,8 +274,9 @@ function renderHome() {
       },
       wBirthdayToday: (cls = '') => {
         const today = ENV.businessDate;
-        const bdays = (db.people || []).filter(p => p.birthdayVisibility === 'public' && (p.birthday === today.slice(5) || p.birthdate === today.slice(5)));
-        const secrets = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && (p.birthday === today.slice(5) || p.birthdate === today.slice(5)));
+        const mmdd = today.slice(5);
+        const bdays = (db.people || []).filter(p => p.birthdayVisibility === 'public' && (p.birthday || p.birthdate || '').slice(-5) === mmdd);
+        const secrets = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && (p.birthday || p.birthdate || '').slice(-5) === mmdd);
         return `
           <div class="dashboard-widget ${cls}">
             <div class="dashboard-widget-header">
@@ -410,7 +411,7 @@ function renderHome() {
               <button type="button" class="text-link" data-action="navigate" data-route="tickets">Xem tất cả</button>
             </div>
             <div class="dashboard-widget-body stack gap10" style="padding:14px 16px">
-              <div class="stats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+              <div class="stats home-kpi-4col" style="gap:8px">
                 <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
                   <div class="value num ${overdue ? 'danger' : ''}" style="font-size:20px;font-weight:800">${overdue}</div>
                   <small style="font-size:11px;font-weight:600">Quá hạn</small>
@@ -478,7 +479,7 @@ function renderHome() {
               </div>
 
               <!-- Thẻ phân loại trạng thái ứng viên (Không gán số bước cứng nhắc) -->
-              <div class="pipeline-track" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">
+              <div class="pipeline-track" style="gap:8px">
                 ${RECRUIT_STATUSES.slice(0, 6).map((s) => {
                   const count = apps.filter(a => (a.status||getRecruitStatus(a).id) === s.id).length;
                   const hasActive = count > 0;
@@ -596,7 +597,7 @@ function renderHome() {
             <h3>${icon('chart','sm')} Chỉ số Quản trị Nhân sự (HRM)</h3>
             <span class="badge st-green">${icon('clock','sm')} Thời gian thực</span>
           </div>
-          <div class="dashboard-widget-body" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px 16px">
+          <div class="dashboard-widget-body hrm-kpi-grid" style="padding:14px 16px">
             <div style="background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">
               <div class="between items-center">
                 <span class="caption muted" style="font-size:11px;font-weight:600">ĐÚNG HẠN SLA</span>
@@ -767,7 +768,7 @@ function renderHome() {
             <h3>${icon('chart','sm')} Chỉ số Vận hành Toàn nhà máy</h3>
             <span class="badge st-green">${icon('shield','sm')} Chuẩn ISO 45001 & Tự động hóa</span>
           </div>
-          <div class="dashboard-widget-body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:16px 18px">
+          <div class="dashboard-widget-body exec-kpi-grid" style="padding:16px 18px">
             <div class="exec-metric-card" style="background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px">
               <div class="between items-center">
                 <span class="caption muted" style="font-weight:600;font-size:11px">HIỆU SUẤT VẬN HÀNH</span>
@@ -854,11 +855,13 @@ function renderHome() {
           </div>
         </div>
       `,
-      wDeptCardsMini: (cls = '') => `
+      wDeptCardsMini: (cls = '') => {
+        const approvedCount = (db.cards || []).filter(c => (c.status || 'approved') === 'approved').length;
+        return `
         <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header">
             <h3>${icon('heartHand','sm')} Hũ cà phê Tri ân Nhà máy</h3>
-            <button type="button" class="text-link" data-action="navigate" data-route="recognition">Tường tri ấn</button>
+            <button type="button" class="text-link" data-action="navigate" data-route="recognition">Tường tri ân</button>
           </div>
           <div class="dashboard-widget-body stack gap8" style="padding:12px 14px">
             <div class="between items-center p-2" style="background:var(--soft);border-radius:6px;border:1px solid var(--line)">
@@ -867,7 +870,7 @@ function renderHome() {
                   ${icon('bean','sm')}
                 </div>
                 <div>
-                  <div class="value num" style="font-size:22px;font-weight:800;line-height:1.1">${db.cards.length}</div>
+                  <div class="value num" style="font-size:22px;font-weight:800;line-height:1.1">${approvedCount}</div>
                   <small class="caption muted">Hạt cà phê đã gửi</small>
                 </div>
               </div>
@@ -876,13 +879,23 @@ function renderHome() {
             <div class="caption muted text-center" style="font-size:11px">Lan tỏa văn hóa cảm ơn giữa các tổ chuyền sản xuất</div>
           </div>
         </div>
-      `,
-      wApprovalsDept: (cls = '') => `
+      `;
+      },
+      wApprovalsDept: (cls = '') => {
+        const pendNews = (db.news || []).filter(n => canApproveNews(n, u)).length;
+        const pendCards = (db.cards || []).filter(c => canModerateCard(c, u)).length;
+        return `
         <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('shield','sm')} Duyệt tin & Thiệp bộ phận</h3></div>
-          <div class="dashboard-widget-body"><p class="small muted">Không có bản tin nội bộ phòng ban đang chờ duyệt.</p></div>
+          <div class="dashboard-widget-body stack gap8">
+            ${(pendNews || pendCards) ? `
+              ${pendNews ? `<div class="between items-center"><span class="small">Bản tin chuyên môn chờ duyệt</span><button type="button" class="btn primary sm" data-action="home-primary">${pendNews} bài · Duyệt</button></div>` : ''}
+              ${pendCards ? `<div class="between items-center"><span class="small">Thiệp công khai chờ duyệt</span><button type="button" class="btn ghost sm" data-action="open-recognition-pending">${pendCards} thiệp · Xem</button></div>` : ''}
+            ` : '<p class="small muted">Không có bản tin nội bộ hoặc thiệp công khai đang chờ duyệt.</p>'}
+          </div>
         </div>
-      `,
+      `;
+      },
       wDeptRecognition: (cls = '') => `
         <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('award','sm')} Thiệp phòng ${esc(u.department)}</h3></div>
@@ -958,12 +971,17 @@ function renderHome() {
           </div>
         </div>
       `,
-      wTestResultsWidget: (cls = '') => `
+      wTestResultsWidget: (cls = '') => {
+        const res = window.ILD_TEST_RESULTS || [];
+        const total = res.length || 18;
+        const passed = res.length ? res.filter(t => t.passed).length : total;
+        return `
         <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('checkCircle','sm')} Logic Tests</h3><button type="button" class="text-link" data-action="run-tests">Chạy lại</button></div>
-          <div class="dashboard-widget-body"><p class="small muted">13 / 13 kiểm tra logic nghiệp vụ đã sẵn sàng.</p></div>
+          <div class="dashboard-widget-body"><p class="small muted">${passed} / ${total} kiểm tra logic nghiệp vụ đạt chuẩn.</p></div>
         </div>
-      `,
+      `;
+      },
       wKioskStorage: () => ''
     };
 

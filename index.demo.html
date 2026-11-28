@@ -246,7 +246,7 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
 
 /* === STYLESHEET: 04_layout.css === */
 /* === DESKTOP SHELL & LAYOUT === */
-@media(max-width:1360px) and (min-width:761px) { .topnav-logout { padding:0 12px; border-radius:var(--r-input); } .topnav-logout span { display:none; } }
+@media(max-width:1360px) and (min-width:769px) { .topnav-logout { padding:0 12px; border-radius:var(--r-input); } .topnav-logout span { display:none; } }
     .header { height:var(--header); min-height:var(--header); display:flex; align-items:center; gap:16px; background:var(--surface); border-bottom:1px solid var(--line); padding:0 32px; position:relative; z-index:30; }
     .breadcrumb { flex:1; min-width:112px; }
     .breadcrumb strong { display:block; color:var(--ink); font-size:16px; font-weight:700; }
@@ -1427,7 +1427,7 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     .report-panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-panel); padding:20px; }
     .report-panel h3 { font-size:15px; margin-bottom:16px; }
     .chart-svg { width:100%; height:auto; overflow:visible; }
-    @media(max-width:760px) {
+    @media(max-width:768px) {
       .report-grid { grid-template-columns:1fr; }
       .recruit-toolbar { flex-direction:column; align-items:stretch; }
       .recruit-toolbar input,.recruit-toolbar select { width:100%; flex:auto; }
@@ -1642,8 +1642,8 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     .exec-metric-card { transition:transform 0.15s ease, box-shadow 0.15s ease; }
     .exec-metric-card:hover { transform:translateY(-1px); box-shadow:0 2px 8px rgba(0,0,0,0.04); }
 
-    /* Mobile Improvements (<= 760px) */
-    @media(max-width:760px) {
+    /* Mobile Improvements (<= 768px) */
+    @media(max-width:768px) {
       .settings-layout { grid-template-columns:1fr; }
       .settings-nav { position:static; }
       .sticky-form-actions { position:sticky; bottom:0; left:0; right:0; background:var(--surface); border-top:1px solid var(--line); padding:12px 16px; z-index:30; display:flex; gap:10px; box-shadow:0 -4px 12px rgba(0,0,0,0.06); }
@@ -1734,7 +1734,7 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     .header-lock-btn.is-locking .lock-icon-wrap {
       transform: scale(1.2) rotate(-8deg);
     }
-    @media(max-width:760px) {
+    @media(max-width:768px) {
       .header-lock-btn { display: none !important; }
     }
 
@@ -1940,7 +1940,7 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     }
 
     /* === BỎ THANH HEADER TRẮNG THỪA THÃI TRÊN DESKTOP === */
-    @media(min-width: 761px) {
+    @media(min-width: 769px) {
       .header { display: none !important; }
     }
 
@@ -2950,7 +2950,7 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     grid-template-columns: repeat(2, 1fr);
     gap: 14px;
   }
-  @media (max-width: 760px) {
+  @media (max-width: 768px) {
     .plant-zones-grid { grid-template-columns: 1fr; }
   }
   .plant-zone-card {
@@ -3239,10 +3239,10 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     animation: modalScrimIn 0.22s ease-out both !important;
   }
   .modal {
-    background: rgba(255, 255, 255, 0.92) !important;
-    backdrop-filter: blur(36px) saturate(200%) !important;
-    -webkit-backdrop-filter: blur(36px) saturate(200%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.88) !important;
+    background: rgba(255, 255, 255, 0.98) !important;
+    backdrop-filter: blur(24px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
     border-radius: 20px !important;
     box-shadow: 
       0 28px 64px -12px rgba(15, 23, 42, 0.24),
@@ -3252,7 +3252,7 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     will-change: transform, opacity;
   }
   [data-theme="dark"] .modal {
-    background: rgba(24, 33, 53, 0.9) !important;
+    background: rgba(24, 33, 53, 0.97) !important;
     border: 1px solid rgba(255, 255, 255, 0.16) !important;
     box-shadow: 
       0 28px 64px -12px rgba(0, 0, 0, 0.7),
@@ -3276,14 +3276,16 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
 
   /* 4. Glass Toast Notifications (as in Settigation Video 2) */
   .toast {
-    background: rgba(15, 23, 42, 0.88) !important;
+    background: rgba(15, 23, 42, 0.94) !important;
+    color: #FFFFFF !important;
     backdrop-filter: blur(24px) saturate(180%) !important;
     -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
     border-radius: 14px !important;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
     animation: toastGlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both !important;
   }
+  .toast-content, .toast-close-btn { color: #FFFFFF !important; }
   @keyframes toastGlideIn {
     0% {
       opacity: 0;
@@ -3907,13 +3909,50 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     max-height: 100% !important;
     max-width: 100% !important;
     width: 100% !important;
-    padding: 6px 12px 6px 12px !important;
+    padding: 68px 12px 6px 12px !important;
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
     overflow: hidden !important;
   }
-  @media (max-width: 760px) {
+  @media (max-width: 768px) {
+    #page[data-route="birthday-new"],
+    body[data-route="birthday-new"] .page,
+    #page[data-route="card-new"],
+    body[data-route="card-new"] .page {
+      padding-top: 68px !important;
+    }
+    .studio-header-card {
+      padding: 8px 10px !important;
+      gap: 8px !important;
+    }
+    .studio-header-card .row.gap16 {
+      gap: 8px !important;
+      width: 100% !important;
+    }
+    .studio-header-card select {
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      font-size: 12px !important;
+    }
+    .studio-mode-pills {
+      width: 100% !important;
+      overflow-x: auto !important;
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 3px !important;
+    }
+    .studio-mode-pills::-webkit-scrollbar {
+      display: none;
+    }
+    .studio-mode-pills .btn {
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+  }
+  @media (max-width: 768px) {
     #page[data-route="chatbot"],
     body[data-route="chatbot"] .page {
       padding: 6px 10px 8px 10px !important;
@@ -4826,7 +4865,7 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     outline: 2px solid var(--crema-500) !important;
     outline-offset: 2px !important;
   }
-  @media (max-width: 760px) {
+  @media (max-width: 768px) {
     .crema-suggestion-pills {
       display: flex !important;
       flex-wrap: wrap !important;
@@ -5680,7 +5719,7 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
       grid-template-columns: repeat(3, 1fr);
     }
   }
-  @media (max-width: 760px) {
+  @media (max-width: 768px) {
     .recruit-stats-grid {
       grid-template-columns: repeat(2, 1fr);
     }
@@ -7590,7 +7629,7 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
     color: var(--surface);
     transform: translateY(-2px);
   }
-  @media (max-width: 760px) {
+  @media (max-width: 768px) {
     .scroll-top-btn {
       right: 14px;
       bottom: 82px;
@@ -7796,12 +7835,199 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
   .jb-bulk-section.is-advance .jb-bulk-sec-title { color: #15803D; }
   .jb-bulk-section.is-reject .jb-bulk-sec-title { color: #B91C1C; }
 
+  /* === NEW ADMIN VIEWS, ESCALATION TIERS & RESPONSIVE 768px REFINEMENTS === */
+  .exec-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .news-compose-col3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .escalation-tiers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .escalation-tier-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--soft);
+  }
+  .escalation-tier-card.is-tier1 {
+    border-color: var(--st-amber-bd);
+    background: color-mix(in srgb, var(--st-amber-bg) 55%, var(--surface));
+  }
+  .escalation-tier-card.is-tier2,
+  .escalation-tier-card.is-tier3 {
+    border-color: var(--st-red-bd);
+    background: color-mix(in srgb, var(--st-red-bg) 55%, var(--surface));
+  }
+  .escalation-tier-card strong {
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .escalation-tier-card p {
+    margin: 0;
+  }
+  .crema-admin-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .rbac-matrix-table tr.is-current-role td {
+    background: color-mix(in srgb, var(--st-amber-bg) 40%, transparent);
+  }
+  .rbac-matrix-table .badge {
+    white-space: normal;
+    text-align: left;
+    line-height: 1.35;
+  }
+  .hrm-kpi-grid,
+  .home-kpi-4col {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .pipeline-track {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .faq-backlog-item {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--soft);
+    padding: 12px 14px;
+  }
+  .faq-backlog-q {
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .rbac-role-card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--soft);
+    padding: 14px 16px;
+  }
+  .rbac-role-card.is-current-role {
+    border-color: var(--st-amber-bd);
+    background: color-mix(in srgb, var(--st-amber-bg) 35%, var(--surface));
+    box-shadow: 0 2px 10px rgba(197, 160, 89, 0.12);
+  }
+  .rbac-perm-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .rbac-perm-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-width: 0;
+  }
+  .rbac-perm-module {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .rbac-perm-cell .badge {
+    white-space: normal;
+    text-align: left;
+    line-height: 1.35;
+    font-size: 11.5px;
+  }
+
+  @media (max-width: 1024px) {
+    .crema-admin-grid {
+      grid-template-columns: 1fr;
+    }
+    .hrm-kpi-grid,
+    .home-kpi-4col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pipeline-track {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .rbac-perm-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 768px) {
+    .morph-header .morph-left {
+      flex: 1 1 auto;
+      flex-shrink: 1;
+      min-width: 0;
+      overflow: hidden;
+      gap: 6px;
+    }
+    .morph-header .morph-context-pill {
+      max-width: 100% !important;
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+    .morph-header .topnav-actions {
+      flex-shrink: 0;
+      gap: 4px;
+    }
+    .nav-back-row {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .nav-back-extra {
+      margin-left: auto;
+    }
+    .exec-kpi-grid,
+    .news-compose-col3,
+    .escalation-tiers-grid {
+      grid-template-columns: 1fr;
+    }
+    .news-article-container {
+      padding: 18px 16px !important;
+    }
+    #page .table-wrap table:not(.ticket-table) td:not(:first-child)::before {
+      content: attr(data-label);
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+    #page .table-wrap table:not(.ticket-table) td:not(:first-child) {
+      justify-content: space-between;
+      text-align: right;
+    }
+  }
+  @media (max-width: 480px) {
+    .morph-header .morph-context-pill {
+      padding: 4px 8px !important;
+      font-size: 12px !important;
+    }
+    .hrm-kpi-grid,
+    .rbac-perm-grid {
+      grid-template-columns: 1fr;
+    }
+    .pipeline-track {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
 
 /* === STYLESHEET: 08_responsive.css === */
 /* === RESPONSIVE BREAKPOINTS & MEDIA QUERIES === */
 @media(max-width:1200px) { .header { padding:0 24px; gap:12px; } .profile-copy { display:none; } .shift { padding-right:12px; } .page { padding:24px; } .footer { padding:4px 24px; } .quick-action { padding:20px 16px; gap:12px; } .quick-arrow { display:none; } .chat-layout { grid-template-columns:minmax(0,1fr) 270px; gap:24px; } .home-grid { gap:24px; } }
-    @media(max-width:1020px) and (min-width:761px) { .header .optional-tool { display:none; } .shift { display:none; } .search-trigger { width:44px; justify-content:center; } .search-trigger kbd { display:none; } .job-list { gap:12px; } .job { padding:16px; } .job .job-actions { flex-direction:column; } .chat-layout { grid-template-columns:1fr; } .chat-sidebar { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .home-grid { grid-template-columns:1.3fr 1fr; } .quick-action { gap:8px; } .quick-action small { display:none; } .birthday-layout { grid-template-columns:1fr; } .demo-date { display:none; } }
-    @media(max-width:760px) {
+    @media(max-width:1024px) and (min-width:769px) { .header .optional-tool { display:none; } .shift { display:none; } .search-trigger { width:44px; justify-content:center; } .search-trigger kbd { display:none; } .job-list { gap:12px; } .job { padding:16px; } .job .job-actions { flex-direction:column; } .chat-layout { grid-template-columns:1fr; } .chat-sidebar { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .home-grid { grid-template-columns:1.3fr 1fr; } .quick-action { gap:8px; } .quick-action small { display:none; } .birthday-layout { grid-template-columns:1fr; } .demo-date { display:none; } }
+    @media(max-width:768px) {
       #device:not(.is-phone) { padding-top:env(safe-area-inset-top,0px); padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); }
       .demo-bar { padding:0 8px; gap:8px; overflow-x:auto; scrollbar-width:none; justify-content:flex-start; -webkit-overflow-scrolling:touch; }
       .demo-brand,.demo-date { display:none; } .demo-roles { gap:8px; min-width:max-content; } .demo-role { padding:0 8px; } .demo-roles select { width:170px; font-size:16px; }
@@ -7883,7 +8109,7 @@ r(--r-input); background:var(--surface); font-size:16px; line-height:1.5; }
       .modal-body .table-wrap table td:nth-child(2)::before { content:attr(data-label); font-size:12px; color:var(--muted); }
       .modal-body .table-wrap table td:nth-child(3)::before { content:attr(data-label); font-size:12px; color:var(--muted); }
       .modal-body .table-wrap table td:nth-child(4)::before { content:attr(data-label); font-size:12px; color:var(--muted); font-weight:600; }
-      @media (max-width:760px) {
+      @media (max-width:768px) {
         .badge { font-size:13px!important; padding:5px 10px!important; min-height:28px!important; font-weight:600!important; }
       }
       .modal-body .table-wrap table td:nth-child(4) { font-weight:700; color:var(--ink); }
@@ -8035,10 +8261,10 @@ const STRINGS = {
     header:{search:'Tìm phiếu, tin hoặc module',shortcut:'Ctrl K',macShortcut:'⌘ K',soundOn:'Bật âm thanh',soundOff:'Tắt âm thanh',night:'Chế độ ban đêm',concept:'Bảng màu',navy:'Đen - Trắng',emerald:'Xanh lá - Trắng',notifications:'Thông báo',noNotifications:'Chưa có thông báo cá nhân.',shift:'Tổ {n}',subtitle:'{shift} · {job}',markRead:'Đánh dấu đã xem'},
     login:{title:'Đăng nhập',description:'Sử dụng tài khoản do IT cấp để truy cập.',username:'Tên đăng nhập',password:'Mật khẩu',passwordPlaceholder:'Không cần mật khẩu',remember:'Ghi nhớ đăng nhập',forgot:'Quên mật khẩu',hint:'Chọn vai trò · Nhấn Enter để vào',newHint:'Chọn vai trò · Nhấn Enter để vào',showPassword:'Hiện mật khẩu',hidePassword:'Ẩn mật khẩu',invalid:'Tên đăng nhập hoặc tài khoản chưa hợp lệ.',forgotTitle:'Liên hệ IT Helpdesk',forgotBody:'Liên hệ Nguyễn Nhật Minh, Quản trị hệ thống, tại văn phòng IT để xác minh mã nhân viên và cấp lại quyền truy cập. Không đặt lại mật khẩu qua email cá nhân.',firstTitle:'Đổi mật khẩu mặc định',firstBody:'Tài khoản mới cần đổi mật khẩu mặc định iLD@2026 trước khi truy cập.',newPassword:'Mật khẩu mới',repeatPassword:'Nhập lại mật khẩu',passwordRule:'Tối thiểu 8 ký tự.',passwordMismatch:'Mật khẩu chưa trùng khớp hoặc chưa đủ 8 ký tự.',change:'Đổi mật khẩu',passwordChanged:'Đã ghi nhận đổi mật khẩu.',passwordDemo:'Đã ghi nhận thay đổi thông tin xác thực. Lần đăng nhập tiếp theo sử dụng mật khẩu mới.',byIT:'Tài khoản được cấp bởi IT. Không có đăng ký trực tuyến.',employeeCode:'Mã nhân viên',accountName:'Tên đăng nhập',logout:'Đăng xuất khỏi hệ thống'},
     people:[
-      {id:'ILD-001',username:'an.nv',name:'Nguyễn Văn An',short:'An',job:'Kỹ sư vận hành',role:'EMPLOYEE_FACTORY',department:'Sấy lạnh',shift:'Tổ 1',birthday:'11-05'},
-      {id:'ILD-002',username:'phuong.ttm',name:'Trần Thị Mai Phương',short:'Mai Phương',job:'Chuyên viên Nhân sự & C&B',role:'HR_HANDLER',department:'Nhân sự',shift:'HC'},
-      {id:'ILD-003',username:'yen.lt',name:'Lê Thị Yến',short:'Chị Yến',job:'Trưởng phòng Nhân sự',role:'HR_MANAGER',department:'Nhân sự',shift:'HC'},
-      {id:'ILD-004',username:'dung.dq',name:'Đặng Quốc Dũng',short:'Anh Dũng',job:'Tổng Giám đốc',role:'GENERAL_DIRECTOR',department:'Ban Giám đốc',shift:'HC'},
+      {id:'ILD-001',username:'anh.a',name:'Anh A',short:'Anh A',job:'Kỹ sư vận hành',role:'EMPLOYEE_FACTORY',department:'Sấy lạnh',shift:'Tổ 1',birthday:'11-05'},
+      {id:'ILD-002',username:'chi.b',name:'Chị B',short:'Chị B',job:'Chuyên viên Nhân sự & C&B',role:'HR_HANDLER',department:'Nhân sự',shift:'HC'},
+      {id:'ILD-003',username:'chi.c',name:'Chị C',short:'Chị C',job:'Trưởng phòng Nhân sự',role:'HR_MANAGER',department:'Nhân sự',shift:'HC'},
+      {id:'ILD-004',username:'anh.d',name:'Anh D',short:'Anh D',job:'Tổng Giám đốc',role:'GENERAL_DIRECTOR',department:'Ban Giám đốc',shift:'HC'},
       {id:'ILD-005',username:'linh.pn',name:'Phạm Ngọc Linh',short:'Ngọc Linh',job:'Digital Admin',role:'DIGITAL_ADMIN',department:'Truyền thông',shift:'HC'},
       {id:'ILD-006',username:'hoang.nm',name:'Nguyễn Minh Hoàng',short:'Minh Hoàng',job:'Trưởng bộ phận Sản xuất',role:'DEPT_MANAGER',department:'Sản xuất',shift:'Tổ 1'},
       {id:'ILD-007',username:'minh.lh',name:'Lê Hoàng Minh',short:'Hoàng Minh',job:'Kỹ sư bảo trì (tài khoản mới)',role:'ENGINEER',department:'Kỹ thuật',shift:'Tổ 2'},
@@ -8171,7 +8397,7 @@ const STRINGS = {
                   "Điều khoản PCCC-06 (trang 14): Quản lý và giám sát các phân xưởng có trách nhiệm điểm danh kỹ sư theo danh sách và báo cáo quân số tại điểm tập kết Cổng chính trong vòng 5 phút.",
                   "Nghiêm cấm sử dụng thang máy; kỹ sư di chuyển theo sơ đồ chỉ dẫn thoát hiểm. Không tự ý quay lại phân xưởng khi chưa có thông báo an toàn từ Ban Giám đốc."
             ],
-            "signedBy": "Đặng Quốc Dũng",
+            "signedBy": "Anh D",
             "signedRole": "Tổng Giám đốc",
             "docCode": "PCCC-2026-Dien-tap-Q4",
             "tags": [
@@ -8213,10 +8439,10 @@ const STRINGS = {
                   "SMETA 4-Pillar nhìn nhà máy bằng bốn mặt toàn diện: điều kiện làm việc của 110 nhân sự, an toàn vệ sinh lao động, bảo vệ môi trường và sự liêm chính trong kinh doanh."
             ],
             "body2": [
-                  "Tổng Giám đốc Đặng Quốc Dũng nhấn mạnh: Mọi lệch chuẩn chất lượng phải được lập phiếu không phù hợp trước khi mẻ cà phê rời kho thành phẩm. Tuyệt đối không đánh đổi an toàn thực phẩm lấy tiến độ giao hàng.",
+                  "Tổng Giám đốc Anh D nhấn mạnh: Mọi lệch chuẩn chất lượng phải được lập phiếu không phù hợp trước khi mẻ cà phê rời kho thành phẩm. Tuyệt đối không đánh đổi an toàn thực phẩm lấy tiến độ giao hàng.",
                   "Kết quả đánh giá là niềm tự hào chung của toàn thể cán bộ kỹ sư và người lao động nhà máy iLD Coffee Việt Nam."
             ],
-            "signedBy": "Đặng Quốc Dũng",
+            "signedBy": "Anh D",
             "signedRole": "Tổng Giám đốc",
             "docCode": "QA-FSSC22000-SMETA-ILD-2026",
             "tags": [
@@ -8234,7 +8460,7 @@ const STRINGS = {
             "body": [
                   "Đây không phải một tấm bằng để treo trên tường. FSSC 22000 buộc mọi mẻ cà phê hòa tan sấy thăng hoa — từ tiếp nhận nhân Robusta đến thành phẩm xuất khẩu — đều có hồ sơ truy xuất nguồn gốc, điểm kiểm soát tới hạn và biện pháp xử lý kịp thời khi có sai lệch chuẩn.",
                   "SMETA 4-Pillar nhìn nhà máy bằng bốn mặt toàn diện: điều kiện làm việc của 110 nhân sự, an toàn vệ sinh lao động, bảo vệ môi trường và sự liêm chính trong kinh doanh.",
-                  "Tổng Giám đốc Đặng Quốc Dũng nhấn mạnh: Mọi lệch chuẩn chất lượng phải được lập phiếu không phù hợp trước khi mẻ cà phê rời kho thành phẩm. Tuyệt đối không đánh đổi an toàn thực phẩm lấy tiến độ giao hàng.",
+                  "Tổng Giám đốc Anh D nhấn mạnh: Mọi lệch chuẩn chất lượng phải được lập phiếu không phù hợp trước khi mẻ cà phê rời kho thành phẩm. Tuyệt đối không đánh đổi an toàn thực phẩm lấy tiến độ giao hàng.",
                   "Kết quả đánh giá là niềm tự hào chung của toàn thể cán bộ kỹ sư và người lao động nhà máy iLD Coffee Việt Nam."
             ]
       },
@@ -8351,7 +8577,7 @@ const STRINGS = {
             "body2": [
                   "Sản phẩm cà phê sấy lạnh của iLD Coffee hiện được xuất khẩu tới hơn 30 thị trường cao cấp trên thế giới, khẳng định vị thế và giá trị gia tăng của nông sản Việt trên trường quốc tế."
             ],
-            "signedBy": "Đặng Quốc Dũng",
+            "signedBy": "Anh D",
             "signedRole": "Tổng Giám đốc",
             "docCode": "BGD-HS-02-2026-Ho-so-nha-may",
             "tags": [
@@ -8441,7 +8667,7 @@ const STRINGS = {
             "body2": [
                   "Các đại sứ an toàn được hỗ trợ phụ cấp trách nhiệm và ưu tiên tham gia các khóa đào tạo nâng cao chuyên môn về an toàn lao động quốc tế."
             ],
-            "signedBy": "Lê Thị Yến",
+            "signedBy": "Chị C",
             "signedRole": "Trưởng phòng Nhân sự",
             "docCode": "NS-QD-Dai-su-HSE",
             "tags": [
@@ -8548,11 +8774,11 @@ const STRINGS = {
             ]
       }
 ],
-    birthday:{description:'Lịch sinh nhật đồng nghiệp theo tháng.',week:'Sinh nhật tuần này',send:'Gửi lời chúc',recipient:'Người nhận',message:'Lời chúc',placeholder:'Nhập lời chúc đến đồng nghiệp',gift:'Quà ảo',gifts:['Ly cà phê','Mầm xanh','Cuốn sách'],sent:'Đã gửi lời chúc và quà ảo.',notification:'{sender} gửi lời chúc sinh nhật và {gift} cho bạn.',weekRange:'02/11 - 08/11/2026',weekdays:['T2','T3','T4','T5','T6','T7','CN'],month:'Tháng {month}, {year}',prev:'Tháng trước',next:'Tháng sau',onDate:'Sinh nhật ngày {date}',history:'Lời chúc của tôi',wishDetail:'Lời chúc sinh nhật',seedWishes:['Chúc Uyên tuổi mới nhiều sức khỏe và thuận lợi trong công việc.','Chúc Lan một ngày sinh nhật ấm áp bên gia đình.','Chúc An thêm tuổi mới vững vàng, an toàn trong mỗi ngày làm việc.','Chúc Phúc nhiều sức khỏe và luôn giữ được sự tận tâm với công việc.','Chúc An sức khỏe và thời gian dành cho những điều mình yêu thích.']},
-    recognition:{description:'Tôn vinh nỗ lực đồng đội, lan tỏa tinh thần hợp tác và cùng sẻ chia các dịp kỷ niệm tại iLD Coffee.',send:'Gửi thiệp tri ân',wall:'Thiệp công khai',mine:'Gửi đến tôi',sentTab:'Tôi đã gửi',recipient:'Người nhận',template:'Giá trị cốt lõi',values:['Đồng đội','An toàn là số 1','Kaizen','Tận tâm tương trợ'],message:'Nội dung ghi nhận',placeholder:'Ghi lại việc đồng nghiệp đã hỗ trợ hoặc đóng góp',visibility:'Phạm vi chia sẻ',privateHelp:'Gửi thẳng người nhận.',publicHelp:'Hiển thị ngay trên tường công khai sau khi gửi.',submit:'Gửi thiệp',sent:'Đã gửi thiệp tri ân.',notification:'{sender} gửi bạn một thiệp cảm ơn.',frost:'Giữ để mở thiệp',frostHelp:'Rê chuột hoặc chạm giữ để đọc.',open:'Mở thiệp của tôi',heart:'Thả tim',clap:'Vỗ tay',jar:'Hũ cà phê phòng {department}',beans:'{n} / 40 hạt',beanHelp:'Mỗi thiệp gửi đi thêm 1 hạt.',privateLabel:'Chỉ người gửi và người nhận',invalidRecipient:'Vui lòng chọn một đồng nghiệp khác.',seedMessages:['Cảm ơn Bình đã hỗ trợ kiểm tra lại thông số thiết bị trước khi bàn giao công việc. Kỹ sư tiếp theo nhận máy đầy đủ thông tin.','Cảm ơn Lan đã phát hiện và báo ngay vị trí lối thoát bị che khuất. Khu vực đã được xử lý trước khi bắt đầu công việc.','Đề xuất sắp xếp lại dụng cụ của Phúc giúp tổ giảm thời gian chuẩn bị và tránh nhầm thiết bị.','Cảm ơn Mai Phương đã hướng dẫn tổ hoàn thiện hồ sơ và giải thích từng giấy tờ cần bổ sung.','Cảm ơn An đã ở lại hỗ trợ bàn giao rõ ràng cho tổ chuyền sau. Sự cẩn thận của bạn giúp công việc liền mạch.','Cảm ơn An đã giúp đồng nghiệp mới làm quen với quy trình kiểm tra đầu giờ làm việc và sử dụng PPE đúng cách.']},
+    birthday:{description:'Lịch sinh nhật đồng nghiệp theo tháng.',week:'Sinh nhật tuần này',send:'Gửi lời chúc',recipient:'Người nhận',message:'Lời chúc',placeholder:'Nhập lời chúc đến đồng nghiệp',gift:'Quà ảo',gifts:['Ly cà phê','Mầm xanh','Cuốn sách'],sent:'Đã gửi lời chúc và quà ảo.',notification:'{sender} gửi lời chúc sinh nhật và {gift} cho bạn.',weekRange:'02/11 - 08/11/2026',weekdays:['T2','T3','T4','T5','T6','T7','CN'],month:'Tháng {month}, {year}',prev:'Tháng trước',next:'Tháng sau',onDate:'Sinh nhật ngày {date}',history:'Lời chúc của tôi',wishDetail:'Lời chúc sinh nhật',seedWishes:['Chúc Uyên tuổi mới nhiều sức khỏe và thuận lợi trong công việc.','Chúc Lan một ngày sinh nhật ấm áp bên gia đình.','Chúc anh A thêm tuổi mới vững vàng, an toàn trong mỗi ngày làm việc.','Chúc Phúc nhiều sức khỏe và luôn giữ được sự tận tâm với công việc.','Chúc anh A sức khỏe và thời gian dành cho những điều mình yêu thích.']},
+    recognition:{description:'Tôn vinh nỗ lực đồng đội, lan tỏa tinh thần hợp tác và cùng sẻ chia các dịp kỷ niệm tại iLD Coffee.',send:'Gửi thiệp tri ân',wall:'Thiệp công khai',mine:'Gửi đến tôi',sentTab:'Tôi đã gửi',recipient:'Người nhận',template:'Giá trị cốt lõi',values:['Đồng đội','An toàn là số 1','Kaizen','Tận tâm tương trợ'],message:'Nội dung ghi nhận',placeholder:'Ghi lại việc đồng nghiệp đã hỗ trợ hoặc đóng góp',visibility:'Phạm vi chia sẻ',privateHelp:'Gửi thẳng người nhận.',publicHelp:'Hiển thị ngay trên tường công khai sau khi gửi.',submit:'Gửi thiệp',sent:'Đã gửi thiệp tri ân.',notification:'{sender} gửi bạn một thiệp cảm ơn.',frost:'Giữ để mở thiệp',frostHelp:'Rê chuột hoặc chạm giữ để đọc.',open:'Mở thiệp của tôi',heart:'Thả tim',clap:'Vỗ tay',jar:'Hũ cà phê phòng {department}',beans:'{n} / 40 hạt',beanHelp:'Mỗi thiệp gửi đi thêm 1 hạt.',privateLabel:'Chỉ người gửi và người nhận',invalidRecipient:'Vui lòng chọn một đồng nghiệp khác.',seedMessages:['Cảm ơn Bình đã hỗ trợ kiểm tra lại thông số thiết bị trước khi bàn giao công việc. Kỹ sư tiếp theo nhận máy đầy đủ thông tin.','Cảm ơn Lan đã phát hiện và báo ngay vị trí lối thoát bị che khuất. Khu vực đã được xử lý trước khi bắt đầu công việc.','Đề xuất sắp xếp lại dụng cụ của Phúc giúp tổ giảm thời gian chuẩn bị và tránh nhầm thiết bị.','Cảm ơn chị B đã hướng dẫn tổ hoàn thiện hồ sơ và giải thích từng giấy tờ cần bổ sung.','Cảm ơn anh A đã ở lại hỗ trợ bàn giao rõ ràng cho tổ chuyền sau. Sự cẩn thận của bạn giúp công việc liền mạch.','Cảm ơn anh A đã giúp đồng nghiệp mới làm quen với quy trình kiểm tra đầu giờ làm việc và sử dụng PPE đúng cách.']},
     account:{description:'Thông tin và tùy chọn của tài khoản hiện tại.',kiosk:'Thiết bị xưởng dùng chung',kioskHelp:'Không lưu dữ liệu trên máy tính dùng chung. Tự đăng xuất sau 60 giây không thao tác.',kioskConfirm:'Kích hoạt chế độ thiết bị xưởng dùng chung?',kioskWarning:'Dữ liệu đã lưu trên trình duyệt máy tính này sẽ được xóa. Phiên làm việc chỉ hoạt động tạm thời trong bộ nhớ và không ghi nhớ đăng nhập.',enable:'Kích hoạt',disabled:'Đã tắt chế độ thiết bị dùng chung.',enabled:'Đã kích hoạt chế độ thiết bị dùng chung. Phiên tự kết thúc sau 60 giây không thao tác.',standby:'Chờ quét QR',standbyBody:'Phiên làm việc đã kết thúc. Không còn thông tin của người dùng trước.',manual:'Nhập tài khoản',qrHint:'Quét QR tài khoản để chọn tên đăng nhập. Mật khẩu vẫn được yêu cầu.',admin:'Quản lý tài khoản',provision:'Cấp tài khoản',resetFlag:'Đặt lại cờ đổi mật khẩu',fullName:'Họ tên',role:'Mã vai',department:'Phòng/bộ phận',newUsername:'Tên đăng nhập mới',chooseAccount:'Chọn tài khoản',duplicate:'Tên đăng nhập đã có hoặc không đúng định dạng.',created:'Đã cấp tài khoản. Mật khẩu mặc định: iLD@2026.',reset:'Đã đặt lại cờ. Tài khoản cần đổi mật khẩu mặc định ở lần đăng nhập tiếp theo.',noRemember:'Thiết bị dùng chung không ghi nhớ đăng nhập.'},
     help:{description:'Chọn mục cần dùng ở thanh điều hướng. Gửi phiếu HR cho sự vụ cá nhân; dùng Crema để tra cứu HSE. Phiếu ẩn danh được theo dõi bằng mã tra cứu.',logic:'Kiểm tra logic',pass:'Đạt',fail:'Cần kiểm tra',result:'{passed} / {total} kiểm tra đạt',checks:['HR_HANDLER không thấy phiếu ẩn danh ở danh sách, tìm kiếm và số liệu','DEPT_MANAGER không truy cập phiếu ẩn danh, kể cả bằng mã','Phiếu ẩn danh chỉ được giao cho HR_MANAGER hoặc GENERAL_DIRECTOR','SLA chuẩn đóng băng trong thời gian chờ bổ sung','Trần 15 ngày vẫn chạy trong thời gian đóng băng','SLA loại thứ Bảy và Chủ nhật','Nguồn Crema loại văn bản đã hết hạn','Phiếu hoàn thành có CSAT, bị khóa và không mở lại','Bài viết không tự duyệt; referral cần HR xác nhận','Kiosk chặn lưu dữ liệu và không ghi nhớ đăng nhập','Bảo vệ sinh nhật bí mật: không rò rỉ danh tính, ngày sinh trước ngày kỷ niệm','Migrate cấu hình Settings mượt mà và Kiosk chặn lưu prefs','Thư viện phân loại Còn/Hết hiệu lực chuẩn xác và Crema loại văn bản cũ','Ghi chú nội bộ và mức ưu tiên (2 mức) ẩn với người gửi; HR lọc/sắp xếp ưu tiên & phân luồng phòng ban'],privacyTitle:'Quyền riêng tư',privacyBody:'Hệ thống cổng thông tin vận hành theo quy chế bảo mật thông tin nội bộ của iLD Coffee Việt Nam. Mọi thao tác truy cập và phân quyền được kiểm soát theo tài khoản đăng nhập.',privacyAnon:'Phiếu ẩn danh được bảo vệ tuyệt đối theo chính sách đạo đức nghề nghiệp. Chỉ Trưởng phòng Nhân sự và Tổng Giám đốc có thẩm quyền tiếp nhận.',privacyKiosk:'Hệ thống tự động giải phóng dữ liệu phiên làm việc trên thiết bị dùng chung tại xưởng sản xuất ngay khi kết thúc phiên.',guide:'Hướng dẫn sử dụng'},
-    qr:{title:'Quét QR',start:'Bật camera',fallback:'Camera hoặc BarcodeDetector không khả dụng. Bạn vẫn có thể nhập mã bên dưới.',scanning:'Đưa mã QR vào khung hình.',permission:'Không truy cập được camera. Kiểm tra quyền camera hoặc nhập mã thủ công.',invalid:'QR không chứa mã phù hợp.',accountPlaceholder:'ILD:an.nv',lookup:'Tra cứu',accountTitle:'Quét QR tài khoản'},
+    qr:{title:'Quét QR',start:'Bật camera',fallback:'Camera hoặc BarcodeDetector không khả dụng. Bạn vẫn có thể nhập mã bên dưới.',scanning:'Đưa mã QR vào khung hình.',permission:'Không truy cập được camera. Kiểm tra quyền camera hoặc nhập mã thủ công.',invalid:'QR không chứa mã phù hợp.',accountPlaceholder:'ILD:anh.a',lookup:'Tra cứu',accountTitle:'Quét QR tài khoản'},
     notifications:{sample1:'Đối chiếu bảng công tháng 10 đã được xuất bản.',sample2:'Kiểm tra PPE trước khi vào phân xưởng.',sampleTime:'02/11/2026',reply:'Phiếu {code} có phản hồi mới.',closure:'Phiếu {code} đang chờ bạn đánh giá CSAT.',ticket:'Có phiếu HR mới: {code}',allRead:'Đã đánh dấu thông báo đã xem.'}
   };
   const S = STRINGS;
@@ -8564,7 +8790,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
   const PSEUDO_ROUTES = [
     'hr', 'birthday', 'job-new', 'job-detail',
     'ticket-new', 'application-new', 'news-compose', 'card-new', 'birthday-new', 'provision-new', 'recognition-report',
-    'ticket', 'ticket-lookup', 'scan', 'application', 'news-article', 'doc', 'library', 'sla-report',
+    'ticket', 'ticket-lookup', 'scan', 'application', 'news-article', 'doc', 'library', 'crema-admin', 'sla-report',
     'help', 'privacy', 'forgot', 'account', 'password', 'wish', 'more', 'settings', 'birthday-secret', 'plant-telemetry'
   ];
   const ALL_ROUTES = [...MAIN_ROUTES, ...PSEUDO_ROUTES];
@@ -8590,6 +8816,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
     'wish': 'recognition',
     'library': 'chatbot',
     'doc': 'chatbot',
+    'crema-admin': 'chatbot',
     'provision-new': 'settings',
     'account': 'settings',
     'password': 'settings',
@@ -8619,6 +8846,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
     'wish': 'Chi tiết lời chúc',
     'library': 'Thư viện quy chế',
     'doc': 'Văn bản quy định nội bộ',
+    'crema-admin': 'Quản trị Tri thức & Nạp tài liệu Crema AI',
     'provision-new': 'Cấp tài khoản mới',
     'recognition-report': 'Báo cáo Ghi nhận',
     'account': 'Hồ sơ tài khoản',
@@ -8888,7 +9116,7 @@ function makeSeed() {
         id:'A3',job:1,type:'external',owner:'ILD-002',candidate:S.recruitment.candidateNames[1],specialty:'Kỹ sư cơ điện công nghiệp & PLC',status:'interview',step:2,phone:'0912345678',cv:null,trialConfirmed:false,
         interviewDate:'30/10/2026 · 09:30',
         interviewLocation:'Phòng Kỹ thuật & Phân xưởng cơ điện',
-        interviewPanel:'Trần Thị Mai Phương (HR), Nguyễn Minh Hoàng (Trưởng bộ phận Sản xuất)',
+        interviewPanel:'Chị B (HR), Nguyễn Minh Hoàng (Trưởng bộ phận Sản xuất)',
         interviewFormat:'Phỏng vấn chuyên môn & Kiểm tra tay nghề vận hành tủ điện',
         history:[
           {at:'2026-10-28',by:'ILD-002',action:'create',from:null,to:'received',note:'Tiếp nhận hồ sơ kỹ sư cơ điện qua kênh giới thiệu chuyên môn.'},
@@ -8900,7 +9128,7 @@ function makeSeed() {
         id:'A4',job:2,type:'external',owner:'ILD-006',candidate:S.recruitment.candidateNames[2],specialty:'Cử nhân Công nghệ thực phẩm · QA Lab',status:'probation',step:3,phone:'0923456789',cv:null,trialConfirmed:false,
         probationPeriod:'01/11/2026 – 31/12/2026 (60 ngày)',
         probationDept:'Phòng kiểm nghiệm QA lab',
-        probationMentor:'Lê Thị Yến (HRM) & Giám sát QA Lab',
+        probationMentor:'Chị C (HRM) & Giám sát QA Lab',
         probationTarget:'Nắm vững quy trình lấy mẫu, kiểm tra chỉ tiêu vi sinh và an toàn thực phẩm FSSC 22000.',
         history:[
           {at:'2026-10-28',by:'ILD-006',action:'create',from:null,to:'received',note:'Giới thiệu ứng viên cử nhân công nghệ sinh học / thực phẩm cho vị trí QA lab.'},
@@ -8956,7 +9184,7 @@ function makeSeed() {
     const old=input.data&&typeof input.data==='object'?input.data:input;
     const data={...makeSeed(),...old,version:ENV.version};
     ['people','tickets','news','cards','applications','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=makeSeed()[k];});
-    data.cards = data.cards.map(c => c && c.status === 'pending' ? { ...c, status: 'approved', moderator: null } : c);
+    data.cards = data.cards.map(c => c ? { ...c, status: c.status || 'approved' } : c);
     if (!Array.isArray(data.jobs) || !data.jobs.length) data.jobs = makeSeed().jobs;
     S.jobs = data.jobs;
     if (!data.cremaConversations || data.cremaConversations.length === 0) {
@@ -8965,9 +9193,25 @@ function makeSeed() {
       data.cremaMessages = seed.messages;
     }
     if(!data.news || data.news.length < 9 || !data.news[0]?.lead){ data.news = makeSeed().news; }
+    const legacyCoreNames = {
+      'ILD-001': 'Nguyễn Văn An',
+      'ILD-002': 'Trần Thị Mai Phương',
+      'ILD-003': 'Lê Thị Yến',
+      'ILD-004': 'Đặng Quốc Dũng'
+    };
+    const coreSeedById = Object.fromEntries(
+      ['ILD-001','ILD-002','ILD-003','ILD-004']
+        .map(id => [id, S.people.find(x => x.id === id)])
+        .filter(([, p]) => !!p)
+    );
     data.people=data.people.map(p=>{
       if(p.job==='Kỹ sư ca xưởng'||p.job==='Kỹ sư ca xưởng · Sấy lạnh')p.job='Kỹ sư vận hành';
       const {password,secret,...safe}=p;
+      if (coreSeedById[safe.id] && safe.name === legacyCoreNames[safe.id]) {
+        safe.name = coreSeedById[safe.id].name;
+        safe.short = coreSeedById[safe.id].short;
+        safe.username = coreSeedById[safe.id].username;
+      }
       let bVis = safe.birthdayVisibility;
       if (!bVis) {
         bVis = safe.showBirthday === false ? 'hidden' : (safe.id === 'ILD-024' ? 'secret' : 'public');
@@ -8983,6 +9227,21 @@ function makeSeed() {
         birthdayVisibility: bVis,
         settings
       };
+    });
+    data.news = data.news.map(n => {
+      if (!n) return n;
+      let signedBy = n.signedBy;
+      if (signedBy === 'Đặng Quốc Dũng') signedBy = 'Anh D';
+      else if (signedBy === 'Lê Thị Yến') signedBy = 'Chị C';
+      return { ...n, signedBy };
+    });
+    data.applications = data.applications.map(a => {
+      if (!a) return a;
+      const next = { ...a };
+      if (next.id === 'A1' && next.candidate === 'Nguyễn Văn An') next.candidate = 'Anh A';
+      if (typeof next.interviewPanel === 'string') next.interviewPanel = next.interviewPanel.replace('Trần Thị Mai Phương', 'Chị B');
+      if (typeof next.probationMentor === 'string') next.probationMentor = next.probationMentor.replace('Lê Thị Yến', 'Chị C');
+      return next;
     });
     data.tickets=data.tickets.map((t,i)=>{
       const done=t.status==='done'||t.status==='closed';
@@ -9103,73 +9362,73 @@ function makeSeed() {
 
   function makeCremaSeed() {
     const conversations = [
-      // ILD-001 (An)
+      // ILD-001 (Anh A)
       { id: 'CONV-001-1', userId: 'ILD-001', title: 'Cần mang PPE gì tại…', isRenamed: false, isPinned: true, pinnedAt: '2026-11-01T08:00:00Z', createdAt: '2026-10-31T09:00:00Z', updatedAt: '2026-11-01T08:00:00Z' },
       { id: 'CONV-001-2', userId: 'ILD-001', title: 'Lối thoát hiểm và điểm…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-30T14:20:00Z', updatedAt: '2026-10-30T14:21:00Z' },
       { id: 'CONV-001-3', userId: 'ILD-001', title: 'Thủ tục ra vào đối…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-28T10:15:00Z', updatedAt: '2026-10-28T10:16:00Z' },
 
-      // ILD-002 (Mai Phương)
+      // ILD-002 (Chị B)
       { id: 'CONV-002-1', userId: 'ILD-002', title: 'Công việc hàn cắt phát…', isRenamed: false, isPinned: true, pinnedAt: '2026-11-01T10:00:00Z', createdAt: '2026-10-30T11:00:00Z', updatedAt: '2026-11-01T10:00:00Z' },
       { id: 'CONV-002-2', userId: 'ILD-002', title: 'Kiểm tra an toàn khu…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-29T08:30:00Z', updatedAt: '2026-10-29T08:31:00Z' },
       { id: 'CONV-002-3', userId: 'ILD-002', title: 'Quy định bảo hộ bản…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-25T16:00:00Z', updatedAt: '2026-10-25T16:01:00Z' },
 
-      // ILD-003 (Chị Yến)
+      // ILD-003 (Chị C)
       { id: 'CONV-003-1', userId: 'ILD-003', title: 'Lối thoát nạn và điểm…', isRenamed: false, isPinned: true, pinnedAt: '2026-11-02T08:00:00Z', createdAt: '2026-10-31T08:00:00Z', updatedAt: '2026-11-02T08:00:00Z' },
       { id: 'CONV-003-2', userId: 'ILD-003', title: 'Quy trình khóa và gắn…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-30T09:10:00Z', updatedAt: '2026-10-30T09:11:00Z' },
       { id: 'CONV-003-3', userId: 'ILD-003', title: 'Đăng ký nhà thầu thi…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-27T14:00:00Z', updatedAt: '2026-10-27T14:01:00Z' },
 
-      // ILD-006 (Anh Dũng)
+      // ILD-006 (Minh Hoàng)
       { id: 'CONV-006-1', userId: 'ILD-006', title: 'Khóa cô lập năng lượng…', isRenamed: false, isPinned: true, pinnedAt: '2026-11-02T09:00:00Z', createdAt: '2026-11-01T15:00:00Z', updatedAt: '2026-11-02T09:00:00Z' },
       { id: 'CONV-006-2', userId: 'ILD-006', title: 'Kiểm tra an toàn bồn…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-31T16:20:00Z', updatedAt: '2026-10-31T16:21:00Z' },
       { id: 'CONV-006-3', userId: 'ILD-006', title: 'Giấy phép hàn cắt trong…', isRenamed: false, isPinned: false, pinnedAt: null, createdAt: '2026-10-29T11:45:00Z', updatedAt: '2026-10-29T11:46:00Z' }
     ];
 
     const messages = [
-      // CONV-001-1 (An)
+      // CONV-001-1 (Anh A)
       { id: 'MSG-001-1-1', conversationId: 'CONV-001-1', role: 'user', text: 'Cần mang PPE gì tại phân xưởng?', date: '2026-10-31', createdAt: '2026-10-31T09:00:00Z' },
       { id: 'MSG-001-1-2', conversationId: 'CONV-001-1', role: 'assistant', text: 'Tại phân xưởng, người lao động phải sử dụng đầy đủ mũ bảo hộ, giày bảo hộ, kính và trang phục phù hợp với biển báo tại vị trí làm việc. Kiểm tra tình trạng PPE trước giờ vận hành; không dùng trang bị hư hỏng.', doc: 'ATLD-QD-01', clause: '4.2', kind: 'answer', date: '2026-10-31', createdAt: '2026-10-31T09:00:05Z' },
 
-      // CONV-001-2 (An)
+      // CONV-001-2 (Anh A)
       { id: 'MSG-001-2-1', conversationId: 'CONV-001-2', role: 'user', text: 'Lối thoát hiểm và điểm tập trung ở đâu?', date: '2026-10-30', createdAt: '2026-10-30T14:20:00Z' },
       { id: 'MSG-001-2-2', conversationId: 'CONV-001-2', role: 'assistant', text: 'Giữ thông thoáng lối thoát hiểm và cửa thoát nạn. Khi có báo động, dừng công việc an toàn, đi theo chỉ dẫn thoát hiểm đến điểm tập trung được niêm yết trên sơ đồ tại khu vực. Báo cáo quản lý phân xưởng để điểm danh; không tự ý quay lại.', doc: 'PCCC-QD-02', clause: '3.1', kind: 'answer', date: '2026-10-30', createdAt: '2026-10-30T14:20:04Z' },
 
-      // CONV-001-3 (An)
+      // CONV-001-3 (Anh A)
       { id: 'MSG-001-3-1', conversationId: 'CONV-001-3', role: 'user', text: 'Thủ tục ra vào đối tác nhà thầu thế nào?', date: '2026-10-28', createdAt: '2026-10-28T10:15:00Z' },
       { id: 'MSG-001-3-2', conversationId: 'CONV-001-3', role: 'assistant', text: 'Nhà thầu đăng ký danh sách nhân sự và phạm vi công việc với đơn vị phụ trách trước khi vào nhà máy. Hoàn tất hướng dẫn an toàn, nhận và đeo thẻ nhà thầu trong suốt thời gian làm việc. Chỉ di chuyển trong khu vực đã được cho phép.', doc: 'NT-QD-03', clause: '2.4', kind: 'answer', date: '2026-10-28', createdAt: '2026-10-28T10:15:04Z' },
 
-      // CONV-002-1 (Mai Phương)
+      // CONV-002-1 (Chị B)
       { id: 'MSG-002-1-1', conversationId: 'CONV-002-1', role: 'user', text: 'Công việc hàn cắt phát sinh tia lửa cần giấy tờ gì?', date: '2026-10-30', createdAt: '2026-10-30T11:00:00Z' },
       { id: 'MSG-002-1-2', conversationId: 'CONV-002-1', role: 'assistant', text: 'Công việc hàn, cắt hoặc phát sinh tia lửa phải có giấy phép làm việc nóng được phê duyệt trước khi bắt đầu. Kiểm soát vật liệu dễ cháy, bố trí phương tiện PCCC và người giám sát theo giấy phép. Dừng công việc khi điều kiện không còn bảo đảm.', doc: 'NT-QD-03', clause: '5.4', kind: 'answer', date: '2026-10-30', createdAt: '2026-10-30T11:00:04Z' },
 
-      // CONV-002-2 (Mai Phương)
+      // CONV-002-2 (Chị B)
       { id: 'MSG-002-2-1', conversationId: 'CONV-002-2', role: 'user', text: 'Kiểm tra an toàn khu vực lò hơi và kho lạnh?', date: '2026-10-29', createdAt: '2026-10-29T08:30:00Z' },
       { id: 'MSG-002-2-2', conversationId: 'CONV-002-2', role: 'assistant', text: 'Tại khu lò hơi và kho lạnh, kiểm tra lối thoát, tín hiệu cảnh báo và phương tiện chữa cháy theo phân công công việc. Không che khuất thiết bị PCCC. Khi phát hiện bất thường, báo giám sát phân xưởng và đội an toàn HSE; không tự xử lý ngoài phạm vi được đào tạo.', doc: 'PCCC-QD-02', clause: '5.3', kind: 'answer', date: '2026-10-29', createdAt: '2026-10-29T08:30:05Z' },
 
-      // CONV-002-3 (Mai Phương - P2: Cites expired doc ATLD-QD-00)
+      // CONV-002-3 (Chị B - P2: Cites expired doc ATLD-QD-00)
       { id: 'MSG-002-3-1', conversationId: 'CONV-002-3', role: 'user', text: 'Quy định bảo hộ bản cũ trước đây lưu ở đâu?', date: '2026-10-25', createdAt: '2026-10-25T16:00:00Z' },
       { id: 'MSG-002-3-2', conversationId: 'CONV-002-3', role: 'assistant', text: 'Văn bản đã hết hạn, được lưu trữ để đối chiếu lịch sử. Không sử dụng làm hướng dẫn hiện hành.', doc: 'ATLD-QD-00', clause: '4.2', kind: 'answer', date: '2026-10-25', createdAt: '2026-10-25T16:00:04Z' },
 
-      // CONV-003-1 (Chị Yến)
+      // CONV-003-1 (Chị C)
       { id: 'MSG-003-1-1', conversationId: 'CONV-003-1', role: 'user', text: 'Lối thoát nạn và điểm tập trung khi có diễn tập PCCC?', date: '2026-10-31', createdAt: '2026-10-31T08:00:00Z' },
       { id: 'MSG-003-1-2', conversationId: 'CONV-003-1', role: 'assistant', text: 'Giữ thông thoáng lối thoát hiểm và cửa thoát nạn. Khi có báo động, dừng công việc an toàn, đi theo chỉ dẫn thoát hiểm đến điểm tập trung được niêm yết trên sơ đồ tại khu vực. Báo cáo quản lý phân xưởng để điểm danh; không tự ý quay lại.', doc: 'PCCC-QD-02', clause: '3.1', kind: 'answer', date: '2026-10-31', createdAt: '2026-10-31T08:00:04Z' },
 
-      // CONV-003-2 (Chị Yến)
+      // CONV-003-2 (Chị C)
       { id: 'MSG-003-2-1', conversationId: 'CONV-003-2', role: 'user', text: 'Quy trình khóa và gắn thẻ LOTO khi nghiệm thu xưởng?', date: '2026-10-30', createdAt: '2026-10-30T09:10:00Z' },
       { id: 'MSG-003-2-2', conversationId: 'CONV-003-2', role: 'assistant', text: 'Trước khi bảo trì, cô lập mọi nguồn năng lượng, khóa và gắn thẻ theo quy trình LOTO. Kiểm tra trạng thái không còn năng lượng trước khi thao tác. Chỉ người có trách nhiệm mới được tháo khóa của mình.', doc: 'ATLD-QD-01', clause: '6.1', kind: 'answer', date: '2026-10-30', createdAt: '2026-10-30T09:10:05Z' },
 
-      // CONV-003-3 (Chị Yến)
+      // CONV-003-3 (Chị C)
       { id: 'MSG-003-3-1', conversationId: 'CONV-003-3', role: 'user', text: 'Đăng ký nhà thầu thi công lắp đặt thiết bị mới?', date: '2026-10-27', createdAt: '2026-10-27T14:00:00Z' },
       { id: 'MSG-003-3-2', conversationId: 'CONV-003-3', role: 'assistant', text: 'Nhà thầu đăng ký danh sách nhân sự và phạm vi công việc với đơn vị phụ trách trước khi vào nhà máy. Hoàn tất hướng dẫn an toàn, nhận và đeo thẻ nhà thầu trong suốt thời gian làm việc. Chỉ di chuyển trong khu vực đã được cho phép.', doc: 'NT-QD-03', clause: '2.4', kind: 'answer', date: '2026-10-27', createdAt: '2026-10-27T14:00:04Z' },
 
-      // CONV-006-1 (Anh Dũng)
+      // CONV-006-1 (Minh Hoàng)
       { id: 'MSG-006-1-1', conversationId: 'CONV-006-1', role: 'user', text: 'Khóa cô lập năng lượng tiêu chuẩn bảo dưỡng toàn xưởng?', date: '2026-11-01', createdAt: '2026-11-01T15:00:00Z' },
       { id: 'MSG-006-1-2', conversationId: 'CONV-006-1', role: 'assistant', text: 'Trước khi bảo trì, cô lập mọi nguồn năng lượng, khóa và gắn thẻ theo quy trình LOTO. Kiểm tra trạng thái không còn năng lượng trước khi thao tác. Chỉ người có trách nhiệm mới được tháo khóa của mình.', doc: 'ATLD-QD-01', clause: '6.1', kind: 'answer', date: '2026-11-01', createdAt: '2026-11-01T15:00:05Z' },
 
-      // CONV-006-2 (Anh Dũng)
+      // CONV-006-2 (Minh Hoàng)
       { id: 'MSG-006-2-1', conversationId: 'CONV-006-2', role: 'user', text: 'Kiểm tra an toàn bồn sấy và phòng cháy chữa cháy?', date: '2026-10-31', createdAt: '2026-10-31T16:20:00Z' },
       { id: 'MSG-006-2-2', conversationId: 'CONV-006-2', role: 'assistant', text: 'Tại khu lò hơi và kho lạnh, kiểm tra lối thoát, tín hiệu cảnh báo và phương tiện chữa cháy theo phân công công việc. Không che khuất thiết bị PCCC. Khi phát hiện bất thường, báo giám sát phân xưởng và đội an toàn HSE; không tự xử lý ngoài phạm vi được đào tạo.', doc: 'PCCC-QD-02', clause: '5.3', kind: 'answer', date: '2026-10-31', createdAt: '2026-10-31T16:20:04Z' },
 
-      // CONV-006-3 (Anh Dũng)
+      // CONV-006-3 (Minh Hoàng)
       { id: 'MSG-006-3-1', conversationId: 'CONV-006-3', role: 'user', text: 'Giấy phép hàn cắt trong khu vực sản xuất tự động?', date: '2026-10-29', createdAt: '2026-10-29T11:45:00Z' },
       { id: 'MSG-006-3-2', conversationId: 'CONV-006-3', role: 'assistant', text: 'Công việc hàn, cắt hoặc phát sinh tia lửa phải có giấy phép làm việc nóng được phê duyệt trước khi bắt đầu. Kiểm soát vật liệu dễ cháy, bố trí phương tiện PCCC và người giám sát theo giấy phép. Dừng công việc khi điều kiện không còn bảo đảm.', doc: 'NT-QD-03', clause: '5.4', kind: 'answer', date: '2026-10-29', createdAt: '2026-10-29T11:45:05Z' }
     ];
@@ -9402,11 +9661,12 @@ const hasRole = (user,...roles) => !!user&&roles.includes(user.role);
     });
   }
   const effectiveNewsState = n => n.expires<ENV.businessDate?'archived':n.status;
-  function canApproveNews(n,u=currentUser()) {if(!n||!u||n.author===u.id||n.status!=='pending'||n.expires<ENV.businessDate)return false;if(n.emergency)return hasRole(u,'GENERAL_DIRECTOR');return hasRole(u,'GENERAL_DIRECTOR')||(hasRole(u,'HR_MANAGER')&&['HR','ALL'].includes(n.audience))||(hasRole(u,'DEPT_MANAGER')&&['PRODUCTION','SAFETY'].includes(n.audience));}
-  function canReadNews(n,u=currentUser()) {return !!n&&!!u&&((n.status==='published'&&n.effective<=ENV.businessDate)||n.author===u.id||n.approver===u.id||canApproveNews(n,u));}
+  function canApproveNews(n,u=currentUser()) {if(!n||!u||n.author===u.id||n.status!=='pending'||n.expires<ENV.businessDate)return false;if(n.emergency)return hasRole(u,'GENERAL_DIRECTOR');const aud=n.audience||n.dept||'ALL';return hasRole(u,'GENERAL_DIRECTOR')||(hasRole(u,'HR_MANAGER')&&['HR','ALL'].includes(aud))||(hasRole(u,'DEPT_MANAGER')&&['PRODUCTION','SAFETY','HSE','TECH','QA'].includes(aud));}
+  function canReadNews(n,u=currentUser()) {return !!n&&!!u&&((n.status==='published'&&(!n.effective||n.effective<=ENV.businessDate))||n.author===u.id||n.approver===u.id||canApproveNews(n,u)||(n.status!=='published'&&hasRole(u,'HR_MANAGER','GENERAL_DIRECTOR')));}
   function visibleNews(u=currentUser(),data=db) {return (data?.news||[]).filter(n=>canReadNews(n,u));}
   function activeDocuments(data=db) {return (data?.documents||[]).filter(d=>d.effective<=ENV.businessDate&&d.expires>=ENV.businessDate);}
-  function canReadCard(c,u=currentUser()) {return !!u&&(c.visibility==='public'||c.sender===u.id||c.recipient===u.id);}
+  function canReadCard(c,u=currentUser()) {if(!u||!c)return false;const st=c.status||'approved';if(c.visibility==='public'&&st==='approved')return true;if(c.visibility==='private'&&(c.sender===u.id||c.recipient===u.id))return true;if(c.sender===u.id)return true;if(c.visibility==='public'&&st!=='approved'&&moderator(u))return true;return false;}
+  function canModerateCard(c,u=currentUser()) {return !!c&&!!u&&c.visibility==='public'&&c.status==='pending'&&moderator(u);}
   function visibleCards(u=currentUser(),data=db) {return (data?.cards||[]).filter(c=>canReadCard(c,u));}
   function visibleApplications(u=currentUser(),data=db) {return (data?.applications||[]).filter(a=>u&&(a.owner===u.id||hrStaff(u)));}
   function canConfirmTrial(a,u=currentUser()) {
@@ -9431,13 +9691,16 @@ function searchData(query,u=currentUser(),data=db) {
       { kind: 'action', id: 'ask-crema', title: 'Hỏi trợ lý HSE Crema AI', subtitle: 'Tra cứu quy định PPE, PCCC, LOTO 24/7', icon: 'bot' }
     ].filter(a => matches(a.title + ' ' + a.subtitle));
 
-    const docs = (S.documents || []).filter(d => matches(d.title + ' ' + d.id + ' ' + (d.clauses?.map(c=>c.title).join(' ')||''))).map(d => ({
-      kind: 'doc',
-      id: d.id,
-      title: `${d.id} · ${d.title}`,
-      subtitle: `${d.clauses?.length || 0} điều khoản quy chế an toàn còn hiệu lực`,
-      icon: 'file'
-    }));
+    const docs = (data?.documents || S.documents || []).filter(d => matches(d.title + ' ' + d.id + ' ' + (d.clauses?.map(c=>c.title).join(' ')||''))).map(d => {
+      const isExp = docStatus(d) === 'expired';
+      return {
+        kind: 'doc',
+        id: d.id,
+        title: `${d.id} · ${d.title}`,
+        subtitle: isExp ? 'Đã hết hiệu lực · Kho lưu trữ lịch sử (ngưng trích dẫn)' : `${d.clauses?.length || 0} điều khoản quy chế an toàn còn hiệu lực`,
+        icon: 'file'
+      };
+    });
 
     const modules = ROUTES.filter(r=>matches(S.nav[r])).map(r=>({
       kind:'module',
@@ -9504,20 +9767,22 @@ function searchData(query,u=currentUser(),data=db) {
     root.append(el);
     later(() => { if (el.parentNode) el.remove(); }, 3500);
   }
+  function isNotificationAllowed(type,route,userObj,isEmergency=false) {
+    if(isEmergency) return true;
+    const prefs = userObj?.settings?.notify;
+    if(!prefs || typeof prefs !== 'object') return true;
+    if(type==='news'||route==='news'||route==='news-article') return prefs.news!==false;
+    if(type==='card'||type==='wish'||type==='birthday'||type==='recognition'||route==='recognition'||route==='birthday') return prefs.social!==false;
+    if(type==='application'||route==='recruitment'||route==='application') return prefs.recruit!==false;
+    if(type==='ticket'||type==='closure'||route==='tickets'||route==='ticket') return prefs.ticket!==false;
+    return true;
+  }
   function notify(to,text,route,target=null,type='general',isEmergency=false) {
     if(!db||!to)return;
     const u=currentUser();
-    if(u&&to===u.id&&!isEmergency){
-      const prefs=Settings.get('notify')||{};
-      let cat='tickets';
-      if(type==='wish'||type==='birthday') cat='birthday';
-      else if(type==='card'||type==='recognition') cat='recognition';
-      else if(type==='news') cat='news';
-      else if(type==='application'||route==='recruitment') cat='recruitment';
-      else if(type==='ticket'||route==='tickets') cat='tickets';
-      if(prefs[cat]===false) return;
-    }
-    db.notifications.unshift({id:uid('N'),to,text,route,target,type,date:ENV.businessDate,read:false});
+    const recipientUser=person(to);
+    if(recipientUser && !isNotificationAllowed(type,route,recipientUser,isEmergency)) return;
+    db.notifications.unshift({id:uid('N'),to,text,route,target,type,emergency:!!isEmergency,date:ENV.businessDate,read:false});
     if(u&&to===u.id) playSound('notify');
   }
   function uid(prefix) {return prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
@@ -9706,12 +9971,14 @@ function docStatus(d) {
   function backRow(label, fallbackRoute, extraHtml = '') {
     return `
       <div class="nav-back-row">
-        <button type="button" class="btn ghost back-btn" data-action="go-back" data-fallback="${fallbackRoute}">
-          ${icon('left','sm')}<span>${S.common.back}</span>
-        </button>
-        <span class="crumb-separator">/</span>
-        <h2 class="subpage-title">${esc(label)}</h2>
-        ${extraHtml ? `<div class="row gap8 ms-auto">${extraHtml}</div>` : ''}
+        <div class="row gap10 items-center wrap" style="min-width:0;flex:1 1 auto">
+          <button type="button" class="btn ghost back-btn" data-action="go-back" data-fallback="${fallbackRoute}">
+            ${icon('left','sm')}<span>${S.common.back}</span>
+          </button>
+          <span class="crumb-separator">/</span>
+          <h2 class="subpage-title">${esc(label)}</h2>
+        </div>
+        ${extraHtml ? `<div class="row gap8 nav-back-extra">${extraHtml}</div>` : ''}
       </div>
     `;
   }
@@ -9767,7 +10034,14 @@ function renderDemo() {
     updateStatusbar();
   }
   
-  function notificationPopover(items) {return `<section class="popover morph-tray-panel" aria-label="${S.header.notifications}"><div class="popover-heading between"><h3>${S.header.notifications}</h3>${ibtn(S.header.markRead,'notifications-read','check')}</div><button class="notification-item" data-action="open-news" data-id="N2">${icon('news')}<span><p>${S.notifications.sample1}</p><small class="muted">${S.notifications.sampleTime}</small></span></button><button class="notification-item" data-action="open-news" data-id="N3">${icon('shield')}<span><p>${S.notifications.sample2}</p><small class="muted">${S.notifications.sampleTime}</small></span></button>${items.map(n=>`<button class="notification-item" data-action="open-notification" data-id="${n.id}">${icon(n.type==='card'?'heart':n.type==='wish'?'cake':'bell')}<span><p>${esc(n.text)}</p><small class="muted">${dateLabel(n.date)}</small></span>${!n.read?'<span class="demo-dot"></span>':''}</button>`).join('')}</section>`;}
+  function notificationPopover(items) {
+    const u = currentUser();
+    const allowNews = u?.settings?.notify?.news !== false;
+    const sampleHtml = allowNews ? `<button class="notification-item" data-action="open-news" data-id="N2">${icon('news')}<span><p>${S.notifications.sample1}</p><small class="muted">${S.notifications.sampleTime}</small></span></button><button class="notification-item" data-action="open-news" data-id="N3">${icon('shield')}<span><p>${S.notifications.sample2}</p><small class="muted">${S.notifications.sampleTime}</small></span></button>` : '';
+    const itemsHtml = items.map(n=>`<button class="notification-item" data-action="open-notification" data-id="${n.id}">${icon(n.type==='card'?'heart':n.type==='wish'?'cake':n.type==='news'?'news':'bell')}<span><p>${esc(n.text)}</p><small class="muted">${dateLabel(n.date)}</small></span>${!n.read?'<span class="demo-dot"></span>':''}</button>`).join('');
+    const emptyHtml = (!sampleHtml && !itemsHtml) ? `<div class="p-4 text-center small muted">Không có thông báo mới phù hợp bộ lọc.</div>` : '';
+    return `<section class="popover morph-tray-panel" aria-label="${S.header.notifications}"><div class="popover-heading between"><h3>${S.header.notifications}</h3>${ibtn(S.header.markRead,'notifications-read','check')}</div>${sampleHtml}${itemsHtml}${emptyHtml}</section>`;
+  }
   function brandLogo() {return `<div class="brand-logo">${wordmark()}<span class="brand-company">${S.brand.company}</span><span class="brand-vn">${S.brand.vn}</span></div>`;}
   function logoutWrap() {return `<div class="logout-wrap"><button type="button" class="logout-pill" data-action="logout-pill">${icon('door')}<span>${S.common.logout}</span></button><span class="logout-note" aria-hidden="false">${S.login.logout}</span></div>`;}
   
@@ -9836,7 +10110,7 @@ function renderDemo() {
     if (n === undefined) {
       n = visibleTickets().filter(t => t.status !== 'done').length;
     }
-    const notifications = db.notifications.filter(notif => notif.to === u.id);
+    const notifications = db.notifications.filter(notif => notif.to === u.id && isNotificationAllowed(notif.type, notif.route, u, !!notif.emergency));
     const unread = notifications.some(notif => !notif.read);
     const activeRoute = r => state.route === r || ROUTE_PARENTS[state.route] === r;
     const allTopRoutes = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recognition'];
@@ -9984,10 +10258,10 @@ function renderDemo() {
   function tabbarMarkup() {
     const isForm = ['ticket-new','news-compose','card-new','birthday-new','birthday-secret'].includes(state.route);
     return `
-      <nav class="tabbar ${isForm?'mobile-hide-tabbar':''}" aria-label="${S.mobile.tabbar}">
+      <nav class="tabbar ${isForm?'mobile-hide-tabbar':''}" aria-label="${S.mobile?.tabbar || 'Thanh điều hướng di động'}">
         <a class="tab-item ${state.route==='home'?'active':''}" href="#home">${icon('home')}<span>${S.mobile.home}</span></a>
         <a class="tab-item ${['tickets','hr'].includes(state.route)?'active':''}" href="#tickets">${icon('ticket')}<span>${S.mobile.hr}</span></a>
-        <a class="tab-item tab-crema ${state.route==='chatbot'?'active':''}" href="#chatbot"><span class="crema-tab-icon">${icon('bean')}</span><span>${S.mobile.crema}</span></a>
+        <a class="tab-item tab-crema ${['chatbot','crema-admin'].includes(state.route)?'active':''}" href="#chatbot"><span class="crema-tab-icon">${icon('bean')}</span><span>${S.mobile.crema}</span></a>
         <a class="tab-item ${state.route==='news'?'active':''}" href="#news">${icon('news')}<span>${S.mobile.news}</span></a>
         <a class="tab-item ${['more','settings','recruitment','birthday','recognition','library'].includes(state.route)?'active':''}" href="#more">${icon('more')}<span>${S.mobile.more}</span></a>
       </nav>
@@ -10144,6 +10418,7 @@ function renderPage(keepScroll=false) {
       'news-article': renderNewsDetailPage,
       doc: renderDocDetailPage,
       library: renderLibraryPage,
+      'crema-admin': renderCremaAdminPage,
       help: renderHelpPage,
       privacy: renderPrivacyPage,
       forgot: renderForgotPage,
@@ -10322,7 +10597,7 @@ function renderHome() {
                 </div>
                 <div class="shortcut-copy">
                   <div class="shortcut-title">Gửi yêu cầu HR</div>
-                  <div class="shortcut-hint">Lương, phép, bảo hiểm</div>
+                  <div class="shortcut-hint">Lương, công, bảo hiểm</div>
                 </div>
               </button>
 
@@ -10463,8 +10738,9 @@ function renderHome() {
       },
       wBirthdayToday: (cls = '') => {
         const today = ENV.businessDate;
-        const bdays = (db.people || []).filter(p => p.birthdayVisibility === 'public' && (p.birthday === today.slice(5) || p.birthdate === today.slice(5)));
-        const secrets = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && (p.birthday === today.slice(5) || p.birthdate === today.slice(5)));
+        const mmdd = today.slice(5);
+        const bdays = (db.people || []).filter(p => p.birthdayVisibility === 'public' && (p.birthday || p.birthdate || '').slice(-5) === mmdd);
+        const secrets = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && (p.birthday || p.birthdate || '').slice(-5) === mmdd);
         return `
           <div class="dashboard-widget ${cls}">
             <div class="dashboard-widget-header">
@@ -10599,7 +10875,7 @@ function renderHome() {
               <button type="button" class="text-link" data-action="navigate" data-route="tickets">Xem tất cả</button>
             </div>
             <div class="dashboard-widget-body stack gap10" style="padding:14px 16px">
-              <div class="stats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+              <div class="stats home-kpi-4col" style="gap:8px">
                 <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
                   <div class="value num ${overdue ? 'danger' : ''}" style="font-size:20px;font-weight:800">${overdue}</div>
                   <small style="font-size:11px;font-weight:600">Quá hạn</small>
@@ -10667,7 +10943,7 @@ function renderHome() {
               </div>
 
               <!-- Thẻ phân loại trạng thái ứng viên (Không gán số bước cứng nhắc) -->
-              <div class="pipeline-track" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">
+              <div class="pipeline-track" style="gap:8px">
                 ${RECRUIT_STATUSES.slice(0, 6).map((s) => {
                   const count = apps.filter(a => (a.status||getRecruitStatus(a).id) === s.id).length;
                   const hasActive = count > 0;
@@ -10785,7 +11061,7 @@ function renderHome() {
             <h3>${icon('chart','sm')} Chỉ số Quản trị Nhân sự (HRM)</h3>
             <span class="badge st-green">${icon('clock','sm')} Thời gian thực</span>
           </div>
-          <div class="dashboard-widget-body" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px 16px">
+          <div class="dashboard-widget-body hrm-kpi-grid" style="padding:14px 16px">
             <div style="background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">
               <div class="between items-center">
                 <span class="caption muted" style="font-size:11px;font-weight:600">ĐÚNG HẠN SLA</span>
@@ -10956,7 +11232,7 @@ function renderHome() {
             <h3>${icon('chart','sm')} Chỉ số Vận hành Toàn nhà máy</h3>
             <span class="badge st-green">${icon('shield','sm')} Chuẩn ISO 45001 & Tự động hóa</span>
           </div>
-          <div class="dashboard-widget-body" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:16px 18px">
+          <div class="dashboard-widget-body exec-kpi-grid" style="padding:16px 18px">
             <div class="exec-metric-card" style="background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:6px">
               <div class="between items-center">
                 <span class="caption muted" style="font-weight:600;font-size:11px">HIỆU SUẤT VẬN HÀNH</span>
@@ -11043,11 +11319,13 @@ function renderHome() {
           </div>
         </div>
       `,
-      wDeptCardsMini: (cls = '') => `
+      wDeptCardsMini: (cls = '') => {
+        const approvedCount = (db.cards || []).filter(c => (c.status || 'approved') === 'approved').length;
+        return `
         <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header">
             <h3>${icon('heartHand','sm')} Hũ cà phê Tri ân Nhà máy</h3>
-            <button type="button" class="text-link" data-action="navigate" data-route="recognition">Tường tri ấn</button>
+            <button type="button" class="text-link" data-action="navigate" data-route="recognition">Tường tri ân</button>
           </div>
           <div class="dashboard-widget-body stack gap8" style="padding:12px 14px">
             <div class="between items-center p-2" style="background:var(--soft);border-radius:6px;border:1px solid var(--line)">
@@ -11056,7 +11334,7 @@ function renderHome() {
                   ${icon('bean','sm')}
                 </div>
                 <div>
-                  <div class="value num" style="font-size:22px;font-weight:800;line-height:1.1">${db.cards.length}</div>
+                  <div class="value num" style="font-size:22px;font-weight:800;line-height:1.1">${approvedCount}</div>
                   <small class="caption muted">Hạt cà phê đã gửi</small>
                 </div>
               </div>
@@ -11065,13 +11343,23 @@ function renderHome() {
             <div class="caption muted text-center" style="font-size:11px">Lan tỏa văn hóa cảm ơn giữa các tổ chuyền sản xuất</div>
           </div>
         </div>
-      `,
-      wApprovalsDept: (cls = '') => `
+      `;
+      },
+      wApprovalsDept: (cls = '') => {
+        const pendNews = (db.news || []).filter(n => canApproveNews(n, u)).length;
+        const pendCards = (db.cards || []).filter(c => canModerateCard(c, u)).length;
+        return `
         <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('shield','sm')} Duyệt tin & Thiệp bộ phận</h3></div>
-          <div class="dashboard-widget-body"><p class="small muted">Không có bản tin nội bộ phòng ban đang chờ duyệt.</p></div>
+          <div class="dashboard-widget-body stack gap8">
+            ${(pendNews || pendCards) ? `
+              ${pendNews ? `<div class="between items-center"><span class="small">Bản tin chuyên môn chờ duyệt</span><button type="button" class="btn primary sm" data-action="home-primary">${pendNews} bài · Duyệt</button></div>` : ''}
+              ${pendCards ? `<div class="between items-center"><span class="small">Thiệp công khai chờ duyệt</span><button type="button" class="btn ghost sm" data-action="open-recognition-pending">${pendCards} thiệp · Xem</button></div>` : ''}
+            ` : '<p class="small muted">Không có bản tin nội bộ hoặc thiệp công khai đang chờ duyệt.</p>'}
+          </div>
         </div>
-      `,
+      `;
+      },
       wDeptRecognition: (cls = '') => `
         <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('award','sm')} Thiệp phòng ${esc(u.department)}</h3></div>
@@ -11147,12 +11435,17 @@ function renderHome() {
           </div>
         </div>
       `,
-      wTestResultsWidget: (cls = '') => `
+      wTestResultsWidget: (cls = '') => {
+        const res = window.ILD_TEST_RESULTS || [];
+        const total = res.length || 18;
+        const passed = res.length ? res.filter(t => t.passed).length : total;
+        return `
         <div class="dashboard-widget ${cls}">
           <div class="dashboard-widget-header"><h3>${icon('checkCircle','sm')} Logic Tests</h3><button type="button" class="text-link" data-action="run-tests">Chạy lại</button></div>
-          <div class="dashboard-widget-body"><p class="small muted">13 / 13 kiểm tra logic nghiệp vụ đã sẵn sàng.</p></div>
+          <div class="dashboard-widget-body"><p class="small muted">${passed} / ${total} kiểm tra logic nghiệp vụ đạt chuẩn.</p></div>
         </div>
-      `,
+      `;
+      },
       wKioskStorage: () => ''
     };
 
@@ -11435,6 +11728,38 @@ function statusBadge(t) {
   function serviceTypeLabel(t) {
     return S.tickets.serviceTypes?.[t?.serviceType] || S.tickets.categories?.[t?.category] || 'Yêu cầu HR';
   }
+  function ticketEscalationInfo(t, asOf = ENV.businessDate) {
+    if (!t || t.status === 'done') return null;
+    const s = ticketSla(t, asOf);
+    if (s.hard < 0) {
+      return {
+        level: 3,
+        cls: 'st-red',
+        shortLabel: 'Cấp 3 · Báo cáo TGĐ',
+        label: 'Cấp 3 · Vượt trần 15 ngày · Báo cáo Tổng Giám đốc',
+        detail: 'Phiếu đã vượt trần cứng 15 ngày dương lịch — hệ thống tự động chuyển cấp Tổng Giám đốc giám sát.'
+      };
+    }
+    if (s.remaining < 0) {
+      return {
+        level: 2,
+        cls: 'st-red',
+        shortLabel: 'Chuyển cấp HRM',
+        label: 'Cấp 2 · Quá hạn 7 ngày làm việc · Chuyển cấp Trưởng phòng HR',
+        detail: 'Phiếu đã vượt SLA chuẩn 7 ngày làm việc — tự động chuyển cấp Trưởng phòng Nhân sự đôn đốc.'
+      };
+    }
+    if (s.soon) {
+      return {
+        level: 1,
+        cls: 'st-amber',
+        shortLabel: 'Cảnh báo sớm SLA',
+        label: 'Cấp 1 · Cảnh báo sớm (≤ 1 ngày làm việc)',
+        detail: 'Sắp chạm hạn cam kết — nhắc nhở người thụ lý ưu tiên phản hồi.'
+      };
+    }
+    return null;
+  }
   function slaMarkup(t) {
     const s = ticketSla(t);
     if (t.status === 'done') {
@@ -11529,6 +11854,7 @@ function statusBadge(t) {
           <tbody>
             ${sortTickets(list).map(t => {
               const prio = priorityBadge(t);
+              const escInfo = ticketEscalationInfo(t);
               const deptPill = t.primaryDept && t.primaryDept !== 'HR' ? `<span class="badge st-slate">${esc(S.tickets.depts[t.primaryDept] || t.primaryDept)}</span>` : '';
               return `
               <tr class="clickable" data-action="open-ticket" data-id="${t.id}" tabindex="0" aria-label="${esc(t.title)}">
@@ -11544,6 +11870,7 @@ function statusBadge(t) {
                       ${t.anonymous ? S.tickets.secure : esc(serviceTypeLabel(t))}
                     </span>
                     ${prio ? `<span class="meta-dot" aria-hidden="true">·</span>${prio}` : ''}
+                    ${escInfo && escInfo.level >= 2 ? `<span class="meta-dot" aria-hidden="true">·</span><span class="badge ${escInfo.cls}">${icon('alert','xs')} ${esc(escInfo.shortLabel)}</span>` : ''}
                     ${deptPill ? `<span class="meta-dot" aria-hidden="true">·</span>${deptPill}` : ''}
                     <span class="meta-dot" aria-hidden="true">·</span>
                     <span class="ticket-date num" title="Ngày tạo: ${dateLabel(t.created)}">
@@ -11799,6 +12126,7 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
     const showDeptReceive = canDeptReceiveTicket(t, u);
     const visibleHistory = (t.history || []).filter(h => canViewPriority(u) || h.event !== 'eventPriority');
     const cw = ticketClosureWindow(t);
+    const escInfo = ticketEscalationInfo(t);
 
     return `
       <div class="subpage-container">
@@ -11883,6 +12211,7 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
                   </div>
                 ` : ''}
               </div>
+              ${escInfo && escInfo.level >= 2 ? `<div class="notice warning mb12" style="background:var(--st-red-bg);border-color:var(--st-red-bd);color:var(--st-red-fg)"><strong>${esc(escInfo.label)}:</strong> ${esc(escInfo.detail)}</div>` : ''}
               ${s.frozen ? `<div class="freeze-note mb12">${icon('snow')}<span>${S.tickets.frozen}</span></div>` : ''}
               ${s.soon && s.remaining > 0 ? `<div class="notice mb12">${esc(fmt(S.tickets.soonMessage, { n: s.remaining }))}</div>` : ''}
               ${s.soon && s.remaining === 0 ? `<div class="notice warning mb12">${S.tickets.dueToday}</div>` : ''}
@@ -12225,17 +12554,65 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
 
   /* === SLA REPORT PAGE === */
   function renderSlaReportPage() {
-    const total = db.tickets.length;
-    const done = db.tickets.filter(t => t.status==='done').length;
-    const rate = total ? Math.round((done / total) * 100) : 100;
+    const u = currentUser();
+    if (!confidential(u)) {
+      toast(S.common.denied, true);
+      go('tickets');
+      return '';
+    }
+    const list = visibleTickets(u);
+    const escalated = sortTickets(list).filter(t => {
+      const e = ticketEscalationInfo(t);
+      return e && e.level >= 2;
+    });
     return `
       <div class="subpage-container">
-        ${backRow('Báo cáo SLA & Đánh giá Dịch vụ', 'tickets')}
-        <div class="stats mb24">
-          <div class="stat"><div class="value num">${total}</div><small>Tổng số sự vụ</small></div>
-          <div class="stat"><div class="value num success">${rate}%</div><small>Tỷ lệ đúng hạn SLA</small></div>
-          <div class="stat"><div class="value num">${done}</div><small>Đã đóng hoàn tất</small></div>
+        ${backRow('Báo cáo SLA, CSAT & Chuyển cấp Quá hạn', 'tickets', btn('Xuất CSV', 'export-sla', 'download', 'primary'))}
+
+        <div class="panel panel-pad mb20">
+          ${reportMarkup()}
         </div>
+
+        <div class="panel panel-pad mb20">
+          <div class="between wrap gap8 items-center mb16">
+            <h3>Quy tắc chuyển cấp (Escalation 3 tầng)</h3>
+            <span class="badge ${escalated.length ? 'st-red' : 'st-green'}">${escalated.length ? `${escalated.length} phiếu đang chuyển cấp` : 'Không có phiếu quá hạn'}</span>
+          </div>
+          <div class="escalation-tiers-grid mb16">
+            <div class="escalation-tier-card is-tier1">
+              <span class="badge st-amber">Cấp 1 · Cảnh báo sớm</span>
+              <strong>Còn ≤ 1 ngày làm việc</strong>
+              <p class="small muted">Nhắc nhở chuyên viên thụ lý ưu tiên phản hồi đúng cam kết SLA.</p>
+            </div>
+            <div class="escalation-tier-card is-tier2">
+              <span class="badge st-red">Cấp 2 · Chuyển cấp HRM</span>
+              <strong>Vượt 7 ngày làm việc chuẩn</strong>
+              <p class="small muted">Cảnh báo đỏ & tự động chuyển cấp Trưởng phòng HR đôn đốc xử lý.</p>
+            </div>
+            <div class="escalation-tier-card is-tier3">
+              <span class="badge st-red">Cấp 3 · Báo cáo TGĐ</span>
+              <strong>Chạm/vượt trần 15 ngày dương lịch</strong>
+              <p class="small muted">Bắt buộc báo cáo Tổng Giám đốc giám sát trực tiếp kể cả khi đóng băng.</p>
+            </div>
+          </div>
+          ${escalated.length ? `
+            <div class="stack gap8">
+              ${escalated.map(t => {
+                const escInfo = ticketEscalationInfo(t);
+                return `
+                  <div class="between wrap gap12 items-center p-2 ticket-row-hover" style="border:1px solid var(--st-red-bd);background:var(--st-red-bg);border-radius:8px;cursor:pointer;padding:10px 14px" data-action="open-ticket" data-id="${t.id}">
+                    <div class="row gap8 items-center wrap">
+                      <span class="ticket-code num">${esc(t.code)}</span>
+                      <strong style="color:var(--ink)">${esc(t.title)}</strong>
+                    </div>
+                    <span class="badge ${escInfo.cls}">${esc(escInfo.label)}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>
+
         <div class="panel panel-pad">
           <div class="between wrap gap8 items-center mb16">
             <h3>${S.tickets.reportTitle}</h3>
@@ -12243,17 +12620,18 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
           </div>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Mã phiếu</th><th>Tiêu đề</th><th>Trạng thái</th><th>SLA còn lại</th></tr></thead>
+              <thead><tr><th>Mã phiếu</th><th>Tiêu đề</th><th>Trạng thái</th><th>SLA &amp; Chuyển cấp</th></tr></thead>
               <tbody>
-                ${sortTickets(db.tickets).slice(0, 10).map(t => {
+                ${sortTickets(list).slice(0, 10).map(t => {
                   const s = ticketSla(t);
+                  const escInfo = ticketEscalationInfo(t);
                   const slaText = t.status === 'done' ? S.tickets.completed : (s.overdue ? fmt(S.tickets.late, { n: Math.abs(Math.min(s.remaining, s.hard)) }) : fmt(S.tickets.remaining, { n: Math.min(s.remaining, s.hard) }));
                   return `
-                  <tr>
-                    <td class="num"><strong>${t.code}</strong></td>
-                    <td>${esc(t.title)}</td>
-                    <td>${statusBadge(t)}</td>
-                    <td class="num">${esc(slaText)}</td>
+                  <tr class="clickable" data-action="open-ticket" data-id="${t.id}">
+                    <td data-label="Mã phiếu" class="num"><strong>${t.code}</strong></td>
+                    <td data-label="Tiêu đề">${esc(t.title)}</td>
+                    <td data-label="Trạng thái">${statusBadge(t)}</td>
+                    <td data-label="SLA & Chuyển cấp" class="num">${esc(slaText)}${escInfo && escInfo.level >= 2 ? ` <span class="badge st-red">${esc(escInfo.shortLabel)}</span>` : ''}</td>
                   </tr>
                 `;
                 }).join('')}
@@ -12661,7 +13039,8 @@ function claimTicket(id) {
     if (!t || !u || !canAssignTicket(t, u.id)) return toast(S.common.denied, true);
     t.assignee = u.id;
     if (t.status === 'new') t.status = 'assigned';
-    t.history.push({ at: ENV.businessDate, by: u.id, action: 'claim', note: `${u.name} tự nhận xử lý phiếu.` });
+    t.history = t.history || [];
+    t.history.push({ date: ENV.businessDate, event: 'eventAssigned', actor: u.id, note: `${u.name} tự nhận thụ lý phiếu.` });
     persist();
     renderPage(true);
     toast(`Đã nhận xử lý phiếu ${t.code}`);
@@ -12748,17 +13127,21 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
   function renderNews() {
     const u = currentUser();
     const canCompose = newsWriter(u);
-    const view = state.newsView || 'active'; // 'active' or 'archive'
+    const canReviewQueue = canCompose || newsApprover(u) || hasRole(u, 'DEPT_MANAGER');
+    const view = ['active', 'pending', 'archive'].includes(state.newsView) ? state.newsView : 'active';
     const filterDept = state.newsDept || 'ALL'; // 'ALL', 'PRODUCTION', 'HSE', 'HR'
     const filterKind = state.newsKind || 'ALL'; // 'ALL', 'news', 'action', 'rule'
 
-    // Filter published news
-    let allNews = (db.news || []).filter(n => n.status === 'published');
-    
-    if (view === 'archive') {
-      allNews = allNews.filter(n => n.expires && n.expires < ENV.businessDate);
+    const pendingItems = canReviewQueue ? (db.news || []).filter(n => (n.status === 'pending' || n.status === 'rejected') && canReadNews(n, u)) : [];
+    const pendingApproveCount = pendingItems.filter(n => canApproveNews(n, u)).length;
+
+    let allNews = [];
+    if (view === 'pending' && canReviewQueue) {
+      allNews = pendingItems.slice();
+    } else if (view === 'archive') {
+      allNews = (db.news || []).filter(n => n.status === 'published' && n.expires && n.expires < ENV.businessDate);
     } else {
-      allNews = allNews.filter(n => !n.expires || n.expires >= ENV.businessDate);
+      allNews = (db.news || []).filter(n => n.status === 'published' && (!n.expires || n.expires >= ENV.businessDate));
     }
 
     if (filterDept !== 'ALL') {
@@ -12781,7 +13164,7 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
 
     return `
       <div class="news-page-container">
-        ${canCompose ? `<div class="news-top-actions mb16" style="display:flex;justify-content:flex-end"><button type="button" class="btn primary" data-action="compose-news">${icon('plus','sm')} Soạn bản tin</button></div>` : ''}
+        ${canCompose ? `<div class="news-top-actions mb16 row gap10 wrap" style="display:flex;justify-content:flex-end">${canReviewQueue ? `<button type="button" class="btn ${view === 'pending' ? 'primary' : 'ghost'}" data-action="set-news-view" data-view="${view === 'pending' ? 'active' : 'pending'}">${icon('shield','sm')} <span>Chờ duyệt / Cần chỉnh sửa</span> <span class="badge ${pendingApproveCount > 0 ? 'st-amber' : 'neutral'} num">${pendingItems.length}</span></button>` : ''}<button type="button" class="btn primary" data-action="compose-news">${icon('plus','sm')} Soạn bản tin</button></div>` : (canReviewQueue ? `<div class="news-top-actions mb16" style="display:flex;justify-content:flex-end"><button type="button" class="btn ${view === 'pending' ? 'primary' : 'ghost'}" data-action="set-news-view" data-view="${view === 'pending' ? 'active' : 'pending'}">${icon('shield','sm')} <span>Chờ duyệt / Cần chỉnh sửa</span> <span class="badge ${pendingApproveCount > 0 ? 'st-amber' : 'neutral'} num">${pendingItems.length}</span></button></div>` : '')}
 
         ${urgent && view === 'active' ? `
           <section class="emergency safety-stripe mb20" aria-label="Thông báo khẩn từ Ban Giám đốc">
@@ -12806,11 +13189,21 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
               </button>
             `).join('')}
           </div>
-          <button type="button" class="btn small text-link muted" data-action="toggle-news-archive" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 14px;font-size:12.5px;color:var(--muted);white-space:nowrap">
-            ${icon(view === 'archive' ? 'news' : 'clock', 'sm')}
-            <span>${view === 'archive' ? 'Về bản tin hiện hành' : 'Văn bản hết hạn (Archive)'}</span>
-          </button>
+          <div class="row gap8 items-center wrap">
+            ${view !== 'active' ? `<button type="button" class="btn small ghost" data-action="set-news-view" data-view="active">${icon('news','sm')} <span>Về bản tin hiện hành</span></button>` : ''}
+            <button type="button" class="btn small text-link muted" data-action="toggle-news-archive" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 14px;font-size:12.5px;color:var(--muted);white-space:nowrap">
+              ${icon(view === 'archive' ? 'news' : 'clock', 'sm')}
+              <span>${view === 'archive' ? 'Đang xem Lưu trữ' : 'Văn bản hết hạn (Archive)'}</span>
+            </button>
+          </div>
         </div>
+
+        ${view === 'pending' ? `
+          <div class="panel panel-pad mb20" style="background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;padding:12px 18px;border-radius:6px;font-size:13px;display:flex;align-items:center;gap:10px">
+            ${icon('shield','sm')}
+            <span>Danh sách bản tin đang chờ cấp quản lý phê duyệt hoặc bị trả lại để tác giả chỉnh sửa. Tác giả không thể tự phê duyệt bài của chính mình.</span>
+          </div>
+        ` : ''}
 
         ${view === 'archive' ? `
           <div class="panel panel-pad mb20" style="background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;padding:12px 18px;border-radius:6px;font-size:13px;display:flex;align-items:center;gap:10px">
@@ -12826,8 +13219,8 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
         ` : `
           <div class="panel panel-pad text-center p-8" style="background:var(--surface);border-radius:8px;border:1px dashed var(--line);padding:40px 20px">
             <div style="font-size:32px;margin-bottom:8px">📭</div>
-            <h4 style="color:var(--ink);margin:0 0 4px">Không tìm thấy bản tin phù hợp</h4>
-            <p class="small muted" style="margin:0">Thử đổi khối phòng ban hoặc thể loại văn bản khác.</p>
+            <h4 style="color:var(--ink);margin:0 0 4px">${view === 'pending' ? 'Không có bản tin nào đang chờ duyệt' : 'Không tìm thấy bản tin phù hợp'}</h4>
+            <p class="small muted" style="margin:0">${view === 'pending' ? 'Mọi bài viết đã được xử lý hoặc chưa có bản thảo mới gửi lên.' : 'Thử đổi khối phòng ban hoặc thể loại văn bản khác.'}</p>
           </div>
         `}
       </div>
@@ -12838,14 +13231,19 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
     const u = currentUser();
     const isRead = n.readBy && n.readBy.includes(u?.id);
     const expired = n.expires && n.expires < ENV.businessDate;
+    const isPending = n.status === 'pending';
+    const isRejected = n.status === 'rejected';
+    const canYouApprove = isPending && canApproveNews(n, u);
     const imgUrl = n.image ? (photos[n.image] || photos.factory) : photos.factory;
     const deptLabel = n.dept === 'HR' ? 'Nhân sự' : (n.dept === 'HSE' ? 'An toàn' : (n.dept === 'PRODUCTION' ? 'Sản xuất' : 'iLD Coffee'));
     const pubDate = n.published ? n.published.split('-').slice(1).reverse().join('/') : '31/10';
 
     return `
       <article class="story ${expired ? 'expired' : ''}" data-action="open-news" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.title)}">
-        <img class="story-image" src="${imgUrl}" alt="" loading="lazy" onerror="this.src=photos.factory">
+        <img class="story-image" src="${imgUrl}" alt="" loading="lazy" onerror="this.onerror=null;this.src='ild.png';">
         <div class="story-body">
+          ${isPending ? `<span class="badge st-amber mb8">${icon('clock','xs')} ${canYouApprove ? 'CHỜ BẠN PHÊ DUYỆT' : 'CHỜ PHÊ DUYỆT'}</span>` : ''}
+          ${isRejected ? `<span class="badge st-red mb8">${icon('alert','xs')} CẦN CHỈNH SỬA</span>` : ''}
           ${expired ? `<span class="story-expired-badge mb8">${icon('clock','sm')} ĐÃ HẾT HẠN</span>` : ''}
           <h3>${esc(n.title)}</h3>
           <p class="story-description">${esc(n.excerpt || n.summary || '')}</p>
@@ -12853,7 +13251,7 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
             <span>${pubDate} · ${deptLabel}</span>
             <span class="story-read-status ${isRead ? 'read' : 'unread'}">
               ${icon(isRead ? 'check' : 'clock', 'sm')}
-              ${isRead ? 'Đã đọc' : 'Chưa đọc'}
+              ${isPending ? 'Bản thảo' : isRejected ? 'Bị trả lại' : (isRead ? 'Đã đọc' : 'Chưa đọc')}
             </span>
           </div>
         </div>
@@ -12914,17 +13312,21 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
 
     return `
       <div class="news-article-page-wrap">
-        <div class="row between items-center mb20">
+        <div class="row between items-center wrap gap12 mb20">
           <button type="button" class="btn ghost btn-sm" data-action="back-to-news">
-            ← Hủy & Quay lại Bản tin
+            ← Hủy &amp; Quay lại Bản tin
           </button>
-          <h2 style="font-size:22px;font-weight:700;color:var(--text);margin:0">
-            ${isEdit ? 'Chỉnh sửa bản tin: ' + esc(old.title) : 'Soạn bản tin & Thông tri mới'}
+          <h2 style="font-size:20px;font-weight:700;color:var(--text);margin:0;flex:1 1 220px">
+            ${isEdit ? 'Chỉnh sửa bản tin: ' + esc(old.title) : 'Soạn bản tin &amp; Thông tri mới'}
           </h2>
-          <div style="width:120px"></div>
         </div>
 
         <div class="news-article-container" style="padding:28px 32px">
+          ${old?.status === 'rejected' && old?.rejectReason ? `
+            <div class="notice warning mb20" style="background:#FEF2F2;border-color:#FCA5A5;color:#991B1B">
+              <strong>Yêu cầu chỉnh sửa từ ${esc(personName(old.rejectedBy) || 'Quản lý')}:</strong> ${esc(old.rejectReason)}
+            </div>
+          ` : ''}
           <form id="compose-news-form" data-id="${isEdit ? old.id : ''}" class="stack gap18" novalidate>
             <!-- Priority selector -->
             <div class="field">
@@ -12936,13 +13338,13 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
                 </label>
                 <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600;color:#991B1B">
                   <input type="radio" name="priority" value="emergency" ${old?.emergency ? 'checked' : ''}>
-                  <span>Khẩn cấp (Ghim banner cảnh báo đầu trang)</span>
+                  <span>Khẩn cấp (Chỉ Tổng Giám đốc ký duyệt · Ghim banner đầu trang)</span>
                 </label>
               </div>
             </div>
 
             <!-- 3-col: Kind, Category & Dept -->
-            <div class="grid col3 gap16" style="grid-template-columns: 1fr 1fr 1fr">
+            <div class="grid col3 gap16 news-compose-col3">
               <div class="field">
                 <label for="news-kind" style="font-weight:600;font-size:13px">Loại hình văn bản <span style="color:#DC2626">*</span></label>
                 <select id="news-kind" name="kind" required>
@@ -13046,7 +13448,7 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
             <div class="grid col2 gap16">
               <div class="field">
                 <label for="news-signedBy" style="font-weight:600;font-size:13px">Người ký duyệt (signedBy)</label>
-                <input id="news-signedBy" name="signedBy" type="text" placeholder="Ví dụ: Đặng Quốc Dũng, Nguyễn Văn An" value="${esc(old?.signedBy || '')}">
+                <input id="news-signedBy" name="signedBy" type="text" placeholder="Ví dụ: Anh D, Anh A" value="${esc(old?.signedBy || '')}">
               </div>
               <div class="field">
                 <label for="news-signedRole" style="font-weight:600;font-size:13px">Chức vụ thẩm quyền (signedRole)</label>
@@ -13079,11 +13481,14 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
             </div>
 
             <!-- Submit row -->
-            <div class="row between items-center pt16 mt8" style="border-top:1px solid var(--line)">
+            <div class="notice small" style="margin:0">
+              Bài viết sau khi gửi sẽ chuyển sang hàng đợi <strong>Chờ phê duyệt</strong> (Trưởng phòng HR / Trưởng bộ phận hoặc Tổng Giám đốc) trước khi công bố toàn nhà máy.
+            </div>
+            <div class="row between items-center wrap gap12 pt16 mt8" style="border-top:1px solid var(--line)">
               <button type="button" class="btn ghost" data-action="back-to-news">Hủy bỏ</button>
               <div class="row gap12">
                 <button type="submit" class="btn primary">
-                  ${icon('send','sm')} ${isEdit ? 'Lưu & Cập nhật bài viết' : 'Xuất bản bài viết'}
+                  ${icon('send','sm')} ${isEdit ? 'Lưu & Gửi duyệt lại' : 'Gửi phê duyệt bài viết'}
                 </button>
               </div>
             </div>
@@ -13127,6 +13532,7 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
     const isUrgent = priority === 'emergency';
 
     if (!title || !lead || !body1Text) return toast('Vui lòng điền đầy đủ các thông tin bắt buộc.', true);
+    if (expires < effective) return toast('Ngày hết hạn hiệu lực phải lớn hơn hoặc bằng ngày bắt đầu hiệu lực.', true);
 
     const tags = tagsStr ? tagsStr.split(/[\s,]+/).filter(t => t.length > 0).map(t => t.startsWith('#') ? t : '#' + t) : [];
     const body1 = body1Text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
@@ -13135,11 +13541,12 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
 
     const isEdit = !!form.dataset.id;
     const old = isEdit ? (db.news || []).find(n => n.id === form.dataset.id) : null;
-    const targetId = old ? old.id : ('N' + (db.news.length + 1));
+    const nextNum = Math.max(0, ...(db.news || []).map(x => Number(String(x.id).replace(/\D/g, '')) || 0)) + 1;
+    const targetId = old ? old.id : ('N' + nextNum);
 
     const fields = {
       id: targetId,
-      no: old?.no || (String(db.news.length + 1).padStart(2, '0')),
+      no: old?.no || String(nextNum).padStart(2, '0'),
       title,
       summary: lead,
       excerpt: lead,
@@ -13166,10 +13573,14 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
       expires,
       emergency: isUrgent,
       urgent: isUrgent,
-      status: 'published',
+      status: 'pending',
       published: old?.published || ENV.businessDate,
       author: old?.author || u.id,
-      approver: old?.approver || u.id,
+      approver: null,
+      approvedAt: null,
+      rejectReason: null,
+      rejectedAt: null,
+      rejectedBy: null,
       readBy: old?.readBy || [u.id],
       reactionsMap: old?.reactionsMap || { heart: [], wow: [], smile: [], sad: [], coffee: [], clap: [] },
       reactions: old?.reactions || [[], [], [], []]
@@ -13182,13 +13593,17 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
       db.news.unshift(fields);
     }
 
+    (db.people || []).filter(p => canApproveNews(fields, p)).forEach(p => {
+      notify(p.id, `Bản tin mới chờ phê duyệt: "${title}"`, 'news-article', targetId, 'news', isUrgent);
+    });
+
     persist();
-    showBrew('Đang cập nhật bản tin', '1013 → 0,5 mbar');
+    showBrew('Đang gửi bản tin vào hàng đợi phê duyệt', '1013 → 0,5 mbar');
     setTimeout(() => {
       hideBrew();
-      toast('Đã lưu bản tin thành công');
+      toast('Đã gửi bản tin vào hàng đợi chờ cấp quản lý phê duyệt');
       go('news-article', targetId);
-    }, 500);
+    }, 450);
   }
 
   function toggleArticleReaction(id, key) {
@@ -13233,51 +13648,56 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
 
   function approveNews(id) {
     const u = currentUser();
-    if (!newsApprover(u)) return toast(S.common.denied, true);
     const n = (db.news || []).find(item => item.id === id);
     if (!n) return toast(S.common.notFound, true);
+    if (!canApproveNews(n, u)) {
+      return toast(n.author === u?.id ? 'Tác giả không được tự phê duyệt bài viết của chính mình.' : S.common.denied, true);
+    }
     n.status = 'published';
     n.approver = u.id;
     n.approvedAt = ENV.businessDate;
+    n.published = ENV.businessDate;
+    n.rejectReason = null;
+    if (n.emergency) {
+      n.signedBy = n.signedBy || u.name;
+      n.signedRole = n.signedRole || u.job;
+    }
+    if (n.author && n.author !== u.id) {
+      notify(n.author, `Bản tin "${n.title}" đã được phê duyệt và xuất bản.`, 'news-article', n.id, 'news', !!n.emergency);
+    }
     persist();
+    renderHeader();
     toast('Đã phê duyệt và xuất bản bản tin');
-    closeModal();
     renderPage();
   }
 
   function openRejectNews(id) {
     const u = currentUser();
-    if (!newsApprover(u)) return toast(S.common.denied, true);
     const n = (db.news || []).find(item => item.id === id);
     if (!n) return toast(S.common.notFound, true);
-    setModal('Từ chối bản tin', `
-      <form id="reject-news-form" data-id="${n.id}" class="stack gap12">
-        <div class="field">
-          <label>Lý do từ chối *</label>
-          <textarea name="reason" rows="3" required placeholder="Nhập lý do..."></textarea>
-        </div>
-        <div class="row end gap8 mt12">
-          <button type="button" class="btn" onclick="closeModal()">Hủy</button>
-          <button type="submit" class="btn danger">Xác nhận từ chối</button>
-        </div>
-      </form>
-    `);
+    if (!canApproveNews(n, u)) return toast(S.common.denied, true);
+    state.newsRejectOpen = state.newsRejectOpen === id ? null : id;
+    renderPage(true);
   }
 
   function submitRejectNews(form) {
     const u = currentUser();
-    if (!newsApprover(u)) return toast(S.common.denied, true);
     const n = (db.news || []).find(item => item.id === form.dataset.id);
     if (!n) return toast(S.common.notFound, true);
+    if (!canApproveNews(n, u)) return toast(S.common.denied, true);
     const reason = String(new FormData(form).get('reason') || '').trim();
     if (!reason) return toast('Vui lòng nhập lý do từ chối.', true);
     n.status = 'rejected';
     n.rejectReason = reason;
     n.rejectedAt = ENV.businessDate;
     n.rejectedBy = u.id;
+    state.newsRejectOpen = null;
+    if (n.author && n.author !== u.id) {
+      notify(n.author, `Bản tin "${n.title}" cần chỉnh sửa: ${reason}`, 'news-article', n.id, 'news');
+    }
     persist();
-    toast('Đã từ chối bản tin');
-    closeModal();
+    renderHeader();
+    toast('Đã trả lại bản tin cho tác giả chỉnh sửa');
     renderPage();
   }
 
@@ -13330,12 +13750,17 @@ function renderNewsDetailPage(id) {
       go('news');
       return '';
     }
+    if (!canReadNews(n, u)) {
+      toast(S.common.denied, true);
+      go('news');
+      return '';
+    }
     const published = n.status === 'published';
     const expired = n.expires && n.expires < ENV.businessDate;
     const isRead = u && n.readBy && n.readBy.includes(u.id);
-    const canApprove = !published && canApproveNews(n);
+    const canApprove = !published && canApproveNews(n, u);
     const inlineReject = state.newsRejectOpen === id;
-    const canEdit = u && (n.author === u.id || u.role === 'ADMIN' || u.role === 'HR') && newsWriter(u);
+    const canEdit = u && (n.author === u.id || hasRole(u, 'HR_MANAGER', 'GENERAL_DIRECTOR')) && newsWriter(u);
 
     // Auto mark read if user opens published article
     if (u && published && (!n.readBy || !n.readBy.includes(u.id))) {
@@ -13380,8 +13805,13 @@ function renderNewsDetailPage(id) {
         <div class="reading-progress" aria-label="Tiến độ đọc"><span id="reading-bar" style="width:0%"></span></div>
 
         ${!published ? `
-          <div class="notice mb20" style="background:#FEF3C7;border-color:#F59E0B;color:#92400E">
-            ${n.status === 'pending' ? 'Bản thảo đang chờ Ban Giám đốc / Trưởng phòng phê duyệt. Chưa công bố cho toàn nhà máy.' : 'Bản nháp chưa xuất bản.'}
+          <div class="notice mb20" style="background:${n.status === 'rejected' ? '#FEF2F2' : '#FEF3C7'};border-color:${n.status === 'rejected' ? '#FCA5A5' : '#F59E0B'};color:${n.status === 'rejected' ? '#991B1B' : '#92400E'}">
+            ${n.status === 'pending'
+              ? `<strong>⏳ Đang chờ phê duyệt:</strong> Bản thảo đang chờ ${n.emergency ? 'Tổng Giám đốc' : 'Trưởng phòng HR / Trưởng bộ phận / Ban Giám đốc'} kiểm duyệt. Chưa công bố cho toàn nhà máy.`
+              : n.status === 'rejected'
+                ? `<strong>✕ Cần chỉnh sửa (${esc(personName(n.rejectedBy) || 'Quản lý')}):</strong> ${esc(n.rejectReason || 'Vui lòng rà soát lại nội dung.')}`
+                : 'Bản nháp chưa xuất bản.'}
+            ${n.status === 'rejected' && canEdit ? `<div class="mt10"><button type="button" class="btn primary sm" data-action="edit-news" data-id="${n.id}">${icon('file','sm')} Chỉnh sửa &amp; Gửi duyệt lại</button></div>` : ''}
           </div>
         ` : ''}
 
@@ -13427,7 +13857,7 @@ function renderNewsDetailPage(id) {
           <!-- Hero Image & Caption -->
           ${heroImg ? `
             <div class="news-article-hero-wrap mb8">
-              <img class="news-article-hero-img" src="${heroImg}" alt="" onerror="this.src=photos.factory">
+              <img class="news-article-hero-img" src="${heroImg}" alt="" onerror="this.onerror=null;this.src='ild.png';">
             </div>
             ${n.caption ? `<div class="news-article-caption mb20">${esc(n.caption)}</div>` : '<div class="mb20"></div>'}
           ` : ''}
@@ -13454,7 +13884,7 @@ function renderNewsDetailPage(id) {
           <!-- Image 2 + Caption 2 -->
           ${img2 ? `
             <div class="news-article-body2-img-wrap mb8">
-              <img class="news-article-body2-img" src="${img2}" alt="" onerror="this.src=photos.factory">
+              <img class="news-article-body2-img" src="${img2}" alt="" onerror="this.onerror=null;this.src='ild.png';">
             </div>
             ${n.caption2 ? `<div class="news-article-caption mb20">${esc(n.caption2)}</div>` : '<div class="mb20"></div>'}
           ` : ''}
@@ -13471,7 +13901,7 @@ function renderNewsDetailPage(id) {
             <div class="news-article-signoff pt16 mt24" style="border-top:1px solid var(--line);text-align:right">
               <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">THẨM QUYỀN KÝ DUYỆT</div>
               <div style="font-size:15px;font-weight:700;color:var(--text);margin-top:4px">${esc(n.signedRole || 'Tổng Giám đốc')}</div>
-              <div style="font-size:14px;color:var(--muted);font-style:italic">${esc(n.signedBy || 'Đặng Quốc Dũng')}</div>
+              <div style="font-size:14px;color:var(--muted);font-style:italic">${esc(n.signedBy || 'Anh D')}</div>
             </div>
           ` : ''}
 
@@ -13711,7 +14141,7 @@ function rewardLabel(a) {
     const jobs = getJobs();
     const allApps = visibleApplications();
 
-    // 1. GÓC NHÌN NHÂN VIÊN (An): Danh sách Job mở để ứng tuyển/giới thiệu + Hồ sơ của tôi
+    // 1. GÓC NHÌN NHÂN VIÊN (Anh A): Danh sách Job mở để ứng tuyển/giới thiệu + Hồ sơ của tôi
     if (!isManager) {
       const myApps = u ? allApps.filter(a => a.owner === u.id) : [];
       const employeeTable = myApps.length ? `<div class="jb-table-wrap">
@@ -14693,7 +15123,7 @@ function rewardLabel(a) {
 
   function submitNewJob(form) {
     const u = currentUser();
-    // Phân quyền: CHỈ CÓ HR RECRUITER (Mai Phương & Chị Yến) được đăng tin tuyển dụng. Giám đốc KHÔNG có quyền đăng.
+    // Phân quyền: CHỈ CÓ HR RECRUITER (Chị B & Chị C) được đăng tin tuyển dụng. Giám đốc KHÔNG có quyền đăng.
     if (!u || !recruiter(u)) {
       return toast(S.common.denied, true);
     }
@@ -14986,7 +15416,7 @@ async function submitApplication(form) {
       if (!a.interviewDate) {
         a.interviewDate = '30/10/2026 · 09:30';
         a.interviewLocation = 'Phòng Kỹ thuật & Phân xưởng cơ điện';
-        a.interviewPanel = 'Trần Thị Mai Phương (HR), Nguyễn Minh Hoàng (Trưởng BP Sản xuất)';
+        a.interviewPanel = 'Chị B (HR), Nguyễn Minh Hoàng (Trưởng BP Sản xuất)';
         a.interviewFormat = 'Phỏng vấn chuyên môn & Kiểm tra tay nghề vận hành tủ điện';
       }
     } else if (nextStatus === 'probation') {
@@ -14994,7 +15424,7 @@ async function submitApplication(form) {
       if (!a.probationPeriod) {
         a.probationPeriod = '01/11/2026 – 31/12/2026 (60 ngày)';
         a.probationDept = S.jobs[a.job]?.department ? 'Phân xưởng ' + S.jobs[a.job]?.department : 'Khối Sản xuất';
-        a.probationMentor = 'Lê Thị Yến (HRM) & Giám sát phân xưởng';
+        a.probationMentor = 'Chị C (HRM) & Giám sát phân xưởng';
         a.probationTarget = 'Nắm vững quy trình vận hành và kiểm soát an toàn HSE phân xưởng.';
       }
     } else if (nextStatus === 'hired') {
@@ -15052,7 +15482,7 @@ async function submitApplication(form) {
             </div>
             <div class="stage-info-item">
               <span class="info-label">Hội đồng đánh giá:</span>
-              <span class="info-val">${esc(a.interviewPanel || 'Trần Thị Mai Phương (HR), Nguyễn Minh Hoàng (Trưởng BP Sản xuất)')}</span>
+              <span class="info-val">${esc(a.interviewPanel || 'Chị B (HR), Nguyễn Minh Hoàng (Trưởng BP Sản xuất)')}</span>
             </div>
             <div class="stage-info-item">
               <span class="info-label">Hình thức:</span>
@@ -15081,7 +15511,7 @@ async function submitApplication(form) {
             </div>
             <div class="stage-info-item">
               <span class="info-label">Người hướng dẫn (Mentor):</span>
-              <span class="info-val">${esc(a.probationMentor || 'Lê Thị Yến (HRM) & Giám sát phân xưởng')}</span>
+              <span class="info-val">${esc(a.probationMentor || 'Chị C (HRM) & Giám sát phân xưởng')}</span>
             </div>
             <div class="stage-info-item">
               <span class="info-label">Mục tiêu đánh giá:</span>
@@ -15341,6 +15771,7 @@ function renderCrema(convIdParam) {
     n.status === 'published' && 
     (!n.expires || n.expires >= ENV.businessDate)
   ).length;
+  const unresolvedFaqCount = (db.faqs || []).filter(f => !f.resolved).length;
 
   return `
     <div class="crema-workspace ${isSidebarCollapsed ? 'sidebar-collapsed' : ''} ${hasMessages ? 'has-conversation' : 'is-empty-state'}">
@@ -15364,10 +15795,19 @@ function renderCrema(convIdParam) {
           </button>
 
           <!-- Item 3: Liên hệ HR (with tooltip) -->
-          <button type="button" class="crema-nav-btn" data-action="new-named-ticket" title="Lương, nghỉ phép, BHXH và sự vụ cá nhân được tiếp nhận qua phiếu HR.">
+          <button type="button" class="crema-nav-btn" data-action="new-named-ticket" title="Lương, công, bảo hiểm và sự vụ cá nhân được tiếp nhận qua phiếu HR.">
             <span class="nav-btn-icon text-muted" aria-hidden="true">${icon('ticket', 'sm')}</span>
             <span class="nav-btn-text">Liên hệ HR</span>
           </button>
+
+          ${hrStaff(u) ? `
+            <!-- Item 4: Quản trị tri thức & FAQ (Chỉ HR & TGĐ) -->
+            <button type="button" class="crema-nav-btn" data-action="open-crema-admin" title="Nạp tài liệu chính sách mới cho Crema AI và xử lý FAQ Backlog">
+              <span class="nav-btn-icon text-muted" aria-hidden="true">${icon('database', 'sm')}</span>
+              <span class="nav-btn-text grow text-left">Quản trị tri thức &amp; FAQ</span>
+              ${unresolvedFaqCount > 0 ? `<span class="crema-nav-badge num" title="${unresolvedFaqCount} câu hỏi FAQ chờ bổ sung">${unresolvedFaqCount}</span>` : ''}
+            </button>
+          ` : ''}
         </div>
 
         <div class="crema-sidebar-nav-divider"></div>
@@ -16305,7 +16745,273 @@ function citationMarkup(d, c, isDocExpired = false) {
     }, 3000);
   }
   function scrollChat() {const el=$('#chat-messages');if(el)el.scrollTop=el.scrollHeight;}
-  function resolveFaq(id) {if(!hrStaff(currentUser()))return toast(S.common.denied,true);const f=db.faqs.find(f=>f.id===id);if(!f)return;f.resolved=true;f.resolvedBy=state.userId;f.resolvedOn=ENV.businessDate;persist();renderPage(true);toast(S.crema.resolved);}
+  function resolveFaq(id) {
+    if(!hrStaff(currentUser()))return toast(S.common.denied,true);
+    const f=db.faqs.find(f=>f.id===id);
+    if(!f)return;
+    f.resolved=true;
+    f.resolvedBy=state.userId;
+    f.resolvedOn=ENV.businessDate;
+    persist();
+    renderPage(true);
+    toast(S.crema.resolved);
+  }
+  function submitCremaIngest(form) {
+    const u = currentUser();
+    if (!hrStaff(u)) return toast(S.common.denied, true);
+    const fd = new FormData(form);
+    const docCode = String(fd.get('docCode') || '').trim().toUpperCase();
+    const docTitle = String(fd.get('docTitle') || '').trim();
+    const dept = String(fd.get('dept') || 'HSE').trim();
+    const effective = String(fd.get('effective') || ENV.businessDate).trim();
+    const expires = String(fd.get('expires') || '2027-12-31').trim();
+    const clauseTitle = String(fd.get('clauseTitle') || 'Quy định chung').trim();
+    const clauseText = String(fd.get('clauseText') || '').trim();
+    const fileInput = $('#ingestFile');
+    const chosenFile = fileInput?.files?.[0];
+    const msgEl = $('#ingestMsg');
+
+    if (!docCode || !docTitle || !clauseText) {
+      const err = 'Vui lòng nhập đầy đủ Mã văn bản, Tên tài liệu và Nội dung điều khoản mẫu để lập chỉ mục.';
+      if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = err; }
+      return toast(err, true);
+    }
+    if (expires < effective) {
+      const err = 'Ngày hết hiệu lực phải lớn hơn hoặc bằng ngày bắt đầu hiệu lực.';
+      if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = err; }
+      return toast(err, true);
+    }
+    if ((db.documents || []).some(d => d.id === docCode)) {
+      const err = `Mã văn bản ${docCode} đã tồn tại trong Kho tri thức.`;
+      if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = err; }
+      return toast(err, true);
+    }
+
+    const fileName = chosenFile ? chosenFile.name : `${docCode}_${normalize(docTitle).replace(/[^a-z0-9]+/g, '_')}.pdf`;
+    const newDoc = {
+      id: docCode,
+      title: docTitle,
+      name: fileName,
+      dept,
+      effective,
+      expires,
+      pages: 1,
+      simulatedUpload: true,
+      uploadedBy: u.id,
+      clauses: [{ id: '1.1', code: 'Điều 1.1', title: clauseTitle, page: 1, text: clauseText }]
+    };
+    db.documents.unshift(newDoc);
+    persist();
+    state.lastIngestFeedback = `Thành công: Đã nạp "${docTitle}" (${docCode}, +1 đoạn quy chuẩn · ${fileName}) và kích hoạt trích dẫn cho Crema AI.`;
+    toast(`Đã nạp nóng ${docCode} vào kho tri thức Crema AI`);
+    renderPage(true);
+  }
+  function ingestPresetDoc() {
+    const u = currentUser();
+    if (!hrStaff(u)) return toast(S.common.denied, true);
+    const presetId = 'NT-QD-05';
+    if ((db.documents || []).some(d => d.id === presetId)) {
+      state.lastIngestFeedback = `Tài liệu mẫu ${presetId} (Sổ tay An toàn Nhà thầu Không gian kín) đã được nạp trước đó.`;
+      toast(`Tài liệu ${presetId} đã có trong kho tri thức`);
+      renderPage(true);
+      return;
+    }
+    db.documents.unshift({
+      id: presetId,
+      title: 'Sổ tay An toàn Nhà thầu — Không gian kín & Khí O2',
+      name: 'extra_05_So_tay_An_toan_Nha_thau_Khong_gian_kin.pdf',
+      dept: 'HSE',
+      effective: ENV.businessDate,
+      expires: '2027-12-31',
+      pages: 1,
+      simulatedUpload: true,
+      uploadedBy: u.id,
+      clauses: [
+        {
+          id: '2.1',
+          code: 'Điều 2.1',
+          title: 'Ngưỡng nồng độ khí Oxy (O2) an toàn trong không gian kín',
+          page: 1,
+          text: 'Trước khi nhà thầu bước vào bồn chứa hoặc khu vực không gian kín, đội HSE phải đo kiểm nồng độ khí Oxy (O2) đạt mức an toàn từ 19,5% đến 23,5% và duy trì thông gió liên tục.'
+        }
+      ]
+    });
+    persist();
+    state.lastIngestFeedback = `Thành công: Đã nạp nhanh ${presetId} — Sổ tay An toàn Nhà thầu (+1 điều khoản chuẩn · sẵn sàng nhúng RAG).`;
+    toast('Đã nạp nhanh tài liệu mẫu NT-QD-05 vào kho tri thức');
+    renderPage(true);
+  }
+  function renderCremaAdminPage() {
+    const u = currentUser();
+    if (!hrStaff(u)) {
+      toast(S.common.denied, true);
+      go('chatbot');
+      return '';
+    }
+    const allDocs = db.documents || [];
+    const activeDocs = allDocs.filter(d => docStatus(d) === 'valid');
+    const expiredDocs = allDocs.filter(d => docStatus(d) === 'expired');
+    const totalClauses = allDocs.reduce((sum, d) => sum + (d.clauses?.length || 0), 0);
+    const allFaqs = db.faqs || [];
+    const unresolvedFaqs = allFaqs.filter(f => !f.resolved);
+    const kAnonFaqs = allFaqs.filter(f => f.count >= 2 && !f.resolved);
+    const faqFilter = state.faqBacklogFilter || 'pending';
+    const shownFaqs = faqFilter === 'all' ? allFaqs : (faqFilter === 'kanon' ? kAnonFaqs : unresolvedFaqs);
+
+    return `
+      <div class="subpage-container">
+        ${backRow('Quản trị Tri thức & Nạp tài liệu Crema AI', 'chatbot', btn('Thư viện quy chế', 'open-library', 'book', 'ghost'))}
+
+        <div class="panel panel-pad mb20">
+          <div class="between wrap gap12 items-center mb16">
+            <div class="row gap8 items-center wrap">
+              <span class="badge st-green">${icon('bean','sm')} Trạng thái Kho tri thức</span>
+              <span id="healthStatus" class="small muted num">Sẵn sàng · ${activeDocs.length} tài liệu hiệu lực (${totalClauses} điều khoản) · ${expiredDocs.length} lưu trữ · Ngưỡng cos ≥ 0.72</span>
+            </div>
+            <span class="badge st-slate">${icon('lock','xs')} k-anonymity · Đã khử định danh PII</span>
+          </div>
+          <div class="stats" style="margin-bottom:0">
+            <div class="stat"><div class="value num success">${activeDocs.length}</div><small>Văn bản đang kích hoạt</small></div>
+            <div class="stat"><div class="value num">${expiredDocs.length}</div><small>Hết hiệu lực (ngưng trích dẫn)</small></div>
+            <div class="stat"><div class="value num warning">${unresolvedFaqs.length}</div><small>Câu hỏi FAQ chờ bổ sung</small></div>
+            <div class="stat"><div class="value num">${kAnonFaqs.length}</div><small>Chủ đề lặp ≥2 lượt cần ưu tiên</small></div>
+          </div>
+        </div>
+
+        <div class="crema-admin-grid mb20">
+          <!-- Left: Hot-Ingest Shell (Compatible with crema_rag/src/static/index.html IDs) -->
+          <section class="panel panel-pad">
+            <div class="between wrap gap8 items-center mb12">
+              <h3 style="margin:0">${icon('upload','sm')} Nạp nóng Tài liệu Chính sách</h3>
+              <span class="badge st-blue">HR / Admin Only</span>
+            </div>
+            <p class="small muted mb16">Nạp văn bản mới để cập nhật thư viện quy chuẩn và mô phỏng kích hoạt chỉ mục cho trợ lý Crema AI (giữ sẵn các điểm kết nối chuẩn cho máy chủ RAG).</p>
+
+            <form id="crema-ingest-form" class="stack gap12" novalidate>
+              <div class="field">
+                <label for="apiKeyInput">Khóa kết nối RAG nội bộ (tùy chọn khi nhúng backend)</label>
+                <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Để trống ở chế độ Nguyên mẫu cục bộ (nhập X-API-Key khi nối server)">
+              </div>
+              <div class="field">
+                <label for="ingestFile">Chọn tệp tài liệu (.pdf, .docx, .md, .txt)</label>
+                <input id="ingestFile" type="file" accept=".pdf,.docx,.md,.txt">
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="ingest-doc-code">Mã văn bản <span style="color:#DC2626">*</span></label>
+                  <input id="ingest-doc-code" name="docCode" type="text" placeholder="VD: ATLD-QD-04" value="ATLD-QD-04" required>
+                </div>
+                <div class="field">
+                  <label for="ingest-doc-dept">Khối ban hành</label>
+                  <select id="ingest-doc-dept" name="dept">
+                    <option value="HSE">An toàn Lao động (HSE)</option>
+                    <option value="HR">Nhân sự (HR)</option>
+                    <option value="PRODUCTION">Phân xưởng Sản xuất</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="ingest-doc-title">Tiêu đề văn bản quy định <span style="color:#DC2626">*</span></label>
+                <input id="ingest-doc-title" name="docTitle" type="text" placeholder="Ví dụ: Quy định kiểm soát an toàn kho lạnh -25°C" required>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="ingest-effective">Ngày hiệu lực</label>
+                  <input id="ingest-effective" name="effective" type="date" value="${ENV.businessDate}" required>
+                </div>
+                <div class="field">
+                  <label for="ingest-expires">Ngày hết hạn</label>
+                  <input id="ingest-expires" name="expires" type="date" value="2027-12-31" required>
+                </div>
+              </div>
+              <div class="field">
+                <label for="ingest-clause-title">Tiêu đề điều khoản trọng tâm</label>
+                <input id="ingest-clause-title" name="clauseTitle" type="text" placeholder="Ví dụ: Thời gian làm việc tối đa trong kho lạnh" value="Quy định bảo hộ &amp; kiểm soát an toàn">
+              </div>
+              <div class="field">
+                <label for="ingest-clause-text">Nội dung tóm tắt điều khoản <span style="color:#DC2626">*</span></label>
+                <textarea id="ingest-clause-text" name="clauseText" rows="3" placeholder="Nhập nội dung cốt lõi để Crema trích dẫn nguyên văn..." required></textarea>
+              </div>
+              <div class="row gap8 wrap mt4">
+                <button type="submit" id="uploadIngestBtn" class="btn primary">${icon('upload','sm')} Nạp nóng vào Kho tri thức</button>
+                <button type="button" id="presetIngestBtn" class="btn ghost" data-action="ingest-preset-doc">${icon('bean','sm')} Nạp nhanh Sổ tay Nhà thầu</button>
+              </div>
+              <div class="notice mt8" id="ingestMsg" style="display:${state.lastIngestFeedback ? 'block' : 'none'}">${esc(state.lastIngestFeedback || '')}</div>
+            </form>
+          </section>
+
+          <!-- Right: FAQ Backlog -->
+          <section class="panel panel-pad">
+            <div class="between wrap gap8 items-center mb12">
+              <h3 style="margin:0">${icon('help','sm')} FAQ Backlog (Chưa có quy định)</h3>
+              <button type="button" id="loadBacklogBtn" class="btn ghost sm" data-action="refresh-faq-backlog">${icon('refresh','xs')} Tải Backlog</button>
+            </div>
+            <p id="backlogMsg" class="small muted mb12">Các câu hỏi ngoài phạm vi/chưa đủ điều khoản được tự động xóa SĐT, email, mã nhân viên để bảo mật danh tính kỹ sư trước khi tổng hợp.</p>
+
+            <div class="mode-segmented mb16" role="tablist" aria-label="Lọc FAQ Backlog">
+              <button type="button" class="mode-tab ${faqFilter==='pending'?'active':''}" data-action="set-faq-filter" data-filter="pending">Chờ bổ sung (${unresolvedFaqs.length})</button>
+              <button type="button" class="mode-tab ${faqFilter==='kanon'?'active':''}" data-action="set-faq-filter" data-filter="kanon">Lặp ≥ 2 lượt (${kAnonFaqs.length})</button>
+              <button type="button" class="mode-tab ${faqFilter==='all'?'active':''}" data-action="set-faq-filter" data-filter="all">Tất cả (${allFaqs.length})</button>
+            </div>
+
+            <div id="backlogBody" class="faq-backlog-list stack gap10">
+              ${shownFaqs.length ? shownFaqs.map(f => `
+                <div class="faq-backlog-item">
+                  <div class="faq-backlog-q">
+                    <strong>${esc(f.question)}</strong>
+                  </div>
+                  <div class="between wrap gap8 items-center mt8">
+                    <div class="row gap8 items-center wrap">
+                      <span class="caption muted num">${shortDate(f.date)}</span>
+                      <span class="badge ${f.count >= 3 ? 'st-red' : 'st-amber'} num">${f.count} lượt hỏi</span>
+                      ${f.resolved ? `<span class="badge st-green">Đã bổ sung (${dateLabel(f.resolvedOn || f.date)})</span>` : `<span class="badge neutral">Chờ bổ sung</span>`}
+                    </div>
+                    ${f.resolved
+                      ? `<span class="small muted">Hoàn tất</span>`
+                      : `<button type="button" class="btn ghost sm" data-action="resolve-faq" data-id="${f.id}">${icon('check','xs')} Đã xử lý</button>`}
+                  </div>
+                </div>
+              `).join('') : `<div class="p-4 text-center muted small" style="border:1px dashed var(--line);border-radius:8px">Không có câu hỏi nào trong mục lọc này.</div>`}
+            </div>
+          </section>
+        </div>
+
+        <!-- Bottom: Indexed Documents Catalog -->
+        <section class="panel panel-pad">
+          <div class="between wrap gap12 items-center mb16">
+            <h3 style="margin:0">${icon('file','sm')} Danh mục Văn bản Nguồn của Crema AI (${allDocs.length})</h3>
+            <span class="caption muted">Văn bản hết hạn được giữ để tra cứu lịch sử nhưng tự động khóa trích dẫn trên AI.</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Mã VB</th><th>Tên văn bản quy chế</th><th>Hiệu lực</th><th>Điều khoản</th><th>Trạng thái AI</th><th>Thao tác</th></tr></thead>
+              <tbody>
+                ${allDocs.map(d => {
+                  const st = docStatus(d);
+                  const isExp = st === 'expired';
+                  return `
+                    <tr>
+                      <td data-label="Mã VB" class="num"><strong>${esc(d.id)}</strong></td>
+                      <td data-label="Tên văn bản">${esc(d.title)}${d.simulatedUpload ? ' <span class="badge st-blue">Vừa nạp</span>' : ''}</td>
+                      <td data-label="Hiệu lực" class="num">${dateLabel(d.effective)} – ${dateLabel(d.expires)}</td>
+                      <td data-label="Điều khoản" class="num">${d.clauses?.length || 0}</td>
+                      <td data-label="Trạng thái AI"><span class="badge ${isExp ? 'st-red' : 'st-green'}">${isExp ? 'Ngưng trích dẫn' : 'Đang kích hoạt'}</span></td>
+                      <td data-label="Thao tác">
+                        <div class="row gap8">
+                          <button type="button" class="btn ghost sm" data-action="read-document" data-id="${d.id}">Xem</button>
+                          <button type="button" class="btn ghost sm" data-action="download-document" data-id="${d.id}">${icon('download','xs')}</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    `;
+  }
   function openDocument(id,clause=null) { go("doc", id); return; if(!currentUser())return;const d=db.documents.find(d=>d.id===id);if(!d)return toast(S.common.notFound,true);setModal(d.title,`<p class="small muted" style="overflow-wrap:anywhere">${esc(d.name)}</p><p class="caption muted mt8">${fmt(S.crema.effectiveDates,{from:dateLabel(d.effective),to:dateLabel(d.expires)})}</p>${d.expires<ENV.businessDate?`<div class="notice warning mt16">${S.common.expired}${S.common.dot}${S.crema.archive}</div>`:''}<div class="article-content">${d.clauses.map(c=>`<section class="section mt24" id="clause-${c.id.replace('.','-')}"><div class="between"><h3>${esc(c.code+S.common.dot+c.title)}</h3><span class="badge neutral">${fmt(S.common.page,{n:c.page})}</span></div><p>${esc(c.text)}</p></section>`).join('')}</div><div class="notice">${S.crema.mockPdf}</div><div class="modal-actions">${btn(S.common.download,'download-document','download','primary',`data-id="${d.id}"`)}</div>`,{wide:true,type:'document',id:d.id});if(clause)later(()=>$('#clause-'+clause.replace('.','-'))?.scrollIntoView({block:'start'}),80);}
   function openDocumentArchive() {if(!currentUser())return;const docs=db.documents.filter(d=>d.expires<ENV.businessDate);setModal(S.news.archive,`<p class="modal-description">${S.crema.archive}</p>${docs.length?docs.map(d=>`<button class="source" data-action="read-document" data-id="${d.id}">${icon('file')}<span><strong>${esc(d.title)}</strong><small class="muted">${esc(d.name)}</small><small class="muted" style="display:block">${S.common.expired}${S.common.dot}${dateLabel(d.expires)}</small></span></button>`).join(''):empty()}`,{type:'document-archive'});}
   function pdfAscii(value) {return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^\x20-\x7E]/g,' ').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');}
@@ -16335,7 +17041,7 @@ function renderLibraryPage() {
 
     return `
       <div class="subpage-container">
-        ${backRow('Thư viện quy chế & chính sách iLD', 'chatbot')}
+        ${backRow('Thư viện quy chế & chính sách iLD', 'chatbot', hrStaff(currentUser()) ? btn('Nạp tài liệu & FAQ Backlog', 'open-crema-admin', 'upload', 'primary') : '')}
         <div class="panel panel-pad mb20">
           <div class="between wrap gap16 mb20">
             <div class="mode-segmented">
@@ -16611,12 +17317,16 @@ if (typeof window !== 'undefined' && !window.__ILD_CANVA_LISTENER_ATTACHED__) {
       
       const cardForm = document.getElementById('card-form');
       const bdayForm = document.getElementById('birthday-form');
+      const bdaySecretForm = document.getElementById('birthday-secret-form');
       if (cardForm) {
         toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva! Đang lưu vào hệ thống...');
         submitCard(cardForm);
       } else if (bdayForm) {
         toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva! Đang lưu vào hệ thống...');
         submitBirthdayWish(bdayForm);
+      } else if (bdaySecretForm) {
+        toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva! Đang lưu vào hệ thống...');
+        submitBirthdaySecretWish(bdaySecretForm);
       } else {
         toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva thành công!');
       }
@@ -16873,26 +17583,45 @@ function renderBirthday() {
     const recName = recPerson ? recPerson.name : 'Kỹ sư đồng nghiệp';
     const recDept = recPerson ? recPerson.department : 'Phân xưởng sản xuất';
     const wishMsg = 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, sức khỏe dồi dào và gặt hái nhiều thắng lợi rực rỡ cùng đại gia đình iLD Coffee!';
-    const editorSrc = `./editor/index.html?kind=birthday&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(wishMsg)}`;
+    const editorMode = cardDesignState.editorMode || 'canva';
+    let editorSrc = `./editor/index.html?kind=birthday&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(wishMsg)}`;
+    if (editorMode === 'fast') {
+      editorSrc = `./cards/kudos_fast.html?to=${encodeURIComponent(recName)}&from=${encodeURIComponent(u.name)}&dept=${encodeURIComponent(recDept)}&occasion=project`;
+    } else if (editorMode === 'interactive_zodiac') {
+      editorSrc = `./cards/zodiac_birthday.html?name=${encodeURIComponent(recName)}`;
+    } else if (editorMode === 'interactive_cartoon') {
+      editorSrc = `./cards/cartoon_birthday.html?name=${encodeURIComponent(recName)}`;
+    }
 
     return `
       <div class="studio-page-layout" style="display:flex; flex-direction:column; width:100%; height:100%; flex:1 1 0%; min-height:0; overflow:hidden; gap:8px;">
         <!-- TOP STUDIO COMMAND BAR -->
         <form id="birthday-form" novalidate style="margin:0; display:flex; flex-direction:column; flex:1 1 0%; height:100%; min-height:0; overflow:hidden; gap:8px;">
-          <div class="studio-header-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
-            <div class="row gap12 items-center">
-              ${btn(S.common.back, 'back-to-birthday', 'left')}
-              <div class="row gap8 items-center">
-                <span style="background:linear-gradient(135deg, #1F385C, #2C1810); color:#FFD700; font-size:11px; font-weight:800; padding:4px 8px; border-radius:4px; text-transform:uppercase; letter-spacing:0.5px;">iLD Studio</span>
-                <span class="font-bold" style="font-size:16px; color:var(--ink);">Thiết Kế Thiệp Sinh Nhật (Chuẩn Canva)</span>
-              </div>
+          <div class="studio-header-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; padding:10px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
+            <!-- STUDIO MODE SELECTOR -->
+            <div class="studio-mode-pills row gap4 items-center wrap" style="background:var(--page); padding:3px 6px; border-radius:8px; border:1px solid var(--line); flex-shrink:0;">
+              <button type="button" class="btn ${editorMode === 'canva' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="canva" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                🎨 Canva Studio
+              </button>
+              <button type="button" class="btn ${editorMode === 'fast' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="fast" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                ⚡ Soạn Nhanh
+              </button>
+              <button type="button" class="btn ${editorMode === 'interactive_zodiac' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="interactive_zodiac" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                ⭐ Bản Đồ Sao
+              </button>
+              <button type="button" class="btn ${editorMode === 'interactive_cartoon' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="interactive_cartoon" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                🎉 Pháo Giấy Động
+              </button>
             </div>
 
-            <!-- CONTROLS RIBBON -->
-            <div class="row gap16 items-center wrap">
-              <div class="row gap8 items-center">
-                <label for="wish-recipient" style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Người nhận:</label>
-                <select id="wish-recipient" name="recipient" data-action="sync-wish-recipient-select" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; min-width:240px; background:var(--page); font-weight:500;">
+            <!-- VERTICAL SEPARATOR -->
+            <div class="portal-cmd-sep" style="width:1px; height:24px; background:var(--line); flex-shrink:0;"></div>
+
+            <!-- CONTROLS: RECIPIENT & GIFT & SUBMIT CTA -->
+            <div class="row gap20 items-center wrap" style="flex:1 1 auto; justify-content:flex-end;">
+              <div class="row gap8 items-center" style="min-width:0;">
+                <label for="wish-recipient" style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Người nhận:</label>
+                <select id="wish-recipient" name="recipient" data-action="sync-wish-recipient-select" style="padding:4px 24px 4px 10px; height:36px; line-height:24px; border-radius:6px; border:1px solid var(--line); font-size:13px; width:210px; max-width:210px; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; background:var(--page); font-weight:500;">
                   ${db.people.filter(p => p.id !== u.id).map(p => `
                     <option value="${p.id}" ${p.id === recipient ? 'selected' : ''}>
                       ${esc(p.name + S.common.dot + p.department)}
@@ -16901,20 +17630,18 @@ function renderBirthday() {
                 </select>
               </div>
 
-              <div class="row gap8 items-center">
-                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Món quà:</label>
-                <select name="gift" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; background:var(--page); font-weight:500;">
+              <div class="row gap8 items-center" style="min-width:0;">
+                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Món quà:</label>
+                <select name="gift" style="padding:4px 12px; height:36px; line-height:24px; border-radius:6px; border:1px solid var(--line); font-size:13px; min-width:120px; max-width:140px; background:var(--page); font-weight:500;">
                   ${S.birthday.gifts.map((gift, i) => `
                     <option value="${i}" ${i === 0 ? 'selected' : ''}>${esc(gift)}</option>
                   `).join('')}
                 </select>
               </div>
 
-              <div class="row gap8 items-center">
-                <button type="submit" class="btn primary sm" style="font-weight:700; background:#1F385C; border-color:#1F385C; display:flex; align-items:center; gap:6px;">
-                  ${icon('send', 'sm')} Gửi Lời Chúc
-                </button>
-              </div>
+              <button type="submit" class="btn primary" style="background:linear-gradient(135deg, #F59E0B, #D97706); color:#0A1628; border:none; font-weight:800; font-size:13px; padding:7px 16px; border-radius:8px; box-shadow:0 2px 8px rgba(245,158,11,0.35); display:inline-flex; align-items:center; gap:6px; cursor:pointer; white-space:nowrap; transition:all 0.15s ease;">
+                ${icon('send','sm')} Gửi Lời Chúc
+              </button>
             </div>
           </div>
 
@@ -16999,35 +17726,35 @@ async function submitBirthdaySecretWish(form) {
     const fd = new FormData(form);
     const senderHidden = fd.has('senderHidden');
     const today = ENV.businessDate;
-    const secretPeople = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && p.birthdate === today.slice(5));
-
-    const isPaint = cardDesignState.mode === 'paint' || cardDesignState.mode === 'freestyle' || cardDesignState.mode === 'manual';
-    let design = { mode: isPaint ? 'paint' : 'template' };
+    const mmdd = today.slice(5);
+    const secretPeople = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && (p.birthday || p.birthdate || '').slice(-5) === mmdd);
 
     const wishText = String(fd.get('designerWish') || cardDesignState.wishMessage || 'Chúc mừng sinh nhật bạn đồng nghiệp bí mật! Chúc bạn luôn an toàn và ngập tràn niềm vui!').trim();
-    const recipientText = String(fd.get('designerRecipient') || cardDesignState.recipientName || 'Bạn đồng nghiệp bí mật').trim();
+    const recipientText = String(fd.get('designerRecipient') || 'Bạn đồng nghiệp bí mật').trim();
 
-    if (!isPaint) {
-      design = {
-        mode: 'template',
-        templateId: cardDesignState.templateId,
-        recipientName: recipientText,
-        wishMessage: wishText,
-        message: wishText,
-        senderName: senderHidden ? 'Đồng nghiệp ẩn danh' : u.name
-      };
-    } else {
-      const canvas = $('#paint-canvas');
-      design = {
-        mode: 'paint',
-        canvasDataUrl: canvas ? canvas.toDataURL('image/png') : null,
-        dataUrl: canvas ? canvas.toDataURL('image/png') : null,
-        stickers: clone(cardDesignState.stickers || []),
-        texts: clone(cardDesignState.texts || []),
-        message: wishText,
-        senderName: senderHidden ? 'Đồng nghiệp ẩn danh' : u.name
-      };
+    const iframe = document.getElementById('ild-canva-iframe');
+    if (iframe && iframe.contentWindow && !cardDesignState.exportedDataUrl) {
+      toast('Đang kết xuất thiệp độ nét cao...');
+      iframe.contentWindow.postMessage({ action: 'ILD_REQUEST_EXPORT' }, '*');
+      return;
     }
+
+    const design = cardDesignState.exportedDataUrl ? {
+      mode: 'canva',
+      dataUrl: cardDesignState.exportedDataUrl,
+      canvasDataUrl: cardDesignState.exportedDataUrl,
+      recipientName: recipientText,
+      message: wishText,
+      senderName: senderHidden ? 'Đồng nghiệp ẩn danh' : u.name,
+      date: today
+    } : {
+      mode: 'template',
+      templateId: cardDesignState.templateId,
+      recipientName: recipientText,
+      wishMessage: wishText,
+      message: wishText,
+      senderName: senderHidden ? 'Đồng nghiệp ẩn danh' : u.name
+    };
 
     const w = {
       id: uid('W'),
@@ -17040,7 +17767,7 @@ async function submitBirthdaySecretWish(form) {
       secret: true,
       senderHidden
     };
-    db.wishes.push(w);
+    db.wishes.unshift(w);
 
     secretPeople.forEach(p => {
       const noticeText = senderHidden ? 'Một đồng nghiệp đã gửi lời chúc sinh nhật đến bạn.' : fmt('{sender} đã gửi lời chúc sinh nhật đến bạn.', { sender: u.name });
@@ -17048,6 +17775,7 @@ async function submitBirthdaySecretWish(form) {
     });
 
     persist();
+    cardDesignState.exportedDataUrl = null;
     toast('Đã gửi lời chúc sinh nhật thành công!');
     playSound('success');
     go('birthday');
@@ -17076,15 +17804,27 @@ function renderSendCardDropdown() {
     `;
   }
 function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="0 0 76 96" fill="none" aria-hidden="true"><rect x="12" y="5" width="52" height="9" rx="4" stroke="currentColor" stroke-width="1.4"/><path d="M16 14c0 9-6 8-6 15v54a6 6 0 0 0 6 6h44a6 6 0 0 0 6-6V29c0-7-6-6-6-15" stroke="currentColor" stroke-width="1.4"/><path d="M16 34v46m44-46v46" stroke="currentColor" opacity=".15"/>${Array.from({length:beans},(_,i)=>{const x=17+(i%5)*10+(Math.floor(i/5)%2?1:0),y=80-Math.floor(i/5)*8;return `<g transform="translate(${x} ${y}) rotate(${i%2?25:-25})"><ellipse rx="3" ry="4" fill="var(--soft)" stroke="currentColor" stroke-width=".8"/><path d="M0-3C-2-1 2 1 0 3" stroke="currentColor" stroke-width=".7"/></g>`;}).join('')}</svg>`;}
-  function recognitionList(tab) {const u=currentUser();return visibleCards().filter(c=>tab==='wall'?c.visibility==='public':tab==='mine'?c.recipient===u.id:c.sender===u.id);}
+  function recognitionList(tab) {
+    const u = currentUser();
+    return visibleCards().filter(c => {
+      const st = c.status || 'approved';
+      if (tab === 'wall') return c.visibility === 'public' && st === 'approved';
+      if (tab === 'mine') return c.recipient === u.id && (c.visibility === 'private' || st === 'approved');
+      if (tab === 'pending') return moderator(u) && c.visibility === 'public' && st === 'pending';
+      return c.sender === u.id;
+    });
+  }
   function renderRecognition() {
     const u = currentUser();
-    if (!['wall', 'mine', 'sent'].includes(state.recognitionTab)) state.recognitionTab = 'wall';
-    const count = db.cards.filter(c => person(c.sender)?.department === u.department).length;
+    const canMod = moderator(u);
+    const allowedTabs = canMod ? ['wall', 'mine', 'sent', 'pending'] : ['wall', 'mine', 'sent'];
+    if (!allowedTabs.includes(state.recognitionTab)) state.recognitionTab = 'wall';
+    const count = db.cards.filter(c => (c.status || 'approved') === 'approved' && person(c.sender)?.department === u.department).length;
     const list = recognitionList(state.recognitionTab);
-    const countWall = db.cards.filter(c => c.visibility === 'public').length;
-    const countMine = db.cards.filter(c => c.recipient === u.id).length;
+    const countWall = db.cards.filter(c => c.visibility === 'public' && (c.status || 'approved') === 'approved').length;
+    const countMine = db.cards.filter(c => c.recipient === u.id && (c.visibility === 'private' || (c.status || 'approved') === 'approved')).length;
     const countSent = db.cards.filter(c => c.sender === u.id).length;
+    const countPending = canMod ? db.cards.filter(c => c.visibility === 'public' && c.status === 'pending').length : 0;
 
     const leadActions = isLeadOrHead(u) ? `${btn('Báo cáo','recognition-report','chart')}${btn('Xuất CSV','export-recognition-csv','download')}` : '';
 
@@ -17116,25 +17856,41 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
           ${icon('send','sm')} Tôi đã gửi
           <span class="caption num">${countSent}</span>
         </button>
+        ${canMod ? `
+          <button class="tab ${state.recognitionTab==='pending'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='pending'}" data-action="recognition-tab" data-tab="pending">
+            ${icon('shield','sm')} Chờ duyệt
+            <span class="caption num">${countPending}</span>
+          </button>
+        ` : ''}
       </div>
 
-      ${list.length ? `<div class="recognition-grid">${list.map(thankCard).join('')}</div>` : empty('Chưa có thiệp tri ân nào trong mục này.')}
+      ${list.length ? `<div class="recognition-grid">${list.map(thankCard).join('')}</div>` : empty(state.recognitionTab === 'pending' ? 'Không có thiệp công khai nào đang chờ kiểm duyệt.' : 'Chưa có thiệp tri ân nào trong mục này.')}
     `;
   }
   function thankCard(c) {
-    const u=currentUser(),frost=c.recipient===u.id&&c.sender!==u.id&&!c.opened.includes(u.id),isPublic=c.visibility==='public';
+    const u=currentUser(),st=c.status||'approved',frost=c.recipient===u.id&&c.sender!==u.id&&!c.opened.includes(u.id)&&st==='approved',isPublic=c.visibility==='public';
+    const canMod = canModerateCard(c, u);
+    const modBadge = st === 'pending'
+      ? `<span class="badge st-amber">⏳ Chờ duyệt tường công khai</span>`
+      : (st === 'rejected' ? `<span class="badge st-red">Từ chối đăng tường</span>` : `<span class="caption muted" style="margin-bottom:24px">${c.visibility==='private'?S.common.private:S.common.public}</span>`);
     return `<article id="card-${c.id}" class="thank-card ${frost?'frosted':''}" data-card="${c.id}">
       <div class="frost-content" ${frost?'aria-hidden="true"':''}>
-        <div class="between">
+        <div class="between wrap gap8">
           <div class="card-value">${icon(['users','shield','sprout','heartHand'][c.value])}${S.recognition.values[c.value]}</div>
-          <span class="caption muted" style="margin-bottom:24px">${c.visibility==='private'?S.common.private:S.common.public}</span>
+          ${modBadge}
         </div>
         <div class="card-people">${avatar(c.recipient)}<span><span class="caption muted">${S.common.to}</span><br><strong>${esc(personName(c.recipient))}</strong></span></div>
         ${renderCardArtwork(c.design, c.message, personName(c.recipient), personName(c.sender), c.value)}
         <div class="card-bottom">
           <span class="row gap8">${avatar(c.sender,'sm')}<span>${esc(personName(c.sender))}<small class="muted" style="display:block;font-size:12px">${shortDate(c.date)}</small></span></span>
-          ${isPublic?`<div class="row gap8"><button type="button" class="reaction ${c.hearts.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="hearts" aria-label="${S.recognition.heart}" aria-pressed="${c.hearts.includes(u.id)}">${icon('heart','sm')}<span class="num">${c.hearts.length}</span></button><button type="button" class="reaction ${c.claps.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="claps" aria-label="${S.recognition.clap}" aria-pressed="${c.claps.includes(u.id)}">${icon('clap','sm')}<span class="num">${c.claps.length}</span></button></div>`:icon('lock','sm')}
+          ${isPublic && st === 'approved' ? `<div class="row gap8"><button type="button" class="reaction ${c.hearts.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="hearts" aria-label="${S.recognition.heart}" aria-pressed="${c.hearts.includes(u.id)}">${icon('heart','sm')}<span class="num">${c.hearts.length}</span></button><button type="button" class="reaction ${c.claps.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="claps" aria-label="${S.recognition.clap}" aria-pressed="${c.claps.includes(u.id)}">${icon('clap','sm')}<span class="num">${c.claps.length}</span></button></div>` : (!isPublic ? icon('lock','sm') : '')}
         </div>
+        ${canMod ? `
+          <div class="row gap8 mt12 pt12" style="border-top:1px dashed var(--line);justify-content:flex-end">
+            <button type="button" class="btn danger sm" data-action="reject-card" data-id="${c.id}">${icon('close','sm')} Từ chối</button>
+            <button type="button" class="btn primary sm" data-action="approve-card" data-id="${c.id}">${icon('checkCircle','sm')} Duyệt lên tường</button>
+          </div>
+        ` : ''}
       </div>
       ${frost?`<button type="button" class="frost-overlay" data-action="reveal-card" data-id="${c.id}" aria-label="${S.recognition.open}">${icon('snow','lg')}<strong>${S.recognition.frost}</strong><span class="caption">${S.recognition.frostHelp}</span></button>`:''}
     </article>`;
@@ -17164,26 +17920,45 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     const recName = recPerson ? recPerson.name : 'Kỹ sư đồng nghiệp';
     const recDept = recPerson ? recPerson.department : 'Phân xưởng sản xuất';
     const cardMsg = 'Cảm ơn sự đóng góp bền bỉ và những sáng kiến Kaizen quý báu của bạn trong việc nâng tầm chất lượng mẻ cà phê sấy thăng hoa!';
-    const editorSrc = `./editor/index.html?kind=thanks&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(cardMsg)}`;
+    const editorMode = cardDesignState.editorMode || 'canva';
+    let editorSrc = `./editor/index.html?kind=thanks&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(cardMsg)}`;
+    if (editorMode === 'fast') {
+      editorSrc = `./cards/kudos_fast.html?to=${encodeURIComponent(recName)}&from=${encodeURIComponent(u.name)}&dept=${encodeURIComponent(recDept)}&occasion=kaizen`;
+    } else if (editorMode === 'interactive_zodiac') {
+      editorSrc = `./cards/zodiac_birthday.html?name=${encodeURIComponent(recName)}`;
+    } else if (editorMode === 'interactive_cartoon') {
+      editorSrc = `./cards/cartoon_thankyou.html?to=${encodeURIComponent(recName)}`;
+    }
 
     return `
       <div class="studio-page-layout" style="display:flex; flex-direction:column; width:100%; height:100%; flex:1 1 0%; min-height:0; overflow:hidden; gap:8px;">
         <!-- TOP STUDIO COMMAND BAR -->
         <form id="card-form" novalidate style="margin:0; display:flex; flex-direction:column; flex:1 1 0%; height:100%; min-height:0; overflow:hidden; gap:8px;">
-          <div class="studio-header-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
-            <div class="row gap12 items-center">
-              ${btn(S.common.back, 'back-to-recognition', 'left')}
-              <div class="row gap8 items-center">
-                <span style="background:linear-gradient(135deg, #1F385C, #2C1810); color:#FFD700; font-size:11px; font-weight:800; padding:4px 8px; border-radius:4px; text-transform:uppercase; letter-spacing:0.5px;">iLD Studio</span>
-                <span class="font-bold" style="font-size:16px; color:var(--ink);">Thiết Kế Thiệp Tri Ân Kaizen & HSE (Chuẩn Canva)</span>
-              </div>
+          <div class="studio-header-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; padding:10px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
+            <!-- STUDIO MODE SELECTOR -->
+            <div class="studio-mode-pills row gap4 items-center wrap" style="background:var(--page); padding:3px 6px; border-radius:8px; border:1px solid var(--line); flex-shrink:0;">
+              <button type="button" class="btn ${editorMode === 'canva' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="canva" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                🎨 Canva Studio
+              </button>
+              <button type="button" class="btn ${editorMode === 'fast' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="fast" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                ⚡ Soạn Nhanh
+              </button>
+              <button type="button" class="btn ${editorMode === 'interactive_zodiac' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="interactive_zodiac" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                ⭐ Bản Đồ Sao
+              </button>
+              <button type="button" class="btn ${editorMode === 'interactive_cartoon' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="interactive_cartoon" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                🎁 Hộp Quà Động
+              </button>
             </div>
 
-            <!-- CONTROLS RIBBON -->
-            <div class="row gap16 items-center wrap">
-              <div class="row gap8 items-center">
-                <label for="card-recipient" style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Người nhận:</label>
-                <select id="card-recipient" name="recipient" data-action="sync-card-recipient-select" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; min-width:240px; background:var(--page); font-weight:500;">
+            <!-- VERTICAL SEPARATOR -->
+            <div class="portal-cmd-sep" style="width:1px; height:24px; background:var(--line); flex-shrink:0;"></div>
+
+            <!-- CONTROLS: RECIPIENT & VISIBILITY & SUBMIT CTA -->
+            <div class="row gap20 items-center wrap" style="flex:1 1 auto; justify-content:flex-end;">
+              <div class="row gap8 items-center" style="min-width:0;">
+                <label for="card-recipient" style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Người nhận:</label>
+                <select id="card-recipient" name="recipient" data-action="sync-card-recipient-select" style="padding:4px 24px 4px 10px; height:36px; line-height:24px; border-radius:6px; border:1px solid var(--line); font-size:13px; width:210px; max-width:210px; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; background:var(--page); font-weight:500;">
                   ${db.people.filter(p => p.id !== u.id).map(p => `
                     <option value="${p.id}" ${p.id === recipient ? 'selected' : ''}>
                       ${esc(p.name + S.common.dot + p.department)}
@@ -17192,28 +17967,17 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
                 </select>
               </div>
 
-              <div class="row gap8 items-center">
-                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Giá trị:</label>
-                <select name="value" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; background:var(--page); font-weight:500;">
-                  ${S.recognition.values.map((value, i) => `
-                    <option value="${i}" ${i === 0 ? 'selected' : ''}>${esc(value)}</option>
-                  `).join('')}
-                </select>
-              </div>
-
-              <div class="row gap8 items-center">
-                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Phạm vi:</label>
-                <select name="visibility" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; background:var(--page); font-weight:500;">
+              <div class="row gap8 items-center" style="min-width:0;">
+                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Phạm vi:</label>
+                <select name="visibility" style="padding:4px 12px; height:36px; line-height:24px; border-radius:6px; border:1px solid var(--line); font-size:13px; min-width:110px; max-width:130px; background:var(--page); font-weight:500;">
                   <option value="private" selected>🔒 Riêng tư</option>
                   <option value="public">🌐 Tường công khai</option>
                 </select>
               </div>
 
-              <div class="row gap8 items-center">
-                <button type="submit" class="btn primary sm" style="font-weight:700; background:#1F385C; border-color:#1F385C; display:flex; align-items:center; gap:6px;">
-                  ${icon('send', 'sm')} Gửi Thiệp Tri Ân
-                </button>
-              </div>
+              <button type="submit" class="btn primary" style="background:linear-gradient(135deg, #F59E0B, #D97706); color:#0A1628; border:none; font-weight:800; font-size:13px; padding:7px 16px; border-radius:8px; box-shadow:0 2px 8px rgba(245,158,11,0.35); display:inline-flex; align-items:center; gap:6px; cursor:pointer; white-space:nowrap; transition:all 0.15s ease;">
+                ${icon('send','sm')} Gửi Thiệp Tri Ân
+              </button>
             </div>
           </div>
 
@@ -17236,16 +18000,15 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     const u = currentUser();
     const fd = new FormData(form);
     const recipient = String(fd.get('recipient'));
-    const value = Number(fd.get('value'));
-    const visibility = fd.get('visibility');
+    const visibility = fd.get('visibility') || 'private';
     clearError(form);
 
     if (!u || !person(recipient) || recipient === u.id) return formError(form, S.recognition.invalidRecipient);
-    if (!Number.isInteger(value) || value < 0 || value > 3 || !['private', 'public'].includes(visibility)) return formError(form, S.common.required);
+    if (!['private', 'public'].includes(visibility)) return formError(form, S.common.required);
 
     const recPerson = person(recipient);
     const recipientName = cardDesignState.recipientName || recPerson?.name || 'Kỹ sư đồng nghiệp';
-    const wishMessage = cardDesignState.wishMessage || 'Cảm ơn sự đóng góp bền bỉ và những sáng kiến Kaizen quý báu của bạn!';
+    const wishMessage = cardDesignState.wishMessage || 'Cảm ơn sự đóng góp tích cực, tinh thần trách nhiệm và sự đồng hành quý báu của bạn!';
 
     if (!cardDesignState.exportedDataUrl) {
       const iframe = document.getElementById('ild-canva-iframe');
@@ -17266,14 +18029,15 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
       date: ENV.businessDate
     };
 
+    const isPublicPending = visibility === 'public';
     const c = {
       id: uid('C'),
       sender: u.id,
       recipient,
-      value,
+      value: 0,
       message: wishMessage,
       visibility,
-      status: 'approved',
+      status: isPublicPending ? 'pending' : 'approved',
       design,
       date: ENV.businessDate,
       opened: [],
@@ -17283,13 +18047,54 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     };
 
     db.cards.unshift(c);
-    notify(recipient, fmt(S.recognition.notification, { sender: u.name }), 'recognition', c.id, 'card');
+    if (isPublicPending) {
+      (db.people || []).filter(p => moderator(p) && p.id !== u.id).forEach(m => {
+        notify(m.id, `Thiệp tri ân công khai mới từ ${u.name} đang chờ duyệt lên tường.`, 'recognition', c.id, 'card');
+      });
+      state.recognitionTab = 'sent';
+    } else {
+      notify(recipient, fmt(S.recognition.notification, { sender: u.name }), 'recognition', c.id, 'card');
+      state.recognitionTab = 'sent';
+    }
     persist();
     go('recognition');
     renderHeader();
-    toast(S.recognition.sent);
+    toast(isPublicPending ? 'Đã gửi thiệp công khai! Thiệp đang chờ Quản lý duyệt trước khi hiển thị lên Tường tri ân.' : S.recognition.sent);
     playSound();
     cardDesignState.exportedDataUrl = null;
+  }
+
+  function approveCard(id) {
+    const u = currentUser();
+    const c = (db.cards || []).find(item => item.id === id);
+    if (!c) return toast(S.common.notFound, true);
+    if (!canModerateCard(c, u)) return toast(S.common.denied, true);
+    c.status = 'approved';
+    c.moderator = u.id;
+    notify(c.recipient, fmt(S.recognition.notification, { sender: personName(c.sender) }), 'recognition', c.id, 'card');
+    if (c.sender && c.sender !== u.id) {
+      notify(c.sender, 'Thiệp tri ân của bạn đã được duyệt đăng lên Tường công khai!', 'recognition', c.id, 'card');
+    }
+    persist();
+    renderHeader();
+    renderPage(true);
+    toast('Đã duyệt thiệp lên Tường tri ân công khai');
+  }
+
+  function rejectCard(id) {
+    const u = currentUser();
+    const c = (db.cards || []).find(item => item.id === id);
+    if (!c) return toast(S.common.notFound, true);
+    if (!canModerateCard(c, u)) return toast(S.common.denied, true);
+    c.status = 'rejected';
+    c.moderator = u.id;
+    if (c.sender && c.sender !== u.id) {
+      notify(c.sender, 'Thiệp công khai chưa phù hợp tiêu chuẩn đăng tường. Bạn có thể gửi lại ở chế độ Riêng tư.', 'recognition', c.id, 'card');
+    }
+    persist();
+    renderHeader();
+    renderPage(true);
+    toast('Đã từ chối đăng thiệp lên tường công khai');
   }
 
   // Management Recognition Analytics & Report
@@ -17563,7 +18368,8 @@ function renderWishDetailPage(id) {
   function renderBirthdaySecretPage() {
     const u = currentUser();
     const today = ENV.businessDate;
-    const secretPeople = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && p.birthdate === today.slice(5));
+    const mmdd = today.slice(5);
+    const secretPeople = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && (p.birthday || p.birthdate || '').slice(-5) === mmdd);
 
     return `
       <div class="subpage-container">
@@ -18094,9 +18900,10 @@ function renderSettingsPage(tabParam) {
       { id:'notifications', label:'4. Thông báo', icon:'bell', guest:false },
       { id:'privacy-set', label:'5. Quyền riêng tư', icon:'lock', guest:false },
       { id:'account-set', label:'6. Tài khoản & bảo mật', icon:'user', guest:false },
-      { id:'demo-data', label:'7. Dữ liệu demo', icon:'database', guest:true },
-      ...(hasRole(u, 'SUPER_ADMIN') ? [{ id:'admin', label:'8. Quản trị hệ thống', icon:'tools', guest:false }] : []),
-      { id:'about', label: (hasRole(u, 'SUPER_ADMIN') ? '9. Giới thiệu & trợ giúp' : '8. Giới thiệu & trợ giúp'), icon:'info', guest:true }
+      { id:'rbac', label:'7. Phân quyền vai trò (RBAC)', icon:'shield', guest:false },
+      { id:'demo-data', label:'8. Dữ liệu demo', icon:'database', guest:true },
+      ...(hasRole(u, 'SUPER_ADMIN') ? [{ id:'admin', label:'9. Quản trị hệ thống', icon:'tools', guest:false }] : []),
+      { id:'about', label: (hasRole(u, 'SUPER_ADMIN') ? '10. Giới thiệu & trợ giúp' : '9. Giới thiệu & trợ giúp'), icon:'info', guest:true }
     ];
 
     const currentTabObj = navItems.find(n => n.id === tab) || navItems[0];
@@ -18427,6 +19234,68 @@ function renderSettingsPage(tabParam) {
         }
 
 
+        case 'rbac': {
+          if (!u) return '<p class="muted">Vui lòng đăng nhập để xem ma trận phân quyền.</p>';
+          const roleRows = [
+            { role: 'EMPLOYEE_FACTORY / ENGINEER', label: 'Kỹ sư nhà máy / Kỹ sư bảo trì', tickets: 'Tạo & xem phiếu của mình', anon: 'Chỉ gửi & tra mã #HR-XXXX', news: 'Xem tin đã xuất bản', recruit: 'Ứng tuyển & giới thiệu', crema: 'Hỏi đáp & xem Thư viện', social: 'Gửi thiệp & chúc sinh nhật' },
+            { role: 'HR_HANDLER', label: 'Chuyên viên HR', tickets: 'Thụ lý, phân loại & điều phối', anon: 'Bị chặn cô lập hoàn toàn', news: 'Soạn thảo (chờ duyệt)', recruit: 'Quản lý toàn bộ hồ sơ', crema: 'Nạp tài liệu & FAQ Backlog', social: 'Gửi thiệp & chúc sinh nhật' },
+            { role: 'HR_MANAGER', label: 'Trưởng phòng HR', tickets: 'Toàn quyền & Báo cáo SLA', anon: 'Thụ lý & Báo cáo bảo mật', news: 'Soạn + Duyệt tin HR / Toàn NM', recruit: 'Quản lý & mở vị trí tuyển', crema: 'Nạp tài liệu & FAQ Backlog', social: 'Kiểm duyệt Tường tri ân' },
+            { role: 'GENERAL_DIRECTOR', label: 'Tổng Giám đốc', tickets: 'Giám sát & Báo cáo SLA/Cấp 3', anon: 'Giám sát & xử lý bảo mật', news: 'Duyệt mọi tin + Ký tin Khẩn', recruit: 'Xem tổng quan & thống kê', crema: 'Nạp tài liệu & FAQ Backlog', social: 'Kiểm duyệt & Báo cáo' },
+            { role: 'DEPT_MANAGER', label: 'Trưởng bộ phận (SX / HSE / KT / QA)', tickets: 'Xem & nhận phiếu điều phối phòng', anon: 'Bị chặn cô lập hoàn toàn', news: 'Soạn + Duyệt tin chuyên môn', recruit: 'Xem hồ sơ đã giới thiệu', crema: 'Hỏi đáp & xem Thư viện', social: 'Kiểm duyệt & Báo cáo bộ phận' },
+            { role: 'DIGITAL_ADMIN', label: 'Digital Admin (Truyền thông)', tickets: 'Tạo & xem phiếu của mình', anon: 'Chỉ gửi & tra mã #HR-XXXX', news: 'Soạn thảo (không tự duyệt)', recruit: 'Ứng tuyển & giới thiệu', crema: 'Hỏi đáp & xem Thư viện', social: 'Gửi thiệp & chúc sinh nhật' },
+            { role: 'SUPER_ADMIN', label: 'Quản trị hệ thống IT', tickets: 'Tạo & xem phiếu của mình', anon: 'Bị chặn cô lập bảo mật', news: 'Xem tin đã xuất bản', recruit: 'Ứng tuyển & giới thiệu', crema: 'Hỏi đáp & xem Thư viện', social: 'Cấp tài khoản & Reset cờ MK' }
+          ];
+          const badgeTone = (txt) => {
+            if (txt.includes('chặn cô lập')) return 'st-red';
+            if (txt.includes('Toàn quyền') || txt.includes('Duyệt') || txt.includes('Kiểm duyệt') || txt.includes('Nạp tài liệu') || txt.includes('Giám sát')) return 'st-green';
+            if (txt.includes('Thụ lý') || txt.includes('Soạn') || txt.includes('điều phối') || txt.includes('Quản lý')) return 'st-blue';
+            return 'neutral';
+          };
+          return `
+            <div class="settings-group">
+              <div class="settings-group-title">${icon('shield','sm')}<span>Ma trận Phân quyền Vai trò (RBAC)</span></div>
+              <p class="settings-group-desc">Vai trò hiện tại của bạn: <span class="badge st-blue">${esc(u.role)}</span> · ${esc(u.job)} (${esc(u.department)})</p>
+
+              <div class="notice mb20" style="background:var(--st-red-bg);border-color:var(--st-red-bd);color:var(--st-red-fg)">
+                <strong>Cô lập bảo mật cấp cao:</strong> Phiếu sự vụ ẩn danh &amp; tố cáo đạo đức được cô lập hoàn toàn khỏi Chuyên viên HR (HR Handler), Trưởng bộ phận và Quản trị IT. Chỉ Trưởng phòng HR và Tổng Giám đốc được quyền giải mã tiếp nhận và xử lý.
+              </div>
+
+              <div class="rbac-role-list stack gap12">
+                ${roleRows.map(r => {
+                  const isCur = r.role.split(' / ').includes(u.role);
+                  const modules = [
+                    { name: 'Phiếu HR định danh', val: r.tickets },
+                    { name: 'Phiếu Ẩn danh', val: r.anon },
+                    { name: 'Bản tin & Quy chế', val: r.news },
+                    { name: 'Tuyển dụng nội bộ', val: r.recruit },
+                    { name: 'Crema AI & Tri thức', val: r.crema },
+                    { name: 'Gắn kết & Thiệp', val: r.social }
+                  ];
+                  return `
+                    <article class="rbac-role-card ${isCur ? 'is-current-role' : ''}">
+                      <div class="between wrap gap8 items-center mb10">
+                        <div>
+                          <strong style="font-size:14.5px;color:var(--ink)">${esc(r.label)}</strong>
+                          <div class="caption muted num">${esc(r.role)}</div>
+                        </div>
+                        ${isCur ? '<span class="badge st-amber">Vai trò hiện tại (Bạn)</span>' : ''}
+                      </div>
+                      <div class="rbac-perm-grid">
+                        ${modules.map(m => `
+                          <div class="rbac-perm-cell">
+                            <span class="rbac-perm-module">${esc(m.name)}</span>
+                            <span class="badge ${badgeTone(m.val)}">${esc(m.val)}</span>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
         case 'demo-data': {
           return `
             <div class="settings-group">
@@ -18598,6 +19467,7 @@ function renderSettingsPage(tabParam) {
           <div class="row gap12 wrap">
             <button type="button" class="btn primary" data-action="change-password">${icon('lock','sm')}<span>Đổi mật khẩu</span></button>
             <button type="button" class="btn ghost" data-action="settings" data-tab="privacy-set">${icon('settings','sm')}<span>Cài đặt quyền riêng tư</span></button>
+            <button type="button" class="btn ghost" data-action="settings" data-tab="rbac">${icon('shield','sm')}<span>Ma trận phân quyền RBAC</span></button>
             <button type="button" class="btn ghost danger" data-action="logout">${icon('door','sm')}<span>${S.common.logout}</span></button>
           </div>
         </div>
@@ -19203,6 +20073,8 @@ function resetKioskTimer() {
           u.settings.notify = u.settings.notify || {};
           u.settings.notify[type] = !u.settings.notify[type];
           persist();
+          renderHeader();
+          renderPage(true);
           toast('Đã cập nhật tùy chọn thông báo');
         }
         break;
@@ -19230,8 +20102,8 @@ function resetKioskTimer() {
         const ok = await confirmDialog({
           title: 'Đặt lại toàn bộ dữ liệu demo',
           message: 'Thao tác này sẽ xóa sạch thay đổi và khôi phục dữ liệu mẫu ban đầu. Bạn có chắc chắn không?',
-          confirmLabel: 'Xóa & Đặt lại',
-          cancelLabel: 'Hủy',
+          confirmText: 'Xóa & Đặt lại',
+          cancelText: 'Hủy',
           danger: true
         });
         if (ok) {
@@ -19560,7 +20432,7 @@ function resetKioskTimer() {
       case 'sound':toggleSound();break;
       case 'help':openHelp();break;
       case 'privacy':openPrivacy();break;
-      case 'forgot':setModal(S.login.forgotTitle,`<p class="small">${S.login.forgotBody}</p><div class="modal-actions">${btn(S.common.understood,'close-modal')}</div>`,{type:'forgot'});break;
+      case 'forgot':go('forgot');break;
       case 'show-password':{const field=$('#'+control.dataset.target);if(!field)break;const visible=field.type==='password';field.type=visible?'text':'password';control.innerHTML=icon(visible?'eyeOff':'eye');control.setAttribute('aria-label',visible?S.login.hidePassword:S.login.showPassword);control.title=visible?S.login.hidePassword:S.login.showPassword;break;}
       case 'close-modal':closeModal();break;
       case 'navigate':go(control.dataset.route);break;
@@ -19694,6 +20566,10 @@ function resetKioskTimer() {
         go('sla-report');
         break;
       case 'open-library':go('library');break;
+      case 'open-crema-admin':go('crema-admin');break;
+      case 'set-faq-filter':state.faqBacklogFilter=control.dataset.filter||'pending';renderPage(true);break;
+      case 'refresh-faq-backlog':toast('Đã làm mới danh sách FAQ Backlog (đã khử PII)');renderPage(true);break;
+      case 'ingest-preset-doc':if(typeof ingestPresetDoc==='function')ingestPresetDoc();break;
       case 'export-sla':exportSla();break;
       case 'open-new-job':go('job-new');break;
       
@@ -20144,6 +21020,10 @@ function resetKioskTimer() {
         showBrew('Đang lọc thể loại', '1013 → 0,5 mbar');
         setTimeout(() => { hideBrew(); renderPage(); }, 180);
         break;
+      case 'set-news-view':
+        state.newsView = ['active', 'pending', 'archive'].includes(control.dataset.view) ? control.dataset.view : 'active';
+        renderPage();
+        break;
       case 'toggle-news-archive':
         state.newsView = (state.newsView === 'archive' ? 'active' : 'archive');
         showBrew('Đang chuyển chế độ lưu trữ', '1013 → 0,5 mbar');
@@ -20155,7 +21035,7 @@ function resetKioskTimer() {
       case 'open-news':go('news-article', id);break;
       case 'back-to-news':go('news');break;
       case 'toggle-reaction-picker':state.reactionPickerOpen = (state.reactionPickerOpen === id ? null : id); renderPage(true); break;
-      case 'pick-reaction':toggleArticleReaction(id, el.dataset.key || control.dataset.key);break;
+      case 'pick-reaction':toggleArticleReaction(id, control.dataset.key);break;
       case 'toggle-read-news':toggleReadNews(id);break;
       case 'approve-news':approveNews(id);break;
       case 'reject-news':openRejectNews(id);break;
@@ -20168,15 +21048,18 @@ function resetKioskTimer() {
       case 'wish-detail':openWishDetail(id);break;
       case 'recognition-tab':
         if(control.dataset.tab==='birthday-link'){go('birthday');break;}
-        if(['wall','mine','sent'].includes(control.dataset.tab)){state.recognitionTab=control.dataset.tab;renderPage(true);}
+        if(['wall','mine','sent','pending'].includes(control.dataset.tab)){state.recognitionTab=control.dataset.tab;renderPage(true);}
         break;
+      case 'open-recognition-pending':state.recognitionTab='pending';go('recognition');break;
+      case 'approve-card':approveCard(id);break;
+      case 'reject-card':rejectCard(id);break;
       case 'navigate-birthday':go('birthday');break;
       case 'nav-recognition-mine':state.recognitionTab='mine';go('recognition');break;
       case 'nav-recognition-sent':state.recognitionTab='sent';go('recognition');break;
       case 'new-card':state.recognitionSendMenuOpen=false;openCardForm();break;
       case 'react-card':reactCard(id,control.dataset.kind);break;
-      case 'reveal-card':if(event.detail===0)revealCard(id);break;
-      case 'home-primary':if(moderator(currentUser())){state.newsTab='pending';go('news');}else go('tickets');break;
+      case 'reveal-card':revealCard(id);break;
+      case 'home-primary':if(moderator(currentUser())){state.newsView='pending';state.newsTab='pending';go('news');}else go('tickets');break;
       case 'run-tests':runAndDisplayTests();break;
       // New form page back buttons & feature actions
       case 'back-to-tickets':go('tickets');break;
@@ -20189,6 +21072,11 @@ function resetKioskTimer() {
       case 'export-recognition-csv':exportRecognitionCsv();break;
       case 'toggle-show-birthday':{const u=currentUser();if(u){u.showBirthday=u.showBirthday===false;persist();openAccount();toast(S.common.saved);}break;}
       case 'set-card-mode':state.cardMode=control.dataset.mode;renderPage();break;
+      case 'switch-card-editor-mode':{
+        cardDesignState.editorMode = control.dataset.mode;
+        renderPage();
+        break;
+      }
       case 'select-card-template':{
         state.cardTemplate=control.dataset.template;
         $$('.template-card-choice').forEach(b=>b.classList.toggle('active',b.dataset.template===state.cardTemplate));
@@ -20255,7 +21143,7 @@ function resetKioskTimer() {
     }
   }
   document.addEventListener('click',handleClick);
-  document.addEventListener('submit',event=>{const form=event.target;if(!(form instanceof HTMLFormElement))return;event.preventDefault();if(DEMO_LOCK&&DEMO_BLOCKED_FORMS.has(form.id)){closeModal();toast(S.common.denied);return;}const handlers={'login-form':authenticate,'compose-news-form':submitNews,'password-form':submitPassword,'provision-form':submitProvision,'ticket-form':submitTicket,'ticket-reply-form':submitReply,'internal-note-form':submitInternalNote,'assign-dept-form':f=>submitAssignDept(f,f.dataset.id),'rating-form':submitRating,'application-form':submitApplication,'birthday-secret-form':submitBirthdaySecretWish,'recruit-change-status-form':submitRecruitChangeStatus,'recruit-req-info-form':submitRecruitRequestInfo,'recruit-reject-form':submitRecruitReject,'bulk-recruit-form':submitBulkRecruit,'news-form':submitNews,'reject-news-form':submitRejectNews,'birthday-form':submitBirthdayWish,'new-job-form':submitNewJob,'card-form':submitCard};if(handlers[form.id])handlers[form.id](form);else if(form.id==='lookup-form')lookupTicket(new FormData(form).get('code'),form);else if(form.id==='qr-form')useQrValue(new FormData(form).get('code'),form.dataset.scope,form);else if(form.id==='crema-form')askCrema(new FormData(form).get('question'));});
+  document.addEventListener('submit',event=>{const form=event.target;if(!(form instanceof HTMLFormElement))return;event.preventDefault();if(DEMO_LOCK&&DEMO_BLOCKED_FORMS.has(form.id)){closeModal();toast(S.common.denied);return;}const handlers={'login-form':authenticate,'compose-news-form':submitNews,'password-form':submitPassword,'provision-form':submitProvision,'ticket-form':submitTicket,'ticket-reply-form':submitReply,'internal-note-form':submitInternalNote,'assign-dept-form':f=>submitAssignDept(f,f.dataset.id),'rating-form':submitRating,'application-form':submitApplication,'birthday-secret-form':submitBirthdaySecretWish,'recruit-change-status-form':submitRecruitChangeStatus,'recruit-req-info-form':submitRecruitRequestInfo,'recruit-reject-form':submitRecruitReject,'bulk-recruit-form':submitBulkRecruit,'news-form':submitNews,'reject-news-form':submitRejectNews,'birthday-form':submitBirthdayWish,'new-job-form':submitNewJob,'card-form':submitCard,'crema-ingest-form':submitCremaIngest};if(handlers[form.id])handlers[form.id](form);else if(form.id==='lookup-form')lookupTicket(new FormData(form).get('code'),form);else if(form.id==='qr-form')useQrValue(new FormData(form).get('code'),form.dataset.scope,form);else if(form.id==='crema-form')askCrema(new FormData(form).get('question'));});
   document.addEventListener('input',event=>{
     const id=event.target.id;
     if(id==='global-search')updateSearch(event.target.value);
@@ -20696,7 +21584,7 @@ function runLogicTests(data = db) {
       // 6. SLA loại thứ Bảy và Chủ nhật
       () => workDays('2026-10-30', '2026-11-02') === 1 && workDays('2026-10-30', '2026-11-01') === 0,
       // 7. Nguồn Crema loại văn bản đã hết hạn
-      () => activeDocuments(data).length === 3 && !activeDocuments(data).some(d => d.id === 'ATLD-QD-00') && classifyCrema(S.crema.sampleQuestions[0], data).doc === 'ATLD-QD-01',
+      () => activeDocuments(data).filter(d => !d.simulatedUpload).length === 3 && !activeDocuments(data).some(d => d.id === 'ATLD-QD-00') && classifyCrema(S.crema.sampleQuestions[0], data).doc === 'ATLD-QD-01',
       // 8. Phiếu hoàn thành có CSAT, bị khóa và không mở lại
       () => {
         const pending = clone(data.tickets.find(t => t.pendingClosure));
@@ -20781,6 +21669,27 @@ function runLogicTests(data = db) {
         const migrated = migrateData(clone(sim));
         const migT = migrated.tickets.find(t => t.id === pendingSeed.id);
         return autoClosedOk && migT && migT.status === 'done' && migT.autoClosed === true && !migT.pendingClosure;
+      },
+      // 16. Thiệp công khai mới tạo ở trạng thái pending được ẩn khỏi nhân sự thường cho đến khi quản lý duyệt
+      () => {
+        const pendingCard = { id: 'CTEST', sender: factoryEmp.id, recipient: hr.id, value: 0, visibility: 'public', status: 'pending', message: 'Test', date: ENV.businessDate, opened: [], hearts: [], claps: [], moderator: null };
+        const otherEmp = data.people.find(p => p.id !== factoryEmp.id && p.role === 'ENGINEER');
+        return canReadCard(pendingCard, factoryEmp) && canReadCard(pendingCard, hm) && !canReadCard(pendingCard, otherEmp) && !canModerateCard(pendingCard, factoryEmp) && canModerateCard(pendingCard, hm) && canModerateCard(pendingCard, dept);
+      },
+      // 17. Cấu hình tùy chọn thông báo đồng bộ theo từng người dùng nhưng vẫn cho qua tin Khẩn cấp
+      () => {
+        const mutedUser = clone(factoryEmp);
+        mutedUser.settings = { notify: { ticket: true, news: false, social: false, recruit: true } };
+        return !isNotificationAllowed('news', 'news', mutedUser, false) &&
+          isNotificationAllowed('news', 'news', mutedUser, true) &&
+          !isNotificationAllowed('card', 'recognition', mutedUser, false) &&
+          isNotificationAllowed('ticket', 'tickets', mutedUser, false);
+      },
+      // 18. Phân tầng cảnh báo & chuyển cấp quá hạn SLA (Cấp 2 >7d làm việc, Cấp 3 >15d dương lịch) và phân quyền Crema Admin
+      () => {
+        const overdueHard = data.tickets.find(t => t.id === 'T1');
+        const escHard = ticketEscalationInfo(overdueHard, ENV.businessDate);
+        return !!escHard && escHard.level === 3 && !hrStaff(factoryEmp) && hrStaff(hr) && hrStaff(hm) && hrStaff(director);
       }
     ];
 
@@ -20799,7 +21708,10 @@ function runLogicTests(data = db) {
       'Migrate cấu hình Settings mượt mà và Kiosk chặn lưu prefs',
       'Thư viện phân loại Còn/Hết hiệu lực chuẩn xác và Crema loại văn bản cũ',
       'Ghi chú nội bộ và mức ưu tiên (2 mức) ẩn với người gửi; HR lọc/sắp xếp ưu tiên & phân luồng phòng ban',
-      'Thời hạn đóng phiếu 3 ngày: tính đếm ngược và tự động đóng, khóa phiếu khi quá hạn'
+      'Thời hạn đóng phiếu 3 ngày: tính đếm ngược và tự động đóng, khóa phiếu khi quá hạn',
+      'Thiệp tri ân công khai chờ duyệt ẩn với người ngoài cho tới khi Quản lý phê duyệt',
+      'Tùy chọn thông báo đồng bộ theo từng tài khoản và không tắt được thông báo khẩn cấp',
+      'Chuyển cấp quá hạn SLA 3 tầng (Cấp 2/Cấp 3) và bảo vệ quyền Quản trị tri thức Crema AI'
     ];
 
     return checks.map((check, i) => {

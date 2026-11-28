@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gửi Lời Cảm Ơn • iLD Kudos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #FAF8F6;
+      --bg-card: #FFFFFF;
+      --bg-soft: #F6F4F2;
+      --border-light: #EAE5E0;
+      --ild-red: #E11D24;
+      --ild-red-hover: #C8141B;
+      --ild-red-tint: #FFF1F2;
+      --ild-red-border: #FECDD3;
+      --text-main: #1C1917;
+      --text-sub: #57534E;
+      --text-muted: #8A817C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 18px 48px;
+      line-height: 1.55;
+    }
+
+    /* Compact Friendly Header */
+    .app-header {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .mode-switch-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Main 2-Column Soft Layout */
+    .main-container {
+      width: 100%;
+      max-width: 1040px;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    /* Left: Super Simple Sender Form */
+    .composer-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 10px 30px -10px rgba(28, 25, 23, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .composer-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .composer-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: -10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    select, input[type="text"], textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 10px 13px;
+      outline: none;
+      transition: all 0.18s ease;
+      width: 100%;
+    }
+
+    select:focus, input[type="text"]:focus, textarea:focus {
+      background: #FFFFFF;
+      border-color: var(--ild-red);
+      box-shadow: 0 0 0 3px rgba(225, 29, 36, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 108px;
+      line-height: 1.6;
+    }
+
+    /* Friendly Sample Pills */
+    .sample-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sample-pills {
+      display: flex;
+      gap: 5px;
+    }
+
+    .pill {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      border-color: #D6D3D1;
+      color: var(--text-main);
+    }
+
+    .pill.active {
+      background: var(--ild-red-tint);
+      border-color: var(--ild-red-border);
+      color: var(--ild-red);
+    }
+
+    /* Primary & Secondary Action Buttons */
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 4px;
+    }
+
+    .btn-send {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: none;
+      background: var(--ild-red);
+      color: #FFFFFF;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(225, 29, 36, 0.24);
+      transition: all 0.18s ease;
+    }
+
+    .btn-send:hover {
+      background: var(--ild-red-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-soft {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-soft:hover {
+      background: var(--bg-soft);
+      color: var(--text-main);
+    }
+
+    /* Right: Warm & Friendly Thank You Card */
+    .card-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .thankyou-card {
+      position: relative;
+      width: 100%;
+      max-width: 580px;
+      background: linear-gradient(165deg, #FFFFFF 0%, #FFFDFB 65%, #FFF8F6 100%);
+      border: 1px solid #EFEAE6;
+      border-radius: 28px;
+      padding: 38px 40px 34px;
+      box-shadow:
+        0 24px 48px -16px rgba(28, 25, 23, 0.08),
+        0 4px 14px -4px rgba(28, 25, 23, 0.03);
+      overflow: hidden;
+    }
+
+    /* Soft Warm Glows */
+    .glow-top {
+      position: absolute;
+      top: -80px;
+      right: -70px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(225, 29, 36, 0.07) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    .glow-bottom {
+      position: absolute;
+      bottom: -90px;
+      left: -60px;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.1) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* Card Top Row */
+    .card-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+    }
+
+    .occasion-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--ild-red-tint);
+      border: 1px solid var(--ild-red-border);
+      color: #BE123C;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* Greeting & Recipient */
+    .card-greeting {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 20px;
+    }
+
+    .greeting-sub {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ild-red);
+      margin-bottom: 4px;
+    }
+
+    .recipient-title {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+
+    .recipient-dept {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: var(--bg-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    /* Warm Letter Bubble */
+    .letter-bubble {
+      position: relative;
+      z-index: 2;
+      background: #FFFFFF;
+      border: 1px solid #F0EBE6;
+      border-radius: 20px;
+      padding: 22px 24px;
+      margin-bottom: 26px;
+      box-shadow: 0 6px 18px rgba(28, 25, 23, 0.03);
+    }
+
+    .letter-text {
+      font-size: 15.5px;
+      line-height: 1.72;
+      color: #292524;
+      white-space: pre-line;
+    }
+
+    /* Friendly Signature Footer */
+    .card-signoff {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .signoff-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .signoff-warm {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .signoff-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .signoff-role {
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .signoff-date {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    /* =========================================================
+       RECIPIENT-ONLY VIEW (?mode=view) -> CHỈ HIỆN THƯ CẢM ƠN
+       ========================================================= */
+    body.recipient-view {
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at top, #FFF5F5 0%, #FAF8F6 55%);
+    }
+
+    body.recipient-view .app-header,
+    body.recipient-view .composer-box {
+      display: none !important;
+    }
+
+    body.recipient-view .main-container {
+      display: flex;
+      justify-content: center;
+      max-width: 600px;
+    }
+
+    .recipient-actions {
+      display: none;
+      margin-top: 18px;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    body.recipient-view .recipient-actions {
+      display: flex;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #1C1917;
+      color: #FFFFFF;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(28, 25, 23, 0.2);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 880px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+      .thankyou-card {
+        padding: 28px 24px;
+      }
+      .recipient-title {
+        font-size: 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Simple Header (Hidden when recipient opens link) -->
+  <header class="app-header">
+    <div class="brand-group">
+      <svg width="68" height="30" viewBox="0 0 150 66" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="iLD">
+        <path d="M8 6H22C24.2 6 26 7.8 26 10V21H12C9.8 21 8 19.2 8 17V6Z" fill="#E11D24"/>
+        <rect x="8" y="26" width="18" height="34" rx="4" fill="#1C1917"/>
+        <path d="M36 8C36 6.9 36.9 6 38 6H52C53.1 6 54 6.9 54 8V44H78C79.1 44 80 44.9 80 46V58C80 59.1 79.1 60 78 60H40C37.8 60 36 58.2 36 56V8Z" fill="#1C1917"/>
+        <path d="M74 6H112C131.9 6 144 17.6 144 33C144 48.4 131.9 60 112 60H88C86.9 60 86 59.1 86 58V28C86 26.9 86.9 26 88 26H102C103.1 26 104 26.9 104 28V44H111.5C120.5 44 126 39.5 126 33C126 26.5 120.5 22 111.5 22H74C72.9 22 72 21.1 72 20V8C72 6.9 72.9 6 74 6Z" fill="#1C1917"/>
+      </svg>
+      <span class="brand-badge">Gửi lời cảm ơn đồng nghiệp</span>
+    </div>
+    <span class="mode-switch-hint">Người nhận mở link sẽ chỉ thấy tấm thiệp xinh xắn bên phải</span>
+  </header>
+
+  <main class="main-container">
+    <!-- Left: Super Easy Sender Composer -->
+    <section class="composer-box">
+      <h2 class="composer-title">Viết lời cảm ơn nhanh</h2>
+      <p class="composer-sub">Chọn phòng ban &amp; dịp phù hợp, hệ thống gợi ý sẵn lời chúc ấm áp.</p>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="selectDept">Phòng ban người nhận</label>
+          <select id="selectDept">
+            <option value="ops">Vận hành &amp; Sản xuất</option>
+            <option value="qa">Quản lý Chất lượng (QA/QC)</option>
+            <option value="hse">An toàn &amp; Môi trường (HSE)</option>
+            <option value="rnd">Nghiên cứu &amp; Phát triển (R&amp;D)</option>
+            <option value="scm">Chuỗi cung ứng &amp; Kho vận</option>
+            <option value="fin">Tài chính &amp; Kế toán</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="selectOccasion">Dịp gửi lời cảm ơn</label>
+          <select id="selectOccasion">
+            <option value="project">Hoàn thành dự án</option>
+            <option value="kudos">Hỗ trợ đồng đội</option>
+            <option value="kaizen">Sáng kiến cải tiến</option>
+            <option value="crisis">Giải cứu sự cố</option>
+            <option value="audit">Vượt kỳ kiểm định</option>
+            <option value="mentor">Tận tình hướng dẫn</option>
+            <option value="anniversary">Kỷ niệm gắn bó</option>
+            <option value="yearend">Vinh danh cuối năm</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="inputRecipient">Gửi đến ai?</label>
+          <input type="text" id="inputRecipient" value="Nguyễn Minh Quân" placeholder="VD: Chị Lan / Tổ chuyền 2" />
+        </div>
+        <div class="field">
+          <label for="inputDate">Ngày gửi</label>
+          <input type="text" id="inputDate" value="14/11/2026" />
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="sample-row">
+          <label for="inputMessage">Lời nhắn gửi</label>
+          <div class="sample-pills" id="samplePills">
+            <button type="button" class="pill active" data-idx="0">Gợi ý 1</button>
+            <button type="button" class="pill" data-idx="1">Gợi ý 2</button>
+            <button type="button" class="pill" data-idx="2">Gợi ý 3</button>
+          </div>
+        </div>
+        <textarea id="inputMessage"></textarea>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="inputSender">Người gửi</label>
+          <input type="text" id="inputSender" value="Trần Hoàng Nam" />
+        </div>
+        <div class="field">
+          <label for="inputSenderRole">Vị trí / Team của bạn</label>
+          <input type="text" id="inputSenderRole" value="Team Vận Hành" />
+        </div>
+      </div>
+
+      <div class="action-stack">
+        <button type="button" class="btn-send" id="btnCopyShareLink">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          Copy Link gửi người nhận
+        </button>
+
+        <div class="btn-secondary-row">
+          <button type="button" class="btn-soft" id="btnPreviewRecipient">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Xem góc nhìn người nhận
+          </button>
+          <button type="button" class="btn-soft" id="btnDownloadPng">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Lưu ảnh gửi chat
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Warm & Simple Thank-You Letter -->
+    <section class="card-stage">
+      <article class="thankyou-card" id="thankyouCard">
+        <div class="glow-top"></div>
+        <div class="glow-bottom"></div>
+
+        <div class="card-top">
+          <!-- Original Black & Red iLD Logo -->
+          <svg width="78" height="34" viewBox="0 0 150 66" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 6H22C24.2 6 26 7.8 26 10V21H12C9.8 21 8 19.2 8 17V6Z" fill="#E11D24"/>
+            <rect x="8" y="26" width="18" height="34" rx="4" fill="#1C1917"/>
+            <path d="M36 8C36 6.9 36.9 6 38 6H52C53.1 6 54 6.9 54 8V44H78C79.1 44 80 44.9 80 46V58C80 59.1 79.1 60 78 60H40C37.8 60 36 58.2 36 56V8Z" fill="#1C1917"/>
+            <path d="M74 6H112C131.9 6 144 17.6 144 33C144 48.4 131.9 60 112 60H88C86.9 60 86 59.1 86 58V28C86 26.9 86.9 26 88 26H102C103.1 26 104 26.9 104 28V44H111.5C120.5 44 126 39.5 126 33C126 26.5 120.5 22 111.5 22H74C72.9 22 72 21.1 72 20V8C72 6.9 72.9 6 74 6Z" fill="#1C1917"/>
+          </svg>
+
+          <span class="occasion-chip" id="cardOccasionChip">Hoàn thành dự án</span>
+        </div>
+
+        <div class="card-greeting">
+          <div class="greeting-sub">Thư cảm ơn từ đồng nghiệp iLD</div>
+          <h1 class="recipient-title" id="cardRecipient">Gửi Nguyễn Minh Quân,</h1>
+          <span class="recipient-dept" id="cardDept">Phòng Vận hành &amp; Sản xuất</span>
+        </div>
+
+        <div class="letter-bubble">
+          <p class="letter-text" id="cardMessage"></p>
+        </div>
+
+        <div class="card-signoff">
+          <div class="signoff-left">
+            <span class="signoff-warm">Thân mến,</span>
+            <span class="signoff-name" id="cardSender">Trần Hoàng Nam</span>
+            <span class="signoff-role" id="cardSenderRole">Team Vận Hành</span>
+          </div>
+          <span class="signoff-date" id="cardDate">14/11/2026</span>
+        </div>
+      </article>
+
+      <!-- Clean minimal action bar when recipient opens the letter -->
+      <div class="recipient-actions">
+        <button type="button" class="btn-soft" id="btnRecipientSaveImg">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Lưu thiệp làm kỷ niệm
+        </button>
+        <button type="button" class="btn-soft" id="btnBackToCreate">
+          Viết thiệp cảm ơn khác
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Đã sao chép link gửi người nhận!</div>
+
+  <script>
+    // =========================================================================
+    // KHO LỜI CẢM ƠN GẦN GŨI & CHÂN THÀNH THEO TỪNG PHÒNG BAN & DỊP (144 MẪU)
+    // =========================================================================
+    const DEPARTMENTS = {
+      ops: "Phòng Vận hành & Sản xuất",
+      qa:  "Phòng Quản lý Chất lượng (QA/QC)",
+      hse: "Phòng An toàn & Môi trường (HSE)",
+      rnd: "Phòng Nghiên cứu & Phát triển (R&D)",
+      scm: "Phòng Chuỗi cung ứng & Kho vận",
+      fin: "Phòng Tài chính & Kế toán"
+    };
+
+    const OCCASIONS = {
+      project:     "Hoàn thành dự án",
+      kudos:       "Cảm ơn đã hỗ trợ",
+      kaizen:      "Sáng kiến cải tiến",
+      crisis:      "Giải cứu sự cố",
+      audit:       "Vượt kỳ kiểm định",
+      mentor:      "Tận tình hướng dẫn",
+      anniversary: "Kỷ niệm gắn bó",
+      yearend:     "Vinh danh cuối năm"
+    };
+
+    const MESSAGES = {
+      ops: {
+        project: [
+          "Cảm ơn bạn đã luôn bám sát từng nhịp độ sản xuất và điều phối cực kỳ nhịp nhàng. Nhờ sự tận tâm của bạn mà dự án lần này đã về đích suôn sẻ và vượt mong đợi!",
+          "Cảm ơn những nỗ lực bền bỉ của bạn suốt giai đoạn chạy nước rút vừa qua. Sự chủ động tháo gỡ khó khăn tại hiện trường của bạn đã giúp cả team cán đích rất nhẹ nhàng.",
+          "Chúc mừng chúng ta đã hoàn thành dự án thật trọn vẹn! Từng con số sản lượng đạt chuẩn hôm nay đều có dấu ấn trách nhiệm rất lớn từ bạn."
+        ],
+        kudos: [
+          "Cảm ơn bạn rất nhiều vì đã sẵn sàng xắn tay áo hỗ trợ anh em trong phiên cao điểm. Có đồng đội nhiệt tình và luôn bọc lót kịp thời như bạn, cả nhóm thấy yên tâm hơn hẳn!",
+          "Gửi lời cảm ơn chân thành đến sự hỗ trợ nhanh nhẹn và ăn ý của bạn trong khâu bàn giao công việc. Nhờ bạn mà mọi việc trôi chảy và nhẹ nhàng hơn rất nhiều.",
+          "Cảm ơn bạn đã luôn vui vẻ chia sẻ áp lực công việc cùng mọi người. Sự nhiệt thành của bạn thực sự giúp không khí làm việc ở team mình luôn tích cực."
+        ],
+        kaizen: [
+          "Rất ấn tượng với sáng kiến cải tiến quy trình vận hành gần đây của bạn! Giải pháp cực kỳ thực tế, giúp anh em thao tác gọn hơn và đỡ vất vả hơn hẳn.",
+          "Cảm ơn bạn đã luôn chịu khó quan sát và đề xuất cách làm mới tối ưu hơn. Những ý tưởng Kaizen thiết thực như vậy giúp công việc hàng ngày của cả đội hiệu quả lên rõ rệt.",
+          "Cảm ơn đóng góp cải tiến rất giá trị của bạn giúp giảm thao tác thừa và giữ dây chuyền chạy êm hơn. Mong bạn sẽ tiếp tục chia sẻ thêm nhiều ý tưởng hay nữa nhé!"
+        ],
+        crisis: [
+          "Cảm ơn sự bình tĩnh và phản ứng xử lý sự cố cực nhanh của bạn! Nhờ bạn có mặt kịp thời và xử lý gọn ghẽ mà dây chuyền sớm ổn định trở lại.",
+          "Thực sự nể tinh thần lăn xả của bạn trong đợt cao điểm vừa qua. Giữa lúc áp lực nhất, sự vững vàng của bạn đã giúp cả đội vượt qua thử thách ngoạn mục.",
+          "Cảm ơn bạn đã không ngại vất vả, hỗ trợ hết mình để giải quyết dứt điểm sự cố. Có bạn đồng hành, anh em luôn có một điểm tựa rất chắc chắn."
+        ],
+        audit: [
+          "Chúc mừng bạn và cả team đã vượt qua kỳ kiểm định với kết quả thật đẹp! Sự chỉn chu từng góc xưởng và hồ sơ hàng ngày của bạn đã ghi điểm trọn vẹn.",
+          "Cảm ơn sự chuẩn bị kỹ lưỡng và tinh thần giữ chuẩn 5S mỗi ngày của bạn. Nhờ vậy mà đợt Audit vừa rồi diễn ra nhẹ nhàng và suôn sẻ hơn bao giờ hết.",
+          "Cảm ơn bạn đã luôn giữ vững kỷ luật vận hành để hệ thống của mình lúc nào cũng sẵn sàng và đạt chuẩn cao nhất. Rất tự hào khi làm việc cùng bạn!"
+        ],
+        mentor: [
+          "Cảm ơn bạn đã tận tình cầm tay chỉ việc và chia sẻ kinh nghiệm thực tế cho các bạn mới. Sự kiên nhẫn và gần gũi của bạn giúp mọi người bắt nhịp công việc rất nhanh.",
+          "Gửi lời cảm ơn đến người anh/chị hướng dẫn cực kỳ có tâm của team! Nhờ bạn chỉ bảo cặn kẽ từng thao tác mà các thành viên mới tự tin hơn hẳn.",
+          "Cảm ơn bạn đã luôn cởi mở chia sẻ bí quyết xử lý tình huống cho đồng nghiệp. Sự nhiệt tình của bạn giúp cả team ngày càng vững tay nghề hơn."
+        ],
+        anniversary: [
+          "Chúc mừng cột mốc gắn bó đáng nhớ của bạn cùng đại gia đình iLD! Cảm ơn sự bền bỉ, nhiệt huyết và những đóng góp thầm lặng của bạn suốt chặng đường qua.",
+          "Cảm ơn bạn đã đồng hành cùng khối Vận hành trong suốt thời gian qua. Chúc bạn luôn nhiều sức khỏe, niềm vui và tiếp tục gặt hái thêm nhiều dấu ấn đẹp tại iLD!",
+          "Thời gian trôi nhanh thật, cảm ơn bạn đã luôn tận tụy và gắn bó với ngôi nhà chung iLD. Rất vui vì luôn có bạn đồng hành trong mọi chặng đường!"
+        ],
+        yearend: [
+          "Cảm ơn một năm nỗ lực hết mình và luôn giữ vững phong độ của bạn! Bạn thực sự là một mảnh ghép không thể thiếu giúp team hoàn thành xuất sắc mục tiêu năm nay.",
+          "Gửi lời tri ân chân thành cho những đóng góp bền bỉ của bạn suốt năm qua. Chúc bạn bước sang năm mới thật nhiều năng lượng và niềm vui mới cùng iLD!",
+          "Khép lại một năm thật nhiều dấu ấn đáng tự hào! Cảm ơn sự tận tâm và tinh thần đồng đội tuyệt vời mà bạn đã dành cho tập thể suốt thời gian qua."
+        ]
+      },
+      qa: {
+        project: [
+          "Cảm ơn sự tỉ mỉ và con mắt tinh tường của bạn trong suốt dự án. Nhờ bạn kiểm soát chặt chẽ từng chi tiết mà sản phẩm cán đích với chất lượng hoàn hảo nhất!",
+          "Cảm ơn bạn đã đồng hành sát sao để thiết lập và giữ vững bộ tiêu chuẩn cho dự án mới. Sự cẩn trọng của bạn giúp cả team hoàn toàn yên tâm.",
+          "Chúc mừng dự án hoàn thành với tỷ lệ đạt chuẩn thật ấn tượng! Thành quả này có sự góp sức thầm lặng nhưng cực kỳ quan trọng từ bạn."
+        ],
+        kudos: [
+          "Cảm ơn bạn đã luôn sẵn sàng hỗ trợ các bộ phận rà soát lỗi và tìm hướng khắc phục một cách nhẹ nhàng, xây dựng. Làm việc cùng bạn lúc nào cũng thấy dễ chịu và yên tâm!",
+          "Cảm ơn sự phối hợp cực kỳ nhanh nhạy của bạn mỗi khi hiện trường cần kiểm tra gấp. Nhờ bạn hỗ trợ kịp thời mà tiến độ và chất lượng luôn song hành.",
+          "Gửi lời cảm ơn đến sự tận tâm của bạn khi luôn sẵn lòng giải thích cặn kẽ các tiêu chuẩn cho anh em. Có bạn đồng hành, mọi người tự tin hơn hẳn trong từng công đoạn."
+        ],
+        kaizen: [
+          "Rất thích sáng kiến cải tiến cách kiểm soát chất lượng gần đây của bạn! Giải pháp giúp phát hiện sớm sai sót ngay từ đầu, đỡ tốn công sức làm lại cho cả đội.",
+          "Cảm ơn tư duy phòng ngừa chủ động và gợi ý tối ưu quy trình kiểm tra cực kỳ thông minh của bạn. Một bước tiến rất thiết thực cho công việc chung!",
+          "Cảm ơn đề xuất cải tiến công cụ đo lường và biểu mẫu gọn gàng của bạn. Sự sáng tạo gắn liền với tính chuẩn xác của bạn thực sự rất đáng nể."
+        ],
+        crisis: [
+          "Cảm ơn phản ứng khoanh vùng và tìm nguyên nhân cực nhanh của bạn khi phát sinh vấn đề! Sự quyết đoán của bạn đã giúp ngăn chặn kịp thời rủi ro lọt lỗi.",
+          "Cảm ơn sự bình tĩnh và chuyên nghiệp của bạn trong tình huống xử lý bất thường vừa qua. Dù áp lực thời gian nhưng bạn vẫn giữ nguyên tắc rất chuẩn xác.",
+          "Trân trọng cảm ơn sự tập trung cao độ của bạn để đảm bảo từng lô hàng xuất xưởng đều an toàn và đạt chuẩn tuyệt đối."
+        ],
+        audit: [
+          "Chúc mừng kỳ Audit thành công tốt đẹp! Bộ hồ sơ khoa học, rõ ràng và phần giải trình tự tin của bạn đã thuyết phục hoàn toàn đoàn đánh giá.",
+          "Cảm ơn bạn đã luôn giữ hệ thống chất lượng ngăn nắp mỗi ngày để mùa Audit năm nay trôi qua thật nhẹ nhàng và đạt kết quả cao.",
+          "Cảm ơn công sức chuẩn bị tỉ mỉ của bạn trong suốt đợt kiểm định vừa qua. Sự chuyên nghiệp của bạn giúp cả tập thể thêm tự hào!"
+        ],
+        mentor: [
+          "Cảm ơn bạn đã kiên nhẫn hướng dẫn tư duy 'làm đúng ngay từ đầu' và kỹ năng kiểm tra chuẩn xác cho các bạn mới. Bạn đang truyền nghề rất có tâm!",
+          "Cảm ơn sự tận tình của bạn khi chỉ dẫn đồng nghiệp cách đọc tiêu chuẩn và sử dụng thiết bị đo. Sự chuẩn mực của bạn là điểm tựa cho cả nhóm.",
+          "Cảm ơn bạn đã luôn lan tỏa thói quen làm việc cẩn trọng, chỉn chu đến mọi người xung quanh. Học hỏi được rất nhiều điều hay từ bạn!"
+        ],
+        anniversary: [
+          "Chúc mừng cột mốc gắn bó của bạn cùng iLD! Cảm ơn sự tận tâm, trung thực và tỉ mỉ mà bạn đã dành trọn để giữ gìn uy tín chất lượng cho từng sản phẩm.",
+          "Cảm ơn hành trình đồng hành bền bỉ của bạn tại phòng QA/QC. Chúc bạn luôn giữ vững ngọn lửa yêu nghề và gặt hái thêm nhiều niềm vui mới tại iLD!",
+          "Rất vui vì được đồng hành cùng một đồng nghiệp tận tụy như bạn suốt thời gian qua. Chúc mừng kỷ niệm gắn bó thật ý nghĩa nhé!"
+        ],
+        yearend: [
+          "Cảm ơn những đóng góp xuất sắc của bạn trong việc giữ vững chất lượng và giảm thiểu sai lỗi suốt năm qua. Bạn là điểm tựa tin cậy của cả công ty!",
+          "Gửi lời cảm ơn chân thành cho một năm làm việc công tâm, tỉ mỉ và đầy trách nhiệm của bạn. Chúc bạn một năm mới thật nhiều sức khỏe và niềm vui!",
+          "Khép lại một năm với những chỉ số chất lượng thật đẹp! Cảm ơn sự đồng hành tận tâm của bạn dành cho tập thể iLD."
+        ]
+      },
+      hse: {
+        project: [
+          "Cảm ơn sự theo sát và nhắc nhở tận tâm của bạn, giúp dự án về đích trọn vẹn với thành tích an toàn tuyệt đối!",
+          "Cảm ơn bạn đã luôn chu đáo chuẩn bị đầy đủ phương án an toàn để anh em yên tâm thi công và vận hành dự án suốt thời gian qua.",
+          "Chúc mừng dự án hoàn thành suôn sẻ và bình an! Sự hiện diện của bạn luôn mang lại cảm giác an tâm cho tất cả mọi người."
+        ],
+        kudos: [
+          "Cảm ơn bạn đã luôn chủ động hỗ trợ các bộ phận cải thiện điều kiện làm việc và trang bị bảo hộ kịp thời. Sự quan tâm của bạn rất ấm áp và thiết thực!",
+          "Cảm ơn cách làm việc gần gũi, không chỉ kiểm tra mà còn tận tình hướng dẫn anh em cách thao tác sao cho an toàn và thoải mái nhất.",
+          "Gửi lời cảm ơn chân thành vì sự hỗ trợ nhanh chóng của bạn mỗi khi hiện trường cần tư vấn về an toàn – môi trường."
+        ],
+        kaizen: [
+          "Rất thích sáng kiến cải tiến an toàn lao động gần đây của bạn! Giải pháp trực quan, dễ nhớ và giúp môi trường làm việc của mọi người xanh – sạch – an toàn hơn.",
+          "Cảm ơn ý tưởng tối ưu quy trình kiểm soát môi trường rất thiết thực của bạn. Những cải tiến nhỏ nhưng mang lại sự bình an lớn cho cả tập thể!",
+          "Cảm ơn đề xuất cải tiến điều kiện thao tác giúp anh em làm việc đỡ mệt và an toàn hơn mỗi ngày. Ý tưởng rất tâm lý!"
+        ],
+        crisis: [
+          "Cảm ơn sự bình tĩnh và điều phối ứng phó tình huống cực kỳ chuẩn xác của bạn! Nhờ bạn xử lý kịp thời mà mọi người và thiết bị đều an toàn tuyệt đối.",
+          "Cảm ơn phản ứng nhanh nhạy và tinh thần trách nhiệm cao của bạn trong việc kiểm soát rủi ro vừa qua. Có bạn ở đây, anh em luôn thấy vững tâm.",
+          "Trân trọng cảm ơn sự tận tâm của bạn đã luôn có mặt kịp thời để giữ môi trường làm việc an toàn cho tất cả mọi người."
+        ],
+        audit: [
+          "Chúc mừng hệ thống HSE vượt qua kỳ đánh giá tiêu chuẩn với kết quả xuất sắc! Sự chuẩn bị bài bản và tận tâm của bạn thật đáng ngưỡng mộ.",
+          "Cảm ơn bạn đã luôn duy trì nề nếp an toàn mỗi ngày để đợt thanh tra vừa qua diễn ra thuận lợi và nhận được nhiều lời khen.",
+          "Cảm ơn công sức chuẩn bị hồ sơ và hiện trường chu đáo của bạn trong mùa Audit HSE vừa rồi. Rất tự hào về bạn!"
+        ],
+        mentor: [
+          "Cảm ơn bạn đã truyền đạt kiến thức an toàn một cách sinh động, dễ hiểu cho các thành viên mới ngay từ những ngày đầu tiên.",
+          "Cảm ơn sự kiên nhẫn và nhắc nhở nhẹ nhàng nhưng rất có tâm của bạn, giúp mọi người hình thành thói quen bảo vệ bản thân mỗi ngày.",
+          "Cảm ơn bạn đã luôn tận tình hướng dẫn đội ngũ an toàn viên cơ sở. Nhờ bạn mà văn hóa làm việc an toàn lan tỏa rất tự nhiên!"
+        ],
+        anniversary: [
+          "Chúc mừng cột mốc gắn bó ý nghĩa của bạn cùng iLD! Cảm ơn sự tận tụy thầm lặng của bạn trong việc giữ gìn môi trường làm việc bình an cho mọi người mỗi ngày.",
+          "Cảm ơn hành trình đồng hành bền bỉ của bạn tại phòng HSE. Chúc bạn luôn dồi dào sức khỏe và tràn đầy năng lượng tích cực!",
+          "Mỗi ngày làm việc an toàn của anh em đều có dấu ấn trách nhiệm của bạn. Cảm ơn bạn đã gắn bó cùng ngôi nhà chung iLD!"
+        ],
+        yearend: [
+          "Cảm ơn một năm tận tâm giữ nhịp bình an và xây dựng môi trường làm việc xanh – sạch – đẹp cho đại gia đình iLD!",
+          "Gửi lời tri ân chân thành đến người 'giữ lửa bình an' của công ty suốt năm qua. Chúc bạn năm mới thật nhiều sức khỏe và niềm vui!",
+          "Chúc mừng một năm hoàn thành xuất sắc sứ mệnh bảo vệ con người và môi trường! Cảm ơn sự đồng hành của bạn."
+        ]
+      },
+      rnd: {
+        project: [
+          "Chúc mừng bạn đã đưa dự án từ ý tưởng trên bản vẽ thành sản phẩm thực tế thật ấn tượng! Sự kiên trì thử nghiệm của bạn đã tạo nên kết quả tuyệt vời.",
+          "Cảm ơn những giờ miệt mài nghiên cứu và tối ưu thông số kỹ thuật để dự án cán đích đúng hẹn với chất lượng vượt trội.",
+          "Cảm ơn dấu ấn sáng tạo của bạn trong dự án lần này. Giải pháp kỹ thuật của bạn đã giúp công việc của cả team tiến thêm một bước dài!"
+        ],
+        kudos: [
+          "Cảm ơn bạn đã luôn nhiệt tình hỗ trợ kỹ thuật và giải đáp các bài toán khó cho anh em Vận hành & Chất lượng. Sự cởi mở của bạn giúp mọi khâu thông suốt!",
+          "Cảm ơn bạn đã luôn sẵn lòng tư vấn thông số và thử nghiệm mẫu gấp mỗi khi team cần. Làm việc cùng bạn lúc nào cũng thấy rất truyền cảm hứng.",
+          "Gửi lời cảm ơn chân thành vì sự hỗ trợ tận tình của bạn giúp đồng nghiệp tháo gỡ vướng mắc kỹ thuật nhanh chóng."
+        ],
+        kaizen: [
+          "Rất nể ý tưởng cải tiến kỹ thuật mới của bạn! Thiết kế vừa gọn gàng, tối ưu vật liệu mà hiệu năng lại tăng lên rõ rệt.",
+          "Cảm ơn tinh thần dám thử nghiệm cái mới và không ngừng tìm cách làm tốt hơn của bạn. Sáng kiến này thực sự rất giá trị cho cả đội!",
+          "Cảm ơn giải pháp cải tiến thông minh giúp rút ngắn thời gian phát triển và thử nghiệm sản phẩm. Chất xám của bạn thực sự tỏa sáng!"
+        ],
+        crisis: [
+          "Cảm ơn khả năng bắt bệnh kỹ thuật tầng sâu và tìm ra giải pháp cực nhanh của bạn! Bạn đã gỡ rối thành công nút thắt tưởng chừng rất hóc búa.",
+          "Cảm ơn sự bình tĩnh và tư duy sắc bén của bạn khi xử lý sự cố kỹ thuật khẩn cấp vừa qua. Nhờ bạn mà dây chuyền sớm hoạt động ổn định lại.",
+          "Trân trọng cảm ơn sự tập trung cao độ của bạn để hiệu chỉnh thông số kịp thời, giúp hệ thống vượt qua giai đoạn thử thách."
+        ],
+        audit: [
+          "Chúc mừng bộ hồ sơ kỹ thuật và quy trình R&D vượt qua kỳ thẩm định với sự đánh giá rất cao từ hội đồng chuyên môn!",
+          "Cảm ơn sự sắp xếp dữ liệu nghiên cứu khoa học và chuẩn mực của bạn. Sự bài bản của bạn tạo nên nền tảng rất vững chắc cho cả nhóm.",
+          "Cảm ơn sự chuẩn bị chu đáo và phần giải trình kỹ thuật thuyết phục của bạn trong kỳ đánh giá vừa qua!"
+        ],
+        mentor: [
+          "Cảm ơn bạn đã tận tình dẫn dắt, khơi gợi tư duy sáng tạo và chia sẻ kinh nghiệm thực chiến quý báu cho các kỹ sư trẻ.",
+          "Cảm ơn sự cởi mở của bạn khi luôn sẵn sàng chia sẻ tài liệu và phương pháp nghiên cứu cho đồng nghiệp. Nhờ bạn mà team tiến bộ rất nhanh!",
+          "Gửi lời cảm ơn đến người mentor tâm lý và giàu kiến thức của team R&D. Làm việc cùng bạn học hỏi được rất nhiều điều thú vị!"
+        ],
+        anniversary: [
+          "Chúc mừng cột mốc gắn bó của bạn cùng iLD! Cảm ơn trí tuệ, niềm đam mê khám phá và những dấu ấn công nghệ bạn đã tạo dựng suốt thời gian qua.",
+          "Cảm ơn hành trình đồng hành sáng tạo của bạn tại phòng R&D. Chúc bạn luôn giữ vững ngọn lửa đam mê chinh phục những ý tưởng mới!",
+          "Rất vui vì luôn có một bộ óc sáng tạo và đồng nghiệp dễ mến như bạn tại iLD. Chúc mừng kỷ niệm gắn bó nhé!"
+        ],
+        yearend: [
+          "Cảm ơn một năm không ngừng đặt câu hỏi, thử nghiệm và mang lại nhiều giải pháp kỹ thuật giá trị cho iLD!",
+          "Gửi lời tri ân chân thành cho những đóng góp sáng tạo của bạn suốt năm qua. Chúc bạn năm mới bùng nổ thêm nhiều ý tưởng đột phá!",
+          "Khép lại một năm thật rực rỡ với nhiều sản phẩm và cải tiến đi vào thực tế! Cảm ơn sự tận tâm của bạn."
+        ]
+      },
+      scm: {
+        project: [
+          "Cảm ơn sự điều phối nhịp nhàng của bạn giúp dự án luôn đủ vật tư đúng lúc, không bị trễ một nhịp nào và về đích thật ngoạn mục!",
+          "Cảm ơn nỗ lực sắp xếp dòng chảy hàng hóa và lịch giao nhận cực kỳ chuẩn xác của bạn cho dự án lần này.",
+          "Chúc mừng dự án cán đích thành công! Đằng sau tiến độ mượt mà ấy là sự tính toán và kết nối rất tận tâm của bạn."
+        ],
+        kudos: [
+          "Cảm ơn bạn đã luôn linh hoạt xoay xở nguồn hàng và hỗ trợ kịp thời mỗi khi sản xuất có kế hoạch gấp. Có bạn tiếp sức, anh em yên tâm hơn hẳn!",
+          "Cảm ơn sự phối hợp ăn ý và nhiệt tình của bạn giữa kho vận, mua hàng và các bộ phận. Làm việc cùng bạn mọi thứ luôn rất thông suốt.",
+          "Gửi lời cảm ơn chân thành vì sự hỗ trợ hết mình của bạn trong những ngày cao điểm xuất nhập hàng vừa qua!"
+        ],
+        kaizen: [
+          "Rất ấn tượng với sáng kiến tối ưu tồn kho và luồng điều phối hàng hóa của bạn! Giải pháp giúp giảm ùn ứ mà vật tư lúc nào cũng sẵn sàng.",
+          "Cảm ơn ý tưởng cải tiến quy trình quản lý kho gọn gàng và dễ tra cứu hơn của bạn. Anh em thao tác nhanh hơn hẳn!",
+          "Cảm ơn giải pháp rút ngắn thời gian xử lý đơn hàng rất thông minh của bạn. Tư duy tinh gọn của bạn giúp công việc chung nhẹ nhàng đi nhiều."
+        ],
+        crisis: [
+          "Cảm ơn sự nhanh nhạy ứng biến của bạn trước biến động nguồn cung vừa qua! Nhờ phương án dự phòng kịp thời của bạn mà sản xuất không bị gián đoạn.",
+          "Cảm ơn tinh thần 'xoay xở hết mình' của bạn trong đợt cao điểm giao hàng vừa rồi. Sự kết nối bền bỉ của bạn thực sự đã tạo nên kỳ tích!",
+          "Trân trọng cảm ơn sự tập trung cao độ và khả năng điều phối xuất sắc của bạn để khơi thông điểm nghẽn hàng hóa kịp thời."
+        ],
+        audit: [
+          "Chúc mừng kho vận và chuỗi cung ứng vượt qua kỳ kiểm kê với độ chính xác số liệu gần như tuyệt đối!",
+          "Cảm ơn sự quản lý ngăn nắp, rõ ràng từ chứng từ đến từng vị trí lưu kho của bạn. Kết quả Audit đẹp là hoàn toàn xứng đáng!",
+          "Cảm ơn sự chuẩn bị chu đáo của bạn trong kỳ đánh giá quản trị tồn kho và nhà cung ứng vừa qua. Rất tự hào về sự chỉn chu của bạn!"
+        ],
+        mentor: [
+          "Cảm ơn bạn đã tận tình hướng dẫn các bạn mới nắm vững quy trình điều phối, quản lý kho và cách phối hợp với đối tác.",
+          "Cảm ơn sự chia sẻ kinh nghiệm thực tế rất dễ hiểu của bạn, giúp nhân sự mới tự tin xử lý công việc chuỗi cung ứng nhanh chóng.",
+          "Cảm ơn bạn đã luôn đồng hành, hỗ trợ nhẹ nhàng để các thành viên mới hòa nhập thật tốt với nhịp độ của team!"
+        ],
+        anniversary: [
+          "Chúc mừng cột mốc gắn bó đáng nhớ của bạn cùng iLD! Cảm ơn sự bền bỉ và linh hoạt của bạn đã giữ cho mạch máu chuỗi cung ứng luôn thông suốt.",
+          "Cảm ơn hành trình đồng hành vững vàng của bạn tại phòng Chuỗi cung ứng & Kho vận. Chúc bạn luôn nhiều sức khỏe và niềm vui!",
+          "Cảm ơn bạn đã luôn tận tụy kết nối từng mắt xích công việc cho tập thể suốt thời gian qua. Chúc mừng kỷ niệm gắn bó cùng iLD!"
+        ],
+        yearend: [
+          "Cảm ơn một năm nỗ lực không ngừng nghỉ, luôn chủ động giữ vững nhịp cung ứng cho toàn công ty trước mọi biến động!",
+          "Gửi lời tri ân chân thành cho những đóng góp thầm lặng nhưng cực kỳ quan trọng của bạn suốt năm qua. Chúc bạn năm mới thật nhiều niềm vui!",
+          "Chúc mừng một năm với những chỉ số giao hàng đúng hạn và quản trị kho thật ấn tượng! Cảm ơn sự đồng hành của bạn."
+        ]
+      },
+      fin: {
+        project: [
+          "Cảm ơn sự đồng hành tài chính sắc bén và hỗ trợ ngân sách kịp thời của bạn, giúp dự án cán đích đúng mục tiêu và hiệu quả nhất!",
+          "Cảm ơn những phân tích rõ ràng, dễ hiểu của bạn giúp cả team đưa ra quyết định tự tin và chuẩn xác suốt dự án.",
+          "Chúc mừng dự án hoàn thành thật trọn vẹn! Dấu ấn quản trị nguồn lực thông minh của bạn đóng góp rất lớn vào thành công chung."
+        ],
+        kudos: [
+          "Cảm ơn bạn đã luôn nhiệt tình hướng dẫn thủ tục, giải đáp thắc mắc và hỗ trợ thanh toán nhanh chóng. Sự tận tâm của bạn giúp công việc của mọi người trôi chảy hơn hẳn!",
+          "Cảm ơn cách tư vấn tài chính gần gũi, dễ hiểu và luôn sẵn sàng hỗ trợ các phòng ban của bạn. Làm việc cùng bạn lúc nào cũng thấy rất thoải mái.",
+          "Gửi lời cảm ơn chân thành vì sự hỗ trợ chu đáo của bạn trong những đợt cao điểm quyết toán vừa qua!"
+        ],
+        kaizen: [
+          "Rất thích sáng kiến tối ưu quy trình chứng từ và báo cáo tự động của bạn! Giải pháp giúp giảm thao tác thủ công cho cả phòng Tài chính lẫn các bộ phận khác.",
+          "Cảm ơn tư duy hiện đại và đề xuất tối ưu chi phí rất thiết thực của bạn. Những cải tiến này mang lại giá trị rõ rệt cho công ty!",
+          "Cảm ơn giải pháp chuẩn hóa biểu mẫu gọn gàng, dễ dùng của bạn. Mọi người nộp hồ sơ nhanh và ít sai sót hơn hẳn!"
+        ],
+        crisis: [
+          "Cảm ơn sự nhạy bén trong điều tiết dòng tiền và phân tích phương án cực nhanh của bạn! Bạn đã giúp công ty giữ vững sự chủ động trước biến động.",
+          "Cảm ơn sự tập trung cao độ và tinh thần làm việc tận tụy của bạn trong giai đoạn xử lý hồ sơ quyết toán khẩn cấp vừa qua.",
+          "Trân trọng cảm ơn sự hỗ trợ kịp thời và chính xác từng con số của bạn để các bộ phận yên tâm triển khai công việc."
+        ],
+        audit: [
+          "Chúc mừng phòng Tài chính vượt qua kỳ Kiểm toán với số liệu minh bạch, chuẩn xác tuyệt đối! Thành quả từ sự chỉn chu mỗi ngày của bạn.",
+          "Cảm ơn sự chuẩn bị hồ sơ khoa học và phần giải trình thuyết phục của bạn trong suốt mùa Audit vừa qua.",
+          "Cảm ơn sự kỷ luật, trung thực và tỉ mỉ trong từng bút toán của bạn — nền tảng giúp kỳ kiểm định diễn ra thật suôn sẻ!"
+        ],
+        mentor: [
+          "Cảm ơn bạn đã tận tình hướng dẫn nghiệp vụ, quy trình chứng từ và truyền đạt sự cẩn trọng nghề nghiệp cho các bạn mới.",
+          "Cảm ơn sự kiên nhẫn của bạn khi kèm cặp đồng nghiệp mới làm quen với hệ thống dữ liệu tài chính. Sự chuẩn mực của bạn rất đáng quý!",
+          "Cảm ơn bạn đã luôn sẵn lòng chia sẻ kinh nghiệm phân tích số liệu dễ hiểu cho mọi người xung quanh."
+        ],
+        anniversary: [
+          "Chúc mừng cột mốc gắn bó đáng trân trọng của bạn cùng iLD! Cảm ơn sự chuẩn xác, liêm chính và tâm huyết bạn đã cống hiến suốt thời gian qua.",
+          "Cảm ơn hành trình đồng hành bền bỉ của bạn tại phòng Tài chính & Kế toán. Chúc bạn luôn nhiều sức khỏe và niềm vui mới tại iLD!",
+          "Rất vui vì luôn có một đồng nghiệp tận tâm và đáng tin cậy như bạn trong ngôi nhà chung iLD. Chúc mừng kỷ niệm gắn bó nhé!"
+        ],
+        yearend: [
+          "Cảm ơn một năm làm việc chuẩn xác, tận tâm và luôn hỗ trợ hết mình cho các phòng ban! Bạn là điểm tựa tài chính vững chắc của công ty.",
+          "Gửi lời tri ân chân thành cho những đóng góp bền bỉ của bạn suốt năm qua. Chúc bạn năm mới thật nhiều sức khỏe, may mắn và niềm vui!",
+          "Chúc mừng một năm khóa sổ thật rực rỡ và trọn vẹn! Cảm ơn sự đồng hành tận tâm của bạn cùng đại gia đình iLD."
+        ]
+      }
+    };
+
+    // =========================================================================
+    // DOM & STATE
+    // =========================================================================
+    const selectDept = document.getElementById("selectDept");
+    const selectOccasion = document.getElementById("selectOccasion");
+    const inputRecipient = document.getElementById("inputRecipient");
+    const inputDate = document.getElementById("inputDate");
+    const inputMessage = document.getElementById("inputMessage");
+    const inputSender = document.getElementById("inputSender");
+    const inputSenderRole = document.getElementById("inputSenderRole");
+    const samplePills = document.querySelectorAll(".pill");
+
+    const cardOccasionChip = document.getElementById("cardOccasionChip");
+    const cardRecipient = document.getElementById("cardRecipient");
+    const cardDept = document.getElementById("cardDept");
+    const cardMessage = document.getElementById("cardMessage");
+    const cardSender = document.getElementById("cardSender");
+    const cardSenderRole = document.getElementById("cardSenderRole");
+    const cardDate = document.getElementById("cardDate");
+
+    let currentPresetIdx = 0;
+
+    function applyPreset(idx) {
+      currentPresetIdx = idx;
+      samplePills.forEach((btn, i) => btn.classList.toggle("active", i === idx));
+      const list = MESSAGES[selectDept.value]?.[selectOccasion.value] || [];
+      if (list[idx]) {
+        inputMessage.value = list[idx];
+      }
+      renderCard();
+    }
+
+    function renderCard() {
+      const rawName = inputRecipient.value.trim();
+      cardOccasionChip.textContent = OCCASIONS[selectOccasion.value];
+      cardDept.textContent = DEPARTMENTS[selectDept.value];
+      cardRecipient.textContent = rawName ? `Gửi ${rawName},` : "Gửi bạn đồng nghiệp,";
+      cardMessage.textContent = inputMessage.value.trim() || "Cảm ơn những đóng góp tuyệt vời của bạn cho team mình nhé!";
+      cardSender.textContent = inputSender.value.trim() || "Đồng nghiệp iLD";
+      cardSenderRole.textContent = inputSenderRole.value.trim() || "Công ty iLD";
+      cardDate.textContent = inputDate.value.trim() || "14/11/2026";
+    }
+
+    function buildRecipientUrl() {
+      const params = new URLSearchParams();
+      params.set("mode", "view");
+      params.set("dept", selectDept.value);
+      params.set("occasion", selectOccasion.value);
+      if (inputRecipient.value.trim()) params.set("to", inputRecipient.value.trim());
+      if (inputSender.value.trim()) params.set("from", inputSender.value.trim());
+      if (inputSenderRole.value.trim()) params.set("role", inputSenderRole.value.trim());
+      if (inputDate.value.trim()) params.set("date", inputDate.value.trim());
+      if (inputMessage.value.trim()) params.set("msg", inputMessage.value.trim());
+      return window.location.href.split("?")[0] + "?" + params.toString();
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    // Events
+    selectDept.addEventListener("change", () => applyPreset(currentPresetIdx));
+    selectOccasion.addEventListener("change", () => applyPreset(currentPresetIdx));
+
+    samplePills.forEach((btn) => {
+      btn.addEventListener("click", () => applyPreset(Number(btn.dataset.idx)));
+    });
+
+    [inputRecipient, inputDate, inputMessage, inputSender, inputSenderRole].forEach((el) => {
+      el.addEventListener("input", renderCard);
+    });
+
+    // Copy Link for Recipient (opens directly in clean thank-you letter mode)
+    document.getElementById("btnCopyShareLink").addEventListener("click", async () => {
+      const url = buildRecipientUrl();
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Đã copy link! Người nhận mở ra sẽ chỉ thấy thư cảm ơn.");
+      } catch {
+        showToast("Đã tạo link thư cảm ơn!");
+      }
+    });
+
+    // Toggle preview as recipient
+    document.getElementById("btnPreviewRecipient").addEventListener("click", () => {
+      document.body.classList.add("recipient-view");
+    });
+
+    document.getElementById("btnBackToCreate").addEventListener("click", () => {
+      // Remove ?mode=view if present in URL without reloading
+      const cleanUrl = window.location.href.split("?")[0];
+      window.history.replaceState({}, "", cleanUrl);
+      document.body.classList.remove("recipient-view");
+    });
+
+    // Export Card as PNG Image
+    async function exportCardPng() {
+      const cardEl = document.getElementById("thankyouCard");
+      try {
+        const canvas = await html2canvas(cardEl, {
+          scale: 2,
+          backgroundColor: "#FFFFFF",
+          useCORS: true,
+          logging: false
+        });
+        const link = document.createElement("a");
+        const safeName = (inputRecipient.value.trim() || "iLD-ThankYou")
+          .normalize("NFD").replace(/[̀-ͯ]/g, "")
+          .replace(/[^a-zA-Z0-9_-]+/g, "_");
+        link.download = `Thu_Cam_On_iLD_${safeName}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("Đã lưu ảnh thiệp cảm ơn!");
+      } catch {
+        showToast("Không thể lưu ảnh, vui lòng thử lại.");
+      }
+    }
+
+    document.getElementById("btnDownloadPng").addEventListener("click", exportCardPng);
+    document.getElementById("btnRecipientSaveImg").addEventListener("click", exportCardPng);
+
+    // =========================================================================
+    // INIT FROM URL PARAMS (WHEN RECIPIENT OPENS THE LINK)
+    // =========================================================================
+    function init() {
+      const params = new URLSearchParams(window.location.search);
+
+      const dept = params.get("dept");
+      if (dept && DEPARTMENTS[dept]) selectDept.value = dept;
+
+      const occasion = params.get("occasion");
+      if (occasion && OCCASIONS[occasion]) selectOccasion.value = occasion;
+
+      const preset = parseInt(params.get("preset"), 10);
+      const validIdx = (!isNaN(preset) && preset >= 1 && preset <= 3) ? preset - 1 : 0;
+      applyPreset(validIdx);
+
+      if (params.get("to")) inputRecipient.value = params.get("to");
+      if (params.get("from")) inputSender.value = params.get("from");
+      if (params.get("role")) inputSenderRole.value = params.get("role");
+      if (params.get("date")) inputDate.value = params.get("date");
+      if (params.get("msg")) inputMessage.value = params.get("msg");
+
+      if (params.get("mode") === "view") {
+        document.body.classList.add("recipient-view");
+      }
+
+      renderCard();
+    }
+
+    init();
+  </script>
+</body>
+</html>

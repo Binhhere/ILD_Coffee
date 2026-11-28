@@ -507,6 +507,8 @@ function resetKioskTimer() {
           u.settings.notify = u.settings.notify || {};
           u.settings.notify[type] = !u.settings.notify[type];
           persist();
+          renderHeader();
+          renderPage(true);
           toast('Đã cập nhật tùy chọn thông báo');
         }
         break;
@@ -534,8 +536,8 @@ function resetKioskTimer() {
         const ok = await confirmDialog({
           title: 'Đặt lại toàn bộ dữ liệu demo',
           message: 'Thao tác này sẽ xóa sạch thay đổi và khôi phục dữ liệu mẫu ban đầu. Bạn có chắc chắn không?',
-          confirmLabel: 'Xóa & Đặt lại',
-          cancelLabel: 'Hủy',
+          confirmText: 'Xóa & Đặt lại',
+          cancelText: 'Hủy',
           danger: true
         });
         if (ok) {
@@ -864,7 +866,7 @@ function resetKioskTimer() {
       case 'sound':toggleSound();break;
       case 'help':openHelp();break;
       case 'privacy':openPrivacy();break;
-      case 'forgot':setModal(S.login.forgotTitle,`<p class="small">${S.login.forgotBody}</p><div class="modal-actions">${btn(S.common.understood,'close-modal')}</div>`,{type:'forgot'});break;
+      case 'forgot':go('forgot');break;
       case 'show-password':{const field=$('#'+control.dataset.target);if(!field)break;const visible=field.type==='password';field.type=visible?'text':'password';control.innerHTML=icon(visible?'eyeOff':'eye');control.setAttribute('aria-label',visible?S.login.hidePassword:S.login.showPassword);control.title=visible?S.login.hidePassword:S.login.showPassword;break;}
       case 'close-modal':closeModal();break;
       case 'navigate':go(control.dataset.route);break;
@@ -998,6 +1000,10 @@ function resetKioskTimer() {
         go('sla-report');
         break;
       case 'open-library':go('library');break;
+      case 'open-crema-admin':go('crema-admin');break;
+      case 'set-faq-filter':state.faqBacklogFilter=control.dataset.filter||'pending';renderPage(true);break;
+      case 'refresh-faq-backlog':toast('Đã làm mới danh sách FAQ Backlog (đã khử PII)');renderPage(true);break;
+      case 'ingest-preset-doc':if(typeof ingestPresetDoc==='function')ingestPresetDoc();break;
       case 'export-sla':exportSla();break;
       case 'open-new-job':go('job-new');break;
       
@@ -1448,6 +1454,10 @@ function resetKioskTimer() {
         showBrew('Đang lọc thể loại', '1013 → 0,5 mbar');
         setTimeout(() => { hideBrew(); renderPage(); }, 180);
         break;
+      case 'set-news-view':
+        state.newsView = ['active', 'pending', 'archive'].includes(control.dataset.view) ? control.dataset.view : 'active';
+        renderPage();
+        break;
       case 'toggle-news-archive':
         state.newsView = (state.newsView === 'archive' ? 'active' : 'archive');
         showBrew('Đang chuyển chế độ lưu trữ', '1013 → 0,5 mbar');
@@ -1459,7 +1469,7 @@ function resetKioskTimer() {
       case 'open-news':go('news-article', id);break;
       case 'back-to-news':go('news');break;
       case 'toggle-reaction-picker':state.reactionPickerOpen = (state.reactionPickerOpen === id ? null : id); renderPage(true); break;
-      case 'pick-reaction':toggleArticleReaction(id, el.dataset.key || control.dataset.key);break;
+      case 'pick-reaction':toggleArticleReaction(id, control.dataset.key);break;
       case 'toggle-read-news':toggleReadNews(id);break;
       case 'approve-news':approveNews(id);break;
       case 'reject-news':openRejectNews(id);break;
@@ -1472,15 +1482,18 @@ function resetKioskTimer() {
       case 'wish-detail':openWishDetail(id);break;
       case 'recognition-tab':
         if(control.dataset.tab==='birthday-link'){go('birthday');break;}
-        if(['wall','mine','sent'].includes(control.dataset.tab)){state.recognitionTab=control.dataset.tab;renderPage(true);}
+        if(['wall','mine','sent','pending'].includes(control.dataset.tab)){state.recognitionTab=control.dataset.tab;renderPage(true);}
         break;
+      case 'open-recognition-pending':state.recognitionTab='pending';go('recognition');break;
+      case 'approve-card':approveCard(id);break;
+      case 'reject-card':rejectCard(id);break;
       case 'navigate-birthday':go('birthday');break;
       case 'nav-recognition-mine':state.recognitionTab='mine';go('recognition');break;
       case 'nav-recognition-sent':state.recognitionTab='sent';go('recognition');break;
       case 'new-card':state.recognitionSendMenuOpen=false;openCardForm();break;
       case 'react-card':reactCard(id,control.dataset.kind);break;
-      case 'reveal-card':if(event.detail===0)revealCard(id);break;
-      case 'home-primary':if(moderator(currentUser())){state.newsTab='pending';go('news');}else go('tickets');break;
+      case 'reveal-card':revealCard(id);break;
+      case 'home-primary':if(moderator(currentUser())){state.newsView='pending';state.newsTab='pending';go('news');}else go('tickets');break;
       case 'run-tests':runAndDisplayTests();break;
       // New form page back buttons & feature actions
       case 'back-to-tickets':go('tickets');break;
@@ -1493,6 +1506,11 @@ function resetKioskTimer() {
       case 'export-recognition-csv':exportRecognitionCsv();break;
       case 'toggle-show-birthday':{const u=currentUser();if(u){u.showBirthday=u.showBirthday===false;persist();openAccount();toast(S.common.saved);}break;}
       case 'set-card-mode':state.cardMode=control.dataset.mode;renderPage();break;
+      case 'switch-card-editor-mode':{
+        cardDesignState.editorMode = control.dataset.mode;
+        renderPage();
+        break;
+      }
       case 'select-card-template':{
         state.cardTemplate=control.dataset.template;
         $$('.template-card-choice').forEach(b=>b.classList.toggle('active',b.dataset.template===state.cardTemplate));
@@ -1559,7 +1577,7 @@ function resetKioskTimer() {
     }
   }
   document.addEventListener('click',handleClick);
-  document.addEventListener('submit',event=>{const form=event.target;if(!(form instanceof HTMLFormElement))return;event.preventDefault();if(DEMO_LOCK&&DEMO_BLOCKED_FORMS.has(form.id)){closeModal();toast(S.common.denied);return;}const handlers={'login-form':authenticate,'compose-news-form':submitNews,'password-form':submitPassword,'provision-form':submitProvision,'ticket-form':submitTicket,'ticket-reply-form':submitReply,'internal-note-form':submitInternalNote,'assign-dept-form':f=>submitAssignDept(f,f.dataset.id),'rating-form':submitRating,'application-form':submitApplication,'birthday-secret-form':submitBirthdaySecretWish,'recruit-change-status-form':submitRecruitChangeStatus,'recruit-req-info-form':submitRecruitRequestInfo,'recruit-reject-form':submitRecruitReject,'bulk-recruit-form':submitBulkRecruit,'news-form':submitNews,'reject-news-form':submitRejectNews,'birthday-form':submitBirthdayWish,'new-job-form':submitNewJob,'card-form':submitCard};if(handlers[form.id])handlers[form.id](form);else if(form.id==='lookup-form')lookupTicket(new FormData(form).get('code'),form);else if(form.id==='qr-form')useQrValue(new FormData(form).get('code'),form.dataset.scope,form);else if(form.id==='crema-form')askCrema(new FormData(form).get('question'));});
+  document.addEventListener('submit',event=>{const form=event.target;if(!(form instanceof HTMLFormElement))return;event.preventDefault();if(DEMO_LOCK&&DEMO_BLOCKED_FORMS.has(form.id)){closeModal();toast(S.common.denied);return;}const handlers={'login-form':authenticate,'compose-news-form':submitNews,'password-form':submitPassword,'provision-form':submitProvision,'ticket-form':submitTicket,'ticket-reply-form':submitReply,'internal-note-form':submitInternalNote,'assign-dept-form':f=>submitAssignDept(f,f.dataset.id),'rating-form':submitRating,'application-form':submitApplication,'birthday-secret-form':submitBirthdaySecretWish,'recruit-change-status-form':submitRecruitChangeStatus,'recruit-req-info-form':submitRecruitRequestInfo,'recruit-reject-form':submitRecruitReject,'bulk-recruit-form':submitBulkRecruit,'news-form':submitNews,'reject-news-form':submitRejectNews,'birthday-form':submitBirthdayWish,'new-job-form':submitNewJob,'card-form':submitCard,'crema-ingest-form':submitCremaIngest};if(handlers[form.id])handlers[form.id](form);else if(form.id==='lookup-form')lookupTicket(new FormData(form).get('code'),form);else if(form.id==='qr-form')useQrValue(new FormData(form).get('code'),form.dataset.scope,form);else if(form.id==='crema-form')askCrema(new FormData(form).get('question'));});
   document.addEventListener('input',event=>{
     const id=event.target.id;
     if(id==='global-search')updateSearch(event.target.value);

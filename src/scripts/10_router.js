@@ -137,6 +137,7 @@ function renderPage(keepScroll=false) {
       'news-article': renderNewsDetailPage,
       doc: renderDocDetailPage,
       library: renderLibraryPage,
+      'crema-admin': renderCremaAdminPage,
       help: renderHelpPage,
       privacy: renderPrivacyPage,
       forgot: renderForgotPage,

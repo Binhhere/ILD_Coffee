@@ -10,13 +10,16 @@ function searchData(query,u=currentUser(),data=db) {
       { kind: 'action', id: 'ask-crema', title: 'Hỏi trợ lý HSE Crema AI', subtitle: 'Tra cứu quy định PPE, PCCC, LOTO 24/7', icon: 'bot' }
     ].filter(a => matches(a.title + ' ' + a.subtitle));
 
-    const docs = (S.documents || []).filter(d => matches(d.title + ' ' + d.id + ' ' + (d.clauses?.map(c=>c.title).join(' ')||''))).map(d => ({
-      kind: 'doc',
-      id: d.id,
-      title: `${d.id} · ${d.title}`,
-      subtitle: `${d.clauses?.length || 0} điều khoản quy chế an toàn còn hiệu lực`,
-      icon: 'file'
-    }));
+    const docs = (data?.documents || S.documents || []).filter(d => matches(d.title + ' ' + d.id + ' ' + (d.clauses?.map(c=>c.title).join(' ')||''))).map(d => {
+      const isExp = docStatus(d) === 'expired';
+      return {
+        kind: 'doc',
+        id: d.id,
+        title: `${d.id} · ${d.title}`,
+        subtitle: isExp ? 'Đã hết hiệu lực · Kho lưu trữ lịch sử (ngưng trích dẫn)' : `${d.clauses?.length || 0} điều khoản quy chế an toàn còn hiệu lực`,
+        icon: 'file'
+      };
+    });
 
     const modules = ROUTES.filter(r=>matches(S.nav[r])).map(r=>({
       kind:'module',
@@ -83,20 +86,22 @@ function searchData(query,u=currentUser(),data=db) {
     root.append(el);
     later(() => { if (el.parentNode) el.remove(); }, 3500);
   }
+  function isNotificationAllowed(type,route,userObj,isEmergency=false) {
+    if(isEmergency) return true;
+    const prefs = userObj?.settings?.notify;
+    if(!prefs || typeof prefs !== 'object') return true;
+    if(type==='news'||route==='news'||route==='news-article') return prefs.news!==false;
+    if(type==='card'||type==='wish'||type==='birthday'||type==='recognition'||route==='recognition'||route==='birthday') return prefs.social!==false;
+    if(type==='application'||route==='recruitment'||route==='application') return prefs.recruit!==false;
+    if(type==='ticket'||type==='closure'||route==='tickets'||route==='ticket') return prefs.ticket!==false;
+    return true;
+  }
   function notify(to,text,route,target=null,type='general',isEmergency=false) {
     if(!db||!to)return;
     const u=currentUser();
-    if(u&&to===u.id&&!isEmergency){
-      const prefs=Settings.get('notify')||{};
-      let cat='tickets';
-      if(type==='wish'||type==='birthday') cat='birthday';
-      else if(type==='card'||type==='recognition') cat='recognition';
-      else if(type==='news') cat='news';
-      else if(type==='application'||route==='recruitment') cat='recruitment';
-      else if(type==='ticket'||route==='tickets') cat='tickets';
-      if(prefs[cat]===false) return;
-    }
-    db.notifications.unshift({id:uid('N'),to,text,route,target,type,date:ENV.businessDate,read:false});
+    const recipientUser=person(to);
+    if(recipientUser && !isNotificationAllowed(type,route,recipientUser,isEmergency)) return;
+    db.notifications.unshift({id:uid('N'),to,text,route,target,type,emergency:!!isEmergency,date:ENV.businessDate,read:false});
     if(u&&to===u.id) playSound('notify');
   }
   function uid(prefix) {return prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
@@ -285,12 +290,14 @@ function docStatus(d) {
   function backRow(label, fallbackRoute, extraHtml = '') {
     return `
       <div class="nav-back-row">
-        <button type="button" class="btn ghost back-btn" data-action="go-back" data-fallback="${fallbackRoute}">
-          ${icon('left','sm')}<span>${S.common.back}</span>
-        </button>
-        <span class="crumb-separator">/</span>
-        <h2 class="subpage-title">${esc(label)}</h2>
-        ${extraHtml ? `<div class="row gap8 ms-auto">${extraHtml}</div>` : ''}
+        <div class="row gap10 items-center wrap" style="min-width:0;flex:1 1 auto">
+          <button type="button" class="btn ghost back-btn" data-action="go-back" data-fallback="${fallbackRoute}">
+            ${icon('left','sm')}<span>${S.common.back}</span>
+          </button>
+          <span class="crumb-separator">/</span>
+          <h2 class="subpage-title">${esc(label)}</h2>
+        </div>
+        ${extraHtml ? `<div class="row gap8 nav-back-extra">${extraHtml}</div>` : ''}
       </div>
     `;
   }

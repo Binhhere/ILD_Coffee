@@ -47,7 +47,14 @@ function renderDemo() {
     updateStatusbar();
   }
   
-  function notificationPopover(items) {return `<section class="popover morph-tray-panel" aria-label="${S.header.notifications}"><div class="popover-heading between"><h3>${S.header.notifications}</h3>${ibtn(S.header.markRead,'notifications-read','check')}</div><button class="notification-item" data-action="open-news" data-id="N2">${icon('news')}<span><p>${S.notifications.sample1}</p><small class="muted">${S.notifications.sampleTime}</small></span></button><button class="notification-item" data-action="open-news" data-id="N3">${icon('shield')}<span><p>${S.notifications.sample2}</p><small class="muted">${S.notifications.sampleTime}</small></span></button>${items.map(n=>`<button class="notification-item" data-action="open-notification" data-id="${n.id}">${icon(n.type==='card'?'heart':n.type==='wish'?'cake':'bell')}<span><p>${esc(n.text)}</p><small class="muted">${dateLabel(n.date)}</small></span>${!n.read?'<span class="demo-dot"></span>':''}</button>`).join('')}</section>`;}
+  function notificationPopover(items) {
+    const u = currentUser();
+    const allowNews = u?.settings?.notify?.news !== false;
+    const sampleHtml = allowNews ? `<button class="notification-item" data-action="open-news" data-id="N2">${icon('news')}<span><p>${S.notifications.sample1}</p><small class="muted">${S.notifications.sampleTime}</small></span></button><button class="notification-item" data-action="open-news" data-id="N3">${icon('shield')}<span><p>${S.notifications.sample2}</p><small class="muted">${S.notifications.sampleTime}</small></span></button>` : '';
+    const itemsHtml = items.map(n=>`<button class="notification-item" data-action="open-notification" data-id="${n.id}">${icon(n.type==='card'?'heart':n.type==='wish'?'cake':n.type==='news'?'news':'bell')}<span><p>${esc(n.text)}</p><small class="muted">${dateLabel(n.date)}</small></span>${!n.read?'<span class="demo-dot"></span>':''}</button>`).join('');
+    const emptyHtml = (!sampleHtml && !itemsHtml) ? `<div class="p-4 text-center small muted">Không có thông báo mới phù hợp bộ lọc.</div>` : '';
+    return `<section class="popover morph-tray-panel" aria-label="${S.header.notifications}"><div class="popover-heading between"><h3>${S.header.notifications}</h3>${ibtn(S.header.markRead,'notifications-read','check')}</div>${sampleHtml}${itemsHtml}${emptyHtml}</section>`;
+  }
   function brandLogo() {return `<div class="brand-logo">${wordmark()}<span class="brand-company">${S.brand.company}</span><span class="brand-vn">${S.brand.vn}</span></div>`;}
   function logoutWrap() {return `<div class="logout-wrap"><button type="button" class="logout-pill" data-action="logout-pill">${icon('door')}<span>${S.common.logout}</span></button><span class="logout-note" aria-hidden="false">${S.login.logout}</span></div>`;}
   
@@ -116,7 +123,7 @@ function renderDemo() {
     if (n === undefined) {
       n = visibleTickets().filter(t => t.status !== 'done').length;
     }
-    const notifications = db.notifications.filter(notif => notif.to === u.id);
+    const notifications = db.notifications.filter(notif => notif.to === u.id && isNotificationAllowed(notif.type, notif.route, u, !!notif.emergency));
     const unread = notifications.some(notif => !notif.read);
     const activeRoute = r => state.route === r || ROUTE_PARENTS[state.route] === r;
     const allTopRoutes = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recognition'];
@@ -264,10 +271,10 @@ function renderDemo() {
   function tabbarMarkup() {
     const isForm = ['ticket-new','news-compose','card-new','birthday-new','birthday-secret'].includes(state.route);
     return `
-      <nav class="tabbar ${isForm?'mobile-hide-tabbar':''}" aria-label="${S.mobile.tabbar}">
+      <nav class="tabbar ${isForm?'mobile-hide-tabbar':''}" aria-label="${S.mobile?.tabbar || 'Thanh điều hướng di động'}">
         <a class="tab-item ${state.route==='home'?'active':''}" href="#home">${icon('home')}<span>${S.mobile.home}</span></a>
         <a class="tab-item ${['tickets','hr'].includes(state.route)?'active':''}" href="#tickets">${icon('ticket')}<span>${S.mobile.hr}</span></a>
-        <a class="tab-item tab-crema ${state.route==='chatbot'?'active':''}" href="#chatbot"><span class="crema-tab-icon">${icon('bean')}</span><span>${S.mobile.crema}</span></a>
+        <a class="tab-item tab-crema ${['chatbot','crema-admin'].includes(state.route)?'active':''}" href="#chatbot"><span class="crema-tab-icon">${icon('bean')}</span><span>${S.mobile.crema}</span></a>
         <a class="tab-item ${state.route==='news'?'active':''}" href="#news">${icon('news')}<span>${S.mobile.news}</span></a>
         <a class="tab-item ${['more','settings','recruitment','birthday','recognition','library'].includes(state.route)?'active':''}" href="#more">${icon('more')}<span>${S.mobile.more}</span></a>
       </nav>

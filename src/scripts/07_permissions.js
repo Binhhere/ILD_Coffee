@@ -116,11 +116,12 @@ const hasRole = (user,...roles) => !!user&&roles.includes(user.role);
     });
   }
   const effectiveNewsState = n => n.expires<ENV.businessDate?'archived':n.status;
-  function canApproveNews(n,u=currentUser()) {if(!n||!u||n.author===u.id||n.status!=='pending'||n.expires<ENV.businessDate)return false;if(n.emergency)return hasRole(u,'GENERAL_DIRECTOR');return hasRole(u,'GENERAL_DIRECTOR')||(hasRole(u,'HR_MANAGER')&&['HR','ALL'].includes(n.audience))||(hasRole(u,'DEPT_MANAGER')&&['PRODUCTION','SAFETY'].includes(n.audience));}
-  function canReadNews(n,u=currentUser()) {return !!n&&!!u&&((n.status==='published'&&n.effective<=ENV.businessDate)||n.author===u.id||n.approver===u.id||canApproveNews(n,u));}
+  function canApproveNews(n,u=currentUser()) {if(!n||!u||n.author===u.id||n.status!=='pending'||n.expires<ENV.businessDate)return false;if(n.emergency)return hasRole(u,'GENERAL_DIRECTOR');const aud=n.audience||n.dept||'ALL';return hasRole(u,'GENERAL_DIRECTOR')||(hasRole(u,'HR_MANAGER')&&['HR','ALL'].includes(aud))||(hasRole(u,'DEPT_MANAGER')&&['PRODUCTION','SAFETY','HSE','TECH','QA'].includes(aud));}
+  function canReadNews(n,u=currentUser()) {return !!n&&!!u&&((n.status==='published'&&(!n.effective||n.effective<=ENV.businessDate))||n.author===u.id||n.approver===u.id||canApproveNews(n,u)||(n.status!=='published'&&hasRole(u,'HR_MANAGER','GENERAL_DIRECTOR')));}
   function visibleNews(u=currentUser(),data=db) {return (data?.news||[]).filter(n=>canReadNews(n,u));}
   function activeDocuments(data=db) {return (data?.documents||[]).filter(d=>d.effective<=ENV.businessDate&&d.expires>=ENV.businessDate);}
-  function canReadCard(c,u=currentUser()) {return !!u&&(c.visibility==='public'||c.sender===u.id||c.recipient===u.id);}
+  function canReadCard(c,u=currentUser()) {if(!u||!c)return false;const st=c.status||'approved';if(c.visibility==='public'&&st==='approved')return true;if(c.visibility==='private'&&(c.sender===u.id||c.recipient===u.id))return true;if(c.sender===u.id)return true;if(c.visibility==='public'&&st!=='approved'&&moderator(u))return true;return false;}
+  function canModerateCard(c,u=currentUser()) {return !!c&&!!u&&c.visibility==='public'&&c.status==='pending'&&moderator(u);}
   function visibleCards(u=currentUser(),data=db) {return (data?.cards||[]).filter(c=>canReadCard(c,u));}
   function visibleApplications(u=currentUser(),data=db) {return (data?.applications||[]).filter(a=>u&&(a.owner===u.id||hrStaff(u)));}
   function canConfirmTrial(a,u=currentUser()) {

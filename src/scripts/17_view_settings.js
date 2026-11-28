@@ -483,9 +483,10 @@ function renderSettingsPage(tabParam) {
       { id:'notifications', label:'4. Thông báo', icon:'bell', guest:false },
       { id:'privacy-set', label:'5. Quyền riêng tư', icon:'lock', guest:false },
       { id:'account-set', label:'6. Tài khoản & bảo mật', icon:'user', guest:false },
-      { id:'demo-data', label:'7. Dữ liệu demo', icon:'database', guest:true },
-      ...(hasRole(u, 'SUPER_ADMIN') ? [{ id:'admin', label:'8. Quản trị hệ thống', icon:'tools', guest:false }] : []),
-      { id:'about', label: (hasRole(u, 'SUPER_ADMIN') ? '9. Giới thiệu & trợ giúp' : '8. Giới thiệu & trợ giúp'), icon:'info', guest:true }
+      { id:'rbac', label:'7. Phân quyền vai trò (RBAC)', icon:'shield', guest:false },
+      { id:'demo-data', label:'8. Dữ liệu demo', icon:'database', guest:true },
+      ...(hasRole(u, 'SUPER_ADMIN') ? [{ id:'admin', label:'9. Quản trị hệ thống', icon:'tools', guest:false }] : []),
+      { id:'about', label: (hasRole(u, 'SUPER_ADMIN') ? '10. Giới thiệu & trợ giúp' : '9. Giới thiệu & trợ giúp'), icon:'info', guest:true }
     ];
 
     const currentTabObj = navItems.find(n => n.id === tab) || navItems[0];
@@ -816,6 +817,68 @@ function renderSettingsPage(tabParam) {
         }
 
 
+        case 'rbac': {
+          if (!u) return '<p class="muted">Vui lòng đăng nhập để xem ma trận phân quyền.</p>';
+          const roleRows = [
+            { role: 'EMPLOYEE_FACTORY / ENGINEER', label: 'Kỹ sư nhà máy / Kỹ sư bảo trì', tickets: 'Tạo & xem phiếu của mình', anon: 'Chỉ gửi & tra mã #HR-XXXX', news: 'Xem tin đã xuất bản', recruit: 'Ứng tuyển & giới thiệu', crema: 'Hỏi đáp & xem Thư viện', social: 'Gửi thiệp & chúc sinh nhật' },
+            { role: 'HR_HANDLER', label: 'Chuyên viên HR', tickets: 'Thụ lý, phân loại & điều phối', anon: 'Bị chặn cô lập hoàn toàn', news: 'Soạn thảo (chờ duyệt)', recruit: 'Quản lý toàn bộ hồ sơ', crema: 'Nạp tài liệu & FAQ Backlog', social: 'Gửi thiệp & chúc sinh nhật' },
+            { role: 'HR_MANAGER', label: 'Trưởng phòng HR', tickets: 'Toàn quyền & Báo cáo SLA', anon: 'Thụ lý & Báo cáo bảo mật', news: 'Soạn + Duyệt tin HR / Toàn NM', recruit: 'Quản lý & mở vị trí tuyển', crema: 'Nạp tài liệu & FAQ Backlog', social: 'Kiểm duyệt Tường tri ân' },
+            { role: 'GENERAL_DIRECTOR', label: 'Tổng Giám đốc', tickets: 'Giám sát & Báo cáo SLA/Cấp 3', anon: 'Giám sát & xử lý bảo mật', news: 'Duyệt mọi tin + Ký tin Khẩn', recruit: 'Xem tổng quan & thống kê', crema: 'Nạp tài liệu & FAQ Backlog', social: 'Kiểm duyệt & Báo cáo' },
+            { role: 'DEPT_MANAGER', label: 'Trưởng bộ phận (SX / HSE / KT / QA)', tickets: 'Xem & nhận phiếu điều phối phòng', anon: 'Bị chặn cô lập hoàn toàn', news: 'Soạn + Duyệt tin chuyên môn', recruit: 'Xem hồ sơ đã giới thiệu', crema: 'Hỏi đáp & xem Thư viện', social: 'Kiểm duyệt & Báo cáo bộ phận' },
+            { role: 'DIGITAL_ADMIN', label: 'Digital Admin (Truyền thông)', tickets: 'Tạo & xem phiếu của mình', anon: 'Chỉ gửi & tra mã #HR-XXXX', news: 'Soạn thảo (không tự duyệt)', recruit: 'Ứng tuyển & giới thiệu', crema: 'Hỏi đáp & xem Thư viện', social: 'Gửi thiệp & chúc sinh nhật' },
+            { role: 'SUPER_ADMIN', label: 'Quản trị hệ thống IT', tickets: 'Tạo & xem phiếu của mình', anon: 'Bị chặn cô lập bảo mật', news: 'Xem tin đã xuất bản', recruit: 'Ứng tuyển & giới thiệu', crema: 'Hỏi đáp & xem Thư viện', social: 'Cấp tài khoản & Reset cờ MK' }
+          ];
+          const badgeTone = (txt) => {
+            if (txt.includes('chặn cô lập')) return 'st-red';
+            if (txt.includes('Toàn quyền') || txt.includes('Duyệt') || txt.includes('Kiểm duyệt') || txt.includes('Nạp tài liệu') || txt.includes('Giám sát')) return 'st-green';
+            if (txt.includes('Thụ lý') || txt.includes('Soạn') || txt.includes('điều phối') || txt.includes('Quản lý')) return 'st-blue';
+            return 'neutral';
+          };
+          return `
+            <div class="settings-group">
+              <div class="settings-group-title">${icon('shield','sm')}<span>Ma trận Phân quyền Vai trò (RBAC)</span></div>
+              <p class="settings-group-desc">Vai trò hiện tại của bạn: <span class="badge st-blue">${esc(u.role)}</span> · ${esc(u.job)} (${esc(u.department)})</p>
+
+              <div class="notice mb20" style="background:var(--st-red-bg);border-color:var(--st-red-bd);color:var(--st-red-fg)">
+                <strong>Cô lập bảo mật cấp cao:</strong> Phiếu sự vụ ẩn danh &amp; tố cáo đạo đức được cô lập hoàn toàn khỏi Chuyên viên HR (HR Handler), Trưởng bộ phận và Quản trị IT. Chỉ Trưởng phòng HR và Tổng Giám đốc được quyền giải mã tiếp nhận và xử lý.
+              </div>
+
+              <div class="rbac-role-list stack gap12">
+                ${roleRows.map(r => {
+                  const isCur = r.role.split(' / ').includes(u.role);
+                  const modules = [
+                    { name: 'Phiếu HR định danh', val: r.tickets },
+                    { name: 'Phiếu Ẩn danh', val: r.anon },
+                    { name: 'Bản tin & Quy chế', val: r.news },
+                    { name: 'Tuyển dụng nội bộ', val: r.recruit },
+                    { name: 'Crema AI & Tri thức', val: r.crema },
+                    { name: 'Gắn kết & Thiệp', val: r.social }
+                  ];
+                  return `
+                    <article class="rbac-role-card ${isCur ? 'is-current-role' : ''}">
+                      <div class="between wrap gap8 items-center mb10">
+                        <div>
+                          <strong style="font-size:14.5px;color:var(--ink)">${esc(r.label)}</strong>
+                          <div class="caption muted num">${esc(r.role)}</div>
+                        </div>
+                        ${isCur ? '<span class="badge st-amber">Vai trò hiện tại (Bạn)</span>' : ''}
+                      </div>
+                      <div class="rbac-perm-grid">
+                        ${modules.map(m => `
+                          <div class="rbac-perm-cell">
+                            <span class="rbac-perm-module">${esc(m.name)}</span>
+                            <span class="badge ${badgeTone(m.val)}">${esc(m.val)}</span>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }
+
         case 'demo-data': {
           return `
             <div class="settings-group">
@@ -987,6 +1050,7 @@ function renderSettingsPage(tabParam) {
           <div class="row gap12 wrap">
             <button type="button" class="btn primary" data-action="change-password">${icon('lock','sm')}<span>Đổi mật khẩu</span></button>
             <button type="button" class="btn ghost" data-action="settings" data-tab="privacy-set">${icon('settings','sm')}<span>Cài đặt quyền riêng tư</span></button>
+            <button type="button" class="btn ghost" data-action="settings" data-tab="rbac">${icon('shield','sm')}<span>Ma trận phân quyền RBAC</span></button>
             <button type="button" class="btn ghost danger" data-action="logout">${icon('door','sm')}<span>${S.common.logout}</span></button>
           </div>
         </div>

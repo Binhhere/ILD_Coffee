@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiệp Chúc Mừng Sinh Nhật Tương Tác</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #FFFDF9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Nền chuyển sắc ấm áp dịu nhẹ */
+    .card-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background:
+        radial-gradient(circle at 18% 85%, rgba(255, 224, 204, 0.55) 0%, rgba(255, 253, 249, 0) 48%),
+        radial-gradient(circle at 82% 20%, rgba(243, 232, 255, 0.50) 0%, rgba(255, 253, 249, 0) 52%),
+        linear-gradient(135deg, #FFFDF9 0%, #FFF7F0 55%, #FDF4FA 100%);
+    }
+
+    /* Lớp họa tiết sinh nhật tĩnh (đứng yên hoàn toàn) */
+    #static-decor-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Lớp Canvas render pháo giấy & confetti đồng bộ theo JSON */
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Cụm chữ SVG mọc nét ở trung tâm hơi chếch lên trên */
+    .message-overlay {
+      position: absolute;
+      top: 11%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 90vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    #title-svg {
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 6px 14px rgba(214, 72, 68, 0.14));
+    }
+
+    #flourish-svg {
+      width: min(340px, 62vw);
+      height: auto;
+      margin-top: -6px;
+      margin-bottom: 10px;
+      overflow: visible;
+    }
+
+    #subtitle-svg {
+      width: min(760px, 88vw);
+      height: auto;
+      overflow: visible;
+    }
+  </style>
+</head>
+<body>
+  <div class="card-stage" id="stage">
+    <!-- =====================================================================
+         1. BACKGROUND TRANG TRÍ TĨNH (STATIC VECTOR ELEMENTS - KHÔNG CHUYỂN ĐỘNG)
+         ===================================================================== -->
+    <svg id="static-decor-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <!-- Khung viền mảnh trang nhã -->
+      <rect x="24" y="24" width="1392" height="852" rx="28" fill="none" stroke="#EED9CE" stroke-width="2" stroke-dasharray="10 8" />
+
+      <!-- Dây cờ tam giác (Bunting) góc trên bên trái -->
+      <g opacity="0.72">
+        <path d="M 10 35 Q 230 145 480 20" fill="none" stroke="#D9B8AA" stroke-width="2.5" />
+        <polygon points="48,51 82,64 56,94" fill="#FAD2C8" />
+        <polygon points="105,72 142,81 117,114" fill="#E3D7FA" />
+        <polygon points="168,85 206,89 184,124" fill="#FDE6B8" />
+        <polygon points="233,89 271,86 254,123" fill="#C9EDE4" />
+        <polygon points="298,82 335,73 324,111" fill="#F9CCE0" />
+        <polygon points="362,65 397,51 391,90" fill="#FAD2C8" />
+        <polygon points="421,42 453,26 452,65" fill="#E3D7FA" />
+      </g>
+
+      <!-- Dây cờ tam giác (Bunting) góc trên bên phải -->
+      <g opacity="0.72">
+        <path d="M 960 20 Q 1210 145 1430 35" fill="none" stroke="#D9B8AA" stroke-width="2.5" />
+        <polygon points="987,26 1019,42 988,65" fill="#C9EDE4" />
+        <polygon points="1043,51 1078,65 1049,90" fill="#FDE6B8" />
+        <polygon points="1105,73 1142,82 1116,111" fill="#F9CCE0" />
+        <polygon points="1169,86 1207,89 1186,123" fill="#E3D7FA" />
+        <polygon points="1234,89 1272,85 1256,124" fill="#FAD2C8" />
+        <polygon points="1298,81 1335,72 1323,114" fill="#C9EDE4" />
+        <polygon points="1358,64 1392,51 1384,94" fill="#FDE6B8" />
+      </g>
+
+      <!-- Chùm bóng bay pastel góc trên bên phải -->
+      <g opacity="0.58">
+        <!-- Dây bóng bay -->
+        <path d="M 1295 255 Q 1280 330 1302 415" fill="none" stroke="#D8C2B8" stroke-width="1.8" />
+        <path d="M 1348 282 Q 1340 350 1302 415" fill="none" stroke="#D8C2B8" stroke-width="1.8" />
+        <path d="M 1246 296 Q 1265 360 1302 415" fill="none" stroke="#D8C2B8" stroke-width="1.8" />
+        <!-- Bóng 1 (Tím lavender pastel) -->
+        <ellipse cx="1295" cy="195" rx="44" ry="54" fill="#E4D4F8" />
+        <polygon points="1295,249 1289,257 1301,257" fill="#D4BCEF" />
+        <ellipse cx="1280" cy="176" rx="8" ry="16" transform="rotate(-20 1280 176)" fill="#FFFFFF" opacity="0.55" />
+        <!-- Bóng 2 (Hồng đào pastel) -->
+        <ellipse cx="1350" cy="224" rx="40" ry="50" fill="#FBCBC2" />
+        <polygon points="1350,274 1344,282 1356,282" fill="#F2B4A8" />
+        <ellipse cx="1337" cy="206" rx="7" ry="14" transform="rotate(-18 1337 206)" fill="#FFFFFF" opacity="0.55" />
+        <!-- Bóng 3 (Xanh bạc hà pastel) -->
+        <ellipse cx="1244" cy="240" rx="37" ry="46" fill="#C9EFE6" />
+        <polygon points="1244,286 1239,294 1249,294" fill="#AEDFD3" />
+        <ellipse cx="1232" cy="224" rx="6" ry="13" transform="rotate(-18 1232 224)" fill="#FFFFFF" opacity="0.55" />
+      </g>
+
+      <!-- Bóng bay đơn bên cạnh trái phía trên -->
+      <g opacity="0.50">
+        <path d="M 96 292 Q 112 355 92 420" fill="none" stroke="#D8C2B8" stroke-width="1.8" />
+        <ellipse cx="96" cy="238" rx="38" ry="48" fill="#FDE5B4" />
+        <polygon points="96,286 90,294 102,294" fill="#F2D294" />
+        <ellipse cx="83" cy="220" rx="6" ry="14" transform="rotate(-20 83 220)" fill="#FFFFFF" opacity="0.6" />
+      </g>
+
+      <!-- Bánh kem mini & Hộp quà nhỏ ở góc dưới bên phải (tĩnh hoàn toàn) -->
+      <g transform="translate(1205, 695)" opacity="0.72">
+        <!-- Đĩa bánh -->
+        <ellipse cx="95" cy="148" rx="88" ry="14" fill="#EFE2DA" />
+        <!-- Tầng bánh dưới -->
+        <rect x="27" y="102" width="136" height="44" rx="12" fill="#FAD0C9" />
+        <path d="M 27 114 Q 44 128 61 114 Q 78 128 95 114 Q 112 128 129 114 Q 146 128 163 114 L 163 108 Q 163 102 151 102 L 39 102 Q 27 102 27 108 Z" fill="#FFF7F2" />
+        <!-- Tầng bánh trên -->
+        <rect x="47" y="66" width="96" height="38" rx="10" fill="#E5D5FA" />
+        <path d="M 47 76 Q 63 88 79 76 Q 95 88 111 76 Q 127 88 143 76 L 143 72 Q 143 66 133 66 L 57 66 Q 47 66 47 72 Z" fill="#FFFDF9" />
+        <!-- Nến sinh nhật -->
+        <rect x="90" y="38" width="10" height="28" rx="4" fill="#F8B86A" />
+        <line x1="95" y1="32" x2="95" y2="38" stroke="#A66B4F" stroke-width="2" />
+        <path d="M 95 14 C 102 23, 102 31, 95 33 C 88 31, 88 23, 95 14 Z" fill="#F6A34E" />
+        <ellipse cx="95" cy="26" rx="2.5" ry="4.5" fill="#FFF3B8" />
+
+        <!-- Hộp quà nhỏ bên cạnh -->
+        <g transform="translate(148, 92)">
+          <rect x="0" y="14" width="54" height="44" rx="7" fill="#C9EDE4" />
+          <rect x="-4" y="6" width="62" height="12" rx="5" fill="#B5E3D7" />
+          <rect x="22" y="6" width="10" height="52" fill="#F5A39B" />
+          <path d="M 27 6 C 14 -6, 6 4, 22 6 Z" fill="#F5A39B" />
+          <path d="M 27 6 C 40 -6, 48 4, 32 6 Z" fill="#F5A39B" />
+        </g>
+      </g>
+
+      <!-- Các ngôi sao lấp lánh tĩnh xung quanh nền -->
+      <g fill="#EAD09E" opacity="0.65">
+        <path d="M 540 72 L 544 84 L 556 88 L 544 92 L 540 104 L 536 92 L 524 88 L 536 84 Z" />
+        <path d="M 910 85 L 913 94 L 922 97 L 913 100 L 910 109 L 907 100 L 898 97 L 907 94 Z" />
+        <path d="M 165 445 L 169 456 L 180 460 L 169 464 L 165 475 L 161 464 L 150 460 L 161 456 Z" />
+        <path d="M 1345 475 L 1349 487 L 1361 491 L 1349 495 L 1345 507 L 1341 495 L 1329 491 L 1341 487 Z" />
+        <path d="M 1055 775 L 1058 784 L 1067 787 L 1058 790 L 1055 799 L 1052 790 L 1043 787 L 1052 784 Z" />
+        <circle cx="485" cy="145" r="4.5" fill="#E8C2D8" />
+        <circle cx="980" cy="155" r="4" fill="#C4E6DE" />
+        <circle cx="115" cy="540" r="5" fill="#F7C7BC" />
+        <circle cx="1145" cy="635" r="4.5" fill="#E8C2D8" />
+      </g>
+
+      <!-- Chỉ dẫn tinh tế (tĩnh) ở góc dưới trái giúp người dùng nhận biết khu vực tương tác -->
+      <g transform="translate(82, 838)" opacity="0.58">
+        <text x="0" y="0" fill="#B57B68" font-size="14" font-weight="600" letter-spacing="0.4">
+          ✦ Đưa chuột lại gần pháo giấy để khai tiệc
+        </text>
+      </g>
+    </svg>
+
+    <!-- =====================================================================
+         2. CANVAS RENDER PHÁO GIẤY & CONFETTI THEO JSON (48 FRAMES SCRUBBING)
+         ===================================================================== -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- =====================================================================
+         3. HIỆU ỨNG CHỮ MỌC NÉT ĐỒNG BỘ (SVG STROKE GROWTH - STROKE-DASHOFFSET)
+         ===================================================================== -->
+    <div class="message-overlay">
+      <!-- Tiêu đề nghệ thuật "Happy Birthday" dựng 100% từ SVG Vector Paths -->
+      <svg id="title-svg" viewBox="165 22 510 245" aria-label="Happy Birthday">
+        <defs>
+          <linearGradient id="birthday-grad" x1="0%" y1="0%" x2="100%" y2="85%">
+            <stop offset="0%" stop-color="#D93848" />
+            <stop offset="48%" stop-color="#E85D22" />
+            <stop offset="100%" stop-color="#9B4DCA" />
+          </linearGradient>
+        </defs>
+
+        <g id="title-paths" fill="none" stroke="url(#birthday-grad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- H -->
+          <path data-start="0.02" data-end="0.34" d="M 272 52 C 278 36, 294 34, 292 54 C 289 78, 282 102, 278 114" />
+          <path data-start="0.06" data-end="0.38" d="M 332 40 C 326 64, 319 94, 317 114" />
+          <path data-start="0.10" data-end="0.42" d="M 274 82 C 292 76, 318 74, 342 78" />
+          <!-- a -->
+          <path data-start="0.14" data-end="0.48" d="M 380 76 C 368 66, 346 72, 344 92 C 342 110, 360 116, 374 104 C 380 96, 383 82, 384 74 C 382 92, 381 108, 392 112 C 398 113, 404 107, 408 100" />
+          <!-- p -->
+          <path data-start="0.20" data-end="0.52" d="M 414 72 C 411 98, 406 128, 402 146" />
+          <path data-start="0.23" data-end="0.55" d="M 413 84 C 422 68, 446 68, 448 88 C 450 106, 432 115, 415 108" />
+          <!-- p -->
+          <path data-start="0.28" data-end="0.60" d="M 464 72 C 461 98, 456 128, 452 146" />
+          <path data-start="0.31" data-end="0.63" d="M 463 84 C 472 68, 496 68, 498 88 C 500 106, 482 115, 465 108" />
+          <!-- y -->
+          <path data-start="0.36" data-end="0.72" d="M 510 74 C 508 94, 514 112, 528 112 C 540 112, 548 96, 552 74 C 548 104, 544 134, 534 148 C 524 160, 506 154, 512 140 C 518 128, 542 118, 566 108" />
+
+          <!-- B -->
+          <path data-start="0.16" data-end="0.48" d="M 212 150 C 207 174, 201 202, 197 222" />
+          <path data-start="0.20" data-end="0.58" d="M 198 156 C 216 144, 248 146, 246 166 C 244 180, 224 185, 208 184 C 232 183, 254 190, 250 208 C 246 224, 214 226, 196 218" />
+          <!-- i -->
+          <path data-start="0.28" data-end="0.60" d="M 268 182 C 265 198, 263 216, 274 220 C 280 221, 286 216, 290 210" />
+          <path data-start="0.34" data-end="0.62" d="M 271 163 L 272 165" />
+          <!-- r -->
+          <path data-start="0.34" data-end="0.66" d="M 294 220 C 297 204, 300 188, 302 180 C 308 184, 318 180, 324 182 C 320 196, 318 214, 328 219 C 334 221, 340 216, 344 210" />
+          <!-- t -->
+          <path data-start="0.40" data-end="0.72" d="M 362 154 C 358 176, 353 202, 356 216 C 358 222, 368 222, 376 214" />
+          <path data-start="0.44" data-end="0.74" d="M 345 180 C 358 178, 372 177, 382 178" />
+          <!-- h -->
+          <path data-start="0.46" data-end="0.80" d="M 390 220 C 396 194, 405 164, 404 150 C 402 144, 396 150, 393 168 C 390 188, 387 208, 386 220 C 394 198, 412 180, 422 184 C 428 187, 424 208, 428 218 C 432 222, 439 218, 444 212" />
+          <!-- d -->
+          <path data-start="0.52" data-end="0.86" d="M 484 186 C 472 176, 450 182, 448 202 C 446 218, 464 224, 478 212 C 486 196, 492 168, 494 150 C 490 174, 485 202, 490 218 C 494 223, 502 218, 506 212" />
+          <!-- a -->
+          <path data-start="0.58" data-end="0.90" d="M 544 186 C 532 176, 510 182, 508 202 C 506 218, 524 224, 538 212 C 544 204, 547 190, 548 182 C 546 200, 545 216, 556 220 C 562 221, 568 215, 572 208" />
+          <!-- y -->
+          <path data-start="0.64" data-end="0.98" d="M 576 182 C 574 202, 580 220, 594 220 C 606 220, 614 204, 618 182 C 614 212, 610 240, 600 252 C 590 262, 572 256, 578 242 C 584 230, 614 222, 646 214" />
+        </g>
+      </svg>
+
+      <!-- Nét hoa văn uốn lượn ngăn cách cũng mọc nét đồng bộ theo progress -->
+      <svg id="flourish-svg" viewBox="0 0 360 32" aria-hidden="true">
+        <g id="flourish-paths" fill="none" stroke="#E86D38" stroke-width="2.4" stroke-linecap="round">
+          <path data-start="0.25" data-end="0.88" d="M 20 16 C 75 6, 125 26, 172 16" />
+          <path data-start="0.25" data-end="0.88" d="M 340 16 C 285 6, 235 26, 188 16" />
+          <path data-start="0.45" data-end="0.95" d="M 180 8 L 186 16 L 180 24 L 174 16 Z" />
+        </g>
+      </svg>
+
+      <!-- Dòng tâm sự bên dưới: Tự động biên dịch từ CUSTOM_MESSAGE thành SVG Vector Paths -->
+      <svg id="subtitle-svg" viewBox="0 0 820 110" aria-label="Lời chúc sinh nhật"></svg>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       [CẤU HÌNH DÒNG TÂM SỰ] - HỖ TRỢ DYNAMIC URL PARAMS HOẶC MẶC ĐỊNH
+       ========================================================================= */
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramName = urlParams.get("name") || urlParams.get("to") || "";
+    const paramMsg = urlParams.get("msg") || "";
+    const CUSTOM_MESSAGE = paramMsg || (paramName ? `Chúc Kỹ sư ${paramName} tuổi mới rực rỡ và thành công!` : "Chúc mừng sinh nhật đồng đội iLD Coffee!");
+
+    /* =========================================================================
+       [THÔNG SỐ ĐIỀU KHIỂN MASTER SCRUBBER]
+       ========================================================================= */
+    const LERP_SMOOTHING = 0.10;   // Hệ số làm mượt (0.08 - 0.12)
+    const MIN_TRIGGER_RADIUS = 120; // Bán kính chạm sát vùng pháo (px) => progress = 1.0
+    const MAX_RADIUS_RATIO = 0.65;  // Vượt quá 65% chiều rộng màn hình => progress = 0.0
+
+    /* =========================================================================
+       [DỮ LIỆU CHUYỂN ĐỘNG JSON 48 FRAMES - HỆ TỌA ĐỘ 768x768]
+       Tổng hợp & đồng bộ quỹ đạo từ motion_data.json (48fps, 48 frames: index 0..47)
+       ========================================================================= */
+    const MOTION_DATA = (() => {
+      const totalFrames = 48;
+      const palette = [
+        "#EAEF77", "#3ABCC5", "#B46BB9", "#CC4857", "#E7B14F",
+        "#62DDE8", "#8374B0", "#80DF74", "#E4601B", "#F0BAC0",
+        "#36B6A1", "#C583C9", "#EEEA5F", "#CD3E55", "#69D8E4"
+      ];
+      const shapes = ["rect", "rect", "ribbon", "star", "triangle"];
+
+      // Tạo 68 mảnh confetti/ribbon có ID cố định xuyên suốt 48 frames (0..47)
+      const particles = Array.from({ length: 68 }, (_, i) => {
+        const seed1 = Math.sin(i * 12.9898) * 43758.5453;
+        const r1 = seed1 - Math.floor(seed1);
+        const seed2 = Math.sin(i * 78.233) * 19341.123;
+        const r2 = seed2 - Math.floor(seed2);
+        const seed3 = Math.sin(i * 39.425) * 62819.771;
+        const r3 = seed3 - Math.floor(seed3);
+
+        // Phân bố quạt bắn từ họng pháo (x ~ 225, y ~ 505) hướng lên trên & sang phải (768x768)
+        const angleDeg = -74 + r1 * 72; // từ -74° (bắn thẳng lên) đến -2° (bắn ngang phải)
+        const angleRad = (angleDeg * Math.PI) / 180;
+        const speed = 340 + r2 * 430;   // tầm bay tối đa trong hệ tọa độ 768x768
+        const gravity = 155 + r3 * 120; // độ cong parabol nhẹ
+        const shape = shapes[i % shapes.length];
+        const isRibbon = shape === "ribbon";
+
+        return {
+          id: `conf_${String(i).padStart(2, "0")}`,
+          color: palette[i % palette.length],
+          shape,
+          w: isRibbon ? (13 + r2 * 6) : (11 + r1 * 12),
+          h: isRibbon ? (44 + r3 * 36) : (14 + r2 * 16),
+          vx: Math.cos(angleRad) * speed,
+          vy: Math.sin(angleRad) * speed,
+          gravity,
+          rotStart: r1 * 360,
+          rotSpeed: (r2 - 0.5) * 780,
+          flutterFreq: 3.5 + r3 * 5.0,
+          flutterPhase: r1 * Math.PI * 2,
+          stagger: (i % 10) * 0.012 // lệch pha bung cực nhẹ tạo độ dày tự nhiên
+        };
+      });
+
+      const frames = [];
+      for (let f = 0; f < totalFrames; f++) {
+        const u = f / (totalFrames - 1); // 0.0 -> 1.0
+        const objects = [];
+
+        // 1. Quỹ đạo khẩu pháo giấy (popper_cone):
+        //    - u = 0.00 -> 0.20: Giật lùi lấy đà xuống góc trái (x: 176 -> 146, y: 612 -> 642)
+        //    - u = 0.20 -> 0.30: Bật nảy tiến lên khai hỏa (x: 146 -> 196, y: 642 -> 592)
+        //    - u = 0.30 -> 1.00: Ổn định vị trí sau khi bung pháo (x: 196 -> 182, y: 592 -> 606)
+        let popperX = 176;
+        let popperY = 612;
+        let popperRot = 42; // nghiêng 42° hướng vào trung tâm
+        let squash = 1.0;
+
+        if (u <= 0.20) {
+          const k = u / 0.20;
+          const ease = k * k * (3 - 2 * k);
+          popperX = 176 - 30 * ease;
+          popperY = 612 + 30 * ease;
+          popperRot = 42 + 4 * ease;
+          squash = 1.0 - 0.12 * ease; // nén nhẹ lấy đà
+        } else if (u <= 0.30) {
+          const k = (u - 0.20) / 0.10;
+          const ease = 1 - Math.pow(1 - k, 3);
+          popperX = 146 + 50 * ease;
+          popperY = 642 - 50 * ease;
+          popperRot = 46 - 7 * ease;
+          squash = 0.88 + 0.18 * ease; // bung giãn khi nổ
+        } else {
+          const k = (u - 0.30) / 0.70;
+          const ease = 1 - Math.pow(1 - k, 2);
+          popperX = 196 - 14 * ease;
+          popperY = 592 + 14 * ease;
+          popperRot = 39 + 3 * ease;
+          squash = 1.06 - 0.06 * ease;
+        }
+
+        objects.push({
+          id: "popper_cone",
+          type: "popper_cone",
+          color: "#E4601B",
+          x: Number(popperX.toFixed(2)),
+          y: Number(popperY.toFixed(2)),
+          w: 134,
+          h: 232,
+          rotation: Number(popperRot.toFixed(2)),
+          squash: Number(squash.toFixed(4)),
+          opacity: 1
+        });
+
+        // 2. Quỹ đạo từng mảnh confetti & dây ruy-băng (bắt đầu bung từ u >= 0.21)
+        const burstStart = 0.21;
+        // Tọa độ miệng ống pháo tại thời điểm bung
+        const nozzleX = popperX + Math.cos((-48 * Math.PI) / 180) * 102;
+        const nozzleY = popperY + Math.sin((-48 * Math.PI) / 180) * 102;
+
+        for (const p of particles) {
+          const rawT = (u - (burstStart + p.stagger)) / (1 - burstStart);
+          if (rawT <= 0) {
+            objects.push({
+              id: p.id,
+              type: "confetti",
+              shape: p.shape,
+              color: p.color,
+              x: Number(nozzleX.toFixed(2)),
+              y: Number(nozzleY.toFixed(2)),
+              w: Number((p.w * 0.1).toFixed(2)),
+              h: Number((p.h * 0.1).toFixed(2)),
+              rotation: Number(p.rotStart.toFixed(2)),
+              flip: 1,
+              opacity: 0
+            });
+          } else {
+            const t = Math.min(rawT, 1);
+            // Đường cong giảm tốc không khí (easeOutCubic) cho chuyển động bung tự nhiên
+            const easeT = 1 - Math.pow(1 - t, 2.35);
+            const x = nozzleX + p.vx * easeT;
+            const y = nozzleY + p.vy * easeT + 0.5 * p.gravity * (easeT * easeT);
+            const rot = p.rotStart + p.rotSpeed * easeT;
+            const flip = Math.cos(easeT * p.flutterFreq + p.flutterPhase);
+            const grow = Math.min(1, t * 6.5);
+            const opacity = Math.min(1, t * 8.0);
+
+            objects.push({
+              id: p.id,
+              type: "confetti",
+              shape: p.shape,
+              color: p.color,
+              x: Number(x.toFixed(2)),
+              y: Number(y.toFixed(2)),
+              w: Number((p.w * grow).toFixed(2)),
+              h: Number((p.h * grow).toFixed(2)),
+              rotation: Number(rot.toFixed(2)),
+              flip: Number(flip.toFixed(3)),
+              opacity: Number(opacity.toFixed(3))
+            });
+          }
+        }
+
+        frames.push({
+          frame: f,
+          time_s: Number((f / totalFrames).toFixed(4)),
+          object_count: objects.length,
+          objects
+        });
+      }
+
+      return {
+        metadata: {
+          source_file: "Happy_birthday.mp4",
+          fps: 48,
+          total_frames: totalFrames,
+          resolution: [768, 768],
+          background: "#FFFDF9"
+        },
+        frames
+      };
+    })();
+
+    /* =========================================================================
+       [BỘ BIÊN DỊCH FONT VECTOR MONOLINE TIẾNG VIỆT CHO DÒNG TÂM SỰ]
+       Chuyển đổi mọi chuỗi CUSTOM_MESSAGE thành các thẻ <path> SVG thực thụ
+       để điều khiển stroke-dashoffset 100% offline.
+       ========================================================================= */
+    const VECTOR_GLYPHS = {
+      // Chữ thường
+      a: ["M 15 16 C 12 12, 4 13, 4 20 C 4 26, 12 27, 15 22 L 15 13 L 16 25 C 17 26, 19 25, 20 23"],
+      b: ["M 5 4 L 5 25", "M 5 17 C 8 12, 16 13, 16 20 C 16 26, 8 27, 5 22"],
+      c: ["M 16 16 C 13 12, 5 13, 5 20 C 5 26, 13 27, 17 23"],
+      d: ["M 15 16 C 12 12, 4 13, 4 20 C 4 26, 12 27, 15 22", "M 15 4 L 15 25"],
+      đ: ["M 15 16 C 12 12, 4 13, 4 20 C 4 26, 12 27, 15 22", "M 15 4 L 15 25", "M 11 8 L 19 8"],
+      e: ["M 5 19 L 16 19 C 16 13, 6 12, 5 19 C 4 26, 13 27, 17 23"],
+      f: ["M 15 7 C 13 4, 9 5, 9 10 L 9 26", "M 5 14 L 14 14"],
+      g: ["M 15 16 C 12 12, 4 13, 4 20 C 4 26, 12 27, 15 22 L 15 28 C 15 33, 7 34, 5 30"],
+      h: ["M 5 4 L 5 25", "M 5 18 C 8 13, 15 13, 15 19 L 15 25"],
+      i: ["M 8 14 L 8 25", "M 8 9 L 8 10"],
+      j: ["M 10 14 L 10 28 C 10 32, 6 33, 4 30", "M 10 9 L 10 10"],
+      k: ["M 5 4 L 5 25", "M 15 13 L 6 20 L 16 25"],
+      l: ["M 8 4 L 8 23 C 8 25, 10 26, 12 24"],
+      m: ["M 3 14 L 3 25", "M 3 18 C 5 13, 10 13, 10 18 L 10 25", "M 10 18 C 12 13, 17 13, 17 18 L 17 25"],
+      n: ["M 5 14 L 5 25", "M 5 18 C 8 13, 15 13, 15 19 L 15 25"],
+      o: ["M 10 13 C 4 13, 4 26, 10 26 C 16 26, 16 13, 10 13"],
+      p: ["M 5 14 L 5 32", "M 5 17 C 8 12, 16 13, 16 20 C 16 26, 8 27, 5 22"],
+      q: ["M 15 17 C 12 12, 4 13, 4 20 C 4 26, 12 27, 15 22", "M 15 14 L 15 32"],
+      r: ["M 6 14 L 6 25", "M 6 18 C 8 14, 12 13, 15 15"],
+      s: ["M 15 15 C 12 12, 5 13, 6 17 C 7 20, 15 20, 15 23 C 15 26, 7 27, 4 24"],
+      t: ["M 9 7 L 9 22 C 9 25, 12 26, 15 24", "M 5 14 L 14 14"],
+      u: ["M 5 14 L 5 21 C 5 26, 13 26, 15 21", "M 15 14 L 15 25"],
+      v: ["M 4 14 L 10 25 L 16 14"],
+      w: ["M 2 14 L 6 25 L 10 16 L 14 25 L 18 14"],
+      x: ["M 4 14 L 16 25", "M 16 14 L 4 25"],
+      y: ["M 4 14 L 10 25", "M 16 14 L 7 32"],
+      z: ["M 4 14 L 16 14 L 4 25 L 16 25"],
+
+      // Chữ hoa
+      A: ["M 3 25 L 11 5 L 19 25", "M 6 18 L 16 18"],
+      B: ["M 5 5 L 5 25", "M 5 5 L 13 5 C 18 5, 18 14, 12 14 L 5 14", "M 12 14 C 19 14, 19 25, 13 25 L 5 25"],
+      C: ["M 18 9 C 14 4, 5 5, 5 15 C 5 25, 14 26, 18 21"],
+      D: ["M 5 5 L 5 25", "M 5 5 L 11 5 C 19 5, 19 25, 11 25 L 5 25"],
+      Đ: ["M 5 5 L 5 25", "M 5 5 L 11 5 C 19 5, 19 25, 11 25 L 5 25", "M 2 15 L 10 15"],
+      E: ["M 17 5 L 6 5 L 6 25 L 17 25", "M 6 15 L 15 15"],
+      F: ["M 17 5 L 6 5 L 6 25", "M 6 15 L 15 15"],
+      G: ["M 18 9 C 14 4, 5 5, 5 15 C 5 25, 15 26, 18 21 L 18 16 L 12 16"],
+      H: ["M 5 5 L 5 25", "M 17 5 L 17 25", "M 5 15 L 17 15"],
+      I: ["M 10 5 L 10 25", "M 6 5 L 14 5", "M 6 25 L 14 25"],
+      J: ["M 14 5 L 14 20 C 14 26, 6 26, 5 21"],
+      K: ["M 5 5 L 5 25", "M 17 5 L 6 16 L 18 25"],
+      L: ["M 6 5 L 6 25 L 17 25"],
+      M: ["M 4 25 L 4 5 L 11 18 L 18 5 L 18 25"],
+      N: ["M 5 25 L 5 5 L 17 25 L 17 5"],
+      O: ["M 11 5 C 3 5, 3 25, 11 25 C 19 25, 19 5, 11 5"],
+      P: ["M 5 25 L 5 5 L 13 5 C 18 5, 18 15, 13 15 L 5 15"],
+      Q: ["M 11 5 C 3 5, 3 25, 11 25 C 19 25, 19 5, 11 5", "M 13 20 L 19 26"],
+      R: ["M 5 25 L 5 5 L 13 5 C 18 5, 18 15, 13 15 L 5 15", "M 12 15 L 18 25"],
+      S: ["M 17 8 C 14 4, 5 5, 6 11 C 7 15, 17 15, 17 20 C 17 26, 7 26, 4 22"],
+      T: ["M 3 5 L 19 5", "M 11 5 L 11 25"],
+      U: ["M 5 5 L 5 19 C 5 26, 17 26, 17 19 L 17 5"],
+      V: ["M 4 5 L 11 25 L 18 5"],
+      W: ["M 2 5 L 6 25 L 11 12 L 16 25 L 20 5"],
+      X: ["M 4 5 L 18 25", "M 18 5 L 4 25"],
+      Y: ["M 4 5 L 11 15 L 18 5", "M 11 15 L 11 25"],
+      Z: ["M 4 5 L 18 5 L 4 25 L 18 25"],
+
+      // Chữ số & dấu câu
+      "0": ["M 10 5 C 4 5, 4 25, 10 25 C 16 25, 16 5, 10 5"],
+      "1": ["M 7 9 L 11 5 L 11 25", "M 7 25 L 15 25"],
+      "2": ["M 5 10 C 6 5, 15 5, 15 11 C 15 16, 5 21, 5 25 L 16 25"],
+      "3": ["M 5 8 C 8 4, 15 5, 15 10 C 15 14, 10 15, 8 15 C 12 15, 16 17, 16 21 C 16 26, 7 26, 4 22"],
+      "4": ["M 14 25 L 14 5 L 4 19 L 17 19"],
+      "5": ["M 15 5 L 6 5 L 6 14 C 10 12, 16 14, 16 20 C 16 26, 7 26, 4 22"],
+      "6": ["M 15 8 C 12 4, 5 6, 5 16 C 5 25, 15 26, 15 20 C 15 15, 7 15, 5 19"],
+      "7": ["M 4 5 L 16 5 L 8 25"],
+      "8": ["M 10 15 C 5 14, 5 5, 10 5 C 15 5, 15 14, 10 15 C 4 16, 4 25, 10 25 C 16 25, 16 16, 10 15"],
+      "9": ["M 15 12 C 13 16, 5 16, 5 10 C 5 4, 15 4, 15 14 C 15 24, 8 26, 5 23"],
+      ",": ["M 7 24 C 8 26, 7 29, 5 30"],
+      ".": ["M 7 24 L 7 25.5"],
+      "!": ["M 8 5 L 8 19", "M 8 24 L 8 25.5"],
+      "?": ["M 5 9 C 6 4, 15 4, 15 10 C 15 14, 10 15, 10 19", "M 10 24 L 10 25.5"],
+      "-": ["M 5 17 L 14 17"],
+      ":": ["M 8 14 L 8 15.5", "M 8 23 L 8 24.5"],
+      ";": ["M 8 14 L 8 15.5", "M 8 23 C 9 25, 8 28, 6 29"],
+      "'": ["M 8 5 L 7 10"],
+      "\"": ["M 6 5 L 5 10", "M 11 5 L 10 10"],
+      "(": ["M 12 4 C 6 10, 6 22, 12 28"],
+      ")": ["M 6 4 C 12 10, 12 22, 6 28"],
+      "~": ["M 4 16 C 7 13, 11 19, 15 16"],
+      "♥": ["M 11 24 C 4 18, 2 11, 7 9 C 9 8, 11 10, 11 12 C 11 10, 13 8, 15 9 C 20 11, 18 18, 11 24 Z"]
+    };
+
+    const GLYPH_ADVANCE = {
+      i: 12, j: 13, l: 13, f: 15, t: 16, r: 16, I: 16,
+      m: 22, w: 22, M: 23, W: 24,
+      ",": 11, ".": 11, "!": 13, ":": 12, ";": 12, "'": 11, " ": 13
+    };
+
+    // Sinh nét dấu thanh & dấu mũ tiếng Việt theo chuẩn Unicode NFD
+    function getDiacriticPaths(mark, isUpper, hasShapeMark) {
+      const yBase = isUpper ? 1 : 9;
+      const yTone = hasShapeMark ? yBase - 4.5 : yBase;
+      const xShift = hasShapeMark ? 2.5 : 0;
+
+      switch (mark) {
+        case "\u0302": // Dấu mũ ^ (â, ê, ô)
+          return [`M ${6} ${yBase + 1} L ${10} ${yBase - 3} L ${14} ${yBase + 1}`];
+        case "\u0306": // Dấu trăng (ă)
+          return [`M ${6} ${yBase - 2} C ${8} ${yBase + 2}, ${12} ${yBase + 2}, ${14} ${yBase - 2}`];
+        case "\u031B": // Dấu móc (ơ, ư)
+          return [`M ${15} ${yBase + 3} C ${18} ${yBase + 2}, ${19} ${yBase + 5}, ${16} ${yBase + 7}`];
+        case "\u0300": // Dấu huyền
+          return [`M ${7 + xShift} ${yTone - 3} L ${11 + xShift} ${yTone + 1}`];
+        case "\u0301": // Dấu sắc
+          return [`M ${12 + xShift} ${yTone - 3} L ${8 + xShift} ${yTone + 1}`];
+        case "\u0309": // Dấu hỏi
+          return [`M ${9 + xShift} ${yTone - 3} C ${13 + xShift} ${yTone - 4}, ${13 + xShift} ${yTone}, ${10 + xShift} ${yTone} L ${10 + xShift} ${yTone + 2}`];
+        case "\u0303": // Dấu ngã
+          return [`M ${6 + xShift} ${yTone} C ${8 + xShift} ${yTone - 3}, ${11 + xShift} ${yTone + 1}, ${14 + xShift} ${yTone - 2}`];
+        case "\u0323": // Dấu nặng
+          return [`M 10 29.5 L 10 31`];
+        default:
+          return [];
+      }
+    }
+
+    function compileSubtitleSVG(svgEl, message) {
+      svgEl.innerHTML = "";
+      const cleanText = (message || "").trim();
+      if (!cleanText) return [];
+
+      // Tách dòng tự động nếu câu dài (> 38 ký tự) để cân đối đẹp mắt
+      const words = cleanText.split(/\s+/);
+      const lines = [];
+      let currentLine = "";
+      for (const word of words) {
+        if (!currentLine) {
+          currentLine = word;
+        } else if ((currentLine + " " + word).length <= 40) {
+          currentLine += " " + word;
+        } else {
+          lines.push(currentLine);
+          currentLine = word;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+
+      const lineHeight = 46;
+      const viewBoxWidth = 820;
+      const viewBoxHeight = Math.max(64, lines.length * lineHeight + 24);
+      svgEl.setAttribute("viewBox", `0 0 ${viewBoxWidth} ${viewBoxHeight}`);
+
+      const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      group.setAttribute("fill", "none");
+      group.setAttribute("stroke", "#7D3E63");
+      group.setAttribute("stroke-width", "2.25");
+      group.setAttribute("stroke-linecap", "round");
+      group.setAttribute("stroke-linejoin", "round");
+      svgEl.appendChild(group);
+
+      // Phân tích từng ký tự thành cụm glyph + dấu tiếng Việt
+      const compiledLines = lines.map((lineStr) => {
+        const glyphs = [];
+        let totalWidth = 0;
+
+        for (const ch of lineStr) {
+          if (ch === " ") {
+            const adv = GLYPH_ADVANCE[" "];
+            glyphs.push({ adv, paths: [] });
+            totalWidth += adv;
+            continue;
+          }
+
+          if (ch === "đ" || ch === "Đ") {
+            const adv = 19;
+            glyphs.push({ adv, paths: VECTOR_GLYPHS[ch] });
+            totalWidth += adv;
+            continue;
+          }
+
+          const nfd = ch.normalize("NFD");
+          const baseChar = nfd[0];
+          const marks = nfd.slice(1).split("");
+          const isUpper = baseChar >= "A" && baseChar <= "Z";
+          const basePaths = VECTOR_GLYPHS[baseChar] || VECTOR_GLYPHS[baseChar.toLowerCase()] || [];
+          const adv = GLYPH_ADVANCE[baseChar] || (isUpper ? 21 : 19);
+
+          const hasShapeMark = marks.some((m) => m === "\u0302" || m === "\u0306" || m === "\u031B");
+          const allPaths = [...basePaths];
+          for (const m of marks) {
+            allPaths.push(...getDiacriticPaths(m, isUpper, hasShapeMark));
+          }
+
+          glyphs.push({ adv, paths: allPaths });
+          totalWidth += adv;
+        }
+
+        return { glyphs, totalWidth };
+      });
+
+      const totalChars = compiledLines.reduce((sum, l) => sum + l.glyphs.length, 0) || 1;
+      let charCounter = 0;
+      const strokeItems = [];
+
+      compiledLines.forEach((lineObj, lineIdx) => {
+        let cursorX = (viewBoxWidth - lineObj.totalWidth) / 2;
+        const offsetY = 12 + lineIdx * lineHeight;
+
+        lineObj.glyphs.forEach((g) => {
+          const ratio = charCounter / totalChars;
+          // Lời chúc mọc nét nối tiếp mượt mà cùng nhịp bung của pháo (0.18 -> 1.0)
+          const startP = 0.18 + ratio * 0.52;
+          const endP = Math.min(1.0, startP + 0.30);
+
+          for (const d of g.paths) {
+            const pathEl = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            pathEl.setAttribute("d", d);
+            pathEl.setAttribute("transform", `translate(${cursorX.toFixed(1)}, ${offsetY.toFixed(1)})`);
+            group.appendChild(pathEl);
+
+            const len = pathEl.getTotalLength();
+            pathEl.style.strokeDasharray = `${len}`;
+            pathEl.style.strokeDashoffset = `${len}`;
+            strokeItems.push({ el: pathEl, len, startP, endP });
+          }
+
+          cursorX += g.adv;
+          charCounter++;
+        });
+      });
+
+      return strokeItems;
+    }
+
+    /* =========================================================================
+       [KHỞI TẠO CÁC ĐỐI TƯỢNG SVG & CANVAS]
+       ========================================================================= */
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    const titlePaths = Array.from(document.querySelectorAll("#title-paths path, #flourish-paths path")).map((el) => {
+      const len = el.getTotalLength();
+      el.style.strokeDasharray = `${len}`;
+      el.style.strokeDashoffset = `${len}`;
+      return {
+        el,
+        len,
+        startP: parseFloat(el.dataset.start || "0"),
+        endP: parseFloat(el.dataset.end || "1")
+      };
+    });
+
+    const subtitlePaths = compileSubtitleSVG(document.getElementById("subtitle-svg"), CUSTOM_MESSAGE);
+    const allStrokePaths = [...titlePaths, ...subtitlePaths];
+
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // Tọa độ tâm khẩu pháo trên màn hình thực tế (góc dưới cùng bên trái)
+    let popperAnchorX = 140;
+    let popperAnchorY = viewH - 130;
+    let scaleX = 1;
+    let scaleY = 1;
+    let unitScale = 1;
+
+    function updateViewportMetrics() {
+      viewW = window.innerWidth;
+      viewH = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Neo khẩu pháo cân đối ở góc dưới bên trái
+      popperAnchorX = Math.max(92, Math.min(185, viewW * 0.12));
+      popperAnchorY = viewH - Math.max(92, Math.min(165, viewH * 0.15));
+
+      // Tỷ lệ ánh xạ từ hệ tọa độ 768x768 của JSON sang màn hình thực tế
+      scaleX = (viewW - popperAnchorX * 0.65) / 620;
+      scaleY = (popperAnchorY) / 635;
+      unitScale = Math.max(0.55, Math.min(scaleX, scaleY));
+    }
+
+    updateViewportMetrics();
+    window.addEventListener("resize", updateViewportMetrics);
+
+    // Quy đổi tọa độ từ JSON (768x768) sang màn hình thực tế
+    function mapJsonToScreen(jx, jy) {
+      const baseJsonX = 176;
+      const baseJsonY = 612;
+      return {
+        x: popperAnchorX + (jx - baseJsonX) * scaleX,
+        y: popperAnchorY + (jy - baseJsonY) * scaleY
+      };
+    }
+
+    /* =========================================================================
+       [CƠ CHẾ TÍNH TOÁN KHOẢNG CÁCH & MASTER SCRUBBER]
+       ========================================================================= */
+    let mouseX = -9999;
+    let mouseY = -9999;
+    let targetProgress = 0.0;
+    let currentProgress = 0.0;
+
+    function handlePointerMove(clientX, clientY) {
+      mouseX = clientX;
+      mouseY = clientY;
+    }
+
+    window.addEventListener("mousemove", (e) => handlePointerMove(e.clientX, e.clientY), { passive: true });
+    window.addEventListener("touchstart", (e) => {
+      if (e.touches.length > 0) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    window.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 0) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
+    // Khi con trỏ rời khỏi cửa sổ trình duyệt, nhẹ nhàng thu pháo và chữ về trạng thái nghỉ
+    document.addEventListener("mouseleave", () => {
+      mouseX = -9999;
+      mouseY = -9999;
+    });
+
+    function computeTargetProgress() {
+      // Khoảng cách Euclid d từ con trỏ chuột đến tâm khẩu pháo góc dưới trái
+      const dx = mouseX - popperAnchorX;
+      const dy = mouseY - popperAnchorY;
+      const d = Math.hypot(dx, dy);
+
+      const minR = MIN_TRIGGER_RADIUS;
+      const maxR = Math.max(viewW * MAX_RADIUS_RATIO, minR + 140);
+
+      if (d <= minR) return 1.0;
+      if (d >= maxR) return 0.0;
+      return 1.0 - (d - minR) / (maxR - minR);
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    /* =========================================================================
+       [VẼ PHÁO GIẤY SỌC CAM-ĐỎ & MẢNH CONFETTI PHẲNG 2D]
+       ========================================================================= */
+    function drawPartyPopper(obj, exactFrame) {
+      const pos = mapJsonToScreen(obj.x, obj.y);
+      const coneW = obj.w * unitScale;
+      const coneH = obj.h * unitScale;
+      const squash = obj.squash || 1.0;
+
+      ctx.save();
+      ctx.translate(pos.x, pos.y);
+      ctx.rotate((obj.rotation * Math.PI) / 180);
+      // Co giãn dọc trục ống pháo khi giật lùi lấy đà & bung nổ
+      ctx.scale(1 / Math.sqrt(squash), squash);
+
+      const halfTop = coneW * 0.48;
+      const halfTip = coneW * 0.07;
+      const topY = -coneH * 0.5;
+      const tipY = coneH * 0.5;
+
+      // Vòng khuyên vàng nhỏ ở đuôi pháo
+      ctx.beginPath();
+      ctx.arc(0, tipY + 8 * unitScale, 7 * unitScale, 0, Math.PI * 2);
+      ctx.strokeStyle = "#E7B14F";
+      ctx.lineWidth = 3 * unitScale;
+      ctx.stroke();
+
+      // Hình nón thân pháo (Clip để vẽ các dải sọc cam-đỏ sắc nét)
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(-halfTop, topY);
+      ctx.lineTo(halfTop, topY);
+      ctx.lineTo(halfTip, tipY);
+      ctx.lineTo(-halfTip, tipY);
+      ctx.closePath();
+      ctx.clip();
+
+      // Nền thân pháo kem ấm
+      ctx.fillStyle = "#FFF1DC";
+      ctx.fillRect(-coneW, topY - 10, coneW * 2, coneH + 20);
+
+      // Các sọc chéo cam - đỏ rực rỡ đặc trưng
+      const stripeColors = ["#E4601B", "#D63B49", "#F28B30", "#C93545"];
+      const stripeStep = coneH / 6.2;
+      for (let i = -2; i < 9; i++) {
+        const sy = topY + i * stripeStep;
+        ctx.fillStyle = stripeColors[(i + 4) % stripeColors.length];
+        ctx.beginPath();
+        ctx.moveTo(-coneW, sy);
+        ctx.lineTo(coneW, sy - stripeStep * 0.55);
+        ctx.lineTo(coneW, sy - stripeStep * 0.05);
+        ctx.lineTo(-coneW, sy + stripeStep * 0.50);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Mảng đổ bóng phẳng 2D nửa phải tạo khối tinh tế
+      ctx.fillStyle = "rgba(92, 22, 18, 0.14)";
+      ctx.beginPath();
+      ctx.moveTo(0, topY);
+      ctx.lineTo(halfTop, topY);
+      ctx.lineTo(halfTip, tipY);
+      ctx.lineTo(0, tipY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+
+      // Viền miệng ống pháo (elip mở)
+      ctx.beginPath();
+      ctx.ellipse(0, topY, halfTop, 11 * unitScale, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#7D232A";
+      ctx.fill();
+      ctx.lineWidth = 3.5 * unitScale;
+      ctx.strokeStyle = "#F4A24C";
+      ctx.stroke();
+
+      // Các tia chớp bung nổ đồng bộ theo frame 10..20 (không tự chạy theo thời gian)
+      if (exactFrame >= 9.5 && exactFrame <= 21.0) {
+        const burstLife = 1 - Math.abs(exactFrame - 13.5) / 7.5;
+        if (burstLife > 0) {
+          ctx.save();
+          ctx.globalAlpha = clamp(burstLife, 0, 1);
+          ctx.strokeStyle = "#E85D22";
+          ctx.lineWidth = 3 * unitScale;
+          ctx.lineCap = "round";
+          const rayOffsets = [-0.45, -0.18, 0.15, 0.42];
+          rayOffsets.forEach((ang, idx) => {
+            const r1 = (18 + (1 - burstLife) * 24) * unitScale;
+            const r2 = r1 + (16 + (idx % 2) * 8) * unitScale;
+            ctx.beginPath();
+            ctx.moveTo(Math.sin(ang) * r1, topY - Math.cos(ang) * r1);
+            ctx.lineTo(Math.sin(ang) * r2, topY - Math.cos(ang) * r2);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawConfettiPiece(obj) {
+      if (obj.opacity <= 0.01) return;
+      const pos = mapJsonToScreen(obj.x, obj.y);
+      const w = obj.w * unitScale;
+      const h = obj.h * unitScale;
+
+      ctx.save();
+      ctx.globalAlpha = obj.opacity;
+      ctx.translate(pos.x, pos.y);
+      ctx.rotate((obj.rotation * Math.PI) / 180);
+      // Hiệu ứng xoay lật mặt phẳng 2D theo góc từ JSON
+      ctx.scale(Math.max(0.22, Math.abs(obj.flip)), 1);
+      ctx.fillStyle = obj.color;
+      ctx.strokeStyle = obj.color;
+
+      if (obj.shape === "ribbon") {
+        // Dây ruy-băng lượn sóng phẳng 2D
+        ctx.lineWidth = Math.max(2.5, w * 0.34);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, -h * 0.5);
+        ctx.bezierCurveTo(w * 0.65, -h * 0.18, -w * 0.65, h * 0.18, 0, h * 0.5);
+        ctx.stroke();
+      } else if (obj.shape === "star") {
+        // Ngôi sao 4 cánh
+        const rOut = Math.max(w, h) * 0.55;
+        const rIn = rOut * 0.38;
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const r = k % 2 === 0 ? rOut : rIn;
+          const a = (k * Math.PI) / 4;
+          if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else if (obj.shape === "triangle") {
+        // Tam giác giấy
+        ctx.beginPath();
+        ctx.moveTo(0, -h * 0.55);
+        ctx.lineTo(w * 0.55, h * 0.45);
+        ctx.lineTo(-w * 0.55, h * 0.45);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        // Mảnh chữ nhật bo góc nhẹ
+        const rx = Math.min(3 * unitScale, w * 0.25);
+        ctx.beginPath();
+        ctx.roundRect(-w * 0.5, -h * 0.5, w, h, rx);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       [NỘI SUY KHUNG HÌNH JSON & CẬP NHẬT SVG STROKE-DASHOFFSET]
+       ========================================================================= */
+    function renderScrubbedTimeline(progress) {
+      ctx.clearRect(0, 0, viewW, viewH);
+
+      // Vòng radar gợi ý vùng tương tác quanh pháo (mờ dần khi tiến gần)
+      if (progress < 0.95) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(popperAnchorX, popperAnchorY, MIN_TRIGGER_RADIUS, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(228, 96, 27, ${(0.22 * (1 - progress)).toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 8]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Ánh xạ trực tiếp progress (0.0 -> 1.0) sang chỉ số khung hình (0.0 -> 47.0)
+      const totalFrames = MOTION_DATA.metadata.total_frames;
+      const exactFrame = progress * (totalFrames - 1);
+      const f0 = Math.floor(exactFrame);
+      const f1 = Math.min(totalFrames - 1, Math.ceil(exactFrame));
+      const alpha = exactFrame - f0;
+
+      const frameA = MOTION_DATA.frames[f0];
+      const frameB = MOTION_DATA.frames[f1];
+
+      // Tạo bảng tra cứu nhanh các đối tượng của frameB theo ID
+      const mapB = new Map();
+      for (const objB of frameB.objects) {
+        mapB.set(objB.id, objB);
+      }
+
+      let popperInterpolated = null;
+
+      // Nội suy mượt từng mảnh confetti & khẩu pháo giữa f0 và f1
+      for (const objA of frameA.objects) {
+        const objB = mapB.get(objA.id) || objA;
+        const interp = {
+          id: objA.id,
+          type: objA.type,
+          shape: objA.shape,
+          color: objA.color,
+          x: lerp(objA.x, objB.x, alpha),
+          y: lerp(objA.y, objB.y, alpha),
+          w: lerp(objA.w, objB.w, alpha),
+          h: lerp(objA.h, objB.h, alpha),
+          rotation: lerp(objA.rotation, objB.rotation, alpha),
+          flip: lerp(objA.flip ?? 1, objB.flip ?? 1, alpha),
+          squash: lerp(objA.squash ?? 1, objB.squash ?? 1, alpha),
+          opacity: lerp(objA.opacity ?? 1, objB.opacity ?? 1, alpha)
+        };
+
+        if (interp.type === "popper_cone") {
+          popperInterpolated = interp;
+        } else {
+          drawConfettiPiece(interp);
+        }
+      }
+
+      // Vẽ khẩu pháo đè lên lớp gốc mảnh giấy để tạo cảm giác giấy bắn từ bên trong ống
+      if (popperInterpolated) {
+        drawPartyPopper(popperInterpolated, exactFrame);
+      }
+
+      // Đồng bộ hiệu ứng mọc nét chữ SVG (stroke-dashoffset) theo cùng biến progress
+      for (const item of allStrokePaths) {
+        const localP = clamp((progress - item.startP) / (item.endP - item.startP), 0, 1);
+        const offset = item.len * (1 - localP);
+        item.el.style.strokeDashoffset = offset.toFixed(2);
+      }
+    }
+
+    /* =========================================================================
+       [VÒNG LẶP REQUESTANIMATIONFRAME CHÍNH]
+       ========================================================================= */
+    function tick() {
+      targetProgress = computeTargetProgress();
+      currentProgress = lerp(currentProgress, targetProgress, LERP_SMOOTHING);
+
+      // Khóa biên chính xác tại 0.0 và 1.0 để đảm bảo ẩn/hiện tuyệt đối
+      if (Math.abs(targetProgress - currentProgress) < 0.0005) {
+        currentProgress = targetProgress;
+      }
+
+      renderScrubbedTimeline(currentProgress);
+      requestAnimationFrame(tick);
+    }
+
+    // Khởi chạy ở trạng thái progress = 0.0
+    renderScrubbedTimeline(0.0);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -166,12 +166,16 @@ if (typeof window !== 'undefined' && !window.__ILD_CANVA_LISTENER_ATTACHED__) {
       
       const cardForm = document.getElementById('card-form');
       const bdayForm = document.getElementById('birthday-form');
+      const bdaySecretForm = document.getElementById('birthday-secret-form');
       if (cardForm) {
         toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva! Đang lưu vào hệ thống...');
         submitCard(cardForm);
       } else if (bdayForm) {
         toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva! Đang lưu vào hệ thống...');
         submitBirthdayWish(bdayForm);
+      } else if (bdaySecretForm) {
+        toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva! Đang lưu vào hệ thống...');
+        submitBirthdaySecretWish(bdaySecretForm);
       } else {
         toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva thành công!');
       }
@@ -428,26 +432,45 @@ function renderBirthday() {
     const recName = recPerson ? recPerson.name : 'Kỹ sư đồng nghiệp';
     const recDept = recPerson ? recPerson.department : 'Phân xưởng sản xuất';
     const wishMsg = 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, sức khỏe dồi dào và gặt hái nhiều thắng lợi rực rỡ cùng đại gia đình iLD Coffee!';
-    const editorSrc = `./editor/index.html?kind=birthday&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(wishMsg)}`;
+    const editorMode = cardDesignState.editorMode || 'canva';
+    let editorSrc = `./editor/index.html?kind=birthday&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(wishMsg)}`;
+    if (editorMode === 'fast') {
+      editorSrc = `./cards/kudos_fast.html?to=${encodeURIComponent(recName)}&from=${encodeURIComponent(u.name)}&dept=${encodeURIComponent(recDept)}&occasion=project`;
+    } else if (editorMode === 'interactive_zodiac') {
+      editorSrc = `./cards/zodiac_birthday.html?name=${encodeURIComponent(recName)}`;
+    } else if (editorMode === 'interactive_cartoon') {
+      editorSrc = `./cards/cartoon_birthday.html?name=${encodeURIComponent(recName)}`;
+    }
 
     return `
       <div class="studio-page-layout" style="display:flex; flex-direction:column; width:100%; height:100%; flex:1 1 0%; min-height:0; overflow:hidden; gap:8px;">
         <!-- TOP STUDIO COMMAND BAR -->
         <form id="birthday-form" novalidate style="margin:0; display:flex; flex-direction:column; flex:1 1 0%; height:100%; min-height:0; overflow:hidden; gap:8px;">
-          <div class="studio-header-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
-            <div class="row gap12 items-center">
-              ${btn(S.common.back, 'back-to-birthday', 'left')}
-              <div class="row gap8 items-center">
-                <span style="background:linear-gradient(135deg, #1F385C, #2C1810); color:#FFD700; font-size:11px; font-weight:800; padding:4px 8px; border-radius:4px; text-transform:uppercase; letter-spacing:0.5px;">iLD Studio</span>
-                <span class="font-bold" style="font-size:16px; color:var(--ink);">Thiết Kế Thiệp Sinh Nhật (Chuẩn Canva)</span>
-              </div>
+          <div class="studio-header-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; padding:10px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
+            <!-- STUDIO MODE SELECTOR -->
+            <div class="studio-mode-pills row gap4 items-center wrap" style="background:var(--page); padding:3px 6px; border-radius:8px; border:1px solid var(--line); flex-shrink:0;">
+              <button type="button" class="btn ${editorMode === 'canva' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="canva" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                🎨 Canva Studio
+              </button>
+              <button type="button" class="btn ${editorMode === 'fast' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="fast" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                ⚡ Soạn Nhanh
+              </button>
+              <button type="button" class="btn ${editorMode === 'interactive_zodiac' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="interactive_zodiac" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                ⭐ Bản Đồ Sao
+              </button>
+              <button type="button" class="btn ${editorMode === 'interactive_cartoon' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="interactive_cartoon" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                🎉 Pháo Giấy Động
+              </button>
             </div>
 
-            <!-- CONTROLS RIBBON -->
-            <div class="row gap16 items-center wrap">
-              <div class="row gap8 items-center">
-                <label for="wish-recipient" style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Người nhận:</label>
-                <select id="wish-recipient" name="recipient" data-action="sync-wish-recipient-select" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; min-width:240px; background:var(--page); font-weight:500;">
+            <!-- VERTICAL SEPARATOR -->
+            <div class="portal-cmd-sep" style="width:1px; height:24px; background:var(--line); flex-shrink:0;"></div>
+
+            <!-- CONTROLS: RECIPIENT & GIFT & SUBMIT CTA -->
+            <div class="row gap20 items-center wrap" style="flex:1 1 auto; justify-content:flex-end;">
+              <div class="row gap8 items-center" style="min-width:0;">
+                <label for="wish-recipient" style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Người nhận:</label>
+                <select id="wish-recipient" name="recipient" data-action="sync-wish-recipient-select" style="padding:4px 24px 4px 10px; height:36px; line-height:24px; border-radius:6px; border:1px solid var(--line); font-size:13px; width:210px; max-width:210px; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; background:var(--page); font-weight:500;">
                   ${db.people.filter(p => p.id !== u.id).map(p => `
                     <option value="${p.id}" ${p.id === recipient ? 'selected' : ''}>
                       ${esc(p.name + S.common.dot + p.department)}
@@ -456,20 +479,18 @@ function renderBirthday() {
                 </select>
               </div>
 
-              <div class="row gap8 items-center">
-                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Món quà:</label>
-                <select name="gift" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; background:var(--page); font-weight:500;">
+              <div class="row gap8 items-center" style="min-width:0;">
+                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Món quà:</label>
+                <select name="gift" style="padding:4px 12px; height:36px; line-height:24px; border-radius:6px; border:1px solid var(--line); font-size:13px; min-width:120px; max-width:140px; background:var(--page); font-weight:500;">
                   ${S.birthday.gifts.map((gift, i) => `
                     <option value="${i}" ${i === 0 ? 'selected' : ''}>${esc(gift)}</option>
                   `).join('')}
                 </select>
               </div>
 
-              <div class="row gap8 items-center">
-                <button type="submit" class="btn primary sm" style="font-weight:700; background:#1F385C; border-color:#1F385C; display:flex; align-items:center; gap:6px;">
-                  ${icon('send', 'sm')} Gửi Lời Chúc
-                </button>
-              </div>
+              <button type="submit" class="btn primary" style="background:linear-gradient(135deg, #F59E0B, #D97706); color:#0A1628; border:none; font-weight:800; font-size:13px; padding:7px 16px; border-radius:8px; box-shadow:0 2px 8px rgba(245,158,11,0.35); display:inline-flex; align-items:center; gap:6px; cursor:pointer; white-space:nowrap; transition:all 0.15s ease;">
+                ${icon('send','sm')} Gửi Lời Chúc
+              </button>
             </div>
           </div>
 
@@ -554,35 +575,35 @@ async function submitBirthdaySecretWish(form) {
     const fd = new FormData(form);
     const senderHidden = fd.has('senderHidden');
     const today = ENV.businessDate;
-    const secretPeople = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && p.birthdate === today.slice(5));
-
-    const isPaint = cardDesignState.mode === 'paint' || cardDesignState.mode === 'freestyle' || cardDesignState.mode === 'manual';
-    let design = { mode: isPaint ? 'paint' : 'template' };
+    const mmdd = today.slice(5);
+    const secretPeople = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && (p.birthday || p.birthdate || '').slice(-5) === mmdd);
 
     const wishText = String(fd.get('designerWish') || cardDesignState.wishMessage || 'Chúc mừng sinh nhật bạn đồng nghiệp bí mật! Chúc bạn luôn an toàn và ngập tràn niềm vui!').trim();
-    const recipientText = String(fd.get('designerRecipient') || cardDesignState.recipientName || 'Bạn đồng nghiệp bí mật').trim();
+    const recipientText = String(fd.get('designerRecipient') || 'Bạn đồng nghiệp bí mật').trim();
 
-    if (!isPaint) {
-      design = {
-        mode: 'template',
-        templateId: cardDesignState.templateId,
-        recipientName: recipientText,
-        wishMessage: wishText,
-        message: wishText,
-        senderName: senderHidden ? 'Đồng nghiệp ẩn danh' : u.name
-      };
-    } else {
-      const canvas = $('#paint-canvas');
-      design = {
-        mode: 'paint',
-        canvasDataUrl: canvas ? canvas.toDataURL('image/png') : null,
-        dataUrl: canvas ? canvas.toDataURL('image/png') : null,
-        stickers: clone(cardDesignState.stickers || []),
-        texts: clone(cardDesignState.texts || []),
-        message: wishText,
-        senderName: senderHidden ? 'Đồng nghiệp ẩn danh' : u.name
-      };
+    const iframe = document.getElementById('ild-canva-iframe');
+    if (iframe && iframe.contentWindow && !cardDesignState.exportedDataUrl) {
+      toast('Đang kết xuất thiệp độ nét cao...');
+      iframe.contentWindow.postMessage({ action: 'ILD_REQUEST_EXPORT' }, '*');
+      return;
     }
+
+    const design = cardDesignState.exportedDataUrl ? {
+      mode: 'canva',
+      dataUrl: cardDesignState.exportedDataUrl,
+      canvasDataUrl: cardDesignState.exportedDataUrl,
+      recipientName: recipientText,
+      message: wishText,
+      senderName: senderHidden ? 'Đồng nghiệp ẩn danh' : u.name,
+      date: today
+    } : {
+      mode: 'template',
+      templateId: cardDesignState.templateId,
+      recipientName: recipientText,
+      wishMessage: wishText,
+      message: wishText,
+      senderName: senderHidden ? 'Đồng nghiệp ẩn danh' : u.name
+    };
 
     const w = {
       id: uid('W'),
@@ -595,7 +616,7 @@ async function submitBirthdaySecretWish(form) {
       secret: true,
       senderHidden
     };
-    db.wishes.push(w);
+    db.wishes.unshift(w);
 
     secretPeople.forEach(p => {
       const noticeText = senderHidden ? 'Một đồng nghiệp đã gửi lời chúc sinh nhật đến bạn.' : fmt('{sender} đã gửi lời chúc sinh nhật đến bạn.', { sender: u.name });
@@ -603,6 +624,7 @@ async function submitBirthdaySecretWish(form) {
     });
 
     persist();
+    cardDesignState.exportedDataUrl = null;
     toast('Đã gửi lời chúc sinh nhật thành công!');
     playSound('success');
     go('birthday');
@@ -631,15 +653,27 @@ function renderSendCardDropdown() {
     `;
   }
 function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="0 0 76 96" fill="none" aria-hidden="true"><rect x="12" y="5" width="52" height="9" rx="4" stroke="currentColor" stroke-width="1.4"/><path d="M16 14c0 9-6 8-6 15v54a6 6 0 0 0 6 6h44a6 6 0 0 0 6-6V29c0-7-6-6-6-15" stroke="currentColor" stroke-width="1.4"/><path d="M16 34v46m44-46v46" stroke="currentColor" opacity=".15"/>${Array.from({length:beans},(_,i)=>{const x=17+(i%5)*10+(Math.floor(i/5)%2?1:0),y=80-Math.floor(i/5)*8;return `<g transform="translate(${x} ${y}) rotate(${i%2?25:-25})"><ellipse rx="3" ry="4" fill="var(--soft)" stroke="currentColor" stroke-width=".8"/><path d="M0-3C-2-1 2 1 0 3" stroke="currentColor" stroke-width=".7"/></g>`;}).join('')}</svg>`;}
-  function recognitionList(tab) {const u=currentUser();return visibleCards().filter(c=>tab==='wall'?c.visibility==='public':tab==='mine'?c.recipient===u.id:c.sender===u.id);}
+  function recognitionList(tab) {
+    const u = currentUser();
+    return visibleCards().filter(c => {
+      const st = c.status || 'approved';
+      if (tab === 'wall') return c.visibility === 'public' && st === 'approved';
+      if (tab === 'mine') return c.recipient === u.id && (c.visibility === 'private' || st === 'approved');
+      if (tab === 'pending') return moderator(u) && c.visibility === 'public' && st === 'pending';
+      return c.sender === u.id;
+    });
+  }
   function renderRecognition() {
     const u = currentUser();
-    if (!['wall', 'mine', 'sent'].includes(state.recognitionTab)) state.recognitionTab = 'wall';
-    const count = db.cards.filter(c => person(c.sender)?.department === u.department).length;
+    const canMod = moderator(u);
+    const allowedTabs = canMod ? ['wall', 'mine', 'sent', 'pending'] : ['wall', 'mine', 'sent'];
+    if (!allowedTabs.includes(state.recognitionTab)) state.recognitionTab = 'wall';
+    const count = db.cards.filter(c => (c.status || 'approved') === 'approved' && person(c.sender)?.department === u.department).length;
     const list = recognitionList(state.recognitionTab);
-    const countWall = db.cards.filter(c => c.visibility === 'public').length;
-    const countMine = db.cards.filter(c => c.recipient === u.id).length;
+    const countWall = db.cards.filter(c => c.visibility === 'public' && (c.status || 'approved') === 'approved').length;
+    const countMine = db.cards.filter(c => c.recipient === u.id && (c.visibility === 'private' || (c.status || 'approved') === 'approved')).length;
     const countSent = db.cards.filter(c => c.sender === u.id).length;
+    const countPending = canMod ? db.cards.filter(c => c.visibility === 'public' && c.status === 'pending').length : 0;
 
     const leadActions = isLeadOrHead(u) ? `${btn('Báo cáo','recognition-report','chart')}${btn('Xuất CSV','export-recognition-csv','download')}` : '';
 
@@ -671,25 +705,41 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
           ${icon('send','sm')} Tôi đã gửi
           <span class="caption num">${countSent}</span>
         </button>
+        ${canMod ? `
+          <button class="tab ${state.recognitionTab==='pending'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='pending'}" data-action="recognition-tab" data-tab="pending">
+            ${icon('shield','sm')} Chờ duyệt
+            <span class="caption num">${countPending}</span>
+          </button>
+        ` : ''}
       </div>
 
-      ${list.length ? `<div class="recognition-grid">${list.map(thankCard).join('')}</div>` : empty('Chưa có thiệp tri ân nào trong mục này.')}
+      ${list.length ? `<div class="recognition-grid">${list.map(thankCard).join('')}</div>` : empty(state.recognitionTab === 'pending' ? 'Không có thiệp công khai nào đang chờ kiểm duyệt.' : 'Chưa có thiệp tri ân nào trong mục này.')}
     `;
   }
   function thankCard(c) {
-    const u=currentUser(),frost=c.recipient===u.id&&c.sender!==u.id&&!c.opened.includes(u.id),isPublic=c.visibility==='public';
+    const u=currentUser(),st=c.status||'approved',frost=c.recipient===u.id&&c.sender!==u.id&&!c.opened.includes(u.id)&&st==='approved',isPublic=c.visibility==='public';
+    const canMod = canModerateCard(c, u);
+    const modBadge = st === 'pending'
+      ? `<span class="badge st-amber">⏳ Chờ duyệt tường công khai</span>`
+      : (st === 'rejected' ? `<span class="badge st-red">Từ chối đăng tường</span>` : `<span class="caption muted" style="margin-bottom:24px">${c.visibility==='private'?S.common.private:S.common.public}</span>`);
     return `<article id="card-${c.id}" class="thank-card ${frost?'frosted':''}" data-card="${c.id}">
       <div class="frost-content" ${frost?'aria-hidden="true"':''}>
-        <div class="between">
+        <div class="between wrap gap8">
           <div class="card-value">${icon(['users','shield','sprout','heartHand'][c.value])}${S.recognition.values[c.value]}</div>
-          <span class="caption muted" style="margin-bottom:24px">${c.visibility==='private'?S.common.private:S.common.public}</span>
+          ${modBadge}
         </div>
         <div class="card-people">${avatar(c.recipient)}<span><span class="caption muted">${S.common.to}</span><br><strong>${esc(personName(c.recipient))}</strong></span></div>
         ${renderCardArtwork(c.design, c.message, personName(c.recipient), personName(c.sender), c.value)}
         <div class="card-bottom">
           <span class="row gap8">${avatar(c.sender,'sm')}<span>${esc(personName(c.sender))}<small class="muted" style="display:block;font-size:12px">${shortDate(c.date)}</small></span></span>
-          ${isPublic?`<div class="row gap8"><button type="button" class="reaction ${c.hearts.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="hearts" aria-label="${S.recognition.heart}" aria-pressed="${c.hearts.includes(u.id)}">${icon('heart','sm')}<span class="num">${c.hearts.length}</span></button><button type="button" class="reaction ${c.claps.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="claps" aria-label="${S.recognition.clap}" aria-pressed="${c.claps.includes(u.id)}">${icon('clap','sm')}<span class="num">${c.claps.length}</span></button></div>`:icon('lock','sm')}
+          ${isPublic && st === 'approved' ? `<div class="row gap8"><button type="button" class="reaction ${c.hearts.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="hearts" aria-label="${S.recognition.heart}" aria-pressed="${c.hearts.includes(u.id)}">${icon('heart','sm')}<span class="num">${c.hearts.length}</span></button><button type="button" class="reaction ${c.claps.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="claps" aria-label="${S.recognition.clap}" aria-pressed="${c.claps.includes(u.id)}">${icon('clap','sm')}<span class="num">${c.claps.length}</span></button></div>` : (!isPublic ? icon('lock','sm') : '')}
         </div>
+        ${canMod ? `
+          <div class="row gap8 mt12 pt12" style="border-top:1px dashed var(--line);justify-content:flex-end">
+            <button type="button" class="btn danger sm" data-action="reject-card" data-id="${c.id}">${icon('close','sm')} Từ chối</button>
+            <button type="button" class="btn primary sm" data-action="approve-card" data-id="${c.id}">${icon('checkCircle','sm')} Duyệt lên tường</button>
+          </div>
+        ` : ''}
       </div>
       ${frost?`<button type="button" class="frost-overlay" data-action="reveal-card" data-id="${c.id}" aria-label="${S.recognition.open}">${icon('snow','lg')}<strong>${S.recognition.frost}</strong><span class="caption">${S.recognition.frostHelp}</span></button>`:''}
     </article>`;
@@ -719,26 +769,45 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     const recName = recPerson ? recPerson.name : 'Kỹ sư đồng nghiệp';
     const recDept = recPerson ? recPerson.department : 'Phân xưởng sản xuất';
     const cardMsg = 'Cảm ơn sự đóng góp bền bỉ và những sáng kiến Kaizen quý báu của bạn trong việc nâng tầm chất lượng mẻ cà phê sấy thăng hoa!';
-    const editorSrc = `./editor/index.html?kind=thanks&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(cardMsg)}`;
+    const editorMode = cardDesignState.editorMode || 'canva';
+    let editorSrc = `./editor/index.html?kind=thanks&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(cardMsg)}`;
+    if (editorMode === 'fast') {
+      editorSrc = `./cards/kudos_fast.html?to=${encodeURIComponent(recName)}&from=${encodeURIComponent(u.name)}&dept=${encodeURIComponent(recDept)}&occasion=kaizen`;
+    } else if (editorMode === 'interactive_zodiac') {
+      editorSrc = `./cards/zodiac_birthday.html?name=${encodeURIComponent(recName)}`;
+    } else if (editorMode === 'interactive_cartoon') {
+      editorSrc = `./cards/cartoon_thankyou.html?to=${encodeURIComponent(recName)}`;
+    }
 
     return `
       <div class="studio-page-layout" style="display:flex; flex-direction:column; width:100%; height:100%; flex:1 1 0%; min-height:0; overflow:hidden; gap:8px;">
         <!-- TOP STUDIO COMMAND BAR -->
         <form id="card-form" novalidate style="margin:0; display:flex; flex-direction:column; flex:1 1 0%; height:100%; min-height:0; overflow:hidden; gap:8px;">
-          <div class="studio-header-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
-            <div class="row gap12 items-center">
-              ${btn(S.common.back, 'back-to-recognition', 'left')}
-              <div class="row gap8 items-center">
-                <span style="background:linear-gradient(135deg, #1F385C, #2C1810); color:#FFD700; font-size:11px; font-weight:800; padding:4px 8px; border-radius:4px; text-transform:uppercase; letter-spacing:0.5px;">iLD Studio</span>
-                <span class="font-bold" style="font-size:16px; color:var(--ink);">Thiết Kế Thiệp Tri Ân Kaizen & HSE (Chuẩn Canva)</span>
-              </div>
+          <div class="studio-header-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; padding:10px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
+            <!-- STUDIO MODE SELECTOR -->
+            <div class="studio-mode-pills row gap4 items-center wrap" style="background:var(--page); padding:3px 6px; border-radius:8px; border:1px solid var(--line); flex-shrink:0;">
+              <button type="button" class="btn ${editorMode === 'canva' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="canva" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                🎨 Canva Studio
+              </button>
+              <button type="button" class="btn ${editorMode === 'fast' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="fast" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                ⚡ Soạn Nhanh
+              </button>
+              <button type="button" class="btn ${editorMode === 'interactive_zodiac' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="interactive_zodiac" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                ⭐ Bản Đồ Sao
+              </button>
+              <button type="button" class="btn ${editorMode === 'interactive_cartoon' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="interactive_cartoon" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+                🎁 Hộp Quà Động
+              </button>
             </div>
 
-            <!-- CONTROLS RIBBON -->
-            <div class="row gap16 items-center wrap">
-              <div class="row gap8 items-center">
-                <label for="card-recipient" style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Người nhận:</label>
-                <select id="card-recipient" name="recipient" data-action="sync-card-recipient-select" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; min-width:240px; background:var(--page); font-weight:500;">
+            <!-- VERTICAL SEPARATOR -->
+            <div class="portal-cmd-sep" style="width:1px; height:24px; background:var(--line); flex-shrink:0;"></div>
+
+            <!-- CONTROLS: RECIPIENT & VISIBILITY & SUBMIT CTA -->
+            <div class="row gap20 items-center wrap" style="flex:1 1 auto; justify-content:flex-end;">
+              <div class="row gap8 items-center" style="min-width:0;">
+                <label for="card-recipient" style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Người nhận:</label>
+                <select id="card-recipient" name="recipient" data-action="sync-card-recipient-select" style="padding:4px 24px 4px 10px; height:36px; line-height:24px; border-radius:6px; border:1px solid var(--line); font-size:13px; width:210px; max-width:210px; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; background:var(--page); font-weight:500;">
                   ${db.people.filter(p => p.id !== u.id).map(p => `
                     <option value="${p.id}" ${p.id === recipient ? 'selected' : ''}>
                       ${esc(p.name + S.common.dot + p.department)}
@@ -747,28 +816,17 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
                 </select>
               </div>
 
-              <div class="row gap8 items-center">
-                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Giá trị:</label>
-                <select name="value" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; background:var(--page); font-weight:500;">
-                  ${S.recognition.values.map((value, i) => `
-                    <option value="${i}" ${i === 0 ? 'selected' : ''}>${esc(value)}</option>
-                  `).join('')}
-                </select>
-              </div>
-
-              <div class="row gap8 items-center">
-                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap;">Phạm vi:</label>
-                <select name="visibility" style="padding:6px 12px; border-radius:6px; border:1px solid var(--line); font-size:13px; background:var(--page); font-weight:500;">
+              <div class="row gap8 items-center" style="min-width:0;">
+                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Phạm vi:</label>
+                <select name="visibility" style="padding:4px 12px; height:36px; line-height:24px; border-radius:6px; border:1px solid var(--line); font-size:13px; min-width:110px; max-width:130px; background:var(--page); font-weight:500;">
                   <option value="private" selected>🔒 Riêng tư</option>
                   <option value="public">🌐 Tường công khai</option>
                 </select>
               </div>
 
-              <div class="row gap8 items-center">
-                <button type="submit" class="btn primary sm" style="font-weight:700; background:#1F385C; border-color:#1F385C; display:flex; align-items:center; gap:6px;">
-                  ${icon('send', 'sm')} Gửi Thiệp Tri Ân
-                </button>
-              </div>
+              <button type="submit" class="btn primary" style="background:linear-gradient(135deg, #F59E0B, #D97706); color:#0A1628; border:none; font-weight:800; font-size:13px; padding:7px 16px; border-radius:8px; box-shadow:0 2px 8px rgba(245,158,11,0.35); display:inline-flex; align-items:center; gap:6px; cursor:pointer; white-space:nowrap; transition:all 0.15s ease;">
+                ${icon('send','sm')} Gửi Thiệp Tri Ân
+              </button>
             </div>
           </div>
 
@@ -791,16 +849,15 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     const u = currentUser();
     const fd = new FormData(form);
     const recipient = String(fd.get('recipient'));
-    const value = Number(fd.get('value'));
-    const visibility = fd.get('visibility');
+    const visibility = fd.get('visibility') || 'private';
     clearError(form);
 
     if (!u || !person(recipient) || recipient === u.id) return formError(form, S.recognition.invalidRecipient);
-    if (!Number.isInteger(value) || value < 0 || value > 3 || !['private', 'public'].includes(visibility)) return formError(form, S.common.required);
+    if (!['private', 'public'].includes(visibility)) return formError(form, S.common.required);
 
     const recPerson = person(recipient);
     const recipientName = cardDesignState.recipientName || recPerson?.name || 'Kỹ sư đồng nghiệp';
-    const wishMessage = cardDesignState.wishMessage || 'Cảm ơn sự đóng góp bền bỉ và những sáng kiến Kaizen quý báu của bạn!';
+    const wishMessage = cardDesignState.wishMessage || 'Cảm ơn sự đóng góp tích cực, tinh thần trách nhiệm và sự đồng hành quý báu của bạn!';
 
     if (!cardDesignState.exportedDataUrl) {
       const iframe = document.getElementById('ild-canva-iframe');
@@ -821,14 +878,15 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
       date: ENV.businessDate
     };
 
+    const isPublicPending = visibility === 'public';
     const c = {
       id: uid('C'),
       sender: u.id,
       recipient,
-      value,
+      value: 0,
       message: wishMessage,
       visibility,
-      status: 'approved',
+      status: isPublicPending ? 'pending' : 'approved',
       design,
       date: ENV.businessDate,
       opened: [],
@@ -838,13 +896,54 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     };
 
     db.cards.unshift(c);
-    notify(recipient, fmt(S.recognition.notification, { sender: u.name }), 'recognition', c.id, 'card');
+    if (isPublicPending) {
+      (db.people || []).filter(p => moderator(p) && p.id !== u.id).forEach(m => {
+        notify(m.id, `Thiệp tri ân công khai mới từ ${u.name} đang chờ duyệt lên tường.`, 'recognition', c.id, 'card');
+      });
+      state.recognitionTab = 'sent';
+    } else {
+      notify(recipient, fmt(S.recognition.notification, { sender: u.name }), 'recognition', c.id, 'card');
+      state.recognitionTab = 'sent';
+    }
     persist();
     go('recognition');
     renderHeader();
-    toast(S.recognition.sent);
+    toast(isPublicPending ? 'Đã gửi thiệp công khai! Thiệp đang chờ Quản lý duyệt trước khi hiển thị lên Tường tri ân.' : S.recognition.sent);
     playSound();
     cardDesignState.exportedDataUrl = null;
+  }
+
+  function approveCard(id) {
+    const u = currentUser();
+    const c = (db.cards || []).find(item => item.id === id);
+    if (!c) return toast(S.common.notFound, true);
+    if (!canModerateCard(c, u)) return toast(S.common.denied, true);
+    c.status = 'approved';
+    c.moderator = u.id;
+    notify(c.recipient, fmt(S.recognition.notification, { sender: personName(c.sender) }), 'recognition', c.id, 'card');
+    if (c.sender && c.sender !== u.id) {
+      notify(c.sender, 'Thiệp tri ân của bạn đã được duyệt đăng lên Tường công khai!', 'recognition', c.id, 'card');
+    }
+    persist();
+    renderHeader();
+    renderPage(true);
+    toast('Đã duyệt thiệp lên Tường tri ân công khai');
+  }
+
+  function rejectCard(id) {
+    const u = currentUser();
+    const c = (db.cards || []).find(item => item.id === id);
+    if (!c) return toast(S.common.notFound, true);
+    if (!canModerateCard(c, u)) return toast(S.common.denied, true);
+    c.status = 'rejected';
+    c.moderator = u.id;
+    if (c.sender && c.sender !== u.id) {
+      notify(c.sender, 'Thiệp công khai chưa phù hợp tiêu chuẩn đăng tường. Bạn có thể gửi lại ở chế độ Riêng tư.', 'recognition', c.id, 'card');
+    }
+    persist();
+    renderHeader();
+    renderPage(true);
+    toast('Đã từ chối đăng thiệp lên tường công khai');
   }
 
   // Management Recognition Analytics & Report
@@ -1118,7 +1217,8 @@ function renderWishDetailPage(id) {
   function renderBirthdaySecretPage() {
     const u = currentUser();
     const today = ENV.businessDate;
-    const secretPeople = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && p.birthdate === today.slice(5));
+    const mmdd = today.slice(5);
+    const secretPeople = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && (p.birthday || p.birthdate || '').slice(-5) === mmdd);
 
     return `
       <div class="subpage-container">

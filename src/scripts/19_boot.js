@@ -198,6 +198,7 @@ function boot() {
         go('password');
       } else {
         state.userId=u.id;
+        if(typeof syncPortalAuthSession==='function')syncPortalAuthSession(u);
         const p = parseRoute(location.hash);
         state.route = ALL_ROUTES.includes(p.route)?p.route:'home';
         state.routeParam = p.param;

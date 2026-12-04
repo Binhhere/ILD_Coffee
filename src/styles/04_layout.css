@@ -7,7 +7,7 @@
     .shift { display:flex; align-items:center; gap:8px; font-size:12px; padding-right:16px; border-right:1px solid var(--line); white-space:nowrap; }
     .header-tools { display:flex; gap:8px; align-items:center; }
     .search-trigger { width:92px; min-height:40px; display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:var(--r-input); color:var(--muted); }
-    .search-trigger kbd { font-family:inherit; font-size:12px; letter-spacing:0; margin-left:auto; }
+    .search-trigger kbd { font-family:var(--font-mono); font-size:var(--fs-caption); letter-spacing:0; margin-left:auto; }
     .profile { display:flex; align-items:center; gap:10px; padding-left:12px; margin-left:4px; border-left:1px solid var(--line); min-height:44px; text-align:left; }
     .profile-copy { max-width:140px; }
     .profile-copy strong { display:block; font-size:14px; color:var(--ink); font-weight:700; white-space:nowrap; }

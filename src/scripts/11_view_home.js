@@ -22,7 +22,7 @@ const DASHBOARD_CONFIGS = {
       widgets: ['wNewsPipeline', 'wNewsReadRate', 'wExpiringNews', 'wNewsReactions', 'wComposeShortcut']
     },
     SUPER_ADMIN: {
-      widgets: ['wSystemAccounts', 'wPasswordResetReq', 'wAdminActions', 'wTestResultsWidget']
+      widgets: ['wSystemAccounts', 'wPasswordResetReq', 'wAdminActions']
     }
   };
 
@@ -50,19 +50,8 @@ function renderHome() {
         `).join('');
       },
       wPlantPulseBanner: () => {
-        const roleTitleMap = {
-          EMPLOYEE_FACTORY: 'Kỹ sư vận hành',
-          ENGINEER: 'Kỹ sư bảo trì',
-          HR_HANDLER: 'Chuyên viên Nhân sự',
-          HR_MANAGER: 'Trưởng phòng Nhân sự',
-          GENERAL_DIRECTOR: 'Tổng Giám đốc',
-          DEPT_MANAGER: 'Trưởng bộ phận Sản xuất',
-          DIGITAL_ADMIN: 'Digital Admin',
-          SUPER_ADMIN: 'Quản trị hệ thống'
-        };
-
-        const roleTitle = roleTitleMap[u.role] || (u.job || 'Kỹ sư');
-        const deptName = u.department || 'Nhà máy iLD Coffee';
+        const roleTitle = generalRoleTitle(u);
+        const deptName = 'Nhà máy iLD Coffee';
 
         return `
           <div class="dashboard-widget g-span-12 plant-pulse-banner">
@@ -213,14 +202,14 @@ function renderHome() {
 
                 return `
                   <div class="p-2 ticket-row-hover" style="border:1px solid var(--line);border-radius:8px;background:var(--soft);cursor:pointer;padding:10px 12px" data-action="open-ticket" data-id="${t.id}">
-                    <div class="between items-center">
+                    <div class="between items-center wrap gap8">
                       <div class="row gap8 items-center" style="min-width:0;flex:1 1 auto;margin-right:12px">
-                        <span class="badge neutral" style="font-family:monospace;font-size:11px;font-weight:700;flex-shrink:0">${esc(t.code || ('#TKT-' + t.id))}</span>
-                        <strong style="font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</strong>
-                        ${t.anonymous ? `<span class="badge st-red" style="font-size:10px;padding:1px 5px;flex-shrink:0">${icon('lock','xs')} Ẩn danh</span>` : ''}
+                        <span class="badge neutral t-code" style="flex-shrink:0">${esc(t.code || ('#TKT-' + t.id))}</span>
+                        <strong class="t-label fw-semibold" style="color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</strong>
+                        ${t.anonymous ? `<span class="badge st-red t-micro" style="padding:1px 5px;flex-shrink:0">${icon('lock','xs')} Ẩn danh</span>` : ''}
                       </div>
                       <div class="row gap8 items-center" style="flex-shrink:0">
-                        <span class="badge ${isLate ? 'st-red' : isWaiting ? 'st-blue' : isSoon ? 'st-amber' : 'neutral'}" style="font-size:11px;font-weight:600">
+                        <span class="badge ${isLate ? 'st-red' : isWaiting ? 'st-blue' : isSoon ? 'st-amber' : 'neutral'} t-micro fw-semibold">
                           ${isWaiting ? '❄️ ' : ''}${slaText}
                         </span>
                         ${statusBadge(t)}
@@ -285,19 +274,19 @@ function renderHome() {
             </div>
             <div class="dashboard-widget-body stack gap8" style="padding:12px 14px">
               ${bdays.length ? bdays.map(p => `
-                <div class="between items-center p-2" style="background:var(--soft);border-radius:6px;border:1px solid var(--line)">
+                <div class="between items-center wrap gap8 p-2" style="background:var(--soft);border-radius:6px;border:1px solid var(--line)">
                   <div class="row gap8 items-center">
                     ${avatar(p.id)}
                     <div>
                       <strong style="font-size:13px;color:var(--ink)">${esc(p.name)}</strong>
-                      <div class="caption muted" style="font-size:11px">${esc(p.department)}</div>
+                      <div class="caption muted" style="font-size:11px">${esc(generalRoleTitle(p))}</div>
                     </div>
                   </div>
                   <button type="button" class="btn primary" style="min-height:28px;padding:2px 10px;font-size:11px" data-action="birthday-wish" data-id="${p.id}">${icon('send','sm')} Chúc mừng</button>
                 </div>
               `).join('') : ''}
               ${secrets.length ? `
-                <div class="row between items-center p-2" style="background:var(--st-amber-bg);border-radius:6px;border:1px solid var(--st-amber-bd)">
+                <div class="row between items-center wrap gap8 p-2" style="background:var(--st-amber-bg);border-radius:6px;border:1px solid var(--st-amber-bd)">
                   <div class="row gap8 items-center">
                     <span style="font-size:16px">🎂</span>
                     <span class="small font-medium" style="color:var(--st-amber-fg)">Có ${secrets.length} đồng nghiệp bí mật hôm nay!</span>
@@ -334,7 +323,7 @@ function renderHome() {
                 <div style="flex:1;min-width:0">
                   <div class="between items-center">
                     <strong class="num" style="font-size:15px;color:var(--ink)">${Math.min(40, count)} / 40 Hạt</strong>
-                    <span class="badge st-amber" style="font-size:10px;padding:1px 6px">Tổ ${esc(u.department||'Sản xuất')}</span>
+                    <span class="badge st-amber" style="font-size:10px;padding:1px 6px">Gắn kết nội bộ</span>
                   </div>
                   <div class="caption muted mt2" style="font-size:11px">
                     ${count >= 40 ? '🎉 Đã đạt mốc tiệc trà kết nối tháng!' : `Cần thêm ${40 - count} hạt để chạm mốc tiệc trà`}
@@ -413,20 +402,20 @@ function renderHome() {
             <div class="dashboard-widget-body stack gap10" style="padding:14px 16px">
               <div class="stats home-kpi-4col" style="gap:8px">
                 <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
-                  <div class="value num ${overdue ? 'danger' : ''}" style="font-size:20px;font-weight:800">${overdue}</div>
-                  <small style="font-size:11px;font-weight:600">Quá hạn</small>
+                  <div class="value num t-h2 ${overdue ? 'danger' : ''}">${overdue}</div>
+                  <small class="t-micro fw-semibold">Quá hạn</small>
                 </div>
                 <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
-                  <div class="value num ${soon ? 'warning' : ''}" style="font-size:20px;font-weight:800">${soon}</div>
-                  <small style="font-size:11px;font-weight:600">Sắp đến hạn</small>
+                  <div class="value num t-h2 ${soon ? 'warning' : ''}">${soon}</div>
+                  <small class="t-micro fw-semibold">Sắp đến hạn</small>
                 </div>
                 <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
-                  <div class="value num" style="font-size:20px;font-weight:800">${waiting}</div>
-                  <small style="font-size:11px;font-weight:600">Chờ bổ sung</small>
+                  <div class="value num t-h2">${waiting}</div>
+                  <small class="t-micro fw-semibold">Chờ bổ sung</small>
                 </div>
                 <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
-                  <div class="value num success" style="font-size:20px;font-weight:800">${open}</div>
-                  <small style="font-size:11px;font-weight:600">Đang mở</small>
+                  <div class="value num t-h2 success">${open}</div>
+                  <small class="t-micro fw-semibold">Đang mở</small>
                 </div>
               </div>
               <div class="stack gap6 pt4" style="border-top:1px solid var(--line)">
@@ -437,14 +426,14 @@ function renderHome() {
                   const isSoon = s.soon;
                   const slaText = isLate ? `Trễ ${Math.abs(rem)}d` : rem === 0 ? 'Hôm nay' : `${rem}d còn`;
                   return `
-                    <div class="between items-center p-2 ticket-row-hover" style="cursor:pointer;border-bottom:1px solid var(--line);border-radius:4px" data-action="open-ticket" data-id="${t.id}">
+                    <div class="between items-center wrap gap8 p-2 ticket-row-hover" style="cursor:pointer;border-bottom:1px solid var(--line);border-radius:4px" data-action="open-ticket" data-id="${t.id}">
                       <div class="row gap8 items-center" style="min-width:0;flex:1 1 auto;margin-right:12px">
-                        <span class="badge neutral" style="font-family:monospace;font-size:11px;font-weight:700;flex-shrink:0">${esc(t.code || ('#TKT-' + t.id))}</span>
+                        <span class="badge neutral t-code" style="flex-shrink:0">${esc(t.code || ('#TKT-' + t.id))}</span>
                         <span class="small font-medium" style="${isLate ? 'color:var(--danger);font-weight:700' : 'color:var(--ink)'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</span>
-                        ${t.anonymous ? `<span class="badge st-red" style="font-size:10px;padding:1px 6px;flex-shrink:0">${icon('lock','sm')} Ẩn danh</span>` : ''}
+                        ${t.anonymous ? `<span class="badge st-red t-micro" style="padding:1px 6px;flex-shrink:0">${icon('lock','sm')} Ẩn danh</span>` : ''}
                       </div>
                       <div class="row gap8 items-center" style="flex-shrink:0">
-                        <span class="badge ${isLate ? 'st-red' : isSoon ? 'st-amber' : 'neutral'}" style="font-weight:600;font-size:11px">
+                        <span class="badge ${isLate ? 'st-red' : isSoon ? 'st-amber' : 'neutral'} t-micro fw-semibold">
                           ${isLate ? icon('alert','sm') : icon('clock','sm')} ${slaText}
                         </span>
                         ${statusBadge(t)}
@@ -494,7 +483,7 @@ function renderHome() {
                   `;
                 }).join('')}
               </div>
-              <div class="between items-center caption muted pt4" style="border-top:1px solid var(--line);font-size:11.5px">
+              <div class="between items-center wrap gap8 caption muted pt4" style="border-top:1px solid var(--line);font-size:11.5px">
                 <span>Đang tuyển: <strong>3 vị trí</strong> (Sấy lạnh, Cơ điện, QA lab)</span>
                 <span>Hồ sơ đang xử lý: <strong>${activeApps.length}</strong> ứng viên</span>
               </div>
@@ -714,13 +703,13 @@ function renderHome() {
               ${show.length ? show.map(t => `
                 <div class="between items-center p-2 ticket-row-hover" style="cursor:pointer;border-bottom:1px solid var(--line);border-radius:4px" data-action="open-ticket" data-id="${t.id}">
                   <div class="row gap8 items-center" style="min-width:0;flex:1">
-                    <span class="badge neutral" style="font-family:monospace;font-size:10px">${esc(t.code || '#TKT')}</span>
+                    <span class="badge neutral t-code">${esc(t.code || '#TKT')}</span>
                     <span class="small font-medium" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</span>
                   </div>
-                  <span class="badge st-red" style="font-size:11px">${icon('lock','sm')} Bảo mật cao</span>
+                  <span class="badge st-red t-micro">${icon('lock','sm')} Bảo mật cao</span>
                 </div>
               `).join('') : '<p class="small muted p-3 text-center">✓ Không có khiếu nại ẩn danh nào đang mở.</p>'}
-              <div class="caption muted text-right" style="font-size:11px;padding-top:4px">
+              <div class="caption muted text-right t-micro" style="padding-top:4px">
                 * Chỉ Trưởng phòng HR & TGD có quyền tiếp cận
               </div>
             </div>
@@ -751,10 +740,10 @@ function renderHome() {
                 ${conf.slice(0, 2).map(t => `
                   <div class="between items-center p-2 ticket-row-hover" style="border-bottom:1px solid var(--line);cursor:pointer;border-radius:4px" data-action="open-ticket" data-id="${t.id}">
                     <div class="row gap8 items-center" style="min-width:0;flex:1">
-                      <span class="badge neutral" style="font-family:monospace;font-size:10px">${esc(t.code || '#TKT')}</span>
+                      <span class="badge neutral t-code">${esc(t.code || '#TKT')}</span>
                       <span class="small font-medium" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</span>
                     </div>
-                    <span class="badge st-red" style="font-size:10px">Bảo mật cao</span>
+                    <span class="badge st-red t-micro">Bảo mật cao</span>
                   </div>
                 `).join('')}
               </div>
@@ -808,7 +797,7 @@ function renderHome() {
             </div>
             <div class="dashboard-widget-body stack gap10" style="padding:16px 18px">
               ${emerg.length ? emerg.map(n => `
-                <div class="between items-center p-3" style="border:1px solid var(--st-red-bd);background:var(--st-red-bg);border-radius:8px;cursor:pointer" data-action="open-news" data-id="${n.id}">
+                <div class="between items-center wrap gap8 p-3" style="border:1px solid var(--st-red-bd);background:var(--st-red-bg);border-radius:8px;cursor:pointer" data-action="open-news" data-id="${n.id}">
                   <div class="row gap10 items-center">
                     <span style="color:var(--danger)">${icon('alert','sm')}</span>
                     <strong style="color:var(--st-red-fg);font-size:13px">${esc(n.title)}</strong>
@@ -841,8 +830,8 @@ function renderHome() {
           </div>
           <div class="dashboard-widget-body stack gap8" style="padding:12px 14px">
             ${S.jobs.slice(0, 3).map(j => `
-              <div class="between items-center p-2 ticket-row-hover" style="border-bottom:1px solid var(--line);border-radius:4px">
-                <div class="row gap10 items-center">
+              <div class="between items-center wrap gap8 p-2 ticket-row-hover" style="border-bottom:1px solid var(--line);border-radius:4px">
+                <div class="row gap8 items-center wrap">
                   <span class="badge st-blue" style="font-size:11px">${icon('briefcase','sm')} ${esc(j.department)}</span>
                   <strong style="font-size:13px;color:var(--ink)">${esc(j.title)}</strong>
                 </div>
@@ -889,8 +878,8 @@ function renderHome() {
           <div class="dashboard-widget-header"><h3>${icon('shield','sm')} Duyệt tin & Thiệp bộ phận</h3></div>
           <div class="dashboard-widget-body stack gap8">
             ${(pendNews || pendCards) ? `
-              ${pendNews ? `<div class="between items-center"><span class="small">Bản tin chuyên môn chờ duyệt</span><button type="button" class="btn primary sm" data-action="home-primary">${pendNews} bài · Duyệt</button></div>` : ''}
-              ${pendCards ? `<div class="between items-center"><span class="small">Thiệp công khai chờ duyệt</span><button type="button" class="btn ghost sm" data-action="open-recognition-pending">${pendCards} thiệp · Xem</button></div>` : ''}
+              ${pendNews ? `<div class="between items-center wrap gap8"><span class="small">Bản tin chuyên môn chờ duyệt</span><button type="button" class="btn primary sm" data-action="home-primary">${pendNews} bài · Duyệt</button></div>` : ''}
+              ${pendCards ? `<div class="between items-center wrap gap8"><span class="small">Thiệp công khai chờ duyệt</span><button type="button" class="btn ghost sm" data-action="open-recognition-pending">${pendCards} thiệp · Xem</button></div>` : ''}
             ` : '<p class="small muted">Không có bản tin nội bộ hoặc thiệp công khai đang chờ duyệt.</p>'}
           </div>
         </div>
@@ -898,7 +887,7 @@ function renderHome() {
       },
       wDeptRecognition: (cls = '') => `
         <div class="dashboard-widget ${cls}">
-          <div class="dashboard-widget-header"><h3>${icon('award','sm')} Thiệp phòng ${esc(u.department)}</h3></div>
+          <div class="dashboard-widget-header"><h3>${icon('award','sm')} Thiệp tri ân nội bộ</h3></div>
           <div class="dashboard-widget-body"><div class="stat"><div class="value num success">18 / 40</div><small>Hạt cà phê tích lũy tháng này</small></div></div>
         </div>
       `,
@@ -967,21 +956,9 @@ function renderHome() {
           <div class="dashboard-widget-header"><h3>${icon('tools','sm')} Thao tác quản trị</h3></div>
           <div class="dashboard-widget-body row gap8 wrap">
             <button type="button" class="btn primary" data-action="provision">${icon('plus','sm')} Cấp tài khoản</button>
-            <button type="button" class="btn ghost" data-action="run-tests">${icon('checkCircle','sm')} Chạy Tests</button>
           </div>
         </div>
       `,
-      wTestResultsWidget: (cls = '') => {
-        const res = window.ILD_TEST_RESULTS || [];
-        const total = res.length || 18;
-        const passed = res.length ? res.filter(t => t.passed).length : total;
-        return `
-        <div class="dashboard-widget ${cls}">
-          <div class="dashboard-widget-header"><h3>${icon('checkCircle','sm')} Logic Tests</h3><button type="button" class="text-link" data-action="run-tests">Chạy lại</button></div>
-          <div class="dashboard-widget-body"><p class="small muted">${passed} / ${total} kiểm tra logic nghiệp vụ đạt chuẩn.</p></div>
-        </div>
-      `;
-      },
       wKioskStorage: () => ''
     };
 
@@ -1066,11 +1043,7 @@ function renderHome() {
   function renderPlantTelemetryPage() {
     return `
       <div class="subpage-container">
-        <div class="nav-back-row">
-          <button type="button" class="btn back-btn" data-action="go-back">${icon('arrowLeft','sm')} Quay lại Tổng quan</button>
-          <span class="crumb-separator">/</span>
-          <h2 class="subpage-title">Hệ Thống Giám Sát Phân Xưởng & Kỷ Lục An Toàn Nhà Máy</h2>
-        </div>
+        ${backRow('Hệ Thống Giám Sát Phân Xưởng & Kỷ Lục An Toàn Nhà Máy', 'home')}
 
         <div class="dashboard-grid-v2">
           <!-- Header Panel Giám Sát SCADA -->

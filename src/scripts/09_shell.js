@@ -2,7 +2,6 @@
 function renderDemo() {
     const root=$('#demo'); if(root) root.innerHTML='';
   }
-  function loginTools() {return `<div class="login-tools"><button type="button" class="icon-btn" data-action="settings" aria-label="Cài đặt" title="Cài đặt">${icon('settings')}</button><button type="button" class="icon-btn" data-action="help" aria-label="${S.common.help}" title="${S.common.help}">${icon('help')}</button></div>`;}
   function renderLogin() {
     renderDemo();
     const coreAccounts = (db||makeSeed()).people.filter(p => ['ILD-001','ILD-002','ILD-003','ILD-004'].includes(p.id));
@@ -10,8 +9,8 @@ function renderDemo() {
     const chosen = coreAccounts.find(p => p.id === selected) || coreAccounts[0];
     const roleTags = {
       EMPLOYEE_FACTORY: 'Kỹ sư nhà máy',
-      HR_HANDLER: 'Xử lý Nhân sự & Tuyển dụng',
-      HR_MANAGER: 'Quản lý HR & Bảo mật',
+      HR_HANDLER: 'Chuyên viên Nhân sự',
+      HR_MANAGER: 'Quản lý Nhân sự',
       GENERAL_DIRECTOR: 'Ban Giám đốc'
     };
     $('#app').innerHTML=`<main class="login">
@@ -20,30 +19,20 @@ function renderDemo() {
         <div class="login-art-overlay"></div>
         <div class="login-brand">${wordmark()}<span class="brand-company">${S.brand.company}</span><span class="brand-vn">${S.brand.vn}</span><span class="login-address">${S.brand.address}</span></div>
       </div>
-      <div class="login-side"><div class="sheet-handle"></div>${loginTools()}<div class="login-form-wrap"><div class="login-eyebrow">${S.portal}</div><h1 class="login-title">${wordmark(null,'ink')}<span>${S.brandSecond}</span></h1><p class="login-description">Chọn 1 trong 4 vai trò nghiệp vụ để truy cập (mỗi tab trình duyệt đăng nhập độc lập).</p>
+      <div class="login-side"><div class="sheet-handle"></div><div class="login-form-wrap"><div class="login-eyebrow">${S.portal}</div><h1 class="login-title">${wordmark(null,'ink')}${togetherMark()}</h1>
       <form id="login-form" class="login-form" novalidate>
-        <input type="hidden" name="username" id="login-username" value="${esc(chosen.id)}">
-        <div class="login-role-grid" role="radiogroup" aria-label="Chọn tài khoản vai trò">
-          ${coreAccounts.map(p => {
-            const act = p.id === chosen.id;
-            return `
-              <button type="button" class="login-role-card ${act ? 'active' : ''}" data-action="pick-login-role" data-id="${p.id}" role="radio" aria-checked="${act}">
-                ${avatar(p.id)}
-                <div class="login-role-meta">
-                  <strong>${esc(p.name)}</strong>
-                  <small>${esc(p.job)} · ${esc(p.department)}</small>
-                  <span class="login-role-tag">${esc(roleTags[p.role] || p.role)}</span>
-                </div>
-                <span class="login-role-check">${act ? icon('checkCircle','sm') : ''}</span>
-              </button>
-            `;
-          }).join('')}
+        <div class="field">
+          <label for="login-username">Vai trò truy cập</label>
+          <select id="login-username" name="username" class="login-select">
+            ${coreAccounts.map(p => `<option value="${esc(p.id)}" ${p.id === chosen.id ? 'selected' : ''}>${esc(roleTags[p.role] || generalRoleTitle(p))} — ${esc(p.name)}</option>`).join('')}
+          </select>
         </div>
-        <div class="login-options"><span class="small muted">Mã nhân viên: <strong id="login-chosen-code" class="num">${esc(chosen.id)}</strong></span><button class="text-link" type="button" data-action="forgot">${S.login.forgot}</button></div>
-        <button type="submit" class="btn primary login-submit"><span>Đăng nhập với vai trò <strong id="login-submit-name">${esc(chosen.short)}</strong></span>${icon('arrow')}</button>
-        <div id="login-hint" class="demo-hint">${icon('shield','sm')}<span>Mở thêm tab mới để đăng nhập song song nhiều vai trò và đối chiếu real-time.</span></div>
-      </form></div>
-      <div class="login-foot"><div>${S.company}</div><div>${S.prototype}</div><div class="footer-links"><button type="button" data-action="privacy">${S.common.privacy}</button><span class="footer-dot" aria-hidden="true">${S.common.dot}</span><span>${S.login.byIT}</span></div></div></div></main>`;
+        <div class="field">
+          <label for="login-password">Mật khẩu</label>
+          <input id="login-password" name="password" type="password" class="login-input" placeholder="Nhập mật khẩu" autocomplete="off">
+        </div>
+        <button type="submit" class="btn primary login-submit"><span>Đăng nhập</span>${icon('arrow')}</button>
+      </form></div></div></main>`;
     updateStatusbar();
   }
   
@@ -170,7 +159,7 @@ function renderDemo() {
           ${avatar(u.id)}
           <div class="min-w-0">
             <strong>${esc(u.name)}</strong>
-            <small>${esc(u.job)} · ${esc(u.department)}</small>
+            <small>${esc(generalRoleTitle(u))}</small>
             <span class="morph-profile-id num">${esc(u.id)}</span>
           </div>
         </div>
@@ -194,11 +183,11 @@ function renderDemo() {
               <span class="brand-vn">${S.brand.vn}</span>
             </span>
           </a>
-          <div class="morph-context-pill" title="Rê chuột để mở đủ thanh điều hướng">
+          <div class="morph-context-pill">
             ${icon(currentIcon,'sm')}
             <span class="morph-context-title">${esc(currentLabel)}</span>
             ${n && activeRoute('tickets') ? `<span class="count-badge num">${n}</span>` : ''}
-            ${icon('chevron','sm')}
+            <span class="morph-context-chevron" aria-hidden="true">${icon('chevron','sm')}</span>
           </div>
         </div>
         <nav class="topnav-links" aria-label="${S.menu}">
@@ -219,8 +208,8 @@ function renderDemo() {
           <div class="morph-profile-wrap">
             <button type="button" class="profile" data-action="profile-menu" aria-label="${S.common.account}">
               ${avatar(u.id)}
-              <span class="profile-copy"><strong>${esc(u.name.split(' ').slice(-2).join(' '))}</strong><small>${esc(u.job)}</small></span>
-              ${icon('chevron','sm')}
+              <span class="profile-copy"><strong>${esc(u.name.split(' ').slice(-2).join(' '))}</strong><small>${esc(generalRoleTitle(u))}</small></span>
+              <span class="profile-chevron" aria-hidden="true">${icon('chevron','sm')}</span>
             </button>
             ${profileTrayHtml}
           </div>

@@ -2,16 +2,17 @@
 @media(max-width:1200px) { .header { padding:0 24px; gap:12px; } .profile-copy { display:none; } .shift { padding-right:12px; } .page { padding:24px; } .footer { padding:4px 24px; } .quick-action { padding:20px 16px; gap:12px; } .quick-arrow { display:none; } .chat-layout { grid-template-columns:minmax(0,1fr) 270px; gap:24px; } .home-grid { gap:24px; } }
     @media(max-width:1024px) and (min-width:769px) { .header .optional-tool { display:none; } .shift { display:none; } .search-trigger { width:44px; justify-content:center; } .search-trigger kbd { display:none; } .job-list { gap:12px; } .job { padding:16px; } .job .job-actions { flex-direction:column; } .chat-layout { grid-template-columns:1fr; } .chat-sidebar { display:grid; grid-template-columns:1fr 1fr; gap:24px; } .home-grid { grid-template-columns:1.3fr 1fr; } .quick-action { gap:8px; } .quick-action small { display:none; } .birthday-layout { grid-template-columns:1fr; } .demo-date { display:none; } }
     @media(max-width:768px) {
+      input:not([type="checkbox"]):not([type="radio"]),select,textarea { font-size:var(--fs-body); }
       #device:not(.is-phone) { padding-top:env(safe-area-inset-top,0px); padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); }
       .demo-bar { padding:0 8px; gap:8px; overflow-x:auto; scrollbar-width:none; justify-content:flex-start; -webkit-overflow-scrolling:touch; }
-      .demo-brand,.demo-date { display:none; } .demo-roles { gap:8px; min-width:max-content; } .demo-role { padding:0 8px; } .demo-roles select { width:170px; font-size:16px; }
+      .demo-brand,.demo-date { display:none; } .demo-roles { gap:8px; min-width:max-content; } .demo-role { padding:0 8px; } .demo-roles select { width:auto; font-size:13px; }
       .shell { display:flex; flex-direction:column; height:100%; overflow:hidden; } .workspace { height:100%; flex:1; min-height:0; overflow:hidden; }
       .sidebar { display:none; } .topnav { display:flex; }
       .morph-header { height:58px; min-height:58px; padding:0 10px; }
       .morph-header.is-condensed { top:8px; height:48px; min-height:48px; max-width:calc(100% - 16px); padding:0 8px 0 12px; }
       .morph-header .topnav-links { display:none!important; }
       .morph-header .morph-context-pill { display:inline-flex!important; max-width:170px; opacity:1!important; padding:4px 10px; }
-      .morph-header .topnav-brand-text,.morph-header .search-trigger kbd,.morph-header .profile-copy { display:none!important; }
+      .morph-header .topnav-brand-text,.morph-header .search-trigger kbd,.morph-header .profile-copy,.morph-header .morph-context-chevron,.morph-header .profile-chevron { display:none!important; }
       .morph-header .search-trigger { width:40px; height:40px; min-width:40px; padding:0; justify-content:center; border:0; }
       .morph-header .profile { padding:2px; border-left:0; margin-left:0; }
       .morph-header .morph-back-btn { display:inline-flex; }
@@ -36,16 +37,19 @@
       .tab-item.active { color:var(--primary); font-weight:700; }
       .tab-crema .crema-tab-icon { display:grid; place-items:center; height:44px; width:44px; background:var(--primary); color:var(--surface); border-radius:var(--r-round); margin-top:-20px; border:3px solid var(--surface); }
       .tab-crema { gap:2px; color:var(--primary); }
-      .login { display:block; background:var(--deep); overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
-      .login-art { min-height:clamp(120px,18vh,160px); height:clamp(120px,18vh,160px); align-items:center; }
-      .login-brand { padding:16px 14px; gap:6px; } .login-brand .wordmark { font-size:36px; } .login-address { display:none; }
-      .login-side { min-height:auto; margin-top:-16px; background:var(--surface); border-radius:20px 20px 0 0; }
+      .login { display:flex; flex-direction:column; height:100dvh; min-height:100dvh; background:var(--deep); overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+      .login::after { content:""; display:block; flex:0 0 10dvh; min-height:36px; background:var(--deep); }
+      .login-art { flex:1 1 40dvh; min-height:220px; height:auto; align-items:flex-start; justify-content:center; padding:14px 16px 28px; }
+      .login-art-photo { object-position:center 62%; opacity:.86; }
+      .login-art-overlay { background:linear-gradient(to bottom, rgba(15,23,42,0.32) 0%, rgba(15,23,42,0.08) 48%, rgba(15,23,42,0.48) 100%); }
+      .login-brand { margin-bottom:0; padding:8px 16px; gap:3px; border-radius:12px; background:rgba(15,23,42,0.68); } .login-brand .wordmark { font-size:28px; } .login-address { display:none; }
+      .login-side { flex:0 0 auto; width:100%; height:auto; min-height:auto; justify-content:flex-start; margin-top:-18px; padding:0; background:var(--surface); border-radius:22px 22px 0 0; overflow:visible; position:relative; z-index:3; }
       .login-tools { position:absolute; top:12px; right:12px; padding:0; } .login-tools .login-help-label { display:none; }
       .sheet-handle { display:block; width:36px; height:4px; background:var(--line); border-radius:var(--r-round); margin:10px auto 0; }
-      .login-form-wrap { padding:18px 14px 14px; margin:0 auto; max-width:460px; } .login-eyebrow { margin-bottom:10px; font-size:12px; letter-spacing:1.1px; }
-      .login-title { font-size:26px; letter-spacing:-.5px; } .login-description { margin-top:10px; font-size:13px; } .login-form { margin-top:18px; }
-      .login-form > .field + .field { margin-top:16px; }
-      .login-foot { padding:14px 14px 20px; } .login-tools .optional-tool { display:none; } .login-options { gap:8px; } .login-options .text-link { font-size:12px; }
+      .login-form-wrap { padding:18px 20px 26px; margin:0 auto; max-width:440px; } .login-eyebrow { margin-bottom:8px; font-size:var(--fs-micro); letter-spacing:var(--ls-wide); }
+      .login-title { font-size:28px; letter-spacing:var(--ls-tight); } .login-title .wordmark { font-size:24px; } .login-description { margin-top:8px; font-size:var(--fs-label); } .login-form { margin-top:16px; }
+      .login-form > .field + .field { margin-top:14px; }
+      .login-tools .optional-tool { display:none; } .login-options { gap:8px; } .login-options .text-link { min-height:44px; font-size:var(--fs-caption); }
       .hero { padding:18px 14px; min-height:clamp(140px,20vh,180px); margin:0 -14px; } .hero-copy { width:90%; } .hero-brand .wordmark { font-size:30px; }
       .hero p { font-size:12px; max-width:260px; line-height:1.5; } .hero .btn { margin-top:14px; min-height:44px; }
       .quick-actions { margin:0 -14px; border-left:0; border-right:0; }
@@ -63,18 +67,8 @@
       .table-wrap tbody { display:flex; flex-direction:column; gap:12px; width:100%; }
       .table-wrap tr { display:flex; flex-direction:column; gap:8px; padding:14px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-panel); box-sizing:border-box; width:100%; }
       .table-wrap tr.clickable:active { background:var(--soft); }
-      .table-wrap td { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0; border:0; font-size:13px; width:100%; box-sizing:border-box; }
-      .ticket-table tr td:first-child { display:block; padding-bottom:8px; border-bottom:1px solid var(--line); margin-bottom:2px; }
-      .ticket-table td:first-child h3 { font-size:14px; font-weight:600; line-height:1.4; margin-bottom:4px; }
-      .ticket-table .ticket-meta { gap:6px 10px; }
-      .ticket-table .ticket-meta .ticket-code { display:inline-block!important; font-weight:600; color:var(--primary); }
-      .ticket-table td:nth-child(2)::before { content:attr(data-label); font-size:12px; color:var(--muted); font-weight:500; }
-      .ticket-table td:nth-child(2) { display:flex; align-items:center; justify-content:space-between; }
-      .ticket-table td:nth-child(3)::before { content:attr(data-label); font-size:12px; color:var(--muted); font-weight:500; }
-      .ticket-table td:nth-child(3) { display:flex; align-items:center; justify-content:space-between; }
-      .ticket-table td:nth-child(3) .sla { min-width:130px; text-align:right; font-size:12px; }
-      .ticket-table td:nth-child(3) .sla .sla-bar { margin-top:4px; }
-      #page .table-wrap table:not(.ticket-table) td:first-child { display:block; padding-bottom:8px; border-bottom:1px solid var(--line); margin-bottom:2px; }
+      .table-wrap td { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0; border:0; font-size:13px; width:100%; box-sizing:border-box; height:auto; white-space:normal; }
+      #page .table-wrap table:not(.ticket-table) td:first-child { display:block; padding-bottom:8px; border-bottom:1px solid var(--line); margin-bottom:2px; text-align:left; }
       #page .table-wrap table:not(.ticket-table) td:first-child h3 { font-size:14px; font-weight:600; margin-bottom:2px; }
       #page .table-wrap table:not(.ticket-table) td:nth-child(2)::before { content:attr(data-label); font-size:12px; color:var(--muted); }
       #page .table-wrap table:not(.ticket-table) td:nth-child(3)::before { content:attr(data-label); font-size:12px; color:var(--muted); }
@@ -90,7 +84,7 @@
       /* Modals */
       .modal-layer { padding:max(12px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px)); }
       .modal { max-height:94%; }
-      .modal-header { padding:12px 14px; min-height:56px; } .modal-header h2 { font-size:17px; }
+      .modal-header { padding:12px 14px; min-height:56px; } .modal-header h2 { font-size:var(--fs-h3); }
       .modal-body { padding:14px; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior-y:contain; }
       .modal-actions { margin-top:16px; padding-top:16px; gap:8px; }
       .modal-actions .btn { min-height:44px; }
@@ -122,6 +116,9 @@
       .calendar-head { padding:10px 14px; } .calendar-day { min-height:52px; padding:8px 2px; } .day-name { padding:10px 2px; }
       .recognition-grid { grid-template-columns:1fr; gap:14px; }
       .recognition-top { align-items:flex-start; gap:16px; padding-bottom:16px; margin-bottom:16px; }
+      .recognition-tabs-bar { flex-wrap:wrap; gap:8px 12px; margin-bottom:16px; }
+      .recognition-tabs-actions { margin-left:auto; padding-bottom:8px; }
+      .recognition-tabs-actions .action-dropdown-menu { right:0; left:auto; }
       .bean-jar { flex-direction:column; gap:6px; text-align:center; } .bean-jar svg { height:56px; width:46px; } .bean-jar strong { font-size:18px; } .bean-jar small { max-width:110px; } .recognition-top h1 { font-size:20px; }
       .template-options { grid-template-columns:1fr 1fr; gap:8px; }
       .template-option { min-height:72px; padding:8px 6px; }
@@ -164,16 +161,17 @@
       .modal-actions { margin-top:12px; padding-top:12px; gap:6px; }
       .modal-actions .btn { padding:6px 10px; font-size:13px; min-height:44px; flex:1; }
       .tabbar { gap:2px; padding:4px 4px max(6px,env(safe-area-inset-bottom,0px)); min-height:calc(56px + env(safe-area-inset-bottom,0px)); }
-      .tab-item { font-size:10px; gap:2px; min-height:46px; }
+      .tab-item { font-size:var(--fs-micro); gap:2px; min-height:46px; }
       .tab-item .icon { width:20px; height:20px; }
       .tab-crema .crema-tab-icon { width:38px; height:38px; margin-top:-16px; border-width:3px; }
       .tab-crema .crema-tab-icon svg { width:18px; height:18px; }
       .content-scroll { padding-bottom:calc(68px + env(safe-area-inset-bottom,0px)); }
-      .login-art { min-height:clamp(90px,13vh,120px); height:clamp(90px,13vh,120px); }
-      .login-brand { padding:10px; gap:4px; }
-      .login-brand .wordmark { font-size:28px; }
-      .login-form-wrap { padding:14px 10px 10px; }
-      .login-title { font-size:22px; }
+      .login-art { min-height:190px; padding:12px 12px 24px; }
+      .login-brand { padding:7px 12px; gap:2px; }
+      .login-brand .wordmark { font-size:24px; }
+      .login-form-wrap { padding:14px 14px 20px; }
+      .login-title { font-size:24px; }
+      .login-title .wordmark { font-size:21px; }
       .chat-main { min-height:clamp(280px,42vh,360px); }
       .chat-messages { min-height:140px; max-height:240px; padding:10px; }
       .crema-intro { padding:10px 0; }

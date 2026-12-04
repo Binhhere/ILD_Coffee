@@ -428,24 +428,6 @@ function resetKioskTimer() {
     if(action==='modal-scrim'){if(event.target===control)closeModal();return;}
     if(!['checkbox','radio','range'].includes(control.type)) event.preventDefault();
     switch(action){
-      case 'pick-login-role': {
-        const coreIds = ['ILD-001','ILD-002','ILD-003','ILD-004'];
-        if (!coreIds.includes(id)) break;
-        state.loginAccount = id;
-        const hidden = $('#login-username');
-        if (hidden) hidden.value = id;
-        $$('.login-role-card').forEach(btnEl => {
-          const isAct = btnEl.dataset.id === id;
-          btnEl.classList.toggle('active', isAct);
-          btnEl.setAttribute('aria-checked', String(isAct));
-          const chk = btnEl.querySelector('.login-role-check');
-          if (chk) chk.innerHTML = isAct ? icon('checkCircle','sm') : '';
-        });
-        const p = person(id);
-        const codeEl = $('#login-chosen-code'); if (codeEl && p) codeEl.textContent = p.id;
-        const nameEl = $('#login-submit-name'); if (nameEl && p) nameEl.textContent = p.short;
-        break;
-      }
       case 'close-drag-shelf': {
         state.dragShelfOpen = false;
         renderHeader();
@@ -534,9 +516,9 @@ function resetKioskTimer() {
       }
       case 'reset-demo-data': {
         const ok = await confirmDialog({
-          title: 'Đặt lại toàn bộ dữ liệu demo',
-          message: 'Thao tác này sẽ xóa sạch thay đổi và khôi phục dữ liệu mẫu ban đầu. Bạn có chắc chắn không?',
-          confirmText: 'Xóa & Đặt lại',
+          title: 'Khôi phục dữ liệu mặc định',
+          message: 'Thao tác này sẽ xóa sạch thay đổi và khôi phục dữ liệu mặc định. Bạn có chắc chắn không?',
+          confirmText: 'Xóa & Khôi phục',
           cancelText: 'Hủy',
           danger: true
         });
@@ -544,7 +526,7 @@ function resetKioskTimer() {
           localStorage.removeItem(STORAGE.data);
           db = makeSeed();
           persist();
-          toast('Đã khôi phục dữ liệu demo');
+          toast('Đã khôi phục dữ liệu mặc định');
           go('home');
         }
         break;
@@ -586,16 +568,6 @@ function resetKioskTimer() {
         state.profileMenuOpen = !state.profileMenuOpen;
         if (state.profileMenuOpen) { state.popover = false; state.dragShelfOpen = false; }
         renderHeader();
-        break;
-      }
-      case 'confirm-yes': {
-        if (confirmResolver) { confirmResolver(true); confirmResolver = null; }
-        closeModal();
-        break;
-      }
-      case 'confirm-no': {
-        if (confirmResolver) { confirmResolver(false); confirmResolver = null; }
-        closeModal();
         break;
       }
       case 'go-back': {
@@ -860,11 +832,6 @@ function resetKioskTimer() {
         break;
       }
 
-      case 'preview':togglePreview();break;
-      case 'night':toggleNight();break;
-      case 'concept':toggleConcept();break;
-      case 'sound':toggleSound();break;
-      case 'help':openHelp();break;
       case 'privacy':openPrivacy();break;
       case 'forgot':go('forgot');break;
       case 'show-password':{const field=$('#'+control.dataset.target);if(!field)break;const visible=field.type==='password';field.type=visible?'text':'password';control.innerHTML=icon(visible?'eyeOff':'eye');control.setAttribute('aria-label',visible?S.login.hidePassword:S.login.showPassword);control.title=visible?S.login.hidePassword:S.login.showPassword;break;}
@@ -905,7 +872,7 @@ function resetKioskTimer() {
         else if(control.dataset.kind==='action') {
           if (id === 'create-ticket') openTicketForm();
           else if (id === 'lookup-anon') go('ticket-lookup');
-          else if (id === 'send-kudo') { go('recognition'); renderSendCardView(); }
+          else if (id === 'send-kudo') { openCardForm(); }
           else if (id === 'ask-crema') go('chatbot');
         }
         break;
@@ -1000,15 +967,48 @@ function resetKioskTimer() {
         go('sla-report');
         break;
       case 'open-library':go('library');break;
-      case 'open-crema-admin':go('crema-admin');break;
+      case 'open-crema-admin':
+        if (typeof window !== 'undefined' && window.innerWidth <= 1024) state.cremaSidebarCollapsed = true;
+        go('crema-admin');
+        if (typeof loadCremaAdminData === 'function') loadCremaAdminData(false);
+        break;
       case 'set-faq-filter':state.faqBacklogFilter=control.dataset.filter||'pending';renderPage(true);break;
-      case 'refresh-faq-backlog':toast('Đã làm mới danh sách FAQ Backlog (đã khử PII)');renderPage(true);break;
+      case 'refresh-faq-backlog':
+        if (typeof loadCremaAdminData === 'function') { loadCremaAdminData(true); }
+        else { toast('Đã làm mới danh sách FAQ Backlog (đã khử PII)'); renderPage(true); }
+        break;
       case 'ingest-preset-doc':if(typeof ingestPresetDoc==='function')ingestPresetDoc();break;
+      case 'toggle-crema-citation': {
+        const msgId = control.dataset.msgId;
+        const citIdx = Number(control.dataset.idx);
+        const cur = state.openCremaCitation;
+        if (cur && cur.msgId === msgId && Number(cur.idx) === citIdx) {
+          state.openCremaCitation = null;
+        } else {
+          state.openCremaCitation = { msgId, idx: citIdx };
+        }
+        renderPage(true);
+        break;
+      }
+      case 'crema-followup': {
+        const fq = control.dataset.query || '';
+        if (fq) askCrema(fq);
+        break;
+      }
       case 'export-sla':exportSla();break;
       case 'open-new-job':go('job-new');break;
       
       case 'set-ticket-stage': {
         state.ticketFilter = control.dataset.stage || 'all';
+        renderPage(true);
+        break;
+      }
+      case 'sort-tickets-col': {
+        const col = control.dataset.col || 'sla';
+        const cur = state.ticketSort || 'sla';
+        if (col === 'sla') state.ticketSort = cur === 'sla' ? 'sla-desc' : 'sla';
+        else if (col === 'date') state.ticketSort = cur === 'date-desc' ? 'date-asc' : 'date-desc';
+        else if (col === 'priority') state.ticketSort = cur === 'priority-desc' ? 'priority-asc' : 'priority-desc';
         renderPage(true);
         break;
       }
@@ -1313,7 +1313,17 @@ function resetKioskTimer() {
       case 'recruit-reject-modal':openRecruitRejectModal(id);break;
       case 'recruit-confirm-success':case 'confirm-trial':confirmTrial(id);break;
       case 'close-submodal':if(state.modal?.id)openApplication(state.modal.id);else closeModal();break;
-      case 'toggle-crema-sidebar':state.cremaSidebarCollapsed = !state.cremaSidebarCollapsed;renderPage(true);break;
+      case 'toggle-crema-sidebar': {
+        const isNarrow = typeof window !== 'undefined' && window.innerWidth <= 1024;
+        const cur = state.cremaSidebarCollapsed == null ? isNarrow : !!state.cremaSidebarCollapsed;
+        state.cremaSidebarCollapsed = !cur;
+        renderPage(true);
+        break;
+      }
+      case 'close-crema-sidebar':
+        state.cremaSidebarCollapsed = true;
+        renderPage(true);
+        break;
       case 'toggle-crema-speech':
         if (typeof toggleCremaSpeech === 'function') toggleCremaSpeech();
         break;
@@ -1364,6 +1374,7 @@ function resetKioskTimer() {
       }
       case 'new-crema-chat':
         if (typeof stopCremaSpeech === 'function') stopCremaSpeech();
+        if (typeof window !== 'undefined' && window.innerWidth <= 1024) state.cremaSidebarCollapsed = true;
         state.cremaActiveConvId = null;
         state.openConvMenuId = null;
         state.renamingConvId = null;
@@ -1371,11 +1382,13 @@ function resetKioskTimer() {
         break;
       case 'nav-crema-docs':
         if (typeof stopCremaSpeech === 'function') stopCremaSpeech();
+        if (typeof window !== 'undefined' && window.innerWidth <= 1024) state.cremaSidebarCollapsed = true;
         state.newsKind = 'rule';
         go('news');
         break;
       case 'open-crema-conv': {
         if (typeof stopCremaSpeech === 'function') stopCremaSpeech();
+        if (typeof window !== 'undefined' && window.innerWidth <= 1024) state.cremaSidebarCollapsed = true;
         const convId = control.dataset.id;
         state.cremaActiveConvId = convId;
         state.openConvMenuId = null;
@@ -1494,7 +1507,6 @@ function resetKioskTimer() {
       case 'react-card':reactCard(id,control.dataset.kind);break;
       case 'reveal-card':revealCard(id);break;
       case 'home-primary':if(moderator(currentUser())){state.newsView='pending';state.newsTab='pending';go('news');}else go('tickets');break;
-      case 'run-tests':runAndDisplayTests();break;
       // New form page back buttons & feature actions
       case 'back-to-tickets':go('tickets');break;
       case 'back-to-recruitment':go('recruitment');break;
@@ -1969,7 +1981,7 @@ function resetKioskTimer() {
   document.addEventListener('visibilitychange',checkKioskOnReturn);window.addEventListener('focus',checkKioskOnReturn);
   window.addEventListener('hashchange',()=>{
     const p = parseRoute(location.hash);
-    const guestAllowed = ['settings','privacy','help','forgot'].includes(p.route);
+    const guestAllowed = ['settings','privacy','forgot'].includes(p.route);
     if (!currentUser() && !guestAllowed) {
       state.standby ? renderStandby() : renderLogin();
       return;

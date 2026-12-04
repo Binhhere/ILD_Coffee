@@ -150,14 +150,28 @@ let cardDesignState = {
   texts: []
 };
 
-// Cầu nối giao tiếp hai chiều với vue-fabric-editor (Canva Clone)
+const isMobileCardViewport = () => typeof window !== 'undefined' && window.innerWidth <= 768;
+
+// Cầu nối giao tiếp hai chiều với trình thiết kế thiệp & Soạn thiệp nhanh
 if (typeof window !== 'undefined' && !window.__ILD_CANVA_LISTENER_ATTACHED__) {
   window.__ILD_CANVA_LISTENER_ATTACHED__ = true;
+  let lastMobileCardState = isMobileCardViewport();
+  window.addEventListener('resize', function () {
+    const nowMobile = isMobileCardViewport();
+    if (nowMobile !== lastMobileCardState) {
+      lastMobileCardState = nowMobile;
+      if (typeof state !== 'undefined' && ['card-new', 'birthday-new', 'birthday-secret'].includes(state.route)) {
+        renderPage(true);
+      }
+    }
+  });
   window.addEventListener('message', function (e) {
     if (!e.data || typeof e.data !== 'object') return;
     if (e.data.action === 'ILD_CARD_EXPORTED' && e.data.dataUrl) {
       cardDesignState.exportedDataUrl = e.data.dataUrl;
-      cardDesignState.exportedJson = e.data.json;
+      cardDesignState.exportedJson = e.data.json || null;
+      if (e.data.message) cardDesignState.wishMessage = String(e.data.message).trim();
+      if (e.data.recipientName) cardDesignState.recipientName = String(e.data.recipientName).trim();
       
       const badge = document.getElementById('card-exported-badge');
       if (badge) {
@@ -168,16 +182,13 @@ if (typeof window !== 'undefined' && !window.__ILD_CANVA_LISTENER_ATTACHED__) {
       const bdayForm = document.getElementById('birthday-form');
       const bdaySecretForm = document.getElementById('birthday-secret-form');
       if (cardForm) {
-        toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva! Đang lưu vào hệ thống...');
         submitCard(cardForm);
       } else if (bdayForm) {
-        toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva! Đang lưu vào hệ thống...');
         submitBirthdayWish(bdayForm);
       } else if (bdaySecretForm) {
-        toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva! Đang lưu vào hệ thống...');
         submitBirthdaySecretWish(bdaySecretForm);
       } else {
-        toast('✓ Đã kết xuất ảnh thiệp chuẩn Canva thành công!');
+        toast('✓ Đã kết xuất ảnh thiệp thành công!');
       }
     } else if (e.data.action === 'ILD_CLOSE_EDITOR') {
       const modal = document.getElementById('ild-canva-fullscreen-modal');
@@ -371,7 +382,7 @@ function renderBirthday() {
               ${avatar(p.id,'lg')}
               <div class="grow">
                 <h3 style="font-size:14px">${esc(p.name)}</h3>
-                <small class="muted">${esc(p.department+S.common.dot+(p.job||'Kỹ sư'))}</small>
+                <small class="muted">${esc(generalRoleTitle(p))}</small>
                 <div class="caption mt8">${shortDate('2026-'+p.birthday)}${'2026-'+p.birthday===ENV.businessDate?S.common.dot+S.common.today:''}</div>
               </div>
               ${ibtn(S.birthday.send,'birthday-wish','send','',`data-id="${p.id}" ${p.id===state.userId?'disabled':''}`)}
@@ -432,10 +443,11 @@ function renderBirthday() {
     const recName = recPerson ? recPerson.name : 'Kỹ sư đồng nghiệp';
     const recDept = recPerson ? recPerson.department : 'Phân xưởng sản xuất';
     const wishMsg = 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, sức khỏe dồi dào và gặt hái nhiều thắng lợi rực rỡ cùng đại gia đình iLD Coffee!';
-    const editorMode = cardDesignState.editorMode || 'canva';
+    const mobileOnlyFast = isMobileCardViewport();
+    const editorMode = mobileOnlyFast ? 'fast' : (cardDesignState.editorMode || 'canva');
     let editorSrc = `./editor/index.html?kind=birthday&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(wishMsg)}`;
     if (editorMode === 'fast') {
-      editorSrc = `./cards/kudos_fast.html?to=${encodeURIComponent(recName)}&from=${encodeURIComponent(u.name)}&dept=${encodeURIComponent(recDept)}&occasion=project`;
+      editorSrc = `./cards/kudos_fast.html?kind=birthday&to=${encodeURIComponent(recName)}&from=${encodeURIComponent(u.name)}&role=${encodeURIComponent(generalRoleTitle(u))}&date=${encodeURIComponent(dateLabel(ENV.businessDate))}&occasion=anniversary`;
     } else if (editorMode === 'interactive_zodiac') {
       editorSrc = `./cards/zodiac_birthday.html?name=${encodeURIComponent(recName)}`;
     } else if (editorMode === 'interactive_cartoon') {
@@ -447,48 +459,50 @@ function renderBirthday() {
         <!-- TOP STUDIO COMMAND BAR -->
         <form id="birthday-form" novalidate style="margin:0; display:flex; flex-direction:column; flex:1 1 0%; height:100%; min-height:0; overflow:hidden; gap:8px;">
           <div class="studio-header-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; padding:10px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
-            <!-- STUDIO MODE SELECTOR -->
+            ${mobileOnlyFast ? '' : `
+            <!-- STUDIO MODE SELECTOR (DESKTOP ONLY) -->
             <div class="studio-mode-pills row gap4 items-center wrap" style="background:var(--page); padding:3px 6px; border-radius:8px; border:1px solid var(--line); flex-shrink:0;">
-              <button type="button" class="btn ${editorMode === 'canva' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="canva" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+              <button type="button" class="btn ${editorMode === 'canva' ? 'primary' : 'ghost'} xs t-caption fw-semibold desktop-card-mode" data-action="switch-card-editor-mode" data-mode="canva" style="padding:5px 9px;">
                 🎨 Canva Studio
               </button>
-              <button type="button" class="btn ${editorMode === 'fast' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="fast" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
-                ⚡ Soạn Nhanh
+              <button type="button" class="btn ${editorMode === 'fast' ? 'primary' : 'ghost'} xs t-caption fw-semibold" data-action="switch-card-editor-mode" data-mode="fast" style="padding:5px 9px;">
+                ⚡ Soạn thiệp nhanh
               </button>
-              <button type="button" class="btn ${editorMode === 'interactive_zodiac' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="interactive_zodiac" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+              <button type="button" class="btn ${editorMode === 'interactive_zodiac' ? 'primary' : 'ghost'} xs t-caption fw-semibold desktop-card-mode" data-action="switch-card-editor-mode" data-mode="interactive_zodiac" style="padding:5px 9px;">
                 ⭐ Bản Đồ Sao
               </button>
-              <button type="button" class="btn ${editorMode === 'interactive_cartoon' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="interactive_cartoon" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+              <button type="button" class="btn ${editorMode === 'interactive_cartoon' ? 'primary' : 'ghost'} xs t-caption fw-semibold desktop-card-mode" data-action="switch-card-editor-mode" data-mode="interactive_cartoon" style="padding:5px 9px;">
                 🎉 Pháo Giấy Động
               </button>
             </div>
 
             <!-- VERTICAL SEPARATOR -->
             <div class="portal-cmd-sep" style="width:1px; height:24px; background:var(--line); flex-shrink:0;"></div>
+            `}
 
             <!-- CONTROLS: RECIPIENT & GIFT & SUBMIT CTA -->
-            <div class="row gap20 items-center wrap" style="flex:1 1 auto; justify-content:flex-end;">
+            <div class="row gap12 items-center wrap studio-controls-row" style="flex:1 1 auto; justify-content:flex-end;">
               <div class="row gap8 items-center" style="min-width:0;">
-                <label for="wish-recipient" style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Người nhận:</label>
-                <select id="wish-recipient" name="recipient" data-action="sync-wish-recipient-select" style="padding:4px 24px 4px 10px; height:36px; line-height:24px; border-radius:6px; border:1px solid var(--line); font-size:13px; width:210px; max-width:210px; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; background:var(--page); font-weight:500;">
+                <label for="wish-recipient" class="form-label" style="color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Người nhận:</label>
+                <select id="wish-recipient" name="recipient" data-action="sync-wish-recipient-select" class="studio-select">
                   ${db.people.filter(p => p.id !== u.id).map(p => `
                     <option value="${p.id}" ${p.id === recipient ? 'selected' : ''}>
-                      ${esc(p.name + S.common.dot + p.department)}
+                      ${esc(p.name + S.common.dot + generalRoleTitle(p))}
                     </option>
                   `).join('')}
                 </select>
               </div>
 
               <div class="row gap8 items-center" style="min-width:0;">
-                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Món quà:</label>
-                <select name="gift" style="padding:4px 12px; height:36px; line-height:24px; border-radius:6px; border:1px solid var(--line); font-size:13px; min-width:120px; max-width:140px; background:var(--page); font-weight:500;">
+                <label class="form-label" style="color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Món quà:</label>
+                <select name="gift" class="studio-select">
                   ${S.birthday.gifts.map((gift, i) => `
                     <option value="${i}" ${i === 0 ? 'selected' : ''}>${esc(gift)}</option>
                   `).join('')}
                 </select>
               </div>
 
-              <button type="submit" class="btn primary" style="background:linear-gradient(135deg, #F59E0B, #D97706); color:#0A1628; border:none; font-weight:800; font-size:13px; padding:7px 16px; border-radius:8px; box-shadow:0 2px 8px rgba(245,158,11,0.35); display:inline-flex; align-items:center; gap:6px; cursor:pointer; white-space:nowrap; transition:all 0.15s ease;">
+              <button type="submit" class="btn primary t-label fw-bold" style="background:linear-gradient(135deg, #F59E0B, #D97706); color:#0A1628; border:none; padding:7px 14px; min-height:36px; border-radius:8px; box-shadow:0 2px 8px rgba(245,158,11,0.35); display:inline-flex; align-items:center; gap:6px; cursor:pointer; white-space:nowrap; transition:all 0.15s ease;">
                 ${icon('send','sm')} Gửi Lời Chúc
               </button>
             </div>
@@ -680,7 +694,6 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     return `
       <div class="recognition-top between wrap gap16 mb20">
         <div class="row gap12 items-center wrap">
-          ${renderSendCardDropdown()}
           ${leadActions}
         </div>
         <div class="bean-jar" title="${S.recognition.beanHelp}">
@@ -692,25 +705,30 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
         </div>
       </div>
 
-      <div class="tabs" role="tablist">
-        <button class="tab ${state.recognitionTab==='wall'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='wall'}" data-action="recognition-tab" data-tab="wall">
-          ${icon('heartHand','sm')} Thiệp công khai
-          <span class="caption num">${countWall}</span>
-        </button>
-        <button class="tab ${state.recognitionTab==='mine'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='mine'}" data-action="recognition-tab" data-tab="mine">
-          ${icon('user','sm')} Gửi đến tôi
-          <span class="caption num">${countMine}</span>
-        </button>
-        <button class="tab ${state.recognitionTab==='sent'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='sent'}" data-action="recognition-tab" data-tab="sent">
-          ${icon('send','sm')} Tôi đã gửi
-          <span class="caption num">${countSent}</span>
-        </button>
-        ${canMod ? `
-          <button class="tab ${state.recognitionTab==='pending'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='pending'}" data-action="recognition-tab" data-tab="pending">
-            ${icon('shield','sm')} Chờ duyệt
-            <span class="caption num">${countPending}</span>
+      <div class="recognition-tabs-bar">
+        <div class="tabs" role="tablist">
+          <button class="tab ${state.recognitionTab==='wall'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='wall'}" data-action="recognition-tab" data-tab="wall">
+            ${icon('heartHand','sm')} Thiệp công khai
+            <span class="caption num">${countWall}</span>
           </button>
-        ` : ''}
+          <button class="tab ${state.recognitionTab==='mine'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='mine'}" data-action="recognition-tab" data-tab="mine">
+            ${icon('user','sm')} Gửi đến tôi
+            <span class="caption num">${countMine}</span>
+          </button>
+          <button class="tab ${state.recognitionTab==='sent'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='sent'}" data-action="recognition-tab" data-tab="sent">
+            ${icon('send','sm')} Tôi đã gửi
+            <span class="caption num">${countSent}</span>
+          </button>
+          ${canMod ? `
+            <button class="tab ${state.recognitionTab==='pending'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='pending'}" data-action="recognition-tab" data-tab="pending">
+              ${icon('shield','sm')} Chờ duyệt
+              <span class="caption num">${countPending}</span>
+            </button>
+          ` : ''}
+        </div>
+        <div class="recognition-tabs-actions">
+          ${renderSendCardDropdown()}
+        </div>
       </div>
 
       ${list.length ? `<div class="recognition-grid">${list.map(thankCard).join('')}</div>` : empty(state.recognitionTab === 'pending' ? 'Không có thiệp công khai nào đang chờ kiểm duyệt.' : 'Chưa có thiệp tri ân nào trong mục này.')}
@@ -769,10 +787,11 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     const recName = recPerson ? recPerson.name : 'Kỹ sư đồng nghiệp';
     const recDept = recPerson ? recPerson.department : 'Phân xưởng sản xuất';
     const cardMsg = 'Cảm ơn sự đóng góp bền bỉ và những sáng kiến Kaizen quý báu của bạn trong việc nâng tầm chất lượng mẻ cà phê sấy thăng hoa!';
-    const editorMode = cardDesignState.editorMode || 'canva';
+    const mobileOnlyFast = isMobileCardViewport();
+    const editorMode = mobileOnlyFast ? 'fast' : (cardDesignState.editorMode || 'canva');
     let editorSrc = `./editor/index.html?kind=thanks&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(cardMsg)}`;
     if (editorMode === 'fast') {
-      editorSrc = `./cards/kudos_fast.html?to=${encodeURIComponent(recName)}&from=${encodeURIComponent(u.name)}&dept=${encodeURIComponent(recDept)}&occasion=kaizen`;
+      editorSrc = `./cards/kudos_fast.html?kind=thanks&to=${encodeURIComponent(recName)}&from=${encodeURIComponent(u.name)}&role=${encodeURIComponent(generalRoleTitle(u))}&date=${encodeURIComponent(dateLabel(ENV.businessDate))}&occasion=kaizen`;
     } else if (editorMode === 'interactive_zodiac') {
       editorSrc = `./cards/zodiac_birthday.html?name=${encodeURIComponent(recName)}`;
     } else if (editorMode === 'interactive_cartoon') {
@@ -784,47 +803,49 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
         <!-- TOP STUDIO COMMAND BAR -->
         <form id="card-form" novalidate style="margin:0; display:flex; flex-direction:column; flex:1 1 0%; height:100%; min-height:0; overflow:hidden; gap:8px;">
           <div class="studio-header-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; padding:10px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
-            <!-- STUDIO MODE SELECTOR -->
+            ${mobileOnlyFast ? '' : `
+            <!-- STUDIO MODE SELECTOR (DESKTOP ONLY) -->
             <div class="studio-mode-pills row gap4 items-center wrap" style="background:var(--page); padding:3px 6px; border-radius:8px; border:1px solid var(--line); flex-shrink:0;">
-              <button type="button" class="btn ${editorMode === 'canva' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="canva" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+              <button type="button" class="btn ${editorMode === 'canva' ? 'primary' : 'ghost'} xs t-caption fw-semibold desktop-card-mode" data-action="switch-card-editor-mode" data-mode="canva" style="padding:5px 9px;">
                 🎨 Canva Studio
               </button>
-              <button type="button" class="btn ${editorMode === 'fast' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="fast" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
-                ⚡ Soạn Nhanh
+              <button type="button" class="btn ${editorMode === 'fast' ? 'primary' : 'ghost'} xs t-caption fw-semibold" data-action="switch-card-editor-mode" data-mode="fast" style="padding:5px 9px;">
+                ⚡ Soạn thiệp nhanh
               </button>
-              <button type="button" class="btn ${editorMode === 'interactive_zodiac' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="interactive_zodiac" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+              <button type="button" class="btn ${editorMode === 'interactive_zodiac' ? 'primary' : 'ghost'} xs t-caption fw-semibold desktop-card-mode" data-action="switch-card-editor-mode" data-mode="interactive_zodiac" style="padding:5px 9px;">
                 ⭐ Bản Đồ Sao
               </button>
-              <button type="button" class="btn ${editorMode === 'interactive_cartoon' ? 'primary' : 'ghost'} xs" data-action="switch-card-editor-mode" data-mode="interactive_cartoon" style="font-size:11.5px; font-weight:600; padding:5px 9px;">
+              <button type="button" class="btn ${editorMode === 'interactive_cartoon' ? 'primary' : 'ghost'} xs t-caption fw-semibold desktop-card-mode" data-action="switch-card-editor-mode" data-mode="interactive_cartoon" style="padding:5px 9px;">
                 🎁 Hộp Quà Động
               </button>
             </div>
 
             <!-- VERTICAL SEPARATOR -->
             <div class="portal-cmd-sep" style="width:1px; height:24px; background:var(--line); flex-shrink:0;"></div>
+            `}
 
             <!-- CONTROLS: RECIPIENT & VISIBILITY & SUBMIT CTA -->
-            <div class="row gap20 items-center wrap" style="flex:1 1 auto; justify-content:flex-end;">
+            <div class="row gap12 items-center wrap studio-controls-row" style="flex:1 1 auto; justify-content:flex-end;">
               <div class="row gap8 items-center" style="min-width:0;">
-                <label for="card-recipient" style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Người nhận:</label>
-                <select id="card-recipient" name="recipient" data-action="sync-card-recipient-select" style="padding:4px 24px 4px 10px; height:36px; line-height:24px; border-radius:6px; border:1px solid var(--line); font-size:13px; width:210px; max-width:210px; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; background:var(--page); font-weight:500;">
+                <label for="card-recipient" class="form-label" style="color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Người nhận:</label>
+                <select id="card-recipient" name="recipient" data-action="sync-card-recipient-select" class="studio-select">
                   ${db.people.filter(p => p.id !== u.id).map(p => `
                     <option value="${p.id}" ${p.id === recipient ? 'selected' : ''}>
-                      ${esc(p.name + S.common.dot + p.department)}
+                      ${esc(p.name + S.common.dot + generalRoleTitle(p))}
                     </option>
                   `).join('')}
                 </select>
               </div>
 
               <div class="row gap8 items-center" style="min-width:0;">
-                <label style="font-size:13px; font-weight:600; color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Phạm vi:</label>
-                <select name="visibility" style="padding:4px 12px; height:36px; line-height:24px; border-radius:6px; border:1px solid var(--line); font-size:13px; min-width:110px; max-width:130px; background:var(--page); font-weight:500;">
+                <label class="form-label" style="color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Phạm vi:</label>
+                <select name="visibility" class="studio-select">
                   <option value="private" selected>🔒 Riêng tư</option>
                   <option value="public">🌐 Tường công khai</option>
                 </select>
               </div>
 
-              <button type="submit" class="btn primary" style="background:linear-gradient(135deg, #F59E0B, #D97706); color:#0A1628; border:none; font-weight:800; font-size:13px; padding:7px 16px; border-radius:8px; box-shadow:0 2px 8px rgba(245,158,11,0.35); display:inline-flex; align-items:center; gap:6px; cursor:pointer; white-space:nowrap; transition:all 0.15s ease;">
+              <button type="submit" class="btn primary t-label fw-bold" style="background:linear-gradient(135deg, #F59E0B, #D97706); color:#0A1628; border:none; padding:7px 14px; min-height:36px; border-radius:8px; box-shadow:0 2px 8px rgba(245,158,11,0.35); display:inline-flex; align-items:center; gap:6px; cursor:pointer; white-space:nowrap; transition:all 0.15s ease;">
                 ${icon('send','sm')} Gửi Thiệp Tri Ân
               </button>
             </div>
@@ -1020,7 +1041,7 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
         </div>
       </div>
 
-      <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stats recognition-report-stats">
         <div class="stat"><div class="value num">${sentCount}</div><small>Tổng thiệp gửi</small></div>
         <div class="stat"><div class="value num" style="color:var(--success)">${publicCount}</div><small>Thiệp công khai</small></div>
         <div class="stat"><div class="value num" style="color:var(--warn-text)">${privateCount}</div><small>Thiệp riêng tư</small></div>
@@ -1041,16 +1062,16 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
       <section class="mt32">
         <div class="section-heading"><h3>Danh sách chi tiết thiệp gần đây</h3></div>
         <div class="table-wrap">
-          <table>
+          <table class="senior-table">
             <thead><tr><th>Thời gian</th><th>Người gửi</th><th>Người nhận</th><th>Giá trị</th><th>Chế độ</th><th>Hình thức</th></tr></thead>
             <tbody>
               ${cards.slice(0,10).map(c=>`<tr>
-                <td>${shortDate(c.date)}</td>
-                <td>${esc(personName(c.sender))} <small class="muted">(${esc(person(c.sender)?.department||'')})</small></td>
-                <td>${esc(personName(c.recipient))} <small class="muted">(${esc(person(c.recipient)?.department||'')})</small></td>
-                <td><span class="badge neutral">${S.recognition.values[c.value]}</span></td>
-                <td><span class="caption">${c.design?.mode==='freestyle'?'Tự vẽ':c.design?.mode==='manual'?'Tự phối':'Mẫu chuẩn'}</span></td>
-                <td><span class="badge ${c.visibility==='public'?'st-green':'neutral'}">${c.visibility==='public'?S.common.public:S.common.private}</span></td>
+                <td data-label="Thời gian" class="num">${shortDate(c.date)}</td>
+                <td data-label="Người gửi">${esc(personName(c.sender))} <small class="muted">(${esc(person(c.sender)?.department||'')})</small></td>
+                <td data-label="Người nhận">${esc(personName(c.recipient))} <small class="muted">(${esc(person(c.recipient)?.department||'')})</small></td>
+                <td data-label="Giá trị"><span class="badge neutral">${S.recognition.values[c.value]}</span></td>
+                <td data-label="Chế độ"><span class="caption">${c.design?.mode==='freestyle'?'Tự vẽ':c.design?.mode==='manual'?'Tự phối':'Mẫu chuẩn'}</span></td>
+                <td data-label="Hình thức"><span class="badge ${c.visibility==='public'?'st-green':'neutral'}">${c.visibility==='public'?S.common.public:S.common.private}</span></td>
               </tr>`).join('')}
             </tbody>
           </table>
@@ -1239,7 +1260,9 @@ function renderWishDetailPage(id) {
                 </div>
               </div>
 
-              ${renderCardDesigner({ kind:'birthday', isSecret:true })}
+              ${isMobileCardViewport()
+                ? `<div style="height:560px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#FAF8F6;"><iframe id="ild-canva-iframe" src="./cards/kudos_fast.html?kind=birthday&to=${encodeURIComponent('Bạn đồng nghiệp bí mật')}&from=${encodeURIComponent(u?.name || '')}&role=${encodeURIComponent(generalRoleTitle(u))}&date=${encodeURIComponent(dateLabel(ENV.businessDate))}&occasion=anniversary" style="width:100%;height:100%;border:none;display:block;" title="Soạn thiệp nhanh"></iframe></div>`
+                : renderCardDesigner({ kind:'birthday', isSecret:true })}
 
               <div class="field mt12">
                 <label class="check">

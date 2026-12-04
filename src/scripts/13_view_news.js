@@ -212,7 +212,7 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
           </h2>
         </div>
 
-        <div class="news-article-container" style="padding:28px 32px">
+        <div class="news-article-container">
           ${old?.status === 'rejected' && old?.rejectReason ? `
             <div class="notice warning mb20" style="background:#FEF2F2;border-color:#FCA5A5;color:#991B1B">
               <strong>Yêu cầu chỉnh sửa từ ${esc(personName(old.rejectedBy) || 'Quản lý')}:</strong> ${esc(old.rejectReason)}
@@ -237,7 +237,7 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
             <!-- 3-col: Kind, Category & Dept -->
             <div class="grid col3 gap16 news-compose-col3">
               <div class="field">
-                <label for="news-kind" style="font-weight:600;font-size:13px">Loại hình văn bản <span style="color:#DC2626">*</span></label>
+                <label for="news-kind">Loại hình văn bản <span style="color:#DC2626">*</span></label>
                 <select id="news-kind" name="kind" required>
                   <option value="news" ${old?.kind === 'news' ? 'selected' : ''}>📰 Tin tức & Sự kiện</option>
                   <option value="action" ${old?.kind === 'action' ? 'selected' : ''}>⚡ Chỉ thị & Hành động</option>
@@ -245,13 +245,13 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
                 </select>
               </div>
               <div class="field">
-                <label for="news-category" style="font-weight:600;font-size:13px">Chuyên mục <span style="color:#DC2626">*</span></label>
+                <label for="news-category">Chuyên mục <span style="color:#DC2626">*</span></label>
                 <select id="news-category" name="category" required>
                   ${categories.map(c => `<option value="${c}" ${old?.category === c ? 'selected' : ''}>${c}</option>`).join('')}
                 </select>
               </div>
               <div class="field">
-                <label for="news-dept" style="font-weight:600;font-size:13px">Đơn vị phụ trách phê duyệt <span style="color:#DC2626">*</span></label>
+                <label for="news-dept">Đơn vị phụ trách phê duyệt <span style="color:#DC2626">*</span></label>
                 <select id="news-dept" name="dept" required>
                   ${depts.map(d => `<option value="${d.key}" ${old?.dept === d.key ? 'selected' : ''}>${d.label}</option>`).join('')}
                 </select>
@@ -261,69 +261,69 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
             <!-- 2-col: docNo & kicker -->
             <div class="grid col2 gap16">
               <div class="field">
-                <label for="news-docNo" style="font-weight:600;font-size:13px">Mã số văn bản (docNo / code)</label>
+                <label for="news-docNo">Mã số văn bản (docNo / code)</label>
                 <input id="news-docNo" name="docNo" type="text" placeholder="Ví dụ: TB-TGĐ-2026/118, TB-HSE-2026/89" value="${esc(old?.docNo || '')}">
               </div>
               <div class="field">
-                <label for="news-kicker" style="font-weight:600;font-size:13px">Nhãn thể loại nhỏ (kicker)</label>
+                <label for="news-kicker">Nhãn thể loại nhỏ (kicker)</label>
                 <input id="news-kicker" name="kicker" type="text" placeholder="Ví dụ: THÔNG BÁO KHẨN · AN TOÀN HSE" value="${esc(old?.kicker || '')}">
               </div>
             </div>
 
             <!-- Title -->
             <div class="field">
-              <label for="news-title" style="font-weight:600;font-size:13px">Tiêu đề bài viết <span style="color:#DC2626">*</span></label>
+              <label for="news-title">Tiêu đề bài viết <span style="color:#DC2626">*</span></label>
               <input id="news-title" name="title" type="text" placeholder="Nhập tiêu đề trang trọng, rõ ràng..." value="${esc(old?.title || '')}" required minlength="6">
             </div>
 
             <!-- Lead / Standfirst / Summary -->
             <div class="field">
-              <label for="news-lead" style="font-weight:600;font-size:13px">Đoạn dẫn nhập / Tóm tắt (lead / standfirst) <span style="color:#DC2626">*</span></label>
+              <label for="news-lead">Đoạn dẫn nhập / Tóm tắt (lead / standfirst) <span style="color:#DC2626">*</span></label>
               <textarea id="news-lead" name="lead" rows="2" placeholder="Tóm tắt cô đọng 1-2 câu mở đầu cho bài viết..." required>${esc(old?.lead || old?.summary || '')}</textarea>
             </div>
 
             <!-- Primary Image & Caption -->
             <div class="grid col2 gap16">
               <div class="field">
-                <label for="news-image" style="font-weight:600;font-size:13px">Ảnh bìa chính (Hero Image) <span style="color:#DC2626">*</span></label>
+                <label for="news-image">Ảnh bìa chính (Hero Image) <span style="color:#DC2626">*</span></label>
                 <select id="news-image" name="image" required>
                   ${availablePhotos.map(p => `<option value="${p.key}" ${old?.image === p.key ? 'selected' : ''}>${p.label} (${p.key})</option>`).join('')}
                 </select>
               </div>
               <div class="field">
-                <label for="news-caption" style="font-weight:600;font-size:13px">Chú thích ảnh bìa chính (caption)</label>
+                <label for="news-caption">Chú thích ảnh bìa chính (caption)</label>
                 <input id="news-caption" name="caption" type="text" placeholder="Ví dụ: Khu vực bồn sấy và đường ống cứu hỏa" value="${esc(old?.caption || '')}">
               </div>
             </div>
 
             <!-- Body 1 -->
             <div class="field">
-              <label for="news-body1" style="font-weight:600;font-size:13px">Nội dung thân bài - Phần 1 (body1) <span style="color:#DC2626">*</span></label>
+              <label for="news-body1">Nội dung thân bài - Phần 1 (body1) <span style="color:#DC2626">*</span></label>
               <textarea id="news-body1" name="body1" rows="5" placeholder="Nội dung chính các đoạn đầu tiên (mỗi đoạn cách nhau bằng một dòng trống)..." required>${esc(body1Val)}</textarea>
             </div>
 
             <!-- Pullquote / Highlight Quote -->
             <div class="field">
-              <label for="news-pull" style="font-weight:600;font-size:13px">Trích dẫn nổi bật (pull / quote)</label>
+              <label for="news-pull">Trích dẫn nổi bật (pull / quote)</label>
               <input id="news-pull" name="pull" type="text" placeholder="Câu nói nổi bật, slogan hoặc thông điệp nhấn mạnh..." value="${esc(old?.pull || old?.quote || '')}">
             </div>
 
             <!-- Secondary Image Checkbox & Fields -->
             <div class="panel panel-pad bg-soft" style="border:1px dashed var(--line);border-radius:8px;padding:16px">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:13.5px;color:var(--text)">
+              <label class="form-label" style="display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--text)">
                 <input type="checkbox" id="has-image2-toggle" name="hasImage2" ${old?.image2 ? 'checked' : ''} onchange="document.getElementById('image2-fields-wrap').style.display = this.checked ? 'grid' : 'none'">
                 <span>Đính kèm ảnh minh họa thứ 2 trong bài viết (image2)</span>
               </label>
 
               <div id="image2-fields-wrap" class="grid col2 gap16 mt14" style="display:${old?.image2 ? 'grid' : 'none'}">
                 <div class="field">
-                  <label for="news-image2" style="font-weight:600;font-size:13px">Ảnh minh họa 2</label>
+                  <label for="news-image2">Ảnh minh họa 2</label>
                   <select id="news-image2" name="image2">
                     ${availablePhotos.map(p => `<option value="${p.key}" ${old?.image2 === p.key ? 'selected' : ''}>${p.label} (${p.key})</option>`).join('')}
                   </select>
                 </div>
                 <div class="field">
-                  <label for="news-caption2" style="font-weight:600;font-size:13px">Chú thích ảnh 2 (caption2)</label>
+                  <label for="news-caption2">Chú thích ảnh 2 (caption2)</label>
                   <input id="news-caption2" name="caption2" type="text" placeholder="Ví dụ: Đội an toàn kiểm tra thiết bị trước giờ diễn tập" value="${esc(old?.caption2 || '')}">
                 </div>
               </div>
@@ -331,18 +331,18 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
 
             <!-- Body 2 -->
             <div class="field">
-              <label for="news-body2" style="font-weight:600;font-size:13px">Nội dung thân bài - Phần 2 (body2 - sau ảnh minh họa 2)</label>
+              <label for="news-body2">Nội dung thân bài - Phần 2 (body2 - sau ảnh minh họa 2)</label>
               <textarea id="news-body2" name="body2" rows="4" placeholder="Nội dung chi tiết tiếp theo, các điều khoản kỹ thuật, phân công nhiệm vụ...">${esc(body2Val)}</textarea>
             </div>
 
             <!-- Signed By & Role -->
             <div class="grid col2 gap16">
               <div class="field">
-                <label for="news-signedBy" style="font-weight:600;font-size:13px">Người ký duyệt (signedBy)</label>
+                <label for="news-signedBy">Người ký duyệt (signedBy)</label>
                 <input id="news-signedBy" name="signedBy" type="text" placeholder="Ví dụ: Anh D, Anh A" value="${esc(old?.signedBy || '')}">
               </div>
               <div class="field">
-                <label for="news-signedRole" style="font-weight:600;font-size:13px">Chức vụ thẩm quyền (signedRole)</label>
+                <label for="news-signedRole">Chức vụ thẩm quyền (signedRole)</label>
                 <input id="news-signedRole" name="signedRole" type="text" placeholder="Ví dụ: Tổng Giám đốc, Trưởng phòng HSE" value="${esc(old?.signedRole || '')}">
               </div>
             </div>
@@ -350,11 +350,11 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
             <!-- DocCode & Tags -->
             <div class="grid col2 gap16">
               <div class="field">
-                <label for="news-docCode" style="font-weight:600;font-size:13px">Mã văn bản PDF đính kèm (docCode)</label>
+                <label for="news-docCode">Mã văn bản PDF đính kèm (docCode)</label>
                 <input id="news-docCode" name="docCode" type="text" placeholder="Ví dụ: PCCC-2026-Dien-tap-Q4" value="${esc(old?.docCode || '')}">
               </div>
               <div class="field">
-                <label for="news-tags" style="font-weight:600;font-size:13px">Thẻ hashtag (phân cách bằng dấu phẩy)</label>
+                <label for="news-tags">Thẻ hashtag (phân cách bằng dấu phẩy)</label>
                 <input id="news-tags" name="tags" type="text" placeholder="#HSE, #PCCC, #AnToanLaoDong" value="${esc(tagsVal)}">
               </div>
             </div>
@@ -362,11 +362,11 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
             <!-- Effective & Expiry dates -->
             <div class="grid col2 gap16">
               <div class="field">
-                <label for="news-effective" style="font-weight:600;font-size:13px">Ngày bắt đầu hiệu lực <span style="color:#DC2626">*</span></label>
+                <label for="news-effective">Ngày bắt đầu hiệu lực <span style="color:#DC2626">*</span></label>
                 <input id="news-effective" name="effective" type="date" value="${old?.effective || ENV.businessDate}" required>
               </div>
               <div class="field">
-                <label for="news-expires" style="font-weight:600;font-size:13px">Ngày hết hạn hiệu lực <span style="color:#DC2626">*</span></label>
+                <label for="news-expires">Ngày hết hạn hiệu lực <span style="color:#DC2626">*</span></label>
                 <input id="news-expires" name="expires" type="date" value="${old?.expires || '2026-12-31'}" required>
               </div>
             </div>
@@ -693,8 +693,6 @@ function renderNewsDetailPage(id) {
           ${canEdit ? `<button type="button" class="btn ghost btn-sm" data-action="edit-news" data-id="${n.id}">${icon('file','sm')} Chỉnh sửa bài viết</button>` : ''}
         </div>
 
-        <div class="reading-progress" aria-label="Tiến độ đọc"><span id="reading-bar" style="width:0%"></span></div>
-
         ${!published ? `
           <div class="notice mb20" style="background:${n.status === 'rejected' ? '#FEF2F2' : '#FEF3C7'};border-color:${n.status === 'rejected' ? '#FCA5A5' : '#F59E0B'};color:${n.status === 'rejected' ? '#991B1B' : '#92400E'}">
             ${n.status === 'pending'
@@ -798,7 +796,7 @@ function renderNewsDetailPage(id) {
 
           <!-- PDF Attachment -->
           ${n.docCode ? `
-            <div class="panel panel-pad mt24 mb24 row between items-center bg-soft" style="border:1px dashed var(--line);border-radius:8px;padding:14px 18px">
+            <div class="panel panel-pad mt24 mb24 row between items-center wrap gap12 bg-soft" style="border:1px dashed var(--line);border-radius:8px;padding:14px 18px">
               <div class="row gap12 items-center">
                 ${icon('document','lg')}
                 <div>

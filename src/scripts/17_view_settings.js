@@ -106,21 +106,40 @@ const Settings = {
 
   /* Helper kiểm tra hiệu lực quy chế */
 
+function syncPortalAuthSession(userObj, password = '') {
+    if (typeof fetch !== 'function' || !ENV?.portalAuthBase || !userObj) return Promise.resolve(null);
+    return fetch(`${ENV.portalAuthBase}/session`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: userObj.id, username: userObj.username, password: String(password || '') })
+    }).then(r => r.ok ? r.json().catch(() => null) : null).catch(() => null);
+  }
+  function clearPortalAuthSession() {
+    if (typeof fetch !== 'function' || !ENV?.portalAuthBase) return Promise.resolve(null);
+    return fetch(`${ENV.portalAuthBase}/session`, {
+      method: 'DELETE',
+      credentials: 'same-origin'
+    }).catch(() => null);
+  }
 function switchDemo(id) {
     if(!ENV.showDemo)return;if(!db)db=makeSeed();const u=person(id);
     if(!u?.username)return;
     epoch++;timers.forEach(clearTimeout);timers.clear();frostTimers.forEach(clearTimeout);frostTimers.clear();blobUrls.forEach(url=>URL.revokeObjectURL(url));blobUrls.clear();stopCamera();if(typeof stopCremaSpeech==='function')stopCremaSpeech();closeModal(true);state.chatBusy=false;state.sendingTicket=false;state.ticketFiles=[];state.draft=null;state.ticketToken=null;state.popover=false;state.drawer=false;state.rememberAfterChange=false;
     if(typeof clearSession==='function')clearSession();else try{sessionStorage.removeItem(STORAGE.session);localStorage.removeItem(STORAGE.session);}catch{}
-    state.userId=u.id;state.cremaActiveConvId=null;state.openConvMenuId=null;state.renamingConvId=null;state.standby=false;state.pendingUserId=null;state.route=ALL_ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';renderShell();resetKioskTimer();
+    clearPortalAuthSession();
+    state.userId=u.id;state.cremaActiveConvId=null;state.openConvMenuId=null;state.renamingConvId=null;state.standby=false;state.pendingUserId=null;state.route=ALL_ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';syncPortalAuthSession(u);renderShell();resetKioskTimer();
   }
   function authenticate(form) {
     clearError(form);if(!db)db=makeSeed();const fd=new FormData(form),u=person(fd.get('username'));
     if(!u){formError(form,S.login.invalid);return;}
     state.loginAccount=u.id;state.rememberAfterChange=mayRemember(state,fd.has('remember'));
-    completeLogin(u.id,state.rememberAfterChange);
+    completeLogin(u.id,state.rememberAfterChange,String(fd.get('password')||''));
   }
-  function completeLogin(id,remember=false) {
+  function completeLogin(id,remember=false,password='') {
     const guard=++epoch;showLoadLine(1200);
+    const u=person(id);
+    if(u)syncPortalAuthSession(u,password);
     later(()=>{if(guard!==epoch||!person(id))return;state.userId=id;state.pendingUserId=null;state.standby=false;state.chatBusy=false;state.route=ALL_ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';if(!state.kiosk){if(typeof writeSession==='function')writeSession({userId:id,remember:true},state);else try{sessionStorage.setItem(STORAGE.session,JSON.stringify({userId:id,remember:true}));}catch{}}else if(typeof clearSession==='function')clearSession();persist();renderShell();resetKioskTimer();resetRestLockTimer();},1300);
   }
   function openPassword(first=false) {
@@ -142,26 +161,28 @@ function switchDemo(id) {
   function finishLogout() {
     const kiosk=state.kiosk;epoch++;timers.forEach(clearTimeout);timers.clear();frostTimers.forEach(clearTimeout);frostTimers.clear();blobUrls.forEach(url=>URL.revokeObjectURL(url));blobUrls.clear();clearTimeout(kioskTimer);clearTimeout(restLockTimer);isRestLocked=false;$('#rest-lock-curtain')?.remove();stopCamera();cancelAnimationFrame(particleFrame);state.sendingTicket=false;
     if(typeof clearSession==='function')clearSession();else try{sessionStorage.removeItem(STORAGE.session);localStorage.removeItem(STORAGE.session);}catch{}
+    clearPortalAuthSession();
     closeModal(true);state.userId=null;state.pendingUserId=null;state.rememberAfterChange=false;state.popover=false;state.drawer=false;state.ticketToken=null;state.currentTicket=null;state.ticketFiles=[];state.chatBusy=false;state.draft=null;state.tests=null;state.loginAccount=null;state.calendarDay=null;state.calendarMonth=10;state.calendarYear=2026;state.route='home';state.ticketFilter='all';state.ticketMine=false;state.newsTab='current';state.recognitionTab='wall';
     $('#toast-root').innerHTML='';if(audioContext){audioContext.close().catch(()=>{});audioContext=null;}state.sound=false;
     if(kiosk){clearAppStorage();db=null;state.standby=true;state.night=false;state.concept='espresso';applyTheme();renderStandby();}else{state.standby=false;renderLogin();}
   }
   function openSearch() {
+    const compact = typeof isCompactOrTouch === 'function' && isCompactOrTouch();
     setModal(S.common.search, `
       <div class="spotlight-palette">
         <div class="spotlight-header">
           <span class="spotlight-icon">${icon('search', 'sm')}</span>
-          <input id="global-search" type="search" placeholder="Nhập để tìm phiếu, quy chế HSE, module hoặc gõ thao tác..." aria-label="${S.header.search}" autocomplete="off" autofocus>
-          <div class="spotlight-kbd-hints">
-            <span class="spotlight-kbd">ESC</span>
-          </div>
+          <input id="global-search" type="search" placeholder="Tìm phiếu, quy chế HSE, bản tin..." aria-label="${S.header.search}" autocomplete="off" autofocus>
+          ${compact ? '' : '<div class="spotlight-kbd-hints"><span class="spotlight-kbd">ESC</span></div>'}
         </div>
         <div id="search-results" class="spotlight-results"></div>
-        <div class="spotlight-footer">
-          <div class="row gap8 items-center"><span class="spotlight-kbd">↑</span><span class="spotlight-kbd">↓</span> <span>Di chuyển</span></div>
-          <div class="row gap8 items-center"><span class="spotlight-kbd">↵</span> <span>Chọn</span></div>
-          <div class="row gap8 items-center"><span class="spotlight-kbd">ESC</span> <span>Thoát</span></div>
-        </div>
+        ${compact ? '' : `
+          <div class="spotlight-footer">
+            <div class="row gap8 items-center"><span class="spotlight-kbd">↑</span><span class="spotlight-kbd">↓</span> <span>Di chuyển</span></div>
+            <div class="row gap8 items-center"><span class="spotlight-kbd">↵</span> <span>Chọn</span></div>
+            <div class="row gap8 items-center"><span class="spotlight-kbd">ESC</span> <span>Thoát</span></div>
+          </div>
+        `}
       </div>
     `, { type: 'search', wide: false });
     updateSearch('');
@@ -415,7 +436,7 @@ function switchDemo(id) {
 
 function openAccount() { go("account"); return; 
     const u=currentUser();if(!u)return;
-    setModal(S.common.account,`<div class="row gap24">${avatar(u.id,'lg')}<div><h3>${esc(u.name)}</h3><p class="small muted">${esc(u.job)}</p></div></div>
+    setModal(S.common.account,`<div class="row gap24">${avatar(u.id,'lg')}<div><h3>${esc(u.name)}</h3><p class="small muted">${esc(generalRoleTitle(u))}</p></div></div>
     <div class="form-grid mt24">
       <div class="field"><label for="account-user">${S.login.accountName}</label><input id="account-user" value="${esc(u.username)}" readonly></div>
       <div class="field"><label for="account-code">${S.login.employeeCode}</label><input id="account-code" value="${esc(u.id)}" readonly></div>
@@ -465,9 +486,8 @@ function openAccount() { go("account"); return;
     let n=db.people.length+1;while(person(`ILD-${String(n).padStart(3,'0')}`))n++;db.people.push({id:`ILD-${String(n).padStart(3,'0')}`,username,name,job:model.job,role,department,shift:model.shift,mustChange:true,passwordChanged:false,showBirthday:true});persist();go('home');toast(S.account.created);
   }
   function resetPasswordFlag() {if(!hasRole(currentUser(),'SUPER_ADMIN'))return toast(S.common.denied,true);const u=person($('#reset-account')?.value);if(!u?.username)return;u.mustChange=true;u.passwordChanged=false;persist();toast(S.account.reset);}
-  function openMore() { go("more"); return; const u=currentUser();if(!u)return;setModal(S.mobile.moreTitle,`<div class="stack-sm">${['hr','recruitment','birthday','recognition'].map(r=>`<button class="search-result" data-action="navigate" data-route="${r}">${icon(NAV_ICONS[r])}<span class="grow ink">${S.nav[r]}</span>${icon('right','sm')}</button>`).join('')}<button class="search-result" data-action="account">${avatar(u.id)}<span class="grow"><strong>${esc(u.name)}</strong><small>${S.common.account}</small></span>${icon('right','sm')}</button></div><div class="mt16">${setting(S.header.night,'','night',state.night)}${setting(S.header.concept,state.concept==='espresso'?S.header.navy:S.header.emerald,'concept',state.concept==='herbal')}${setting(state.sound?S.header.soundOff:S.header.soundOn,'','sound',state.sound)}</div><div class="row wrap gap12 mt24">${btn(state.preview?S.mobile.desktop:S.mobile.preview,'preview','phone')}${btn(S.common.help,'help','help')}</div>`,{type:'more'});}
-  function openPrivacy() { go("privacy"); return; setModal(S.help.privacyTitle,`<div class="stack"><p class="small">${S.help.privacyBody}</p><p class="small">${S.help.privacyAnon}</p><p class="small">${S.help.privacyKiosk}</p><div class="modal-actions">${btn(S.common.understood,'close-modal')}</div></div>`,{type:'privacy'});}
-  function openHelp() { go("help"); return; setModal(S.help.guide,`<p class="modal-description">${S.help.description}</p><div class="notice">${S.hr.warning}</div><div class="mt24">${btn(S.help.logic,'run-tests','checkCircle','primary')}</div><div id="logic-results" class="mt24"></div><section class="section mt24"><h3>${S.company}</h3><p class="small muted mt8">${S.organization.partners}<br>${S.organization.operation}${S.common.dot}${S.organization.site}<br>${S.organization.workforce}</p></section><div class="modal-actions">${btn(S.common.understood,'close-modal')}</div>`,{type:'help',wide:true});if(state.tests)renderTestResults();}
+  function openMore() { go("more"); return; }
+  function openPrivacy() { go("privacy"); return; }
   function openNotification(id) {const u=currentUser(),n=db.notifications.find(n=>n.id===id&&n.to===u?.id);if(!n)return;n.read=true;persist();state.popover=false;renderHeader();if(n.type==='wish')return openWishDetail(n.target);if(n.type==='ticket'||n.type==='closure')return openTicket(n.target);if(n.type==='news')return openNewsArticle(n.target);if(n.type==='application')return openApplication(n.target);if(n.type==='card'){const c=db.cards.find(c=>c.id===n.target&&canReadCard(c,u));state.recognitionTab=c?.sender===u.id?'sent':'mine';go('recognition');}else go(n.route);}
 
 function renderSettingsPage(tabParam) {
@@ -484,9 +504,9 @@ function renderSettingsPage(tabParam) {
       { id:'privacy-set', label:'5. Quyền riêng tư', icon:'lock', guest:false },
       { id:'account-set', label:'6. Tài khoản & bảo mật', icon:'user', guest:false },
       { id:'rbac', label:'7. Phân quyền vai trò (RBAC)', icon:'shield', guest:false },
-      { id:'demo-data', label:'8. Dữ liệu demo', icon:'database', guest:true },
+      { id:'demo-data', label:'8. Dữ liệu & Lưu trữ', icon:'database', guest:true },
       ...(hasRole(u, 'SUPER_ADMIN') ? [{ id:'admin', label:'9. Quản trị hệ thống', icon:'tools', guest:false }] : []),
-      { id:'about', label: (hasRole(u, 'SUPER_ADMIN') ? '10. Giới thiệu & trợ giúp' : '9. Giới thiệu & trợ giúp'), icon:'info', guest:true }
+      { id:'about', label: (hasRole(u, 'SUPER_ADMIN') ? '10. Thông tin hệ thống' : '9. Thông tin hệ thống'), icon:'info', guest:true }
     ];
 
     const currentTabObj = navItems.find(n => n.id === tab) || navItems[0];
@@ -587,38 +607,19 @@ function renderSettingsPage(tabParam) {
         }
 
         case 'device': {
-          const mode = Settings.get('deviceMode');
           return `
             <div class="settings-group">
               <div class="settings-group-title">${icon('monitor','sm')}<span>Thiết bị & Hiển thị</span></div>
-              <p class="settings-group-desc">Tùy biến khung mô phỏng trải nghiệm và chế độ khóa nghỉ ngơi.</p>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Chế độ hiển thị trải nghiệm</div>
-                  <div class="setting-desc">Mô phỏng giao diện điện thoại (402×864px) trên màn hình máy tính lớn để demo hoặc đào tạo.</div>
-                </div>
-                <div class="setting-control">
-                  <div class="mode-segmented">
-                    <button type="button" class="mode-tab ${mode==='auto'?'active':''}" data-action="set-pref" data-key="deviceMode" data-val="auto">Tự động</button>
-                    <button type="button" class="mode-tab ${mode==='desktop'?'active':''}" data-action="set-pref" data-key="deviceMode" data-val="desktop">Máy tính</button>
-                    <button type="button" class="mode-tab ${mode==='phone'?'active':''}" data-action="set-pref" data-key="deviceMode" data-val="phone">Điện thoại</button>
-                  </div>
-                </div>
-              </div>
+              <p class="settings-group-desc">Cấu hình chế độ khóa màn hình.</p>
 
               <div class="setting-row">
                 <div>
                   <div class="setting-label">Chế độ Nghỉ ngơi (Desktop Screen Lock)</div>
-                  <div class="setting-desc">Tự động chuyển sang màn hình khóa tĩnh sau 5 phút không thao tác trên máy tính (sáng dùng phiên bản White, chiều/tối dùng phiên bản Yellow). Nhấp vào màn hình sẽ kéo rèm sáng trắng để quay lại.</div>
+                  <div class="setting-desc">Tự động khóa màn hình sau 5 phút không thao tác.</div>
                 </div>
                 <div class="setting-control">
                   <button type="button" class="btn" data-action="rest-lock">${icon('moon','sm')} Khóa ngay</button>
                 </div>
-              </div>
-
-              <div class="mt24">
-                <button type="button" class="btn ghost danger" data-action="reset-settings-group" data-group="device">${icon('close','sm')}<span>Khôi phục mặc định thiết bị</span></button>
               </div>
             </div>
           `;
@@ -687,7 +688,7 @@ function renderSettingsPage(tabParam) {
                 </div>
               </div>
 
-              <div class="row gap12 mt24">
+              <div class="row gap12 wrap mt24">
                 <button type="button" class="btn primary" data-action="test-sound">${icon('play','sm')}<span>Nghe thử âm thanh</span></button>
                 <button type="button" class="btn ghost danger" data-action="reset-settings-group" data-group="sound">${icon('close','sm')}<span>Khôi phục âm thanh mặc định</span></button>
               </div>
@@ -802,8 +803,7 @@ function renderSettingsPage(tabParam) {
               <dl class="detail-facts mb24">
                 <dt>Họ và tên</dt><dd><strong>${esc(u.name)}</strong></dd>
                 <dt>Mã nhân viên</dt><dd class="num">${esc(u.id)}</dd>
-                <dt>Chức danh</dt><dd>${esc(u.job)}</dd>
-                <dt>Bộ phận / Xưởng</dt><dd>${esc(u.department)}</dd>
+                <dt>Chức danh</dt><dd>${esc(generalRoleTitle(u))}</dd>
                 <dt>Phân quyền</dt><dd><span class="badge st-blue">${esc(u.role)}</span></dd>
                 <dt>Phiên đăng nhập</dt><dd class="small muted">${dateLabel(ENV.businessDate)}</dd>
               </dl>
@@ -837,7 +837,7 @@ function renderSettingsPage(tabParam) {
           return `
             <div class="settings-group">
               <div class="settings-group-title">${icon('shield','sm')}<span>Ma trận Phân quyền Vai trò (RBAC)</span></div>
-              <p class="settings-group-desc">Vai trò hiện tại của bạn: <span class="badge st-blue">${esc(u.role)}</span> · ${esc(u.job)} (${esc(u.department)})</p>
+              <p class="settings-group-desc">Vai trò hiện tại của bạn: <span class="badge st-blue">${esc(u.role)}</span> · ${esc(generalRoleTitle(u))}</p>
 
               <div class="notice mb20" style="background:var(--st-red-bg);border-color:var(--st-red-bd);color:var(--st-red-fg)">
                 <strong>Cô lập bảo mật cấp cao:</strong> Phiếu sự vụ ẩn danh &amp; tố cáo đạo đức được cô lập hoàn toàn khỏi Chuyên viên HR (HR Handler), Trưởng bộ phận và Quản trị IT. Chỉ Trưởng phòng HR và Tổng Giám đốc được quyền giải mã tiếp nhận và xử lý.
@@ -882,8 +882,8 @@ function renderSettingsPage(tabParam) {
         case 'demo-data': {
           return `
             <div class="settings-group">
-              <div class="settings-group-title">${icon('database','sm')}<span>Dữ liệu & Bộ nhớ Demo</span></div>
-              <p class="settings-group-desc">Quản lý phiên bản dữ liệu và đặt lại môi trường mẫu cho đồ án ICPC200.</p>
+              <div class="settings-group-title">${icon('database','sm')}<span>Dữ liệu & Lưu trữ</span></div>
+              <p class="settings-group-desc">Quản lý bộ nhớ đệm và phiên bản dữ liệu hệ thống.</p>
 
               <dl class="detail-facts mb24">
                 <dt>Phiên bản dữ liệu (Schema)</dt><dd class="num">v${ENV.version}</dd>
@@ -893,7 +893,7 @@ function renderSettingsPage(tabParam) {
 
               <div class="row gap12 wrap">
                 <button type="button" class="btn ghost" data-action="clear-drafts">${icon('close','sm')}<span>Xóa bản nháp phiếu sự vụ</span></button>
-                <button type="button" class="btn danger" data-action="reset-demo-data">${icon('alert','sm')}<span>Đặt lại toàn bộ dữ liệu mẫu ban đầu</span></button>
+                <button type="button" class="btn danger" data-action="reset-demo-data">${icon('alert','sm')}<span>Khôi phục dữ liệu mặc định</span></button>
               </div>
             </div>
           `;
@@ -910,17 +910,16 @@ function renderSettingsPage(tabParam) {
               <div class="row gap12 wrap mb20">
                 <button type="button" class="btn primary" data-action="provision">${icon('plus','sm')}<span>Cấp tài khoản mới</span></button>
                 <button type="button" class="btn ghost" data-action="reset-password-flag">${icon('lock','sm')}<span>Yêu cầu tất cả đổi mật khẩu</span></button>
-                <button type="button" class="btn ghost" data-action="run-tests">${icon('checkCircle','sm')}<span>Chạy kiểm tra Logic Tests</span></button>
               </div>
 
               <div class="section-heading mt24">
                 <h4>Tài khoản cần đổi mật khẩu (${needsChange.length})</h4>
               </div>
               <div class="table-wrap">
-                <table class="data-table">
+                <table class="data-table senior-table">
                   <thead><tr><th>Họ tên</th><th>Mã NV</th><th>Vai trò</th><th>Phòng ban</th></tr></thead>
                   <tbody>
-                    ${needsChange.map(p => `<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.id)}</td><td>${esc(p.role)}</td><td>${esc(p.department)}</td></tr>`).join('')}
+                    ${needsChange.map(p => `<tr><td data-label="Họ tên"><strong>${esc(p.name)}</strong></td><td data-label="Mã NV" class="num">${esc(p.id)}</td><td data-label="Vai trò">${esc(p.role)}</td><td data-label="Phòng ban">${esc(p.department)}</td></tr>`).join('')}
                   </tbody>
                 </table>
               </div>
@@ -931,17 +930,15 @@ function renderSettingsPage(tabParam) {
         case 'about': {
           return `
             <div class="settings-group">
-              <div class="settings-group-title">${icon('info','sm')}<span>Giới thiệu & Trợ giúp</span></div>
-              <p class="settings-group-desc">Cổng thông tin nội bộ iLD Together phục vụ đồ án môn học ICPC200 - CIT22.</p>
+              <div class="settings-group-title">${icon('info','sm')}<span>Thông tin hệ thống</span></div>
+              <p class="settings-group-desc">Cổng thông tin nội bộ iLD Together — Công ty TNHH iLD Coffee Việt Nam.</p>
 
               <div class="stack gap12 mb20">
-                <p><strong>Cơ quan vận hành:</strong> iLD Coffee Việt Nam · Nhà máy Chế biến Cà phê Hòa tan Bình Dương.</p>
-                <p><strong>Tác giả:</strong> Trần Khánh Bình & Nhóm sinh viên Khóa 22 - Đại học Quốc tế Miền Đông (EIU).</p>
-                <p><strong>Bản quyền:</strong> © 2026 Academic Student Prototype. Nghiêm cấm sao chép vì mục đích thương mại.</p>
+                <p><strong>Đơn vị vận hành:</strong> Nhà máy Chế biến Cà phê Hòa tan iLD Coffee Việt Nam · KCN Quốc tế Protrade, An Tây, Bến Cát, Bình Dương.</p>
+                <p><strong>Phiên bản hệ thống:</strong> 1.0</p>
               </div>
 
               <div class="row gap12 wrap">
-                <button type="button" class="btn ghost" data-action="help">${icon('help','sm')}<span>Hướng dẫn sử dụng chi tiết</span></button>
                 <button type="button" class="btn ghost" data-action="privacy">${icon('shield','sm')}<span>Chính sách quyền riêng tư</span></button>
                 <button type="button" class="btn ghost" data-action="forgot">${icon('phone','sm')}<span>Liên hệ IT Helpdesk</span></button>
               </div>
@@ -972,27 +969,6 @@ function renderSettingsPage(tabParam) {
     `;
   }
 
-
-  /* === HELP PAGE === */
-  function renderHelpPage() {
-    return `
-      <div class="subpage-container">
-        ${backRow(S.help.guide, 'home')}
-        <div class="panel panel-pad">
-          <p class="modal-description">${S.help.description}</p>
-          <div class="notice mt16 mb24">${S.hr.warning}</div>
-          <div class="row gap12 wrap mb24">
-            <button type="button" class="btn primary" data-action="run-tests">${icon('checkCircle','sm')}<span>${S.help.logic}</span></button>
-          </div>
-          <div id="logic-results"></div>
-          <section class="section mt24">
-            <h3>${S.company}</h3>
-            <p class="small muted mt8">${S.organization.partners}<br>${S.organization.operation}${S.common.dot}${S.organization.site}<br>${S.organization.workforce}</p>
-          </section>
-        </div>
-      </div>
-    `;
-  }
 
   /* === PRIVACY PAGE === */
   function renderPrivacyPage() {
@@ -1037,7 +1013,7 @@ function renderSettingsPage(tabParam) {
             ${avatar(u.id, 'lg')}
             <div>
               <h2 style="margin:0 0 6px 0">${esc(u.name)}</h2>
-              <p class="small muted">${esc(u.job)} · ${esc(u.department)}</p>
+              <p class="small muted">${esc(generalRoleTitle(u))}</p>
               <div class="mt8"><span class="badge st-blue">${esc(u.role)}</span></div>
             </div>
           </div>
@@ -1102,7 +1078,7 @@ function renderSettingsPage(tabParam) {
             ${avatar(u.id,'lg')}
             <div class="grow">
               <h3 style="margin:0 0 4px 0">${esc(u.name)}</h3>
-              <p class="small muted">${esc(u.job)} · ${esc(u.department)}</p>
+              <p class="small muted">${esc(generalRoleTitle(u))}</p>
             </div>
             ${icon('right','sm')}
           </div>
@@ -1131,12 +1107,7 @@ function renderSettingsPage(tabParam) {
           <div class="doc-card" data-action="settings">
             <div class="row between items-center"><span class="badge st-slate">${icon('settings','sm')} Cài đặt</span>${icon('right','sm')}</div>
             <h4 class="doc-card-title">Cài đặt hệ thống</h4>
-            <p class="small muted">Giao diện, âm thanh, thông báo, chế độ điện thoại và dữ liệu.</p>
-          </div>
-          <div class="doc-card" data-action="help">
-            <div class="row between items-center"><span class="badge st-slate">${icon('help','sm')} Trợ giúp</span>${icon('right','sm')}</div>
-            <h4 class="doc-card-title">Hướng dẫn & Trợ giúp</h4>
-            <p class="small muted">Xem quy trình vận hành và kiểm tra logic hệ thống.</p>
+            <p class="small muted">Giao diện, âm thanh, thông báo và dữ liệu.</p>
           </div>
         </div>
       </div>

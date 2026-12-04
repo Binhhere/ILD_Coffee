@@ -62,7 +62,8 @@ function renderCrema(convIdParam) {
   const activeConv = activeId ? userConvs.find(c => c.id === activeId) : null;
   const messages = activeConv ? getCremaMessages(activeConv.id) : [];
   const hasMessages = activeConv && messages.length > 0;
-  const isSidebarCollapsed = !!state.cremaSidebarCollapsed;
+  const isNarrow = typeof window !== 'undefined' && window.innerWidth <= 1024;
+  const isSidebarCollapsed = state.cremaSidebarCollapsed == null ? isNarrow : !!state.cremaSidebarCollapsed;
 
   // Split pinned and recent conversations
   const pinnedConvs = userConvs.filter(c => c.isPinned);
@@ -78,6 +79,7 @@ function renderCrema(convIdParam) {
 
   return `
     <div class="crema-workspace ${isSidebarCollapsed ? 'sidebar-collapsed' : ''} ${hasMessages ? 'has-conversation' : 'is-empty-state'}">
+      ${!isSidebarCollapsed ? '<div class="crema-sidebar-scrim" data-action="close-crema-sidebar" aria-hidden="true"></div>' : ''}
       <!-- 1. LEFT SIDEBAR: CONVERSATION HISTORY & NAVIGATION (FLAT LIST) -->
       <aside id="crema-sidebar" class="crema-left-sidebar" aria-label="Thanh lịch sử hội thoại">
         <!-- Top 3 Flat Nav Items (icon + text, left-aligned) -->
@@ -103,8 +105,8 @@ function renderCrema(convIdParam) {
             <span class="nav-btn-text">Liên hệ HR</span>
           </button>
 
-          ${hrStaff(u) ? `
-            <!-- Item 4: Quản trị tri thức & FAQ (Chỉ HR & TGĐ) -->
+          ${isCremaAdmin(u) ? `
+            <!-- Item 4: Quản trị tri thức & FAQ (Chỉ Role C · Trưởng phòng HR) -->
             <button type="button" class="crema-nav-btn" data-action="open-crema-admin" title="Nạp tài liệu chính sách mới cho Crema AI và xử lý FAQ Backlog">
               <span class="nav-btn-icon text-muted" aria-hidden="true">${icon('database', 'sm')}</span>
               <span class="nav-btn-text grow text-left">Quản trị tri thức &amp; FAQ</span>
@@ -257,7 +259,7 @@ function renderCrema(convIdParam) {
           <div class="crema-canvas-body conversation-canvas-state">
             <div id="chat-messages" class="crema-messages-scrollport" aria-live="polite">
               <div class="crema-messages-column">
-                ${messages.map(chatMessageMarkup).join('')}
+                ${messages.map((m, idx) => chatMessageMarkup(m, idx === messages.length - 1)).join('')}
                 ${state.chatBusy ? `
                   <div class="chat-msg assistant-msg brewing-msg" role="status" aria-live="polite">
                     <div class="assistant-author-row row gap8 items-center mb6">
@@ -429,7 +431,7 @@ function renderConvRow(conv, activeId) {
   `;
 }
 
-function chatMessageMarkup(m) {
+function chatMessageMarkup(m, isLastMsg = false) {
   if (m.role === 'user') {
     const sessionImgs = (typeof cremaSessionImages !== 'undefined' && cremaSessionImages[m.id]) ? cremaSessionImages[m.id] : [];
     const hasSessionImgs = sessionImgs.length > 0;
@@ -463,38 +465,103 @@ function chatMessageMarkup(m) {
   const isDocExpired = d ? (d.status === 'expired' || (d.expires && d.expires < ENV.businessDate)) : false;
 
   let text = m.text;
-  if (m.kind === 'answer' && !c && !isDocExpired) text = S.crema.notCurrent;
+  if (!m.isRag && m.kind === 'answer' && !c && !isDocExpired) text = S.crema.notCurrent;
 
   let badgeHtml = '';
-  if (m.kind === 'unknown') {
+  if (m.ragStatus === 'RATE_LIMITED') {
+    badgeHtml = `<span class="badge st-amber sm">${icon('alert','xs')} Tạm giới hạn tốc độ</span>`;
+  } else if (m.ragStatus === 'OUT_OF_SCOPE' || (!m.ragStatus && m.kind === 'unknown')) {
     badgeHtml = `<span class="badge neutral sm">${icon('help','xs')} Chưa có quy định</span>`;
+  } else if (m.ragStatus === 'ABSTAINED_VERIFIER') {
+    badgeHtml = `<span class="badge st-amber sm">${icon('alert','xs')} Chưa xác thực nguồn</span>`;
+  } else if (m.ragStatus === 'NEEDS_HR_TICKET') {
+    badgeHtml = `<span class="badge st-amber sm">${icon('briefcase','xs')} Hồ sơ cá nhân · Cần HR</span>`;
+  } else if (m.ragStatus === 'REFUSED_INJECTION') {
+    badgeHtml = `<span class="badge st-slate sm">${icon('shield','xs')} Yêu cầu bị từ chối</span>`;
   } else if (m.kind === 'refusal') {
-    badgeHtml = `<span class="badge st-amber sm">${icon('briefcase','xs')} Ngoài phạm vi HSE</span>`;
+    badgeHtml = `<span class="badge st-amber sm">${icon('briefcase','xs')} Cần Phòng Nhân sự</span>`;
   } else if (m.kind === 'sensitive') {
     badgeHtml = `<span class="badge st-slate sm">${icon('lock','xs')} Khiếu nại bảo mật</span>`;
   }
 
+  const ragCites = Array.isArray(m.citations) ? m.citations : [];
+  const showFollowUps = isLastMsg && !state.chatBusy && Array.isArray(m.followUpSuggestions) && m.followUpSuggestions.length > 0;
+  const showNamedTicket = m.ragStatus ? ['OUT_OF_SCOPE', 'ABSTAINED_VERIFIER', 'NEEDS_HR_TICKET'].includes(m.ragStatus) : ['refusal', 'unknown'].includes(m.kind);
+  const showAnonTicket = m.ragStatus === 'NEEDS_HR_TICKET' || m.kind === 'sensitive';
+
   return `
     <div class="chat-msg assistant-msg kind-${m.kind || 'answer'}">
-      <div class="assistant-author-row row gap8 items-center mb6">
+      <div class="assistant-author-row row gap8 items-center mb6 wrap">
         <div class="crema-avatar-tiny text-crema" aria-hidden="true">
           ${icon('bean', 'sm')}
         </div>
         <strong class="crema-author-name">${S.nav.chatbot}</strong>
         ${badgeHtml}
+        ${m.hasPartialExpiryWarning ? `<span class="badge st-amber sm">${icon('alert','xs')} Lưu ý hiệu lực pháp lý</span>` : ''}
       </div>
       <div class="assistant-body">
         <p class="msg-text">${esc(text)}</p>
       </div>
-      ${(d && c) ? citationMarkup(d, c, isDocExpired) : ''}
-      ${['refusal', 'unknown'].includes(m.kind) ? `
-        <div class="msg-actions mt10">
-          ${btn('Tạo phiếu liên hệ HR', 'new-named-ticket', 'ticket', 'ghost sm')}
+      ${(m.isRag && ragCites.length > 0) ? ragCitationsMarkup(m, ragCites) : ((d && c) ? citationMarkup(d, c, isDocExpired) : '')}
+      ${showFollowUps ? `
+        <div class="crema-followup-chips mt10" role="group" aria-label="Gợi ý câu hỏi tiếp theo">
+          ${m.followUpSuggestions.map(sug => `
+            <button type="button" class="crema-pill crema-followup-chip" data-action="crema-followup" data-query="${esc(sug)}">
+              <span class="pill-text">${esc(sug)}</span>
+            </button>
+          `).join('')}
         </div>
       ` : ''}
-      ${m.kind === 'sensitive' ? `
-        <div class="msg-actions mt10">
-          ${btn(S.crema.anonymous, 'new-anonymous-ticket', 'lock', 'ghost sm')}
+      ${(showNamedTicket || showAnonTicket) ? `
+        <div class="msg-actions row gap8 wrap mt10">
+          ${showNamedTicket ? btn('Tạo phiếu liên hệ HR', 'new-named-ticket', 'ticket', 'ghost sm') : ''}
+          ${showAnonTicket ? btn(S.crema.anonymous, 'new-anonymous-ticket', 'lock', 'ghost sm') : ''}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function ragCitationsMarkup(m, ragCites) {
+  const openInfo = state.openCremaCitation;
+  const activeIdx = (openInfo && openInfo.msgId === m.id) ? Number(openInfo.idx) : -1;
+  const activeCit = (activeIdx >= 0 && activeIdx < ragCites.length) ? ragCites[activeIdx] : null;
+
+  return `
+    <div class="citation-pills-wrap mt10">
+      <div class="citation-pills-row" role="group" aria-label="Nguồn trích dẫn xác thực">
+        ${ragCites.map((cit, idx) => {
+          const isOpen = idx === activeIdx;
+          const labelBase = cit.short_label || cit.display_label || cit.section_code || 'Nguồn văn bản';
+          const pageSuffix = (cit.page_number != null && !String(labelBase).includes('Trang')) ? ` · Tr.${cit.page_number}` : '';
+          return `
+            <button
+              type="button"
+              class="citation-pill ${isOpen ? 'is-open' : ''} ${cit.partial_expiry_warning ? 'has-warning' : ''}"
+              data-action="toggle-crema-citation"
+              data-msg-id="${esc(m.id)}"
+              data-idx="${idx}"
+              aria-expanded="${isOpen ? 'true' : 'false'}"
+              title="${esc(cit.display_label || labelBase)}"
+            >
+              <span class="citation-pill-icon text-crema" aria-hidden="true">${icon('file', 'xs')}</span>
+              <span class="citation-pill-label">${esc(labelBase + pageSuffix)}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+      ${activeCit ? `
+        <div class="citation-inline-drawer mt8" role="region" aria-label="Chi tiết trích dẫn">
+          <div class="between wrap gap8 items-center mb6">
+            <strong class="citation-drawer-title">${esc(activeCit.display_label || activeCit.short_label)}</strong>
+            ${activeCit.effective_date ? `<span class="caption muted num">Hiệu lực: ${esc(activeCit.effective_date)}</span>` : ''}
+          </div>
+          ${activeCit.verbatim_quote ? `
+            <blockquote class="citation-quote-box">“${esc(activeCit.verbatim_quote)}”</blockquote>
+          ` : ''}
+          ${(activeCit.source_excerpt && activeCit.source_excerpt !== activeCit.verbatim_quote) ? `
+            <p class="citation-excerpt-text mt6">${esc(activeCit.source_excerpt)}</p>
+          ` : ''}
         </div>
       ` : ''}
     </div>
@@ -552,6 +619,9 @@ function citationMarkup(d, c, isDocExpired = false) {
     }
     if (cremaJustUsedVoice && !cremaVoiceEdited) {
       return S.crema.speechReviewNote;
+    }
+    if (isMobileOrTouch() || (typeof isCompactOrTouch === 'function' && isCompactOrTouch())) {
+      return '';
     }
     return 'Nhấn Enter để gửi';
   }
@@ -958,6 +1028,31 @@ function citationMarkup(d, c, isDocExpired = false) {
     updateSpeechMicUi(false);
   }
 
+  function mapRagStatusToKind(ragStatus) {
+    if (ragStatus === 'ANSWERED') return 'answer';
+    if (ragStatus === 'NEEDS_HR_TICKET' || ragStatus === 'REFUSED_INJECTION') return 'refusal';
+    return 'unknown';
+  }
+
+  function recordLocalFaqFallback(q) {
+    const key = normalize(q || 'tra cuu hinh anh');
+    const existing = db.faqs.find(f => f.key === key);
+    if (existing) {
+      existing.count++;
+      existing.resolved = false;
+      existing.date = ENV.businessDate;
+    } else {
+      db.faqs.unshift({
+        id: uid('F'),
+        question: q || 'Tra cứu an toàn từ hình ảnh',
+        key,
+        count: 1,
+        resolved: false,
+        date: ENV.businessDate
+      });
+    }
+  }
+
   function askCrema(question) {
     stopCremaSpeech();
     const u = currentUser();
@@ -976,6 +1071,7 @@ function citationMarkup(d, c, isDocExpired = false) {
     cremaJustUsedVoice = false;
     cremaVoiceEdited = false;
     state.cremaAttachMenuOpen = false;
+    state.openCremaCitation = null;
 
     // 1. Resolve or create conversation
     let conv = state.cremaActiveConvId ? getCremaConversation(state.cremaActiveConvId, u.id) : null;
@@ -989,6 +1085,15 @@ function citationMarkup(d, c, isDocExpired = false) {
         }
       } catch {}
     }
+
+    // Build history from existing turns in this conversation BEFORE appending current userMsg
+    const priorMsgs = getCremaMessages(conv.id).slice(-4);
+    const historyPayload = priorMsgs
+      .filter(pm => pm && pm.text && String(pm.text).trim())
+      .map(pm => ({
+        role: pm.role === 'user' ? 'user' : 'assistant',
+        content: String(pm.text).trim()
+      }));
 
     // 2. Save user message to database
     const userMsg = saveCremaMessage(conv.id, 'user', q, {
@@ -1010,46 +1115,117 @@ function citationMarkup(d, c, isDocExpired = false) {
 
     const guard = epoch;
     const convId = conv.id;
+    const useLiveBackend = typeof fetch === 'function' && ENV.cremaApiBase && (typeof location === 'undefined' || location.protocol !== 'file:');
 
-    later(() => {
-      if (guard !== epoch || state.userId !== u.id || !db) return;
-      const result = classifyCrema(q, db, attached);
-      if (result.kind === 'unknown') {
-        const key = normalize(q || 'tra cuu hinh anh'), existing = db.faqs.find(f => f.key === key);
-        if (existing) {
-          existing.count++;
-          existing.resolved = false;
-          existing.date = ENV.businessDate;
-        } else {
-          db.faqs.unshift({
-            id: uid('F'),
-            question: q || 'Tra cứu an toàn từ hình ảnh',
-            key,
-            count: 1,
-            resolved: false,
-            date: ENV.businessDate
-          });
+    if (!useLiveBackend) {
+      later(() => {
+        if (guard !== epoch || state.userId !== u.id || !db) return;
+        const result = classifyCrema(q, db, attached);
+        if (result.kind === 'unknown') recordLocalFaqFallback(q);
+        saveCremaMessage(convId, 'assistant', result.text, {
+          doc: result.doc || null,
+          clause: result.clause || null,
+          kind: result.kind || 'answer'
+        });
+        state.chatBusy = false;
+        persist();
+        if (state.route === 'chatbot') {
+          renderPage(true);
+          scrollChat();
         }
-      }
+      }, 600);
+      return;
+    }
 
-      // 3. Save assistant message with citation
-      saveCremaMessage(convId, 'assistant', result.text, {
-        doc: result.doc || null,
-        clause: result.clause || null,
-        kind: result.kind || 'answer'
+    const queryText = q || ('Tra cứu quy định an toàn: ' + attached.map(a => a.name).join(', '));
+    fetch(`${ENV.cremaApiBase}/chat`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: queryText, history: historyPayload })
+    })
+      .then(async (resp) => {
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          const fallbackRateMsg = 'Bạn đang gửi yêu cầu quá nhanh để chống spam. Vui lòng đợi 1 phút rồi thử lại nhé.';
+          const msg = data?.detail || data?.error || (resp.status === 429 ? fallbackRateMsg : `Máy chủ Crema AI trả về mã ${resp.status}.`);
+          const err = new Error(msg);
+          err.status = resp.status;
+          throw err;
+        }
+        return data;
+      })
+      .then((data) => {
+        if (guard !== epoch || state.userId !== u.id || !db) return;
+        const kind = mapRagStatusToKind(data.status);
+        if (['OUT_OF_SCOPE', 'ABSTAINED_VERIFIER'].includes(data.status)) {
+          recordLocalFaqFallback(q);
+        }
+        saveCremaMessage(convId, 'assistant', data.answer || S.crema.unknown, {
+          isRag: true,
+          ragStatus: data.status || 'ANSWERED',
+          kind,
+          citations: Array.isArray(data.citations) ? data.citations : [],
+          followUpSuggestions: Array.isArray(data.follow_up_suggestions) ? data.follow_up_suggestions : [],
+          hasPartialExpiryWarning: !!data.has_partial_expiry_warning,
+          modelUsed: data.model_used || ''
+        });
+      })
+      .catch((err) => {
+        if (guard !== epoch || state.userId !== u.id || !db) return;
+        const isRateLimited = Number(err && err.status) === 429;
+        const errMsg = (err && err.message) ? err.message : 'Không thể kết nối máy chủ Crema AI. Vui lòng thử lại sau.';
+        toast(errMsg, true);
+        saveCremaMessage(convId, 'assistant', errMsg, {
+          isRag: true,
+          ragStatus: isRateLimited ? 'RATE_LIMITED' : 'OUT_OF_SCOPE',
+          kind: isRateLimited ? 'warning' : 'unknown',
+          citations: [],
+          followUpSuggestions: []
+        });
+      })
+      .finally(() => {
+        if (guard !== epoch || state.userId !== u.id) return;
+        state.chatBusy = false;
+        persist();
+        if (state.route === 'chatbot') {
+          renderPage(true);
+          scrollChat();
+        }
       });
-
-      state.chatBusy = false;
-      persist();
-      if (state.route === 'chatbot') {
-        renderPage(true);
-        scrollChat();
-      }
-    }, 3000);
   }
   function scrollChat() {const el=$('#chat-messages');if(el)el.scrollTop=el.scrollHeight;}
+  function loadCremaAdminData(showToast = false) {
+    const u = currentUser();
+    if (!isCremaAdmin(u)) return Promise.resolve(null);
+    if (typeof fetch !== 'function' || !ENV.cremaApiBase || (typeof location !== 'undefined' && location.protocol === 'file:')) {
+      if (showToast) toast('Đang ở chế độ tĩnh cục bộ, dùng dữ liệu mẫu.', true);
+      return Promise.resolve(null);
+    }
+    return Promise.all([
+      fetch(`${ENV.cremaApiBase}/health`, { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(`${ENV.cremaApiBase}/backlog`, { credentials: 'same-origin' }).then(async r => {
+        if (r.ok) return { ok: true, data: await r.json() };
+        const err = await r.json().catch(() => ({}));
+        return { ok: false, status: r.status, detail: err?.detail || err?.error || '' };
+      }).catch(() => null)
+    ]).then(([health, backlogRes]) => {
+      if (health) state.cremaBackendHealth = health;
+      if (backlogRes && backlogRes.ok) {
+        state.cremaBackendBacklog = backlogRes.data;
+        state.cremaBacklogError = '';
+        if (showToast) toast('Đã tải FAQ Backlog thực tế (đã khử PII, k >= 3)');
+      } else if (backlogRes && !backlogRes.ok) {
+        state.cremaBacklogError = backlogRes.detail || `Không thể tải FAQ Backlog (${backlogRes.status}).`;
+        if (showToast) toast(state.cremaBacklogError, true);
+      }
+      if (state.route === 'crema-admin') renderPage(true);
+      return { health, backlogRes };
+    });
+  }
+
   function resolveFaq(id) {
-    if(!hrStaff(currentUser()))return toast(S.common.denied,true);
+    if(!isCremaAdmin(currentUser()))return toast(S.common.denied,true);
     const f=db.faqs.find(f=>f.id===id);
     if(!f)return;
     f.resolved=true;
@@ -1061,7 +1237,7 @@ function citationMarkup(d, c, isDocExpired = false) {
   }
   function submitCremaIngest(form) {
     const u = currentUser();
-    if (!hrStaff(u)) return toast(S.common.denied, true);
+    if (!isCremaAdmin(u)) return toast(S.common.denied, true);
     const fd = new FormData(form);
     const docCode = String(fd.get('docCode') || '').trim().toUpperCase();
     const docTitle = String(fd.get('docTitle') || '').trim();
@@ -1074,16 +1250,54 @@ function citationMarkup(d, c, isDocExpired = false) {
     const chosenFile = fileInput?.files?.[0];
     const msgEl = $('#ingestMsg');
 
-    if (!docCode || !docTitle || !clauseText) {
-      const err = 'Vui lòng nhập đầy đủ Mã văn bản, Tên tài liệu và Nội dung điều khoản mẫu để lập chỉ mục.';
+    const hasRealFile = !!chosenFile;
+    if (!hasRealFile && (!docCode || !docTitle || !clauseText)) {
+      const err = 'Vui lòng chọn tệp tài liệu (.pdf/.docx/.md/.txt) hoặc nhập Mã văn bản, Tiêu đề và Nội dung điều khoản.';
       if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = err; }
       return toast(err, true);
     }
-    if (expires < effective) {
+    if (!hasRealFile && expires < effective) {
       const err = 'Ngày hết hiệu lực phải lớn hơn hoặc bằng ngày bắt đầu hiệu lực.';
       if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = err; }
       return toast(err, true);
     }
+
+    const useLiveBackend = typeof fetch === 'function' && ENV.cremaApiBase && (typeof location === 'undefined' || location.protocol !== 'file:');
+    if (useLiveBackend && typeof FormData === 'function') {
+      const uploadFd = new FormData();
+      if (hasRealFile) {
+        uploadFd.append('file', chosenFile, chosenFile.name);
+      } else {
+        const mdContent = `# ${docTitle} (${docCode})\n\nHiệu lực: ${effective} – ${expires} | Khối: ${dept}\n\n## 1.1 ${clauseTitle}\n\n${clauseText}\n`;
+        const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8' });
+        uploadFd.append('file', blob, `${docCode.toLowerCase().replace(/[^a-z0-9_-]+/g, '_')}.md`);
+      }
+      if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = 'Đang lập chỉ mục vector và nạp tài liệu vào Crema AI…'; }
+      fetch(`${ENV.cremaApiBase}/ingest`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: uploadFd
+      })
+        .then(async (resp) => {
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) throw new Error(data?.detail || data?.error || `Lỗi nạp tài liệu (${resp.status}).`);
+          return data;
+        })
+        .then((data) => {
+          state.lastIngestFeedback = `Thành công: Đã nạp "${data.doc_title}" (${data.doc_id}, +${data.chunks_added} chunks · tổng ${data.total_chunks} chunks) vào Crema AI.`;
+          toast(`Đã nạp nóng ${data.doc_id} vào kho tri thức Crema AI`);
+          loadCremaAdminData(false);
+          renderPage(true);
+        })
+        .catch((err) => {
+          const errMsg = err?.message || 'Không thể nạp tài liệu vào máy chủ Crema AI.';
+          state.lastIngestFeedback = errMsg;
+          if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = errMsg; }
+          toast(errMsg, true);
+        });
+      return;
+    }
+
     if ((db.documents || []).some(d => d.id === docCode)) {
       const err = `Mã văn bản ${docCode} đã tồn tại trong Kho tri thức.`;
       if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = err; }
@@ -1111,7 +1325,34 @@ function citationMarkup(d, c, isDocExpired = false) {
   }
   function ingestPresetDoc() {
     const u = currentUser();
-    if (!hrStaff(u)) return toast(S.common.denied, true);
+    if (!isCremaAdmin(u)) return toast(S.common.denied, true);
+    const useLiveBackend = typeof fetch === 'function' && ENV.cremaApiBase && (typeof location === 'undefined' || location.protocol !== 'file:');
+    if (useLiveBackend) {
+      const msgEl = $('#ingestMsg');
+      if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = 'Đang nạp tài liệu mẫu extra_05 vào Crema AI…'; }
+      fetch(`${ENV.cremaApiBase}/ingest?preset=extra_05`, {
+        method: 'POST',
+        credentials: 'same-origin'
+      })
+        .then(async (resp) => {
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) throw new Error(data?.detail || data?.error || `Lỗi nạp tài liệu mẫu (${resp.status}).`);
+          return data;
+        })
+        .then((data) => {
+          state.lastIngestFeedback = `Thành công: Đã nạp nhanh "${data.doc_title}" (+${data.chunks_added} chunks · tổng ${data.total_chunks} chunks) vào Crema AI.`;
+          toast(`Đã nạp nóng ${data.doc_id} vào kho tri thức Crema AI`);
+          loadCremaAdminData(false);
+          renderPage(true);
+        })
+        .catch((err) => {
+          const errMsg = err?.message || 'Không thể nạp tài liệu mẫu vào máy chủ Crema AI.';
+          state.lastIngestFeedback = errMsg;
+          if (msgEl) { msgEl.style.display = 'block'; msgEl.textContent = errMsg; }
+          toast(errMsg, true);
+        });
+      return;
+    }
     const presetId = 'NT-QD-05';
     if ((db.documents || []).some(d => d.id === presetId)) {
       state.lastIngestFeedback = `Tài liệu mẫu ${presetId} (Sổ tay An toàn Nhà thầu Không gian kín) đã được nạp trước đó.`;
@@ -1146,7 +1387,7 @@ function citationMarkup(d, c, isDocExpired = false) {
   }
   function renderCremaAdminPage() {
     const u = currentUser();
-    if (!hrStaff(u)) {
+    if (!isCremaAdmin(u)) {
       toast(S.common.denied, true);
       go('chatbot');
       return '';
@@ -1155,11 +1396,26 @@ function citationMarkup(d, c, isDocExpired = false) {
     const activeDocs = allDocs.filter(d => docStatus(d) === 'valid');
     const expiredDocs = allDocs.filter(d => docStatus(d) === 'expired');
     const totalClauses = allDocs.reduce((sum, d) => sum + (d.clauses?.length || 0), 0);
-    const allFaqs = db.faqs || [];
+    const health = state.cremaBackendHealth || null;
+    const liveBacklog = state.cremaBackendBacklog || null;
+    const allFaqs = liveBacklog && Array.isArray(liveBacklog.items)
+      ? liveBacklog.items.map((it, i) => ({
+          id: it.topic_key || `RAG-${i}`,
+          question: it.scrubbed_question,
+          count: it.hit_count,
+          date: it.asked_date,
+          resolved: false,
+          fromServer: true
+        }))
+      : (db.faqs || []);
     const unresolvedFaqs = allFaqs.filter(f => !f.resolved);
-    const kAnonFaqs = allFaqs.filter(f => f.count >= 2 && !f.resolved);
+    const kAnonMin = liveBacklog?.k_anonymity_min_hits || health?.k_anonymity_min_hits || 3;
+    const kAnonFaqs = allFaqs.filter(f => f.count >= kAnonMin && !f.resolved);
     const faqFilter = state.faqBacklogFilter || 'pending';
     const shownFaqs = faqFilter === 'all' ? allFaqs : (faqFilter === 'kanon' ? kAnonFaqs : unresolvedFaqs);
+    const statusLine = health
+      ? `Máy chủ RAG sẵn sàng · ${health.total_documents} tài liệu (${health.total_chunks} chunks) · Model ${health.generation_model} · Ngưỡng cos ≥ ${health.tau_cosine_reject}`
+      : `Sẵn sàng · ${activeDocs.length} tài liệu hiệu lực (${totalClauses} điều khoản) · ${expiredDocs.length} lưu trữ · Ngưỡng cos ≥ 0.69`;
 
     return `
       <div class="subpage-container">
@@ -1169,32 +1425,28 @@ function citationMarkup(d, c, isDocExpired = false) {
           <div class="between wrap gap12 items-center mb16">
             <div class="row gap8 items-center wrap">
               <span class="badge st-green">${icon('bean','sm')} Trạng thái Kho tri thức</span>
-              <span id="healthStatus" class="small muted num">Sẵn sàng · ${activeDocs.length} tài liệu hiệu lực (${totalClauses} điều khoản) · ${expiredDocs.length} lưu trữ · Ngưỡng cos ≥ 0.72</span>
+              <span id="healthStatus" class="small muted num">${esc(statusLine)}</span>
             </div>
-            <span class="badge st-slate">${icon('lock','xs')} k-anonymity · Đã khử định danh PII</span>
+            <span class="badge st-slate">${icon('lock','xs')} Role C (Chị C) · Server-to-Server RBAC · k ≥ ${kAnonMin}</span>
           </div>
           <div class="stats" style="margin-bottom:0">
-            <div class="stat"><div class="value num success">${activeDocs.length}</div><small>Văn bản đang kích hoạt</small></div>
-            <div class="stat"><div class="value num">${expiredDocs.length}</div><small>Hết hiệu lực (ngưng trích dẫn)</small></div>
+            <div class="stat"><div class="value num success">${health ? health.total_documents : activeDocs.length}</div><small>Văn bản đang kích hoạt</small></div>
+            <div class="stat"><div class="value num">${health ? health.total_chunks : totalClauses}</div><small>${health ? 'Đoạn văn bản (Chunks)' : 'Điều khoản kích hoạt'}</small></div>
             <div class="stat"><div class="value num warning">${unresolvedFaqs.length}</div><small>Câu hỏi FAQ chờ bổ sung</small></div>
-            <div class="stat"><div class="value num">${kAnonFaqs.length}</div><small>Chủ đề lặp ≥2 lượt cần ưu tiên</small></div>
+            <div class="stat"><div class="value num">${kAnonFaqs.length}</div><small>Chủ đề lặp ≥${kAnonMin} lượt (k-anon)</small></div>
           </div>
         </div>
 
         <div class="crema-admin-grid mb20">
-          <!-- Left: Hot-Ingest Shell (Compatible with crema_rag/src/static/index.html IDs) -->
+          <!-- Left: Hot-Ingest Panel (Server-verified Role C Proxy, zero API key in browser) -->
           <section class="panel panel-pad">
             <div class="between wrap gap8 items-center mb12">
               <h3 style="margin:0">${icon('upload','sm')} Nạp nóng Tài liệu Chính sách</h3>
-              <span class="badge st-blue">HR / Admin Only</span>
+              <span class="badge st-blue">Chỉ Trưởng phòng HR (Chị C)</span>
             </div>
-            <p class="small muted mb16">Nạp văn bản mới để cập nhật thư viện quy chuẩn và mô phỏng kích hoạt chỉ mục cho trợ lý Crema AI (giữ sẵn các điểm kết nối chuẩn cho máy chủ RAG).</p>
+            <p class="small muted mb16">Tài liệu tải lên được xác thực quyền Role C trên máy chủ trung gian trước khi lập chỉ mục vào Crema AI.</p>
 
             <form id="crema-ingest-form" class="stack gap12" novalidate>
-              <div class="field">
-                <label for="apiKeyInput">Khóa kết nối RAG nội bộ (tùy chọn khi nhúng backend)</label>
-                <input id="apiKeyInput" type="password" autocomplete="off" placeholder="Để trống ở chế độ Nguyên mẫu cục bộ (nhập X-API-Key khi nối server)">
-              </div>
               <div class="field">
                 <label for="ingestFile">Chọn tệp tài liệu (.pdf, .docx, .md, .txt)</label>
                 <input id="ingestFile" type="file" accept=".pdf,.docx,.md,.txt">
@@ -1249,11 +1501,11 @@ function citationMarkup(d, c, isDocExpired = false) {
               <h3 style="margin:0">${icon('help','sm')} FAQ Backlog (Chưa có quy định)</h3>
               <button type="button" id="loadBacklogBtn" class="btn ghost sm" data-action="refresh-faq-backlog">${icon('refresh','xs')} Tải Backlog</button>
             </div>
-            <p id="backlogMsg" class="small muted mb12">Các câu hỏi ngoài phạm vi/chưa đủ điều khoản được tự động xóa SĐT, email, mã nhân viên để bảo mật danh tính kỹ sư trước khi tổng hợp.</p>
+            <p id="backlogMsg" class="small muted mb12">${esc(state.cremaBacklogError || 'Các câu hỏi ngoài phạm vi/chưa đủ điều khoản được tự động xóa SĐT, email, mã nhân viên và chỉ hiển thị khi lặp ≥ 3 lượt.')}</p>
 
             <div class="mode-segmented mb16" role="tablist" aria-label="Lọc FAQ Backlog">
               <button type="button" class="mode-tab ${faqFilter==='pending'?'active':''}" data-action="set-faq-filter" data-filter="pending">Chờ bổ sung (${unresolvedFaqs.length})</button>
-              <button type="button" class="mode-tab ${faqFilter==='kanon'?'active':''}" data-action="set-faq-filter" data-filter="kanon">Lặp ≥ 2 lượt (${kAnonFaqs.length})</button>
+              <button type="button" class="mode-tab ${faqFilter==='kanon'?'active':''}" data-action="set-faq-filter" data-filter="kanon">Lặp ≥ ${kAnonMin} lượt (${kAnonFaqs.length})</button>
               <button type="button" class="mode-tab ${faqFilter==='all'?'active':''}" data-action="set-faq-filter" data-filter="all">Tất cả (${allFaqs.length})</button>
             </div>
 
@@ -1269,12 +1521,12 @@ function citationMarkup(d, c, isDocExpired = false) {
                       <span class="badge ${f.count >= 3 ? 'st-red' : 'st-amber'} num">${f.count} lượt hỏi</span>
                       ${f.resolved ? `<span class="badge st-green">Đã bổ sung (${dateLabel(f.resolvedOn || f.date)})</span>` : `<span class="badge neutral">Chờ bổ sung</span>`}
                     </div>
-                    ${f.resolved
+                    ${f.fromServer ? `<span class="small muted">k-anon SQLite</span>` : (f.resolved
                       ? `<span class="small muted">Hoàn tất</span>`
-                      : `<button type="button" class="btn ghost sm" data-action="resolve-faq" data-id="${f.id}">${icon('check','xs')} Đã xử lý</button>`}
+                      : `<button type="button" class="btn ghost sm" data-action="resolve-faq" data-id="${f.id}">${icon('check','xs')} Đã xử lý</button>`)}
                   </div>
                 </div>
-              `).join('') : `<div class="p-4 text-center muted small" style="border:1px dashed var(--line);border-radius:8px">Không có câu hỏi nào trong mục lọc này.</div>`}
+              `).join('') : `<div class="p-4 text-center muted small" style="border:1px dashed var(--line);border-radius:8px">Chưa có chủ đề nào đạt ngưỡng k-anonymity (≥ ${kAnonMin} lượt hỏi) hoặc mục lọc trống.</div>`}
             </div>
           </section>
         </div>
@@ -1282,9 +1534,14 @@ function citationMarkup(d, c, isDocExpired = false) {
         <!-- Bottom: Indexed Documents Catalog -->
         <section class="panel panel-pad">
           <div class="between wrap gap12 items-center mb16">
-            <h3 style="margin:0">${icon('file','sm')} Danh mục Văn bản Nguồn của Crema AI (${allDocs.length})</h3>
+            <h3 style="margin:0">${icon('file','sm')} Danh mục Văn bản Nguồn của Crema AI (${health ? health.documents.length : allDocs.length})</h3>
             <span class="caption muted">Văn bản hết hạn được giữ để tra cứu lịch sử nhưng tự động khóa trích dẫn trên AI.</span>
           </div>
+          ${health && Array.isArray(health.documents) ? `
+            <div class="row gap8 wrap mb16">
+              ${health.documents.map(docId => `<span class="badge st-green">${icon('checkCircle','xs')} ${esc(docId)}</span>`).join('')}
+            </div>
+          ` : ''}
           <div class="table-wrap">
             <table class="data-table">
               <thead><tr><th>Mã VB</th><th>Tên văn bản quy chế</th><th>Hiệu lực</th><th>Điều khoản</th><th>Trạng thái AI</th><th>Thao tác</th></tr></thead>
@@ -1344,7 +1601,7 @@ function renderLibraryPage() {
 
     return `
       <div class="subpage-container">
-        ${backRow('Thư viện quy chế & chính sách iLD', 'chatbot', hrStaff(currentUser()) ? btn('Nạp tài liệu & FAQ Backlog', 'open-crema-admin', 'upload', 'primary') : '')}
+        ${backRow('Thư viện quy chế & chính sách iLD', 'chatbot', isCremaAdmin(currentUser()) ? btn('Nạp tài liệu & FAQ Backlog', 'open-crema-admin', 'upload', 'primary') : '')}
         <div class="panel panel-pad mb20">
           <div class="between wrap gap16 mb20">
             <div class="mode-segmented">
@@ -1352,7 +1609,7 @@ function renderLibraryPage() {
               <button type="button" class="mode-tab ${activeTab==='valid'?'active':''}" data-action="set-library-tab" data-tab="valid">Còn hiệu lực (${validDocs.length})</button>
               <button type="button" class="mode-tab ${activeTab==='expired'?'active':''}" data-action="set-library-tab" data-tab="expired">Hết hiệu lực (${expiredDocs.length})</button>
             </div>
-            <div class="search-input-box" style="width:280px">
+            <div class="search-input-box library-search-box">
               ${icon('search','sm')}
               <input type="search" placeholder="Tìm theo tên hoặc mã tệp..." value="${esc(state.librarySearch||'')}" data-action="search-library">
             </div>

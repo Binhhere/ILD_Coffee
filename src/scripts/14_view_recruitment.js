@@ -182,7 +182,7 @@ function rewardLabel(a) {
         <div class="between wrap gap12 mb16">
           <span class="small muted">${openJobs.length} vị trí đang mở</span>
         </div>
-        <div class="job-list">${openJobs.map(({ j, i }) => `<article class="job"><div class="between"><span class="job-icon">${icon(['factory','tools','flask','coffee','clipboard'][i%5],'lg')}</span><span class="badge success">${icon('check','sm')}${j.openings ? j.openings + ' chỉ tiêu' : S.recruitment.openings}</span></div><span class="caption muted">${esc(j.department+S.common.dot+j.schedule)}</span><h3>${esc(j.title)}</h3><p>${esc(j.description)}</p>${j.deadline ? `<div class="caption muted mt8">${icon('clock','sm')} <span>Hạn nộp: <strong class="num">${esc(j.deadline)}</strong></span></div>` : ''}<div class="job-actions">${btn('Tự ứng tuyển','apply-job','user','primary',`data-index="${i}"`)}${btn('Giới thiệu đồng nghiệp','refer-job','users','btn-referral',`data-index="${i}"`)}</div></article>`).join('')}</div>
+        <div class="job-list">${openJobs.map(({ j, i }) => `<article class="job"><div class="between"><span class="job-icon">${icon(['factory','tools','flask','coffee','clipboard'][i%5],'lg')}</span><span class="badge success">${icon('check','sm')}${j.openings ? j.openings + ' chỉ tiêu' : S.recruitment.openings}</span></div><span class="caption muted">${esc(j.department+S.common.dot+j.schedule)}</span><h3>${esc(j.title)}</h3><p>${esc(j.description)}</p>${j.deadline ? `<div class="caption muted mt8 inline-icon-text">${icon('clock','xs')}<span>Hạn nộp: <strong class="num">${esc(j.deadline)}</strong></span></div>` : ''}<div class="job-actions">${btn('Tự ứng tuyển','apply-job','user','primary',`data-index="${i}"`)}${btn('Giới thiệu đồng nghiệp','refer-job','users','btn-referral',`data-index="${i}"`)}</div></article>`).join('')}</div>
         <section class="mt48">
           <div class="section-heading"><h2>Hồ sơ đã nộp &amp; giới thiệu của tôi</h2><span class="caption muted">${myApps.length} hồ sơ</span></div>
           ${employeeTable}
@@ -254,7 +254,7 @@ function rewardLabel(a) {
               <span class="stage-dot" style="background:#64748B"></span><span>Đã đóng</span><span class="stage-count num">${jobs.length - openCount}</span>
             </button>
           </div>
-          <div class="recruit-search-wrap" style="min-width:260px">
+          <div class="recruit-search-wrap">
             <span class="search-icon-prefix">${icon('search','sm')}</span>
             <input id="recruit-search" type="search" placeholder="Tìm theo tên vị trí hoặc phân xưởng..." value="${esc(state.recruitFilter?.search || '')}" aria-label="Tìm vị trí tuyển dụng">
           </div>
@@ -271,22 +271,22 @@ function rewardLabel(a) {
                 <div class="jobin-card-left">
                   <div class="jobin-card-icon">${icon(['factory','tools','flask','coffee','clipboard'][i%5],'md')}</div>
                   <div class="jobin-card-info">
-                    <div class="row gap8 items-center wrap">
-                      <h3>${esc(j.title)}</h3>
-                      <span class="badge ${isClosed ? 'st-slate' : 'st-green'}">${isClosed ? 'Đã đóng' : 'Đang tuyển'}</span>
+                    <div class="jobin-title-row">
+                      <h3 class="jobin-title" title="${esc(j.title)}">${esc(j.title)}</h3>
+                      <span class="badge ${isClosed ? 'st-slate' : 'st-green'} jobin-state-pill">${isClosed ? 'Đã đóng' : 'Đang tuyển'}</span>
                     </div>
-                    <div class="small muted mt4">${esc(j.department)} · ${esc(j.schedule)}</div>
-                    <div class="jobin-card-meta small muted mt6">
-                      <span>${icon('clock','xs')} Hạn nộp: <strong class="num">${esc(j.deadline || '31/12/2026')}</strong></span>
-                      <span>·</span>
-                      <span>Chỉ tiêu: <strong class="num">${hiredInJob}/${j.openings || 1}</strong> đã tuyển</span>
+                    <div class="jobin-dept-line" title="${esc(j.department)} · ${esc(j.schedule)}">${esc(j.department)} · ${esc(j.schedule)}</div>
+                    <div class="jobin-meta-bar">
+                      <span class="jobin-meta-chip">${icon('clock','xs')}<span>Hạn: <strong class="num">${esc(j.deadline || '31/12/2026')}</strong></span></span>
+                      <span class="jobin-meta-sep" aria-hidden="true">·</span>
+                      <span class="jobin-meta-chip">${icon('users','xs')}<span>Chỉ tiêu: <strong class="num">${hiredInJob}/${j.openings || 1}</strong></span></span>
                     </div>
                   </div>
                 </div>
                 <div class="jobin-mini-bars" aria-label="Biểu đồ ứng viên theo giai đoạn">
                   ${miniStages.map(st => {
                     const cnt = jobApps.filter(a => getRecruitStatus(a).id === st.id).length;
-                    const barH = cnt > 0 ? Math.max(10, Math.round((cnt / maxStageCount) * 38)) : 4;
+                    const barH = cnt > 0 ? Math.max(10, Math.round((cnt / maxStageCount) * 34)) : 4;
                     return `
                       <button type="button" class="jobin-bar-col ${cnt > 0 ? 'has-val' : ''}" data-action="open-job-stage" data-index="${i}" data-stage="${st.id}" title="Xem ${cnt} ứng viên ở giai đoạn ${st.label}">
                         <span class="jobin-bar-num num">${cnt}</span>

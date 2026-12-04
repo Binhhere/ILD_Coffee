@@ -1,6 +1,7 @@
 const hasRole = (user,...roles) => !!user&&roles.includes(user.role);
   const confidential = u => hasRole(u,'HR_MANAGER','GENERAL_DIRECTOR');
   const hrStaff = u => hasRole(u,'HR_HANDLER','HR_MANAGER','GENERAL_DIRECTOR');
+  const isCremaAdmin = u => hasRole(u,'HR_MANAGER');
   const recruiter = u => hasRole(u,'HR_HANDLER','HR_MANAGER');
   const moderator = u => hasRole(u,'HR_MANAGER','DEPT_MANAGER','GENERAL_DIRECTOR');
   const newsWriter = u => hasRole(u,'HR_HANDLER','HR_MANAGER','DEPT_MANAGER','DIGITAL_ADMIN','GENERAL_DIRECTOR');
@@ -100,9 +101,16 @@ const hasRole = (user,...roles) => !!user&&roles.includes(user.role);
     return closedCount;
   }
   function sortTickets(list, mode = state?.ticketSort || 'sla', u = currentUser()) {
-    const useMode = canViewPriority(u) ? mode : 'sla';
+    const requested = mode || 'sla';
+    const useMode = (!canViewPriority(u) && requested.startsWith('priority-')) ? 'sla' : requested;
     const prioRank = t => (t.ticketType || 'request') !== 'request' ? 0 : (t.priority === 'high' ? 2 : 1);
     return [...list].sort((a, b) => {
+      if (useMode === 'date-desc') {
+        return String(b.created || '').localeCompare(String(a.created || '')) || String(b.code || '').localeCompare(String(a.code || ''));
+      }
+      if (useMode === 'date-asc') {
+        return String(a.created || '').localeCompare(String(b.created || '')) || String(a.code || '').localeCompare(String(b.code || ''));
+      }
       const doneDiff = (a.status === 'done') - (b.status === 'done');
       if (doneDiff) return doneDiff;
       if (useMode === 'priority-asc') {
@@ -111,8 +119,11 @@ const hasRole = (user,...roles) => !!user&&roles.includes(user.role);
       } else if (useMode === 'priority-desc') {
         const pd = prioRank(b) - prioRank(a);
         if (pd) return pd;
+      } else if (useMode === 'sla-desc') {
+        const sd = ticketSla(b).sort - ticketSla(a).sort;
+        if (sd) return sd;
       }
-      return ticketSla(a).sort - ticketSla(b).sort || a.created.localeCompare(b.created);
+      return ticketSla(a).sort - ticketSla(b).sort || String(a.created || '').localeCompare(String(b.created || ''));
     });
   }
   const effectiveNewsState = n => n.expires<ENV.businessDate?'archived':n.status;

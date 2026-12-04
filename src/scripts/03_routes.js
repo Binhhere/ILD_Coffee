@@ -3,7 +3,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
     'hr', 'birthday', 'job-new', 'job-detail',
     'ticket-new', 'application-new', 'news-compose', 'card-new', 'birthday-new', 'provision-new', 'recognition-report',
     'ticket', 'ticket-lookup', 'scan', 'application', 'news-article', 'doc', 'library', 'crema-admin', 'sla-report',
-    'help', 'privacy', 'forgot', 'account', 'password', 'wish', 'more', 'settings', 'birthday-secret', 'plant-telemetry'
+    'privacy', 'forgot', 'account', 'password', 'wish', 'more', 'settings', 'birthday-secret', 'plant-telemetry'
   ];
   const ALL_ROUTES = [...MAIN_ROUTES, ...PSEUDO_ROUTES];
   const ROUTES = MAIN_ROUTES;
@@ -34,7 +34,6 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
     'password': 'settings',
     'settings': 'settings',
     'more': 'home',
-    'help': 'home',
     'privacy': 'home',
     'forgot': 'home',
     'plant-telemetry': 'home'
@@ -65,7 +64,6 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
     'password': 'Đổi mật khẩu',
     'settings': 'Cài đặt hệ thống',
     'more': 'Tiện ích & Ứng dụng',
-    'help': 'Hướng dẫn & Trợ giúp',
     'privacy': 'Chính sách quyền riêng tư',
     'forgot': 'Hỗ trợ đăng nhập IT'
   };

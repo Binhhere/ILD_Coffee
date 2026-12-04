@@ -12,6 +12,7 @@ const clone = value => JSON.parse(JSON.stringify(value));
     <path d="M46 3h7c8 0 13 5 13 13v78h41v12c0 7-5 12-12 12H52c-9 0-13-5-13-14V9c0-4 2-6 7-6Z"/>
     <path d="M85 1h54c35 0 61 24 61 58s-26 59-61 59h-16c-7 0-11-4-11-11V35c0-2 2-3 5-3h9c7 0 13 6 13 13v51c23-1 38-16 38-37s-15-36-38-36H96c-9 0-14-6-14-15V5c0-3 1-4 3-4Z"/>
   </svg>`;
+  const togetherMark = () => `<span class="together-wordmark" aria-label="${esc(S.brandSecond)}"><span class="together-char">T</span><span class="together-bean-o" aria-hidden="true"><svg class="together-bean-svg" viewBox="0 0 24 26" fill="currentColor" focusable="false"><g transform="rotate(20 12 14.2)"><path d="M10.8 3.1C5.3 4.0 2.9 8.7 2.9 14.2C2.9 19.6 5.2 24.1 10.3 25.2C11.0 25.3 11.3 24.9 11.5 24.2C13.6 19.6 8.0 9.4 11.2 4.2C11.5 3.5 11.4 3.0 10.8 3.1Z"/><path d="M13.2 25.3C18.7 24.4 21.1 19.7 21.1 14.2C21.1 8.8 18.8 4.3 13.7 3.2C13.0 3.1 12.7 3.5 12.5 4.2C10.4 8.8 16.0 19.0 12.8 24.2C12.5 24.9 12.6 25.4 13.2 25.3Z"/></g></svg></span><span class="together-char">gether</span></span>`;
   const initials = name => name.split(' ').filter(Boolean).slice(-2).map(p=>p[0]).join('');
   const dateObj = value => new Date(String(value).slice(0,10)+'T00:00:00Z');
   const isoDate = value => value.toISOString().slice(0,10);
@@ -54,4 +55,22 @@ const clone = value => JSON.parse(JSON.stringify(value));
       confirm_success: 'Xác nhận đạt thử việc / Hoàn tất'
     };
     return map[act] || act || 'Cập nhật';
+  }
+
+  function generalRoleTitle(personOrRole) {
+    const role = typeof personOrRole === 'string' ? personOrRole : personOrRole?.role;
+    const map = {
+      EMPLOYEE_FACTORY: 'Kỹ sư nhà máy',
+      ENGINEER: 'Kỹ sư nhà máy',
+      HR_HANDLER: 'Chuyên viên Nhân sự',
+      HR_MANAGER: 'Quản lý Nhân sự',
+      GENERAL_DIRECTOR: 'Ban Giám đốc',
+      DEPT_MANAGER: 'Quản lý bộ phận',
+      DIGITAL_ADMIN: 'Truyền thông nội bộ',
+      SUPER_ADMIN: 'Quản trị hệ thống'
+    };
+    return map[role] || 'Nhân sự iLD Coffee';
+  }
+  function isCompactOrTouch() {
+    return typeof window !== 'undefined' && (window.innerWidth <= 768 || (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches));
   }

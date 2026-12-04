@@ -77,7 +77,7 @@ function parseRoute(hash = location.hash) {
 
 function renderPage(keepScroll=false) {
     const u = currentUser();
-    if (!u && !['settings','privacy','help','forgot'].includes(state.route)) return;
+    if (!u && !['settings','privacy','forgot'].includes(state.route)) return;
     const root = $('#page'); if (!root) return;
     const scroll = $('#content-scroll'), top = keepScroll ? scroll.scrollTop : 0;
     document.body.dataset.route = state.route;
@@ -90,12 +90,6 @@ function renderPage(keepScroll=false) {
         scrollTicking = true;
         requestAnimationFrame(() => {
           scrollTicking = false;
-          const bar = $('#reading-bar');
-          if (bar) {
-            const max = scroll.scrollHeight - scroll.clientHeight;
-            const pct = max > 0 ? Math.min(100, Math.round((scroll.scrollTop / max) * 100)) : 100;
-            bar.style.width = pct + '%';
-          }
           const condensed = scroll.scrollTop > 36;
           if (state.headerCondensed !== condensed) {
             state.headerCondensed = condensed;
@@ -138,7 +132,6 @@ function renderPage(keepScroll=false) {
       doc: renderDocDetailPage,
       library: renderLibraryPage,
       'crema-admin': renderCremaAdminPage,
-      help: renderHelpPage,
       privacy: renderPrivacyPage,
       forgot: renderForgotPage,
       account: renderAccountPage,

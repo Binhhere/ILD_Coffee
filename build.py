@@ -58,6 +58,10 @@ def build():
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(result)
     print(f"✓ Standalone output: {OUTPUT_PATH} ({len(result):,} bytes)")
+
+    index_output_path = os.path.join(BASE_DIR, "index.html")
+    shutil.copyfile(OUTPUT_PATH, index_output_path)
+    print(f"✓ Local server entry: {index_output_path}")
     
     # Sync to root if desired
     if os.path.exists(os.path.dirname(ROOT_OUTPUT_PATH)):

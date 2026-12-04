@@ -1064,6 +1064,8 @@
     // Bridge with parent iLD Together portal (sync recipient & export PNG on submit)
     window.addEventListener("message", async (e) => {
       if (!e.data || typeof e.data !== "object") return;
+      const portalOrigin = window.location.protocol === "file:" ? "*" : window.location.origin;
+      if (e.source !== window.parent || (portalOrigin !== "*" && e.origin !== portalOrigin)) return;
       if (e.data.action === "ILD_SET_CARD_DATA") {
         if (e.data.recipient) {
           inputRecipient.value = e.data.recipient;
@@ -1119,10 +1121,11 @@
         }
         window.parent.postMessage({
           action: "ILD_CARD_EXPORTED",
+          requestId: e.data.requestId,
           dataUrl,
           message: inputMessage.value.trim(),
           recipientName: inputRecipient.value.trim()
-        }, "*");
+        }, portalOrigin);
       }
     });
 

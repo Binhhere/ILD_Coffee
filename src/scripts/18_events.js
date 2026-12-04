@@ -593,7 +593,7 @@ function resetKioskTimer() {
         const appId = control.dataset.id;
         const target = control.dataset.target;
         if (typeof advanceCandidateStatus === 'function') {
-          const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const reduceMotion = isReducedMotion();
           if (control.classList.contains('jb-k-advance-btn') && !reduceMotion) {
             state.advancingAppId = appId;
             renderPage(true);
@@ -669,7 +669,6 @@ function resetKioskTimer() {
         }
         break;
       }
-      case 'sync-card-recipient-select':
       case 'sync-wish-recipient-select': {
         const p = person(control.value);
         if (p) {
@@ -888,6 +887,9 @@ function resetKioskTimer() {
         const form = $('#ticket-form');
         if (!form) break;
         const hiddenType = $('input[name="ticketType"]', form);
+        if (hiddenType?.value === nextType) break;
+        const wasAnonymous = $('input[name="anonymous"]', form)?.value === 'true';
+        const anonymous = nextType === 'report' || (nextType === 'complaint' && wasAnonymous);
         if (hiddenType) hiddenType.value = nextType;
         $$('.ticket-type-card', form).forEach(card => {
           const isAct = card.dataset.type === nextType;
@@ -895,10 +897,10 @@ function resetKioskTimer() {
           card.setAttribute('aria-pressed', String(isAct));
         });
         const dyn = $('#ticket-form-dynamic', form);
-        if (dyn) dyn.innerHTML = renderTicketFormDynamicSection({ ticketType: nextType, anonymous: nextType === 'report' });
+        if (dyn) dyn.innerHTML = renderTicketFormDynamicSection({ ticketType: nextType, anonymous });
         const submitLbl = $('#ticket-submit-label', form);
         if (submitLbl) submitLbl.textContent = nextType === 'report' ? 'Gửi báo cáo' : nextType === 'complaint' ? 'Gửi khiếu nại' : 'Gửi yêu cầu';
-        syncRequesterStrip(nextType === 'report');
+        syncRequesterStrip(anonymous);
         saveTicketDraft();
         break;
       }
@@ -926,6 +928,7 @@ function resetKioskTimer() {
         event.stopPropagation();
         state.recognitionSendMenuOpen = !state.recognitionSendMenuOpen;
         renderPage(true);
+        $('[data-action="toggle-send-card-menu"]')?.focus({ preventScroll: true });
         break;
       case 'go-birthday-from-menu':
         state.recognitionSendMenuOpen = false;
@@ -1298,7 +1301,7 @@ function resetKioskTimer() {
       case 'scroll-to-top': {
         const sc = $('#content-scroll');
         if (sc) {
-          const rm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const rm = isReducedMotion();
           sc.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
         }
         break;
@@ -1495,7 +1498,11 @@ function resetKioskTimer() {
       case 'wish-detail':openWishDetail(id);break;
       case 'recognition-tab':
         if(control.dataset.tab==='birthday-link'){go('birthday');break;}
-        if(['wall','mine','sent','pending'].includes(control.dataset.tab)){state.recognitionTab=control.dataset.tab;renderPage(true);}
+        if(['wall','mine','sent','pending'].includes(control.dataset.tab)){
+          state.recognitionTab=control.dataset.tab;
+          renderPage(true);
+          document.getElementById(`wall-tab-${state.recognitionTab}`)?.focus({ preventScroll: true });
+        }
         break;
       case 'open-recognition-pending':state.recognitionTab='pending';go('recognition');break;
       case 'approve-card':approveCard(id);break;
@@ -1701,7 +1708,11 @@ function resetKioskTimer() {
       const wrap = $('#bulk-unselected-msg-wrap');
       if (wrap) wrap.classList.toggle('hidden', !el.checked);
     }
-    if(el.id==='card-recipient'||el.id==='wish-recipient'){
+    if (el.id === 'card-recipient') syncRecognitionRecipient(el);
+    if (el.name === 'visibility' && el.form?.id === 'card-form') {
+      state.formContext = { ...state.formContext, visibility: el.value };
+    }
+    if(el.id==='wish-recipient'){
       const p=person(el.value);
       const recName = p?.name || '';
       cardDesignState.recipientName = recName;
@@ -1723,9 +1734,24 @@ function resetKioskTimer() {
     if(el.closest('#ticket-form')&&el.type!=='file')saveTicketDraft();
   });
   document.addEventListener('keydown',event=>{
+    const wallTab = event.target.closest?.('.wall-tabs [role="tab"]');
+    if (wallTab && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+      const tabs = Array.from(wallTab.closest('[role="tablist"]').querySelectorAll('[role="tab"]'));
+      const index = tabs.indexOf(wallTab);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      event.preventDefault();
+      tabs[next]?.click();
+      return;
+    }
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();if(currentUser())openSearch();else $('#login-username')?.focus();return;}
     if((event.ctrlKey||event.metaKey)&&event.key===','){event.preventDefault();go('settings');return;}
     if(event.key==='Escape'){
+      if(state.recognitionSendMenuOpen){
+        state.recognitionSendMenuOpen = false;
+        renderPage(true);
+        $('[data-action="toggle-send-card-menu"]')?.focus({ preventScroll: true });
+        return;
+      }
       if(state.jobSwitcherOpen){
         state.jobSwitcherOpen = false;
         renderPage(true);

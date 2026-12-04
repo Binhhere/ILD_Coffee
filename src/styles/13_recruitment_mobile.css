@@ -1,0 +1,119 @@
+.employee-applications .employee-application-arrow,
+.employee-applications .employee-application-stage-icon {
+  display: none;
+}
+
+.employee-applications .employee-application-note {
+  max-width: 300px;
+  white-space: normal;
+}
+
+[data-night="true"] .stage-banner-waiting {
+  background: var(--st-amber-bg);
+  border-color: var(--st-amber-bd);
+}
+
+[data-night="true"] .stage-banner-waiting .stage-banner-icon {
+  background: var(--surface);
+  color: var(--st-amber-fg);
+  border-color: var(--st-amber-bd);
+}
+
+@media (max-width: 768px) {
+  .employee-applications .jb-table tbody {
+    gap: 12px;
+  }
+
+  .employee-applications .jb-table tbody tr {
+    display: grid;
+    gap: 4px;
+    min-height: 44px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    background: var(--surface);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .employee-applications .jb-table tbody tr:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .employee-applications .jb-table tbody tr:active {
+    background: var(--soft);
+  }
+
+  .employee-applications .jb-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(0, 96px) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    padding: 3px 0;
+    font-size: var(--fs-label);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .employee-applications .jb-table tbody td::before {
+    color: var(--muted);
+  }
+
+  .employee-applications .jb-table tbody .employee-applicant {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 0 0 10px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .employee-applications .employee-applicant::before {
+    display: none;
+  }
+
+  .employee-applications .jb-cand-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .employee-applications .jb-cand-name {
+    font-size: 1rem;
+  }
+
+  .employee-applications .jb-mini-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .employee-applications .employee-application-arrow,
+  .employee-applications .employee-application-stage-icon {
+    display: inline-block;
+    color: var(--muted);
+    flex: none;
+  }
+
+  .employee-applications .jb-stage-pill {
+    justify-self: start;
+    min-width: 0;
+    height: auto;
+    padding: 3px 7px;
+    border-color: var(--st-slate-bd);
+    border-radius: var(--r-input);
+    background: var(--st-slate-bg);
+    color: var(--st-slate-fg);
+    white-space: normal;
+  }
+
+  .employee-applications .employee-application-note {
+    max-width: none;
+  }
+}

@@ -100,6 +100,26 @@ function renderDemo() {
 
   function renderHeader() {
     renderTopnav();
+    const mobileBell = $('#mobile-more-bell');
+    const u = currentUser();
+    if (mobileBell && u) {
+      const focusedAction = mobileBell.contains(document.activeElement) ? document.activeElement.dataset.action : '';
+      mobileBell.innerHTML = mobileNotificationMarkup(u);
+      if (focusedAction) $('[data-action="notifications"]', mobileBell)?.focus({ preventScroll: true });
+    }
+  }
+
+  function mobileNotificationMarkup(u) {
+    const items = db.notifications.filter(notif => notif.to === u.id && isNotificationAllowed(notif.type, notif.route, u, !!notif.emergency));
+    const unread = items.some(notif => !notif.read);
+    return `
+      <button type="button" class="mobile-more-action" data-action="notifications" aria-controls="mobile-notification-panel" aria-expanded="${!!state.popover}">
+        ${icon('bell', 'sm')}<span>${S.header.notifications}${unread ? '<span class="sr-only">, có mục chưa xem</span>' : ''}</span>
+        ${unread ? '<span class="notification-dot" aria-hidden="true"></span>' : ''}
+        ${icon('chevron', 'sm')}
+      </button>
+      <div id="mobile-notification-panel"${state.popover ? '' : ' hidden'}>${state.popover ? notificationPopover(items) : ''}</div>
+    `;
   }
 
   function renderTopnav(n) {
@@ -258,14 +278,15 @@ function renderDemo() {
   }
 
   function tabbarMarkup() {
-    const isForm = ['ticket-new','news-compose','card-new','birthday-new','birthday-secret'].includes(state.route);
+    const sections = [...MAIN_ROUTES, 'more'];
+    const activeRoute = sections.includes(state.route) ? state.route : (['settings', 'account', 'password', 'provision-new'].includes(state.route) ? 'more' : ROUTE_PARENTS[state.route]);
     return `
-      <nav class="tabbar ${isForm?'mobile-hide-tabbar':''}" aria-label="${S.mobile?.tabbar || 'Thanh điều hướng di động'}">
-        <a class="tab-item ${state.route==='home'?'active':''}" href="#home">${icon('home')}<span>${S.mobile.home}</span></a>
-        <a class="tab-item ${['tickets','hr'].includes(state.route)?'active':''}" href="#tickets">${icon('ticket')}<span>${S.mobile.hr}</span></a>
-        <a class="tab-item tab-crema ${['chatbot','crema-admin'].includes(state.route)?'active':''}" href="#chatbot"><span class="crema-tab-icon">${icon('bean')}</span><span>${S.mobile.crema}</span></a>
-        <a class="tab-item ${state.route==='news'?'active':''}" href="#news">${icon('news')}<span>${S.mobile.news}</span></a>
-        <a class="tab-item ${['more','settings','recruitment','birthday','recognition','library'].includes(state.route)?'active':''}" href="#more">${icon('more')}<span>${S.mobile.more}</span></a>
+      <nav class="tabbar" aria-label="${S.menu}">
+        ${sections.map(route => {
+          const isMore = route === 'more';
+          const active = activeRoute === route;
+          return `<a class="tab-item${active ? ' active' : ''}" href="#${route}"${active ? ' aria-current="page"' : ''}>${icon(isMore ? 'more' : NAV_ICONS[route], 'sm')}<span>${esc(isMore ? S.mobile.more : S.nav[route])}</span></a>`;
+        }).join('')}
       </nav>
     `;
   }

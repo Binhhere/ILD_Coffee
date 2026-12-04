@@ -1,4 +1,130 @@
-function makeSeed() {
+function addOverviewSamples(data) {
+    if (data.overviewSamplesAdded) return data;
+
+    const samples = [
+      {id:'T-DEMO-01', creator:'ILD-001', created:'2026-11-02', status:'new', serviceType:'insurance',
+        title:'Kiểm tra thông tin trên thẻ BHYT', body:'Nhờ HR xác nhận thông tin trên thẻ BHYT điện tử đã được cập nhật.',
+        serviceMeta:{insuranceType:'Cập nhật BHXH / BHYT'}},
+      {id:'T-DEMO-02', creator:null, created:'2026-10-30', status:'assigned', serviceType:'report',
+        title:'Góp ý quy trình tiếp nhận phản ánh', body:'Đề xuất rà soát cách lưu và tiếp nhận phản ánh bảo mật trong nguyên mẫu.',
+        topic:'Phản ánh bảo mật khác', scope:2},
+      {id:'T-DEMO-03', creator:'ILD-007', created:'2026-10-22', status:'progress', serviceType:'interdept',
+        title:'Đối chiếu danh mục dụng cụ bàn giao', body:'Nhờ HR phối hợp bộ phận Sản xuất để so khớp danh mục bàn giao.',
+        primaryDept:'PRODUCTION', serviceMeta:{suggestedDept:'PRODUCTION'}, scope:1, priority:'high', updated:'2026-10-23'},
+      {id:'T-DEMO-04', creator:'ILD-001', created:'2026-10-28', status:'waiting', serviceType:'document',
+        title:'Xin giấy xác nhận quá trình làm việc', body:'Tôi cần giấy xác nhận quá trình làm việc để bổ sung hồ sơ cá nhân.',
+        serviceMeta:{docType:'Quá trình làm việc', purpose:'Bổ sung hồ sơ cá nhân', language:'VI', delivery:'DIGITAL'},
+        updated:'2026-10-30', reply:'Nhờ bạn bổ sung khoảng thời gian cần xác nhận.'},
+      {id:'T-DEMO-05', creator:'ILD-001', created:'2026-10-26', status:'done', serviceType:'document',
+        title:'Nhận giấy xác nhận công tác', body:'Tôi cần bản điện tử của giấy xác nhận công tác.',
+        serviceMeta:{docType:'Xác nhận công tác', purpose:'Hoàn thiện hồ sơ cá nhân', language:'VI', delivery:'DIGITAL'},
+        updated:'2026-10-28', lockedAt:'2026-10-29', csat:4, reply:'HR đã gửi bản điện tử để bạn kiểm tra.',
+        csatComment:'Tôi đã nhận đủ thông tin cần thiết.'},
+      {id:'T-DEMO-06', creator:'ILD-009', created:'2026-10-19', status:'done', serviceType:'payroll',
+        title:'Đối chiếu số liệu bảng công', body:'Nhờ HR giải thích chênh lệch trong số liệu bảng công mẫu.',
+        updated:'2026-10-29', lockedAt:'2026-10-30', csat:3, reply:'HR đã gửi kết quả đối chiếu.',
+        csatComment:'Nội dung rõ ràng, nhưng thời gian phản hồi lâu.'}
+    ];
+    const peopleIds = new Set(data.people.map(person => person.id));
+    const ticketIds = new Set(data.tickets.map(ticket => ticket.id));
+    const ticketCodes = new Set(data.tickets.map(ticket => ticket.code));
+    let nextCode = 410;
+    for (const sample of samples) {
+      const { updated, reply, ...fields } = sample;
+      if (ticketIds.has(fields.id)) continue;
+      const anonymous = fields.creator === null;
+      const ticketType = anonymous ? 'report' : 'request';
+      const received = fields.status !== 'new';
+      const assignee = anonymous ? 'ILD-003' : received ? 'ILD-002' : null;
+      const primaryDept = fields.primaryDept || 'HR';
+      const deptReceived = received && (primaryDept === 'HR' || !!updated);
+      const deptReceivedBy = deptReceived ? (primaryDept === 'HR' ? assignee : 'ILD-006') : null;
+      if ([fields.creator, assignee, deptReceivedBy].some(id => id !== null && !peopleIds.has(id))) continue;
+      while (nextCode <= 9999 && ticketCodes.has(`HR-${String(nextCode).padStart(4, '0')}`)) nextCode++;
+      if (nextCode > 9999) break;
+      const code = `HR-${String(nextCode++).padStart(4, '0')}`;
+      const history = [{date:fields.created, event:'eventCreated', actor:fields.creator}];
+      if (received) history.push({date:fields.created, event:'eventAssigned', actor:assignee});
+      if (fields.status === 'progress') history.push({date:updated, event:'eventStarted', actor:assignee});
+      if (fields.status === 'waiting') history.push({date:updated, event:'eventPaused', actor:assignee});
+      if (fields.lockedAt) history.push(
+        {date:updated, event:'eventClosure', actor:assignee},
+        {date:fields.lockedAt, event:'eventClosed', actor:fields.creator}
+      );
+      data.tickets.push({
+        topic:null, serviceMeta:null, scope:0, location:2, lockedAt:null, csat:null, csatComment:'',
+        ...fields, code, ticketType, category:anonymous ? 'complaint' : 'question',
+        priority:anonymous ? null : (fields.priority || 'normal'),
+        anonymous, anonymousRecipient:anonymous ? 'HR_MANAGER' : null,
+        primaryDept, supportingDepts:[], received, receivedAt:received ? fields.created : null, receivedBy:assignee,
+        deptReceived, deptReceivedAt:deptReceived ? (primaryDept === 'HR' ? fields.created : updated) : null,
+        deptReceivedBy,
+        assignee, pauses:fields.status === 'waiting' ? [{from:updated, to:null}] : [],
+        pendingClosure:false, closureRequestedAt:fields.lockedAt ? updated : null, autoClosed:false,
+        attachments:[], messages:reply ? [{id:`M-${fields.id}`, sender:assignee, text:reply, date:updated}] : [],
+        internalNotes:[], history
+      });
+      ticketIds.add(fields.id);
+    }
+
+    const applicationSamples = [
+      {id:'A-DEMO-01', jobId:'J1', owner:'ILD-001', candidate:'Ứng viên mẫu 01', date:'2026-11-02',
+        specialty:'Vận hành thiết bị sấy', status:'received', step:0},
+      {id:'A-DEMO-02', jobId:'J2', owner:'ILD-007', date:'2026-10-28',
+        specialty:'Bảo trì thiết bị cơ điện', status:'screening', step:1,
+        updates:[['2026-10-29','change_status','screening','Đang đối chiếu kinh nghiệm bảo trì với yêu cầu vị trí.']]},
+      {id:'A-DEMO-03', jobId:'J3', owner:'ILD-001', candidate:'Ứng viên mẫu 03', date:'2026-10-29',
+        specialty:'Kiểm nghiệm chất lượng mẫu', status:'waiting', step:1,
+        updates:[['2026-10-30','request_info','waiting','Yêu cầu bổ sung CV PDF.']]},
+      {id:'A-DEMO-04', jobId:'J1', owner:'ILD-001', candidate:'Ứng viên mẫu 04', date:'2026-10-26',
+        specialty:'Theo dõi thông số dây chuyền sấy', status:'interview', step:2,
+        interviewDate:'04/11/2026 · 09:00', interviewLocation:'Phòng họp Kỹ thuật', interviewFormat:'Phỏng vấn chuyên môn',
+        updates:[
+          ['2026-10-27','change_status','screening','Đã kiểm tra hồ sơ và kinh nghiệm vận hành.'],
+          ['2026-10-30','change_status','interview','Đã thống nhất lịch phỏng vấn chuyên môn.']
+        ]},
+      {id:'A-DEMO-05', jobId:'J2', owner:'ILD-006', candidate:'Ứng viên mẫu 05', date:'2026-10-20',
+        specialty:'Bảo trì điện công nghiệp', status:'probation', step:3,
+        probationPeriod:'02/11/2026 – 31/12/2026', probationDept:'Kỹ thuật',
+        probationTarget:'Hoàn thành kiểm tra an toàn và bảo trì theo danh mục.',
+        updates:[
+          ['2026-10-22','change_status','screening','Đủ điều kiện thẩm định chuyên môn.'],
+          ['2026-10-27','change_status','interview','Đã phỏng vấn và đánh giá chuyên môn.'],
+          ['2026-11-02','change_status','probation','Đã bắt đầu thử việc theo kế hoạch.']
+        ]},
+      {id:'A-DEMO-06', jobId:'J3', owner:'ILD-002', candidate:'Ứng viên mẫu 06', date:'2026-10-27',
+        specialty:'Kiểm soát hồ sơ chất lượng', status:'rejected', step:1,
+        rejectionReason:'Kinh nghiệm thực hành phòng lab chưa phù hợp với vị trí.',
+        updates:[
+          ['2026-10-28','change_status','screening','Đã tiếp nhận và kiểm tra hồ sơ.'],
+          ['2026-10-30','reject','rejected','Kinh nghiệm thực hành phòng lab chưa phù hợp với vị trí.']
+        ]}
+    ];
+    const applicationIds = new Set(data.applications.map(application => application.id));
+    for (const sample of applicationSamples) {
+      const { jobId, updates = [], ...fields } = sample;
+      const job = data.jobs.findIndex(position => position.id === jobId);
+      const owner = data.people.find(person => person.id === fields.owner);
+      if (job < 0 || !owner || (updates.length && !peopleIds.has('ILD-002')) || applicationIds.has(fields.id)) continue;
+      const external = !!fields.candidate;
+      const candidate = fields.candidate || owner.name;
+      const history = [{at:fields.date, by:owner.id, action:'create', from:null, to:'received', note:'Tiếp nhận hồ sơ mẫu.'}];
+      for (const [at, action, to, note] of updates) {
+        history.push({at, by:'ILD-002', action, from:history.at(-1).to, to, note});
+      }
+      data.applications.push({
+        ...fields, job, candidate, type:external ? 'external' : 'internal', phone:'',
+        cv:external && fields.status !== 'waiting' ? {generated:true, name:`CV-${fields.id}.pdf`, type:'application/pdf'} : null,
+        consent:external, rejected:fields.status === 'rejected',
+        trialConfirmed:false, trialConfirmedBy:null, trialConfirmedOn:null, history
+      });
+      applicationIds.add(fields.id);
+    }
+    data.overviewSamplesAdded = samples.every(sample => ticketIds.has(sample.id)) &&
+      applicationSamples.every(sample => applicationIds.has(sample.id));
+    return data;
+  }
+  function makeSeed() {
     const people=clone(S.people).map(p=>{
       const bVis = p.id === 'ILD-024' ? 'secret' : (p.showBirthday === false ? 'hidden' : 'public');
       return {
@@ -157,7 +283,7 @@ function makeSeed() {
     const notifications=cards.filter(c=>c.visibility==='private').map(c=>({id:`NC${c.id}`,to:c.recipient,text:fmt(S.recognition.notification,{sender:people.find(p=>p.id===c.sender).name}),route:'recognition',target:c.id,type:'card',date:ENV.businessDate,read:false}));
     wishes.forEach(w=>notifications.push({id:`NW${w.id}`,to:w.recipient,text:fmt(S.birthday.notification,{sender:people.find(p=>p.id===w.sender).name,gift:S.birthday.gifts[w.gift].toLowerCase()}),route:'birthday',target:w.id,type:'wish',date:ENV.businessDate,read:false}));
     const cremaSeed = makeCremaSeed();
-    return {
+    return addOverviewSamples({
       version:ENV.version,
       people,
       tickets,
@@ -172,22 +298,23 @@ function makeSeed() {
       chats:{},
       cremaConversations: cremaSeed.conversations,
       cremaMessages: cremaSeed.messages
-    };
+    });
   }
   function migrateData(input) {
     if(!input||typeof input!=='object')return makeSeed();
     const old=input.data&&typeof input.data==='object'?input.data:input;
-    const data={...makeSeed(),...old,version:ENV.version};
-    ['people','tickets','news','cards','applications','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=makeSeed()[k];});
+    const seed=makeSeed();
+    const data={...seed,...old,version:ENV.version,overviewSamplesAdded:old.overviewSamplesAdded};
+    ['people','tickets','news','cards','applications','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=seed[k];});
     data.cards = data.cards.map(c => c ? { ...c, status: c.status || 'approved' } : c);
-    if (!Array.isArray(data.jobs) || !data.jobs.length) data.jobs = makeSeed().jobs;
+    if (!Array.isArray(data.jobs) || !data.jobs.length) data.jobs = seed.jobs;
     S.jobs = data.jobs;
     if (!data.cremaConversations || data.cremaConversations.length === 0) {
       const seed = makeCremaSeed();
       data.cremaConversations = seed.conversations;
       data.cremaMessages = seed.messages;
     }
-    if(!data.news || data.news.length < 9 || !data.news[0]?.lead){ data.news = makeSeed().news; }
+    if(!data.news || data.news.length < 9 || !data.news[0]?.lead){ data.news = seed.news; }
     const legacyCoreNames = {
       'ILD-001': 'Nguyễn Văn An',
       'ILD-002': 'Trần Thị Mai Phương',
@@ -285,7 +412,7 @@ function makeSeed() {
     });
     if(!data.chats||typeof data.chats!=='object')data.chats={};
     autoCloseExpiredTickets(data, ENV.businessDate);
-    return data;
+    return addOverviewSamples(data);
   }
   const readStored = (key,fallback=null) => {try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
   function readSession() {
@@ -330,7 +457,7 @@ function makeSeed() {
   function later(fn,ms) {const id=setTimeout(()=>{timers.delete(id);fn();},ms);timers.add(id);return id;}
   const canPersist = mode => !mode.kiosk;
   function writeStored(key,value,mode=state,storage=null) {if(!canPersist(mode))return false;try{(storage||localStorage).setItem(key,JSON.stringify(value));return true;}catch{toast(S.common.notStored,true);return false;}}
-  function persist() {if(db)writeStored(STORAGE.data,db);}
+  function persist() {return db ? writeStored(STORAGE.data,db) : false;}
   const currentUser = () => db?.people.find(p=>p.id===state.userId)||null;
   const person = (id,data=db) => data?.people.find(p=>p.id===id)||null;
   const personName = (id,data=db) => person(id,data)?.name||S.tickets.anonymousSender;

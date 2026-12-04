@@ -45,6 +45,7 @@
       --text-tracking:0;
       --page:#EEF2F6; --surface:#FFFFFF; --text:#0F172A; --ink:#0F172A; --muted:#64748B; --line:#E2E8F0;
       --primary:#18181B; --deep:#0F172A; --soft:#F1F5F9; --tan:#94A3B8; --warn:#C5A059; --warn-text:#1E293B;
+      --on-primary:var(--white);
       --success:#2E7D32; --danger:#C62828; --brand-red:#C8102E; --brand-red-light:#E05548;
       --st-blue-bg:#E3EEF9; --st-blue-fg:#0F4C81; --st-blue-bd:#B9D3EE;
       --st-violet-bg:#EDE7F9; --st-violet-fg:#4A2A8C; --st-violet-bd:#CDBFEE;
@@ -62,11 +63,23 @@
     }
     [data-concept="herbal"] {
       --primary:#059669; --deep:#064E3B; --soft:#ECFDF5; --tan:#10B981;
+      --on-primary:var(--text);
       --page:#F8FAFC; --surface:#FFFFFF; --line:#E2E8F0; --scrim:rgba(6,78,59,.55);
       --crema-50:#FFFBEB; --crema-100:#FEF3C7; --crema-200:#FDE68A; --crema-300:#FCD34D;
       --crema-400:#F59E0B; --crema-500:#D97706; --crema-600:#B45309; --crema-700:#92400E;
     }
     [data-night="true"] { --text-tracking:0.004em; --page:#0B1620; --surface:#12222F; --text:#E6EDF3; --ink:#E6EDF3; --muted:#A7B7C4; --line:#243748; --primary:#5AB0EA; --deep:#0B1620; --soft:#182C3B; --tan:#9FB8CC; --warn-text:#0B1620; --danger:#EF7A70; --success:#74C07A; --st-blue-bg:color-mix(in srgb,#5AB0EA 18%,var(--surface)); --st-blue-fg:#79C0FF; --st-blue-bd:color-mix(in srgb,#5AB0EA 40%,var(--surface)); --st-violet-bg:color-mix(in srgb,#A78BFA 18%,var(--surface)); --st-violet-fg:#C4B5FD; --st-violet-bd:color-mix(in srgb,#A78BFA 40%,var(--surface)); --st-amber-bg:color-mix(in srgb,#FBBF24 18%,var(--surface)); --st-amber-fg:#FCD34D; --st-amber-bd:color-mix(in srgb,#FBBF24 40%,var(--surface)); --st-slate-bg:color-mix(in srgb,#94A3B8 18%,var(--surface)); --st-slate-fg:#CBD5E1; --st-slate-bd:color-mix(in srgb,#94A3B8 40%,var(--surface)); --st-green-bg:color-mix(in srgb,#4ADE80 18%,var(--surface)); --st-green-fg:#86EFAC; --st-green-bd:color-mix(in srgb,#4ADE80 40%,var(--surface)); --st-red-bg:color-mix(in srgb,#F87171 18%,var(--surface)); --st-red-fg:#FCA5A5; --st-red-bd:color-mix(in srgb,#F87171 40%,var(--surface)); --scrim:rgba(0,0,0,.55); --glass:rgba(11,22,32,.75); --crema-50:rgba(245,158,11,.08); --crema-100:rgba(245,158,11,.15); --crema-200:rgba(245,158,11,.25); --crema-300:rgba(245,158,11,.35); --crema-400:#FBBF24; --crema-500:#F59E0B; --crema-600:#FDE68A; --crema-700:#FEF3C7; color-scheme:dark; }
+    [data-night="true"] { --on-primary:var(--deep); }
+    /* Keep the desktop header's palette intact while theme choices color the workspace. */
+    :root:not([data-night="true"]) .content-scroll { --muted:#586A7E; }
+    [data-night="true"][data-concept="espresso"] .content-scroll {
+      --page:#171410; --surface:#262018; --soft:#33291F; --line:#49392B;
+      --primary:#E4B873; --muted:#C8BBAA; --tan:#C4AD92;
+    }
+    [data-night="true"][data-concept="herbal"] .content-scroll {
+      --page:#101C19; --surface:#192A24; --soft:#22372F; --line:#314B3F;
+      --primary:#79D6A7; --muted:#B1C8BB; --tan:#9EBEAB;
+    }
     * { box-sizing:border-box; }
     html { height:100%; }
 
@@ -1530,7 +1543,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     .settings-nav { border:1px solid var(--line); border-radius:var(--r-panel); background:var(--surface); padding:8px; display:flex; flex-direction:column; gap:4px; height:fit-content; position:sticky; top:16px; }
     .settings-nav-item { display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:6px; font-size:13px; font-weight:500; color:var(--text); text-align:left; width:100%; border:0; background:none; cursor:pointer; transition:all .15s; }
     .settings-nav-item:hover { background:var(--soft); }
-    .settings-nav-item.active { background:var(--primary); color:var(--white); font-weight:600; }
+    .settings-nav-item.active { background:var(--primary); color:var(--on-primary); font-weight:600; }
     .settings-content { border:1px solid var(--line); border-radius:var(--r-panel); background:var(--surface); padding:24px; min-height:480px; }
     .settings-group { margin-bottom:32px; }
     .settings-group-title { font-size:16px; font-weight:700; margin-bottom:4px; color:var(--ink); display:flex; align-items:center; gap:8px; }
@@ -2271,22 +2284,22 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
 
   /* ---- Dedicated News Article Detail Page & Reaction Bar ---- */
   .news-article-page-wrap { max-width: 860px; margin: 0 auto; padding-bottom: 60px; }
-  .news-article-container { background: var(--bg-card, #FFFFFF); border: 1px solid var(--line); border-radius: 12px; padding: 32px 36px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
-  .news-article-kicker { font-size: var(--fs-label); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #1E3A8A; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .news-article-container { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 32px 36px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+  .news-article-kicker { font-size: var(--fs-label); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--st-blue-fg); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .news-article-validity { font-size: 13px; font-weight: 600; }
-  .news-article-validity.valid { color: #15803D; }
-  .news-article-validity.expired { color: #DC2626; }
-  .news-article-title { font-size: 30px; font-weight: 700; color: #0F2942; line-height: 1.3; margin: 10px 0 14px; }
-  .news-article-meta-row { border-bottom: 1px solid var(--line); padding-bottom: 12px; font-size: 13px; color: #64748B; }
-  .meta-label { color: #94A3B8; font-weight: 500; }
+  .news-article-validity.valid { color: var(--success); }
+  .news-article-validity.expired { color: var(--danger); }
+  .news-article-title { font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1.3; margin: 10px 0 14px; }
+  .news-article-meta-row { border-bottom: 1px solid var(--line); padding-bottom: 12px; font-size: 13px; color: var(--muted); }
+  .meta-label { color: var(--muted); font-weight: 500; }
   .news-article-tags-row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .news-pill-tag { display: inline-flex; align-items: center; padding: 4px 12px; background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 9999px; font-size: var(--fs-label); font-weight: 600; color: #334155; }
+  .news-pill-tag { display: inline-flex; align-items: center; padding: 4px 12px; background: var(--soft); border: 1px solid var(--line); border-radius: 9999px; font-size: var(--fs-label); font-weight: 600; color: var(--ink); }
   .news-article-hero-wrap { border-radius: 10px; overflow: hidden; background: var(--soft); }
   .news-article-hero-img { width: 100%; max-height: 460px; object-fit: cover; display: block; border-radius: 10px; }
   .news-article-body2-img-wrap { border-radius: 10px; overflow: hidden; background: var(--soft); margin: 20px 0; }
   .news-article-body2-img { width: 100%; max-height: 380px; object-fit: cover; display: block; border-radius: 10px; }
   .news-article-caption { font-size: 12px; color: var(--muted); font-style: italic; margin-top: 6px; padding: 0 4px; }
-  .news-article-content p { font-size: var(--fs-h3); line-height: 1.85; color: #1E293B; margin-bottom: 14px; }
+  .news-article-content p { font-size: var(--fs-h3); line-height: 1.85; color: var(--text); margin-bottom: 14px; }
   .news-article-signoff { border-top: 1px solid var(--line); text-align: right; }
   
   /* ---- Bottom Reaction Bar & Capsule Picker ---- */
@@ -2295,7 +2308,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
   .news-donglong-btn:hover { background: #A7F3D0; }
   .news-donglong-btn.active { background: #059669; color: #FFFFFF; border-color: #047857; }
   
-  .reaction-picker-capsule { position: absolute; bottom: calc(100% + 10px); left: 0; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 9999px; padding: 6px 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.06); display: none; gap: 10px; align-items: center; z-index: 50; }
+  .reaction-picker-capsule { position: absolute; bottom: calc(100% + 10px); left: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 9999px; padding: 6px 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.06); display: none; gap: 10px; align-items: center; z-index: 50; }
   .reaction-picker-capsule.open, .news-reaction-trigger-wrap:hover .reaction-picker-capsule { display: flex; animation: capsulePop 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
   @keyframes capsulePop { from { opacity: 0; transform: translateY(6px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
   .emoji-pick-btn { background: none; border: none; font-size: 24px; line-height: 1; cursor: pointer; padding: 2px 4px; border-radius: 6px; transition: transform 0.12s ease; }
@@ -2345,7 +2358,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     background: rgba(0, 0, 0, 0.04);
   }
   .subpage-pill.active {
-    background: #FFFFFF;
+    background: var(--surface);
     color: var(--primary, #1F385C);
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
   }
@@ -2903,7 +2916,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     justify-content: center;
     flex-shrink: 0;
   }
-  .tile-dark { background: var(--ink); color: #FFFFFF; }
+  .tile-dark { background: var(--ink); color: var(--surface); }
   .tile-amber { background: var(--st-amber-bg); color: var(--st-amber-fg); border: 1px solid var(--st-amber-bd); }
   .tile-gold { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
   .tile-green { background: var(--st-green-bg); color: var(--st-green-fg); border: 1px solid var(--st-green-bd); }
@@ -3108,8 +3121,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
       radial-gradient(circle at 90% 85%, rgba(31, 56, 92, 0.06) 0px, transparent 45%) !important;
     background-attachment: local;
   }
-  [data-theme="dark"] .content-scroll {
-    background-color: #0B131E !important;
+  [data-night="true"] .content-scroll {
     background-image: 
       radial-gradient(circle at 90% 12%, rgba(201, 154, 82, 0.12) 0px, transparent 48%),
       radial-gradient(circle at 10% 88%, rgba(13, 28, 48, 0.6) 0px, transparent 42%),
@@ -3124,10 +3136,10 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
   .form-page-panel,
   .settings-content,
   .settings-nav {
-    background: rgba(255, 255, 255, 0.90) !important;
+    background: color-mix(in srgb, var(--surface) 94%, transparent) !important;
     backdrop-filter: blur(28px) saturate(200%) !important;
     -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    border: 1px solid var(--line) !important;
     border-radius: 18px !important;
     box-shadow: 
       0 14px 34px -4px rgba(15, 23, 42, 0.07),
@@ -3148,41 +3160,32 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
       0 24px 48px -6px rgba(15, 23, 42, 0.10),
       0 6px 14px -2px rgba(15, 23, 42, 0.04),
       inset 0 1.5px 2px 0 rgba(255, 255, 255, 1) !important;
-    border-color: rgba(255, 255, 255, 1) !important;
+    border-color: color-mix(in srgb, var(--line) 70%, var(--muted)) !important;
   }
 
   /* Frosted Glass Header Bars */
   .dashboard-widget-header {
-    background: rgba(255, 255, 255, 0.72) !important;
-    border-bottom: 1px solid rgba(226, 232, 240, 0.85) !important;
+    background: color-mix(in srgb, var(--surface) 72%, transparent) !important;
+    border-bottom: 1px solid var(--line) !important;
     backdrop-filter: blur(12px) !important;
   }
 
   /* Dark Theme Crystal Glass */
-  [data-theme="dark"] .dashboard-widget, 
-  [data-theme="dark"] .plant-pulse-banner, 
-  [data-theme="dark"] .glass-panel,
-  [data-theme="dark"] .exec-metric-card,
-  [data-theme="dark"] .form-page-panel,
-  [data-theme="dark"] .settings-content,
-  [data-theme="dark"] .settings-nav {
-    background: rgba(18, 26, 43, 0.75) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  [data-night="true"] :is(.dashboard-widget, .plant-pulse-banner, .glass-panel, .exec-metric-card, .form-page-panel, .settings-content, .settings-nav) {
     box-shadow: 
-      0 14px 40px -4px rgba(0, 0, 0, 0.52),
-      inset 0 1px 1px 0 rgba(255, 255, 255, 0.18) !important;
+      0 14px 32px -8px rgba(0, 0, 0, 0.44),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
   }
-  [data-theme="dark"] .dashboard-widget:hover, 
-  [data-theme="dark"] .glass-panel:hover,
-  [data-theme="dark"] .exec-metric-card:hover {
-    border-color: rgba(255, 255, 255, 0.28) !important;
+  [data-night="true"] :is(.dashboard-widget, .glass-panel, .exec-metric-card):hover {
     box-shadow: 
-      0 26px 52px -6px rgba(0, 0, 0, 0.68),
-      inset 0 1px 2px 0 rgba(255, 255, 255, 0.3) !important;
+      0 22px 48px -8px rgba(0, 0, 0, 0.52),
+      inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
   }
-  [data-theme="dark"] .dashboard-widget-header {
-    background: rgba(255, 255, 255, 0.03) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  [data-night="true"] .dashboard-widget-header {
+    background: var(--soft) !important;
+  }
+  [data-night="true"] .dashboard-widget [data-action="birthday-secret"] {
+    background: var(--surface) !important;
   }
 
   /* Claymorphic Glass Sub-Cards & Tiles (Solid White High Contrast on Frosted Glass) */
@@ -3192,8 +3195,8 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
   .telemetry-chip,
   .stat,
   .pipeline-stage-card {
-    background: #FFFFFF !important;
-    border: 1px solid rgba(226, 232, 240, 0.9) !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--line) !important;
     border-radius: 12px !important;
     box-shadow: 
       0 2px 6px -1px rgba(15, 23, 42, 0.03),
@@ -3204,22 +3207,15 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
   .mini-news-card:hover,
   .ticket-row-hover:hover,
   .pipeline-stage-card:hover {
-    background: #FFFFFF !important;
-    border-color: rgba(197, 160, 89, 0.55) !important;
+    background: var(--soft) !important;
+    border-color: color-mix(in srgb, var(--line) 70%, var(--muted)) !important;
     transform: translateY(-2px) !important;
     box-shadow: 
       0 8px 20px -3px rgba(15, 23, 42, 0.08),
       inset 0 1px 0 0 #FFFFFF !important;
   }
-  [data-theme="dark"] .shortcut-grid-tile,
-  [data-theme="dark"] .mini-news-card,
-  [data-theme="dark"] .ticket-row-hover,
-  [data-theme="dark"] .telemetry-chip,
-  [data-theme="dark"] .stat,
-  [data-theme="dark"] .pipeline-stage-card {
-    background: rgba(255, 255, 255, 0.05) !important;
-    border: 1px solid rgba(255, 255, 255, 0.09) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  [data-night="true"] :is(.shortcut-grid-tile, .mini-news-card, .ticket-row-hover, .telemetry-chip, .stat, .pipeline-stage-card) {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
   }
 
   /* ==========================================================================
@@ -3264,32 +3260,6 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     }
   }
 
-  /* 2. Staggered Bento Grid Entrance (Cascading In, as seen in Videos) */
-  .page.entering .dashboard-grid-v2 > * {
-    animation: bentoCardCascade 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
-    will-change: transform, opacity;
-  }
-  .page.entering .dashboard-grid-v2 > *:nth-child(1) { animation-delay: 0.02s; }
-  .page.entering .dashboard-grid-v2 > *:nth-child(2) { animation-delay: 0.06s; }
-  .page.entering .dashboard-grid-v2 > *:nth-child(3) { animation-delay: 0.10s; }
-  .page.entering .dashboard-grid-v2 > *:nth-child(4) { animation-delay: 0.14s; }
-  .page.entering .dashboard-grid-v2 > *:nth-child(5) { animation-delay: 0.18s; }
-  .page.entering .dashboard-grid-v2 > *:nth-child(6) { animation-delay: 0.22s; }
-  .page.entering .dashboard-grid-v2 > *:nth-child(7) { animation-delay: 0.26s; }
-  .page.entering .dashboard-grid-v2 > *:nth-child(8) { animation-delay: 0.30s; }
-  .page.entering .dashboard-grid-v2 > *:nth-child(9) { animation-delay: 0.34s; }
-
-  @keyframes bentoCardCascade {
-    0% {
-      opacity: 0;
-      transform: translateY(18px) scale(0.978);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
   /* 3. Modal Layer Glass Backdrop & Spring Pop */
   .modal-layer {
     background: rgba(15, 23, 42, 0.48) !important;
@@ -3298,10 +3268,10 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     animation: modalScrimIn 0.22s ease-out both !important;
   }
   .modal {
-    background: rgba(255, 255, 255, 0.98) !important;
+    background: var(--surface) !important;
     backdrop-filter: blur(24px) saturate(160%) !important;
     -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    border: 1px solid var(--line) !important;
     border-radius: 20px !important;
     box-shadow: 
       0 28px 64px -12px rgba(15, 23, 42, 0.24),
@@ -3310,12 +3280,10 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     animation: modalPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both !important;
     will-change: transform, opacity;
   }
-  [data-theme="dark"] .modal {
-    background: rgba(24, 33, 53, 0.97) !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  [data-night="true"] .modal {
     box-shadow: 
-      0 28px 64px -12px rgba(0, 0, 0, 0.7),
-      inset 0 1px 1px 0 rgba(255, 255, 255, 0.22) !important;
+      0 28px 64px -12px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
   }
 
   @keyframes modalScrimIn {
@@ -3509,7 +3477,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     color: var(--danger) !important;
   }
   .ticket-kpi-card.warning .kpi-value {
-    color: #b45309 !important;
+    color: var(--st-amber-fg) !important;
   }
   .ticket-kpi-card .kpi-icon-wrap {
     width: 44px;
@@ -3587,7 +3555,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
 
   /* Soon SLA: warm warning amber */
   .sla.soon .sla-label {
-    color: #b45309;
+    color: var(--st-amber-fg);
     font-weight: 600;
   }
   .sla.soon .sla-bar .sla-fill {
@@ -6171,6 +6139,24 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     color: #15803D;
     border-color: #86EFAC;
   }
+  [data-night="true"] .stage-banner-interview {
+    background: color-mix(in srgb, var(--st-amber-fg) 10%, var(--surface));
+    border-color: var(--st-amber-bd);
+  }
+  [data-night="true"] .stage-banner-interview .stage-banner-icon {
+    background: var(--surface);
+    color: var(--st-amber-fg);
+    border-color: var(--st-amber-bd);
+  }
+  [data-night="true"] .stage-banner-probation {
+    background: color-mix(in srgb, var(--st-green-fg) 10%, var(--surface));
+    border-color: var(--st-green-bd);
+  }
+  [data-night="true"] .stage-banner-probation .stage-banner-icon {
+    background: var(--surface);
+    color: var(--st-green-fg);
+    border-color: var(--st-green-bd);
+  }
   .stage-banner-waiting {
     background: #FFF7ED;
     border-color: #FED7AA;
@@ -6560,7 +6546,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
   .stage-filter-pill.active {
     background: var(--primary);
     border-color: var(--primary);
-    color: #FFFFFF;
+    color: var(--on-primary);
     font-weight: 600;
   }
   .stage-dot {
@@ -6570,7 +6556,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     flex-shrink: 0;
   }
   .stage-filter-pill.active .stage-dot {
-    box-shadow: 0 0 0 2px rgba(255,255,255,0.45);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--on-primary) 45%, transparent);
   }
   .stage-count {
     display: inline-flex;
@@ -6587,7 +6573,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
   }
   .stage-filter-pill.active .stage-count {
     background: rgba(255, 255, 255, 0.22);
-    color: #FFFFFF;
+    color: var(--on-primary);
   }
   .triage-box {
     padding: 14px;
@@ -8906,6 +8892,1569 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     /* Action controls enabled */
     @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } .bar-line::after { width:100%; } .airlock-overlay .door.left,.airlock-overlay .door.right { transform:translateX(0); } }
 
+
+/* === STYLESHEET: 09_home_preview.css === */
+/* Engineer overview: compact work surface, scoped away from the shell and composer. */
+.dashboard-engineer .dashboard-grid-v2 { gap: 18px; align-items: stretch; }
+.dashboard-engineer .dashboard-widget {
+  border: 1px solid var(--line) !important;
+  border-radius: 14px !important;
+  background: var(--surface) !important;
+  box-shadow: 0 3px 14px rgba(15,23,42,.05) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.dashboard-engineer .dashboard-widget:hover { transform: none !important; }
+.dashboard-engineer .dashboard-widget-header {
+  padding: 16px 18px;
+  background: transparent !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+.dashboard-engineer .dashboard-widget-header h3 { font-size: 15px; letter-spacing: -.01em; }
+.dashboard-engineer .engineer-tickets .dashboard-widget-body { padding: 10px 18px 16px !important; gap: 0; }
+.dashboard-engineer .engineer-tickets .ticket-row-hover {
+  padding: 14px 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+.dashboard-engineer .engineer-tickets .ticket-row-hover:hover { background: var(--soft) !important; }
+.dashboard-engineer .engineer-tickets .ticket-row-hover strong { font-size: 14px; }
+.dashboard-engineer .engineer-actions .dashboard-widget-body { padding: 16px; }
+.dashboard-engineer .engineer-news .dashboard-widget-body,
+.dashboard-engineer .engineer-birthday .dashboard-widget-body,
+.dashboard-engineer .engineer-recognition .dashboard-widget-body { padding: 14px 16px !important; }
+.dashboard-engineer .engineer-recognition { border-color: var(--st-amber-bd) !important; }
+@media (max-width:768px) {
+  .dashboard-engineer .dashboard-grid-v2 { gap: 12px; }
+  .dashboard-engineer .dashboard-widget-header { padding: 13px 14px; }
+  .dashboard-engineer .engineer-tickets .dashboard-widget-body { padding: 6px 14px 12px !important; }
+}
+
+/* Role overview topics and data-backed status comparisons. */
+.overview-leadership-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0 0 18px; padding:14px 20px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink); }
+.overview-leadership-metrics > div { min-width:0; padding:0 18px; }
+.overview-leadership-metrics > div:first-child { padding-left:0; }
+.overview-leadership-metrics > div + div { border-inline-start:1px solid var(--line); }
+.overview-leadership-metrics dt { color:var(--muted); font-size:13px; font-weight:600; overflow-wrap:anywhere; }
+.overview-leadership-metrics dd { margin:4px 0 0; font-size:clamp(24px,2.5vw,32px); line-height:1.2; font-weight:800; font-variant-numeric:tabular-nums; }
+.overview-layout { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; }
+.dashboard-engineer .overview-layout { grid-template-columns:minmax(0,1fr) minmax(245px,300px); }
+.overview-main, .overview-aside { min-width:0; }
+.overview-tabs { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.overview-tabs > input { position:absolute; width:1px; height:1px; opacity:0; }
+.overview-tabs > label { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink); cursor:pointer; font-weight:700; font-size:13px; }
+.overview-tabs > input:checked + label { background:var(--primary); color:var(--on-primary); border-color:var(--primary); }
+.overview-tabs > input:focus-visible + label { outline:3px solid var(--st-blue-fg); outline-offset:3px; }
+.overview-topic-panel { display:none; width:100%; min-width:0; margin-top:12px; }
+#overview-topic-0:checked ~ .overview-panel-0, #overview-topic-1:checked ~ .overview-panel-1, #overview-topic-2:checked ~ .overview-panel-2 { display:grid; grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr); gap:16px; align-items:start; }
+.overview-topic-panel:not(:has(.overview-chart)) { grid-template-columns:1fr !important; }
+.overview-chart { padding:22px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink); }
+.overview-chart h3 { font-size:15px; margin:0 0 22px; }
+.overview-chart-rows { display:grid; gap:16px; }
+.overview-chart-row { display:grid; grid-template-columns:minmax(90px,1fr) minmax(50px,1.4fr) 26px; gap:10px; align-items:center; font-size:12px; }
+.overview-chart-row strong { text-align:right; font-variant-numeric:tabular-nums; }
+.overview-bar-track { height:9px; background:var(--soft); border-radius:9px; overflow:hidden; }
+.overview-bar { display:block; height:100%; background:var(--primary); border-radius:9px; }
+.overview-details { display:grid; gap:14px; min-width:0; }
+.overview-detail { min-width:0; }
+.overview-aside .dashboard-widget { height:auto; }
+@media (max-width:1024px) { .dashboard-engineer .overview-layout { grid-template-columns:1fr; } }
+@media (max-width:768px) {
+  .overview-leadership-metrics { gap:0; margin-bottom:12px; padding:12px; }
+  .overview-leadership-metrics > div { padding:0 10px; }
+  .overview-leadership-metrics dt { font-size:12px; }
+  .overview-layout { gap:12px; }
+  .overview-tabs { gap:6px; }
+  .overview-tabs > label { padding:8px 12px; font-size:12px; }
+  #overview-topic-0:checked ~ .overview-panel-0, #overview-topic-1:checked ~ .overview-panel-1, #overview-topic-2:checked ~ .overview-panel-2 { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .overview-chart { padding:17px; }
+  /* Let titles wrap before the status badges compete for the same line. */
+  .overview-topics .overview-detail .ticket-row-hover[data-action] {
+    min-height:44px;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .overview-topics .overview-detail .ticket-row-hover[data-action="open-ticket"] .row:has(> .t-code) {
+    flex:1 1 100% !important;
+    flex-wrap:wrap;
+    margin-right:0 !important;
+  }
+  .overview-topics .overview-detail .ticket-row-hover[data-action="open-ticket"] .t-code {
+    flex-shrink:0;
+    white-space:nowrap;
+  }
+  .overview-topics .overview-detail .ticket-row-hover[data-action="open-ticket"] .row:has(> .t-code) > :is(.small, .t-label) {
+    flex:1 1 12rem;
+    min-width:0;
+    white-space:normal !important;
+    overflow:visible !important;
+    overflow-wrap:anywhere;
+  }
+  .overview-topics .overview-detail .ticket-row-hover[data-action="open-news"] > .badge { flex-shrink:0; }
+}
+[data-night="true"] .overview-tabs > input:checked + label { color:#102534; }
+/* Different priorities for operational and leadership overviews. */
+@media (min-width:769px) {
+  .dashboard-hr_handler #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr); }
+  .dashboard-hr_manager #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .dashboard-general_director #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr); }
+}
+@media (min-width:1025px) {
+  .dashboard-engineer .overview-aside .shortcuts-grid { grid-template-columns:minmax(0,1fr) !important; }
+}
+
+/* Each role opens on the work that needs its attention first. */
+.overview-action-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; }
+.overview-action-summary strong { font-size:28px; line-height:1; color:var(--ink); }
+@media (min-width:1025px) {
+  .dashboard-hr_handler .overview-layout { grid-template-columns:minmax(0,1fr) minmax(230px,280px); }
+  .dashboard-hr_handler #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(0,1fr); }
+}
+@media (min-width:769px) {
+  .dashboard-hr_manager .overview-panel-0 .overview-details { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+  .dashboard-general_director .overview-panel-0 .overview-details { grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); align-items:start; }
+  .dashboard-general_director .overview-panel-0 .dashboard-widget-header h3 { font-size:16px; }
+}
+
+/* Compact density affects overview content only; touch targets keep their height. */
+[data-density="compact"] .overview-topics .overview-layout { gap:12px; }
+[data-density="compact"] .overview-topics .overview-details { gap:10px; }
+[data-density="compact"] .overview-topics .overview-topic-panel { margin-top:8px; }
+[data-density="compact"] .overview-topics :is(#overview-topic-0:checked ~ .overview-panel-0, #overview-topic-1:checked ~ .overview-panel-1, #overview-topic-2:checked ~ .overview-panel-2) { gap:10px; }
+[data-density="compact"] .overview-topics .overview-chart { padding:14px; }
+[data-density="compact"] .overview-topics .overview-chart h3 { margin-bottom:14px; }
+[data-density="compact"] .overview-topics .overview-chart-rows { gap:10px; }
+[data-density="compact"] .overview-topics .overview-action-summary { padding:10px 14px; }
+
+
+/* === STYLESHEET: 10_ticket_redesign.css === */
+.ticket-lookup-panel {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.personal-ticket-page {
+  max-width: 860px;
+  margin-inline: auto;
+}
+
+.personal-ticket-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+}
+
+.personal-ticket-list > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.personal-ticket-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 72px;
+  padding: 14px 20px;
+  text-align: start;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.personal-ticket-row:focus-visible {
+  background: var(--soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .personal-ticket-row:hover {
+    background: var(--soft);
+  }
+}
+
+.personal-ticket-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.personal-ticket-list > li:first-child > button {
+  border-start-start-radius: var(--r-panel);
+  border-start-end-radius: var(--r-panel);
+}
+
+.personal-ticket-list > li:last-child > button {
+  border-end-start-radius: var(--r-panel);
+  border-end-end-radius: var(--r-panel);
+}
+
+.personal-ticket-details,
+.personal-ticket-progress {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.personal-ticket-details strong {
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.personal-ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  color: var(--muted);
+  font-size: var(--fs-label);
+}
+
+.personal-ticket-meta .ticket-code {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.personal-ticket-progress {
+  justify-items: end;
+}
+
+.personal-ticket-progress time {
+  color: var(--muted);
+  font-size: var(--fs-label);
+}
+
+.personal-ticket-row > .icon:last-child {
+  color: var(--muted);
+}
+
+/* Preserve a generous target while reducing the tracker's vertical spacing. */
+[data-density="compact"] .personal-ticket-page .personal-ticket-row {
+  min-height: 56px;
+  padding: 9px 14px;
+  gap: 10px;
+}
+
+.staff-ticket-page .ticket-cell-classification {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.staff-ticket-page .ticket-cell-cat {
+  display: block;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.ticket-attention {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 6px;
+  border: 1px solid;
+  border-radius: var(--r-input);
+  font-size: var(--fs-xs, 12px);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.ticket-attention.is-urgent {
+  color: var(--st-red-fg);
+  background: var(--st-red-bg);
+  border-color: var(--st-red-bd);
+}
+
+.ticket-attention.is-secure {
+  color: var(--st-violet-fg);
+  background: var(--st-violet-bg);
+  border-color: var(--st-violet-fg);
+  border-style: dashed;
+}
+
+.staff-ticket-page .sla-inline.is-frozen {
+  padding: 2px 4px;
+  border: 1px dashed var(--muted);
+  border-radius: var(--r-input);
+}
+
+.staff-ticket-page .sla-inline.is-soon {
+  color: var(--st-amber-fg);
+}
+
+.staff-ticket-page .sla-inline.is-done {
+  flex-direction: row;
+  align-items: center;
+}
+
+.ticket-compose-page .ticket-compose-main {
+  display: grid;
+  gap: 20px;
+}
+
+.ticket-compose-page .ticket-field-label,
+.ticket-compose-page .ticket-recipient legend {
+  color: var(--ink);
+  font-size: var(--fs-label);
+  font-weight: 600;
+}
+
+.ticket-compose-page .ticket-type-selector {
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.ticket-compose-page .ticket-type-card {
+  --ticket-mode-fg: var(--st-blue-fg);
+  --ticket-mode-bg: var(--st-blue-bg);
+  position: relative;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 92px;
+  padding: 12px;
+  border-color: var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: start;
+  line-height: 1.3;
+}
+
+.ticket-compose-page .ticket-type-card[data-type="complaint"] {
+  --ticket-mode-fg: var(--st-amber-fg);
+  --ticket-mode-bg: var(--st-amber-bg);
+}
+
+.ticket-compose-page .ticket-type-card[data-type="report"] {
+  --ticket-mode-fg: var(--st-violet-fg);
+  --ticket-mode-bg: var(--st-violet-bg);
+}
+
+.ticket-compose-page #ticket-form:has(input[name="ticketType"][value="complaint"]) button[type="submit"] {
+  background: var(--st-amber-fg);
+  border-color: var(--st-amber-fg);
+  color: var(--surface);
+}
+
+.ticket-compose-page #ticket-form:has(input[name="ticketType"][value="report"]) button[type="submit"] {
+  background: var(--st-violet-fg);
+  border-color: var(--st-violet-fg);
+  color: var(--surface);
+}
+
+.ticket-compose-page .ticket-mode-icon,
+.ticket-compose-page .ticket-mode-check {
+  display: grid;
+  place-items: center;
+  background: var(--ticket-mode-bg);
+  color: var(--ticket-mode-fg);
+}
+
+.ticket-compose-page .ticket-mode-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-input);
+}
+
+.ticket-compose-page .ticket-mode-check {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ticket-compose-page .ticket-type-card:hover {
+    border-color: var(--ticket-mode-fg);
+  }
+}
+
+.ticket-compose-page .ticket-type-card.active {
+  border-color: var(--ticket-mode-fg);
+  box-shadow: inset 0 0 0 1px var(--ticket-mode-fg);
+}
+
+.ticket-compose-page .ticket-type-card.active .ticket-mode-check {
+  visibility: visible;
+  color: var(--ticket-mode-bg);
+  background: var(--ticket-mode-fg);
+}
+
+
+.ticket-compose-page .ticket-privacy-switch {
+  display: inline-flex;
+  align-items: stretch;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-input);
+  background: var(--page);
+  cursor: pointer;
+}
+
+.ticket-privacy-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--r-input);
+  color: var(--ink);
+  font-size: var(--fs-label);
+}
+
+.ticket-privacy-switch[aria-checked="false"] .is-named {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ticket-privacy-switch[aria-checked="true"] .is-anonymous {
+  border-color: var(--st-violet-fg);
+  border-style: dashed;
+  background: var(--st-violet-bg);
+  color: var(--st-violet-fg);
+  font-weight: 600;
+}
+
+.ticket-compose-page .ticket-recipient {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ticket-compose-page .ticket-recipient legend {
+  margin-bottom: 6px;
+}
+
+.ticket-compose-page .form-grid select {
+  height: auto;
+  min-height: 0;
+  padding: 11px 12px;
+  line-height: 20px;
+  appearance: auto;
+  background-image: none;
+}
+
+.ticket-compose-page .ticket-anonymous-note,
+.ticket-compose-page #ticket-form:has(input[name="anonymous"][value="true"]) .requester-strip {
+  display: none;
+}
+
+.ticket-compose-page #ticket-form:has(input[name="anonymous"][value="true"]) .ticket-anonymous-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px dashed var(--st-violet-fg);
+  border-radius: var(--r-input);
+  background: var(--st-violet-bg);
+  color: var(--st-violet-fg);
+  font-size: var(--fs-label);
+}
+
+.ticket-compose-page .ticket-compose-content {
+  padding-block-start: 20px;
+  border-block-start: 1px solid var(--line);
+}
+
+@media (min-width: 769px) {
+  .staff-ticket-page .ticket-table :is(th, td) {
+    padding-inline: clamp(8px, 1.2vw, 16px);
+  }
+
+  .staff-ticket-page .ticket-row-urgent .col-code {
+    box-shadow: inset 3px 0 var(--st-red-fg);
+  }
+
+  .staff-ticket-page .ticket-row-secure:not(.ticket-row-urgent) .col-code {
+    box-shadow: inset 3px 0 var(--st-violet-fg);
+  }
+
+  .staff-ticket-page .ticket-table td.col-status .badge {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Keep the full form readable on intermediate widths without constraining
+     the phone layout or changing any desktop shell styles. */
+  .ticket-compose-page {
+    max-width: 620px;
+    margin-inline: auto;
+    min-width: 0;
+  }
+
+  .ticket-compose-page .nav-back-row {
+    gap: 10px;
+  }
+
+  .ticket-compose-page .nav-back-row h1 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tickets-page-container .tickets-subnav .subpage-pill,
+  .tickets-page-container .tickets-header-actions .btn,
+  .tickets-page-container .stage-filter-pill,
+  .staff-ticket-page .ticket-mine-check,
+  .ticket-compose-page .priority-toggle-opt,
+  .ticket-compose-page .anon-recipient-opt,
+  .ticket-compose-page .btn {
+    min-height: 44px;
+  }
+
+  .tickets-page-container .ticket-stage-pills {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .staff-ticket-page .filter-select-wrap .ticket-filter-select {
+    border-block-width: 4px;
+    border-block-color: transparent;
+    border-inline-color: transparent;
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+    line-height: 22px;
+    appearance: auto;
+  }
+
+  .staff-ticket-page .filter-select-wrap .ticket-filter-select:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+
+  .staff-ticket-page .ticket-table .ticket-row-urgent {
+    border-inline-start: 3px solid var(--st-red-fg);
+  }
+
+  .staff-ticket-page .ticket-table .ticket-row-secure:not(.ticket-row-urgent) {
+    border-inline-start: 3px solid var(--st-violet-fg);
+  }
+
+  .personal-ticket-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding: 12px 14px;
+  }
+
+  .personal-ticket-progress {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .personal-ticket-row > .icon:last-child {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+
+  .ticket-compose-page .form-page-panel {
+    padding: 16px;
+  }
+
+  .ticket-compose-page .ticket-compose-main {
+    gap: 16px;
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .ticket-compose-page .ticket-compose-content {
+    padding-block-start: 16px;
+  }
+
+  .ticket-compose-page .requester-value {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ticket-compose-page .ticket-privacy-switch,
+  .ticket-compose-page .anon-recipient-opt {
+    min-height: 44px;
+  }
+
+  .ticket-compose-page .file-zone {
+    width: 100%;
+    min-height: 64px;
+    padding: 12px;
+    text-align: start;
+  }
+
+  .ticket-compose-page .form-footer-bar > .row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 220px);
+    justify-content: end;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .ticket-compose-page .form-footer-bar button {
+    min-width: 0;
+  }
+
+  #device:has(.ticket-compose-page) #scroll-top-btn {
+    display: none;
+  }
+
+  .ticket-compose-page .ticket-type-selector {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .ticket-compose-page .ticket-type-card {
+    min-height: 84px;
+    min-width: 0;
+    padding: 8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .ticket-compose-page .ticket-mode-check {
+    inset-block-start: 7px;
+    inset-inline-end: 7px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .ticket-compose-page .requester-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ticket-compose-page .requester-field:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 768px) {
+  .ticket-compose-page .anon-recipient-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 300px) {
+  .ticket-compose-page .ticket-type-selector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* === STYLESHEET: 11_wall_redesign.css === */
+.engagement-wall {
+  --wall-ink: #35251d;
+  --wall-muted: #6a5042;
+  --wall-line: #decec1;
+  --wall-paper: #fffaf4;
+  --wall-soft: #f2e4d6;
+  --wall-accent: #754729;
+  --wall-focus: #995729;
+  --wall-hero: #342019;
+  --wall-hero-light: #634032;
+  --wall-hero-ink: #fff4e6;
+  --wall-hero-muted: #ead0b9;
+  --wall-jar-glass: #f1c99e24;
+  --wall-jar-bean: #b97553;
+  max-width: 1120px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* Scope compact density to the display wall, never the card composer. */
+[data-density="compact"] .engagement-wall .wall-masthead {
+  min-height: 0;
+  padding: 18px 24px;
+  gap: 18px;
+}
+[data-density="compact"] .engagement-wall .wall-grid { gap: 12px; }
+[data-density="compact"] .engagement-wall .thank-card { padding: 15px; }
+@media (max-width: 520px) {
+  [data-density="compact"] .engagement-wall .wall-masthead { padding: 12px 14px; gap: 10px; }
+}
+
+[data-night="true"] .engagement-wall {
+  --wall-ink: #f9ecdf;
+  --wall-muted: #d3bca9;
+  --wall-line: #5b453a;
+  --wall-paper: #2a201b;
+  --wall-soft: #3d2c24;
+  --wall-accent: #efbe98;
+  --wall-focus: #f0b87f;
+  --wall-hero: #271914;
+  --wall-hero-light: #57362b;
+}
+
+.engagement-wall ::selection {
+  color: var(--wall-ink);
+  background: var(--wall-soft);
+}
+
+.engagement-wall :is(button, a):focus-visible {
+  outline: 2px solid var(--wall-focus);
+  outline-offset: 2px;
+}
+
+.wall-masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 36%);
+  align-items: center;
+  gap: 28px;
+  min-height: 198px;
+  padding: 28px 38px;
+  border: 1px solid #795545;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 92% 20%, var(--wall-hero-light), var(--wall-hero) 66%);
+  color: var(--wall-hero-ink);
+}
+
+.wall-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
+  row-gap: 16px;
+}
+
+.wall-heading h1 {
+  flex-basis: 100%;
+  color: inherit;
+  font: 600 3rem / 1.14 var(--font-serif);
+  letter-spacing: -.032em;
+  text-wrap: balance;
+}
+
+.wall-heading .dropdown-action-wrap > .btn {
+  min-height: 44px;
+  border: 1px solid #f5dec4;
+  border-radius: 6px;
+  background: #f5dec4;
+  color: #392319;
+}
+
+@media (hover: hover) {
+  .wall-heading .dropdown-action-wrap > .btn:hover {
+    background: #fff1e1;
+  }
+}
+
+.wall-heading .dropdown-action-wrap > .btn:focus-visible {
+  outline-color: var(--wall-hero-ink);
+}
+
+.wall-heading .action-dropdown-menu {
+  inset-inline: 0 auto;
+  background: var(--wall-paper);
+  border-color: var(--wall-line);
+}
+
+.wall-heading .action-dropdown-item {
+  align-items: center;
+  min-height: 44px;
+  color: var(--wall-accent);
+}
+
+.wall-heading .action-dropdown-item strong {
+  color: var(--wall-ink);
+}
+
+@media (hover: hover) {
+  .wall-heading .action-dropdown-item:hover {
+    background: var(--wall-soft);
+  }
+}
+
+.wall-jar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding-inline-start: 22px;
+  border-inline-start: 1px solid #f3d7b747;
+  color: var(--wall-hero-muted);
+}
+
+.wall-jar-art {
+  flex: 0 0 auto;
+  width: 100px;
+  height: 116px;
+  overflow: visible;
+}
+
+.wall-jar-glass {
+  fill: var(--wall-jar-glass);
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.wall-jar-lid {
+  fill: #825540;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.wall-jar-bean ellipse {
+  fill: var(--wall-jar-bean);
+  stroke: currentColor;
+  stroke-width: .65;
+}
+
+.wall-jar-bean path {
+  stroke: #43261c;
+  stroke-width: .8;
+}
+
+.wall-jar figcaption {
+  font-size: var(--fs-label);
+  overflow-wrap: anywhere;
+}
+
+.wall-jar strong {
+  display: block;
+  margin-top: 3px;
+  color: var(--wall-hero-ink);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-tight);
+}
+
+.wall-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 14px 0 22px;
+  border-bottom: 1px solid var(--wall-line);
+}
+
+.wall-tabs {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.wall-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 5px 8px 3px;
+  border-bottom: 2px solid transparent;
+  color: var(--wall-muted);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  text-align: start;
+}
+
+.wall-tab :is(svg, .wall-tab-count) {
+  flex: 0 0 auto;
+}
+
+@media (hover: hover) {
+  .wall-tab:hover {
+    color: var(--wall-accent);
+    background: var(--wall-soft);
+  }
+}
+
+.wall-tab[aria-selected="true"] {
+  border-color: var(--wall-accent);
+  color: var(--wall-ink);
+  font-weight: var(--fw-semibold);
+}
+
+.wall-tab-count {
+  min-width: 1.45rem;
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: var(--wall-ink);
+  background: var(--wall-soft);
+  font-size: var(--fs-caption);
+  text-align: center;
+}
+
+.wall-tab[aria-selected="true"] .wall-tab-count {
+  background: var(--wall-accent);
+  color: var(--wall-paper);
+}
+
+.wall-lead-actions,
+.wall-mod-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wall-lead-actions .btn {
+  border-color: var(--wall-line);
+  color: var(--wall-ink);
+  background: var(--wall-paper);
+}
+
+@media (hover: hover) {
+  .wall-lead-actions .btn:hover {
+    border-color: var(--wall-accent);
+    background: var(--wall-soft);
+  }
+}
+
+.engagement-wall :is(.wall-mod-actions, .wall-lead-actions) .btn {
+  min-height: 44px;
+}
+
+.wall-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.engagement-wall .thank-card {
+  --wall-value-ink: var(--wall-accent);
+  --wall-value-tint: var(--wall-soft);
+  min-width: 0;
+  padding: 22px;
+  border-color: var(--wall-line);
+  border-radius: 12px;
+  background: var(--wall-paper);
+  color: var(--wall-ink);
+}
+
+.engagement-wall .thank-card[data-value="1"] {
+  --wall-value-ink: var(--st-green-fg);
+  --wall-value-tint: var(--st-green-bg);
+}
+
+.engagement-wall .thank-card[data-value="2"] {
+  --wall-value-ink: var(--st-blue-fg);
+  --wall-value-tint: var(--st-blue-bg);
+}
+
+.engagement-wall .thank-card[data-value="3"] {
+  --wall-value-ink: var(--st-violet-fg);
+  --wall-value-tint: var(--st-violet-bg);
+}
+
+.engagement-wall .frost-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.wall-note-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 18px;
+}
+
+.wall-value,
+.wall-note-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+}
+
+.wall-value {
+  padding: 4px 8px;
+  border-radius: 5px;
+  color: var(--wall-value-ink);
+  background: var(--wall-value-tint);
+}
+
+.wall-note-status {
+  color: var(--wall-muted);
+}
+
+.wall-note-status:is([data-status="pending"], [data-status="rejected"]) {
+  padding: 4px 8px;
+  border-radius: 5px;
+}
+
+.wall-note-status[data-status="pending"] {
+  color: var(--st-amber-fg);
+  background: var(--st-amber-bg);
+}
+
+.wall-note-status[data-status="rejected"] {
+  color: var(--st-red-fg);
+  background: var(--st-red-bg);
+}
+
+.wall-note-recipient,
+.wall-note-sender {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+
+.wall-note-recipient :is(small, strong),
+.wall-note-sender :is(time, strong) {
+  display: block;
+}
+
+.wall-note-recipient strong {
+  font-size: var(--fs-h3);
+  color: var(--wall-ink);
+}
+
+.wall-note-recipient small,
+.wall-note-sender time {
+  color: var(--wall-muted);
+  font-size: var(--fs-caption);
+}
+
+.wall-note-recipient .avatar {
+  color: var(--wall-value-ink);
+  border-color: var(--wall-line);
+  background: var(--wall-value-tint);
+}
+
+.wall-note-sender {
+  font-size: var(--fs-label);
+}
+
+.wall-note-sender .avatar {
+  color: var(--wall-accent);
+  border-color: var(--wall-line);
+  background: var(--wall-soft);
+}
+
+.wall-note-art {
+  margin: 14px 0 18px;
+  min-width: 0;
+}
+
+.wall-note-art:has(> .card-message) {
+  position: relative;
+  padding: 7px 0 0 28px;
+}
+
+.wall-note-art:has(> .card-message)::before {
+  content: "“" / "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  color: var(--wall-accent);
+  font: 3.35rem / 1 var(--font-serif);
+}
+
+.wall-note-art > .card-message {
+  min-height: 0;
+  margin: 0;
+  color: var(--wall-ink);
+  font: var(--fw-medium) 1.1rem / 1.62 var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
+.wall-note-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--wall-line);
+}
+
+.wall-reactions {
+  display: flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.wall-reactions .reaction {
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  padding-inline: 8px;
+  border-color: var(--wall-line);
+  border-radius: 8px;
+  color: var(--wall-muted);
+}
+
+.wall-reactions .reaction.active {
+  border-color: var(--wall-accent);
+  color: var(--wall-accent);
+  background: var(--wall-soft);
+}
+
+@media (hover: hover) {
+  .wall-reactions .reaction:hover {
+    border-color: var(--wall-accent);
+    color: var(--wall-accent);
+    background: var(--wall-soft);
+  }
+}
+
+.wall-reactions .reaction[data-kind="hearts"].active svg {
+  fill: currentColor;
+}
+
+.wall-mod-actions {
+  margin-top: 14px;
+}
+
+.engagement-wall .thank-card.frosted .frost-content {
+  filter: none;
+  opacity: 0;
+}
+
+.engagement-wall .frost-overlay {
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  color: var(--wall-accent);
+  background: var(--wall-paper);
+}
+
+.engagement-wall .frost-overlay:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (hover: hover) {
+  .engagement-wall .frost-overlay:hover strong {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+}
+
+.wall-envelope {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 64px;
+  border: 1px solid var(--wall-line);
+  border-radius: 6px;
+  background:
+    linear-gradient(145deg, transparent 49.4%, var(--wall-line) 50%, transparent 50.6%) left top / 50% 100% no-repeat,
+    linear-gradient(215deg, transparent 49.4%, var(--wall-line) 50%, transparent 50.6%) right top / 50% 100% no-repeat,
+    var(--wall-soft);
+  box-shadow: 0 5px 14px #38251a18;
+}
+
+.wall-envelope .ico {
+  box-sizing: content-box;
+  padding: 7px;
+  border-radius: 999px;
+  background: var(--wall-accent);
+  color: var(--wall-paper);
+}
+
+[data-motion="reduce"] .engagement-wall :is(.frost-content, .frost-overlay) {
+  transition: none;
+}
+
+@media (max-width: 768px) {
+  .wall-masthead {
+    min-height: 0;
+    padding: 18px 22px;
+  }
+
+  .wall-heading h1 {
+    font-size: 2.3rem;
+  }
+
+  .wall-toolbar {
+    margin: 10px 0 16px;
+  }
+
+  .wall-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: 2px 6px;
+    width: 100%;
+  }
+
+  .wall-tab {
+    min-height: 44px;
+  }
+
+  .wall-tab span:first-of-type {
+    overflow-wrap: anywhere;
+  }
+
+  .wall-tab-count,
+  .wall-lead-actions {
+    margin-inline-start: auto;
+  }
+
+  .wall-lead-actions {
+    padding-bottom: 6px;
+  }
+
+  .wall-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .engagement-wall .thank-card {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 520px) {
+  .wall-masthead {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .wall-heading {
+    position: relative;
+    justify-content: space-between;
+    column-gap: 12px;
+    row-gap: 12px;
+  }
+
+  .wall-heading h1 {
+    flex: 0 1 auto;
+    font-size: 1.9rem;
+  }
+
+  .wall-heading .action-dropdown-menu {
+    inset-inline: auto 0;
+  }
+
+  .wall-heading .dropdown-action-wrap {
+    position: static;
+  }
+
+  .wall-jar {
+    gap: 12px;
+    padding: 10px 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid #f3d7b747;
+  }
+
+  .wall-jar-art {
+    width: 60px;
+    height: 70px;
+  }
+}
+
+
+/* === STYLESHEET: 12_mobile_navigation.css === */
+.mobile-more {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  /* iOS zooms when editable controls use text smaller than 16px. Preserve
+     larger user-selected root sizes and do not change non-text controls. */
+  #device :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="hidden"]), select, textarea):not(.studio-page-layout *) {
+    font-size: max(16px, 1rem) !important;
+  }
+
+  .shell.no-sidebar > #topnav {
+    display: none;
+  }
+
+  .shell.no-sidebar #content-scroll {
+    padding-top: 0;
+    padding-bottom: 0 !important;
+  }
+
+  .shell.no-sidebar > .tabbar {
+    position: relative;
+    inset: auto;
+    flex: none;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0;
+    min-height: 0;
+    padding: 0 4px env(safe-area-inset-bottom, 0px);
+  }
+
+  .shell.no-sidebar .tabbar > .tab-item {
+    justify-content: flex-start;
+    gap: 4px;
+    min-height: 64px;
+    padding: 5px 2px 4px;
+    border-block-start: 2px solid transparent;
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .shell.no-sidebar .tabbar > .tab-item > .icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  .shell.no-sidebar .tabbar > .tab-item > span {
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .shell.no-sidebar .tabbar > .tab-item.active {
+    border-block-start-color: var(--primary);
+    background: var(--soft);
+  }
+
+  .shell.no-sidebar .tabbar > .tab-item:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .shell.no-sidebar .scroll-top-btn {
+    position: absolute;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .desktop-more {
+    display: none;
+  }
+
+  .mobile-more {
+    display: grid;
+    gap: 14px;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .mobile-more-group {
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    background: var(--surface);
+  }
+
+  .mobile-more-group > * + * {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .mobile-more .mobile-more-action {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 8px 12px;
+    border-inline: 0;
+    border-block-end: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .mobile-more .mobile-more-action:focus-visible {
+    background: var(--soft);
+  }
+
+  @media (hover: hover) {
+    .mobile-more .mobile-more-action:hover {
+      background: var(--soft);
+    }
+  }
+
+  .mobile-more .mobile-more-action:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .mobile-more .mobile-more-action > .icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+
+  #mobile-more-bell .mobile-more-action > .icon:last-child {
+    margin-inline-start: auto;
+  }
+
+  #mobile-more-bell .notification-dot {
+    inset-inline-end: 39px;
+    inset-block-start: calc(50% - 4px);
+    width: 8px;
+    height: 8px;
+  }
+
+  #mobile-more-bell .mobile-more-action[aria-expanded="true"] > .icon:last-child {
+    transform: rotate(180deg);
+  }
+
+  #mobile-notification-panel .popover {
+    position: static;
+    display: block;
+    width: 100%;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    border-block-start: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: none;
+    animation: none;
+  }
+
+  #mobile-notification-panel .popover-heading {
+    padding: 6px 12px;
+  }
+
+  #mobile-notification-panel .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  #mobile-notification-panel .notification-item {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+}
+
+
+/* === STYLESHEET: 13_recruitment_mobile.css === */
+.employee-applications .employee-application-arrow,
+.employee-applications .employee-application-stage-icon {
+  display: none;
+}
+
+.employee-applications .employee-application-note {
+  max-width: 300px;
+  white-space: normal;
+}
+
+[data-night="true"] .stage-banner-waiting {
+  background: var(--st-amber-bg);
+  border-color: var(--st-amber-bd);
+}
+
+[data-night="true"] .stage-banner-waiting .stage-banner-icon {
+  background: var(--surface);
+  color: var(--st-amber-fg);
+  border-color: var(--st-amber-bd);
+}
+
+@media (max-width: 768px) {
+  .employee-applications .jb-table tbody {
+    gap: 12px;
+  }
+
+  .employee-applications .jb-table tbody tr {
+    display: grid;
+    gap: 4px;
+    min-height: 44px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-panel);
+    background: var(--surface);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .employee-applications .jb-table tbody tr:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .employee-applications .jb-table tbody tr:active {
+    background: var(--soft);
+  }
+
+  .employee-applications .jb-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(0, 96px) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    padding: 3px 0;
+    font-size: var(--fs-label);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .employee-applications .jb-table tbody td::before {
+    color: var(--muted);
+  }
+
+  .employee-applications .jb-table tbody .employee-applicant {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 0 0 10px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .employee-applications .employee-applicant::before {
+    display: none;
+  }
+
+  .employee-applications .jb-cand-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .employee-applications .jb-cand-name {
+    font-size: 1rem;
+  }
+
+  .employee-applications .jb-mini-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .employee-applications .employee-application-arrow,
+  .employee-applications .employee-application-stage-icon {
+    display: inline-block;
+    color: var(--muted);
+    flex: none;
+  }
+
+  .employee-applications .jb-stage-pill {
+    justify-self: start;
+    min-width: 0;
+    height: auto;
+    padding: 3px 7px;
+    border-color: var(--st-slate-bd);
+    border-radius: var(--r-input);
+    background: var(--st-slate-bg);
+    color: var(--st-slate-fg);
+    white-space: normal;
+  }
+
+  .employee-applications .employee-application-note {
+    max-width: none;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -9706,7 +11255,133 @@ const clone = value => JSON.parse(JSON.stringify(value));
 
 
 // === MODULE: 06_mock_data.js ===
-function makeSeed() {
+function addOverviewSamples(data) {
+    if (data.overviewSamplesAdded) return data;
+
+    const samples = [
+      {id:'T-DEMO-01', creator:'ILD-001', created:'2026-11-02', status:'new', serviceType:'insurance',
+        title:'Kiểm tra thông tin trên thẻ BHYT', body:'Nhờ HR xác nhận thông tin trên thẻ BHYT điện tử đã được cập nhật.',
+        serviceMeta:{insuranceType:'Cập nhật BHXH / BHYT'}},
+      {id:'T-DEMO-02', creator:null, created:'2026-10-30', status:'assigned', serviceType:'report',
+        title:'Góp ý quy trình tiếp nhận phản ánh', body:'Đề xuất rà soát cách lưu và tiếp nhận phản ánh bảo mật trong nguyên mẫu.',
+        topic:'Phản ánh bảo mật khác', scope:2},
+      {id:'T-DEMO-03', creator:'ILD-007', created:'2026-10-22', status:'progress', serviceType:'interdept',
+        title:'Đối chiếu danh mục dụng cụ bàn giao', body:'Nhờ HR phối hợp bộ phận Sản xuất để so khớp danh mục bàn giao.',
+        primaryDept:'PRODUCTION', serviceMeta:{suggestedDept:'PRODUCTION'}, scope:1, priority:'high', updated:'2026-10-23'},
+      {id:'T-DEMO-04', creator:'ILD-001', created:'2026-10-28', status:'waiting', serviceType:'document',
+        title:'Xin giấy xác nhận quá trình làm việc', body:'Tôi cần giấy xác nhận quá trình làm việc để bổ sung hồ sơ cá nhân.',
+        serviceMeta:{docType:'Quá trình làm việc', purpose:'Bổ sung hồ sơ cá nhân', language:'VI', delivery:'DIGITAL'},
+        updated:'2026-10-30', reply:'Nhờ bạn bổ sung khoảng thời gian cần xác nhận.'},
+      {id:'T-DEMO-05', creator:'ILD-001', created:'2026-10-26', status:'done', serviceType:'document',
+        title:'Nhận giấy xác nhận công tác', body:'Tôi cần bản điện tử của giấy xác nhận công tác.',
+        serviceMeta:{docType:'Xác nhận công tác', purpose:'Hoàn thiện hồ sơ cá nhân', language:'VI', delivery:'DIGITAL'},
+        updated:'2026-10-28', lockedAt:'2026-10-29', csat:4, reply:'HR đã gửi bản điện tử để bạn kiểm tra.',
+        csatComment:'Tôi đã nhận đủ thông tin cần thiết.'},
+      {id:'T-DEMO-06', creator:'ILD-009', created:'2026-10-19', status:'done', serviceType:'payroll',
+        title:'Đối chiếu số liệu bảng công', body:'Nhờ HR giải thích chênh lệch trong số liệu bảng công mẫu.',
+        updated:'2026-10-29', lockedAt:'2026-10-30', csat:3, reply:'HR đã gửi kết quả đối chiếu.',
+        csatComment:'Nội dung rõ ràng, nhưng thời gian phản hồi lâu.'}
+    ];
+    const peopleIds = new Set(data.people.map(person => person.id));
+    const ticketIds = new Set(data.tickets.map(ticket => ticket.id));
+    const ticketCodes = new Set(data.tickets.map(ticket => ticket.code));
+    let nextCode = 410;
+    for (const sample of samples) {
+      const { updated, reply, ...fields } = sample;
+      if (ticketIds.has(fields.id)) continue;
+      const anonymous = fields.creator === null;
+      const ticketType = anonymous ? 'report' : 'request';
+      const received = fields.status !== 'new';
+      const assignee = anonymous ? 'ILD-003' : received ? 'ILD-002' : null;
+      const primaryDept = fields.primaryDept || 'HR';
+      const deptReceived = received && (primaryDept === 'HR' || !!updated);
+      const deptReceivedBy = deptReceived ? (primaryDept === 'HR' ? assignee : 'ILD-006') : null;
+      if ([fields.creator, assignee, deptReceivedBy].some(id => id !== null && !peopleIds.has(id))) continue;
+      while (nextCode <= 9999 && ticketCodes.has(`HR-${String(nextCode).padStart(4, '0')}`)) nextCode++;
+      if (nextCode > 9999) break;
+      const code = `HR-${String(nextCode++).padStart(4, '0')}`;
+      const history = [{date:fields.created, event:'eventCreated', actor:fields.creator}];
+      if (received) history.push({date:fields.created, event:'eventAssigned', actor:assignee});
+      if (fields.status === 'progress') history.push({date:updated, event:'eventStarted', actor:assignee});
+      if (fields.status === 'waiting') history.push({date:updated, event:'eventPaused', actor:assignee});
+      if (fields.lockedAt) history.push(
+        {date:updated, event:'eventClosure', actor:assignee},
+        {date:fields.lockedAt, event:'eventClosed', actor:fields.creator}
+      );
+      data.tickets.push({
+        topic:null, serviceMeta:null, scope:0, location:2, lockedAt:null, csat:null, csatComment:'',
+        ...fields, code, ticketType, category:anonymous ? 'complaint' : 'question',
+        priority:anonymous ? null : (fields.priority || 'normal'),
+        anonymous, anonymousRecipient:anonymous ? 'HR_MANAGER' : null,
+        primaryDept, supportingDepts:[], received, receivedAt:received ? fields.created : null, receivedBy:assignee,
+        deptReceived, deptReceivedAt:deptReceived ? (primaryDept === 'HR' ? fields.created : updated) : null,
+        deptReceivedBy,
+        assignee, pauses:fields.status === 'waiting' ? [{from:updated, to:null}] : [],
+        pendingClosure:false, closureRequestedAt:fields.lockedAt ? updated : null, autoClosed:false,
+        attachments:[], messages:reply ? [{id:`M-${fields.id}`, sender:assignee, text:reply, date:updated}] : [],
+        internalNotes:[], history
+      });
+      ticketIds.add(fields.id);
+    }
+
+    const applicationSamples = [
+      {id:'A-DEMO-01', jobId:'J1', owner:'ILD-001', candidate:'Ứng viên mẫu 01', date:'2026-11-02',
+        specialty:'Vận hành thiết bị sấy', status:'received', step:0},
+      {id:'A-DEMO-02', jobId:'J2', owner:'ILD-007', date:'2026-10-28',
+        specialty:'Bảo trì thiết bị cơ điện', status:'screening', step:1,
+        updates:[['2026-10-29','change_status','screening','Đang đối chiếu kinh nghiệm bảo trì với yêu cầu vị trí.']]},
+      {id:'A-DEMO-03', jobId:'J3', owner:'ILD-001', candidate:'Ứng viên mẫu 03', date:'2026-10-29',
+        specialty:'Kiểm nghiệm chất lượng mẫu', status:'waiting', step:1,
+        updates:[['2026-10-30','request_info','waiting','Yêu cầu bổ sung CV PDF.']]},
+      {id:'A-DEMO-04', jobId:'J1', owner:'ILD-001', candidate:'Ứng viên mẫu 04', date:'2026-10-26',
+        specialty:'Theo dõi thông số dây chuyền sấy', status:'interview', step:2,
+        interviewDate:'04/11/2026 · 09:00', interviewLocation:'Phòng họp Kỹ thuật', interviewFormat:'Phỏng vấn chuyên môn',
+        updates:[
+          ['2026-10-27','change_status','screening','Đã kiểm tra hồ sơ và kinh nghiệm vận hành.'],
+          ['2026-10-30','change_status','interview','Đã thống nhất lịch phỏng vấn chuyên môn.']
+        ]},
+      {id:'A-DEMO-05', jobId:'J2', owner:'ILD-006', candidate:'Ứng viên mẫu 05', date:'2026-10-20',
+        specialty:'Bảo trì điện công nghiệp', status:'probation', step:3,
+        probationPeriod:'02/11/2026 – 31/12/2026', probationDept:'Kỹ thuật',
+        probationTarget:'Hoàn thành kiểm tra an toàn và bảo trì theo danh mục.',
+        updates:[
+          ['2026-10-22','change_status','screening','Đủ điều kiện thẩm định chuyên môn.'],
+          ['2026-10-27','change_status','interview','Đã phỏng vấn và đánh giá chuyên môn.'],
+          ['2026-11-02','change_status','probation','Đã bắt đầu thử việc theo kế hoạch.']
+        ]},
+      {id:'A-DEMO-06', jobId:'J3', owner:'ILD-002', candidate:'Ứng viên mẫu 06', date:'2026-10-27',
+        specialty:'Kiểm soát hồ sơ chất lượng', status:'rejected', step:1,
+        rejectionReason:'Kinh nghiệm thực hành phòng lab chưa phù hợp với vị trí.',
+        updates:[
+          ['2026-10-28','change_status','screening','Đã tiếp nhận và kiểm tra hồ sơ.'],
+          ['2026-10-30','reject','rejected','Kinh nghiệm thực hành phòng lab chưa phù hợp với vị trí.']
+        ]}
+    ];
+    const applicationIds = new Set(data.applications.map(application => application.id));
+    for (const sample of applicationSamples) {
+      const { jobId, updates = [], ...fields } = sample;
+      const job = data.jobs.findIndex(position => position.id === jobId);
+      const owner = data.people.find(person => person.id === fields.owner);
+      if (job < 0 || !owner || (updates.length && !peopleIds.has('ILD-002')) || applicationIds.has(fields.id)) continue;
+      const external = !!fields.candidate;
+      const candidate = fields.candidate || owner.name;
+      const history = [{at:fields.date, by:owner.id, action:'create', from:null, to:'received', note:'Tiếp nhận hồ sơ mẫu.'}];
+      for (const [at, action, to, note] of updates) {
+        history.push({at, by:'ILD-002', action, from:history.at(-1).to, to, note});
+      }
+      data.applications.push({
+        ...fields, job, candidate, type:external ? 'external' : 'internal', phone:'',
+        cv:external && fields.status !== 'waiting' ? {generated:true, name:`CV-${fields.id}.pdf`, type:'application/pdf'} : null,
+        consent:external, rejected:fields.status === 'rejected',
+        trialConfirmed:false, trialConfirmedBy:null, trialConfirmedOn:null, history
+      });
+      applicationIds.add(fields.id);
+    }
+    data.overviewSamplesAdded = samples.every(sample => ticketIds.has(sample.id)) &&
+      applicationSamples.every(sample => applicationIds.has(sample.id));
+    return data;
+  }
+  function makeSeed() {
     const people=clone(S.people).map(p=>{
       const bVis = p.id === 'ILD-024' ? 'secret' : (p.showBirthday === false ? 'hidden' : 'public');
       return {
@@ -9865,7 +11540,7 @@ function makeSeed() {
     const notifications=cards.filter(c=>c.visibility==='private').map(c=>({id:`NC${c.id}`,to:c.recipient,text:fmt(S.recognition.notification,{sender:people.find(p=>p.id===c.sender).name}),route:'recognition',target:c.id,type:'card',date:ENV.businessDate,read:false}));
     wishes.forEach(w=>notifications.push({id:`NW${w.id}`,to:w.recipient,text:fmt(S.birthday.notification,{sender:people.find(p=>p.id===w.sender).name,gift:S.birthday.gifts[w.gift].toLowerCase()}),route:'birthday',target:w.id,type:'wish',date:ENV.businessDate,read:false}));
     const cremaSeed = makeCremaSeed();
-    return {
+    return addOverviewSamples({
       version:ENV.version,
       people,
       tickets,
@@ -9880,22 +11555,23 @@ function makeSeed() {
       chats:{},
       cremaConversations: cremaSeed.conversations,
       cremaMessages: cremaSeed.messages
-    };
+    });
   }
   function migrateData(input) {
     if(!input||typeof input!=='object')return makeSeed();
     const old=input.data&&typeof input.data==='object'?input.data:input;
-    const data={...makeSeed(),...old,version:ENV.version};
-    ['people','tickets','news','cards','applications','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=makeSeed()[k];});
+    const seed=makeSeed();
+    const data={...seed,...old,version:ENV.version,overviewSamplesAdded:old.overviewSamplesAdded};
+    ['people','tickets','news','cards','applications','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=seed[k];});
     data.cards = data.cards.map(c => c ? { ...c, status: c.status || 'approved' } : c);
-    if (!Array.isArray(data.jobs) || !data.jobs.length) data.jobs = makeSeed().jobs;
+    if (!Array.isArray(data.jobs) || !data.jobs.length) data.jobs = seed.jobs;
     S.jobs = data.jobs;
     if (!data.cremaConversations || data.cremaConversations.length === 0) {
       const seed = makeCremaSeed();
       data.cremaConversations = seed.conversations;
       data.cremaMessages = seed.messages;
     }
-    if(!data.news || data.news.length < 9 || !data.news[0]?.lead){ data.news = makeSeed().news; }
+    if(!data.news || data.news.length < 9 || !data.news[0]?.lead){ data.news = seed.news; }
     const legacyCoreNames = {
       'ILD-001': 'Nguyễn Văn An',
       'ILD-002': 'Trần Thị Mai Phương',
@@ -9993,7 +11669,7 @@ function makeSeed() {
     });
     if(!data.chats||typeof data.chats!=='object')data.chats={};
     autoCloseExpiredTickets(data, ENV.businessDate);
-    return data;
+    return addOverviewSamples(data);
   }
   const readStored = (key,fallback=null) => {try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
   function readSession() {
@@ -10038,7 +11714,7 @@ function makeSeed() {
   function later(fn,ms) {const id=setTimeout(()=>{timers.delete(id);fn();},ms);timers.add(id);return id;}
   const canPersist = mode => !mode.kiosk;
   function writeStored(key,value,mode=state,storage=null) {if(!canPersist(mode))return false;try{(storage||localStorage).setItem(key,JSON.stringify(value));return true;}catch{toast(S.common.notStored,true);return false;}}
-  function persist() {if(db)writeStored(STORAGE.data,db);}
+  function persist() {return db ? writeStored(STORAGE.data,db) : false;}
   const currentUser = () => db?.people.find(p=>p.id===state.userId)||null;
   const person = (id,data=db) => data?.people.find(p=>p.id===id)||null;
   const personName = (id,data=db) => person(id,data)?.name||S.tickets.anonymousSender;
@@ -10801,6 +12477,26 @@ function renderDemo() {
 
   function renderHeader() {
     renderTopnav();
+    const mobileBell = $('#mobile-more-bell');
+    const u = currentUser();
+    if (mobileBell && u) {
+      const focusedAction = mobileBell.contains(document.activeElement) ? document.activeElement.dataset.action : '';
+      mobileBell.innerHTML = mobileNotificationMarkup(u);
+      if (focusedAction) $('[data-action="notifications"]', mobileBell)?.focus({ preventScroll: true });
+    }
+  }
+
+  function mobileNotificationMarkup(u) {
+    const items = db.notifications.filter(notif => notif.to === u.id && isNotificationAllowed(notif.type, notif.route, u, !!notif.emergency));
+    const unread = items.some(notif => !notif.read);
+    return `
+      <button type="button" class="mobile-more-action" data-action="notifications" aria-controls="mobile-notification-panel" aria-expanded="${!!state.popover}">
+        ${icon('bell', 'sm')}<span>${S.header.notifications}${unread ? '<span class="sr-only">, có mục chưa xem</span>' : ''}</span>
+        ${unread ? '<span class="notification-dot" aria-hidden="true"></span>' : ''}
+        ${icon('chevron', 'sm')}
+      </button>
+      <div id="mobile-notification-panel"${state.popover ? '' : ' hidden'}>${state.popover ? notificationPopover(items) : ''}</div>
+    `;
   }
 
   function renderTopnav(n) {
@@ -10959,14 +12655,15 @@ function renderDemo() {
   }
 
   function tabbarMarkup() {
-    const isForm = ['ticket-new','news-compose','card-new','birthday-new','birthday-secret'].includes(state.route);
+    const sections = [...MAIN_ROUTES, 'more'];
+    const activeRoute = sections.includes(state.route) ? state.route : (['settings', 'account', 'password', 'provision-new'].includes(state.route) ? 'more' : ROUTE_PARENTS[state.route]);
     return `
-      <nav class="tabbar ${isForm?'mobile-hide-tabbar':''}" aria-label="${S.mobile?.tabbar || 'Thanh điều hướng di động'}">
-        <a class="tab-item ${state.route==='home'?'active':''}" href="#home">${icon('home')}<span>${S.mobile.home}</span></a>
-        <a class="tab-item ${['tickets','hr'].includes(state.route)?'active':''}" href="#tickets">${icon('ticket')}<span>${S.mobile.hr}</span></a>
-        <a class="tab-item tab-crema ${['chatbot','crema-admin'].includes(state.route)?'active':''}" href="#chatbot"><span class="crema-tab-icon">${icon('bean')}</span><span>${S.mobile.crema}</span></a>
-        <a class="tab-item ${state.route==='news'?'active':''}" href="#news">${icon('news')}<span>${S.mobile.news}</span></a>
-        <a class="tab-item ${['more','settings','recruitment','birthday','recognition','library'].includes(state.route)?'active':''}" href="#more">${icon('more')}<span>${S.mobile.more}</span></a>
+      <nav class="tabbar" aria-label="${S.menu}">
+        ${sections.map(route => {
+          const isMore = route === 'more';
+          const active = activeRoute === route;
+          return `<a class="tab-item${active ? ' active' : ''}" href="#${route}"${active ? ' aria-current="page"' : ''}>${icon(isMore ? 'more' : NAV_ICONS[route], 'sm')}<span>${esc(isMore ? S.mobile.more : S.nav[route])}</span></a>`;
+        }).join('')}
       </nav>
     `;
   }
@@ -11340,7 +13037,7 @@ function renderHome() {
         </div>
       `,
       wMyTickets: (cls = '', isHighlight = false) => {
-        const mine = (db.tickets || []).filter(t => t.creator === u.id).slice(0, 3);
+        const mine = visibleTickets(u).filter(t => t.creator === u.id);
         const headerH3Style = isHighlight ? 'style="font-size:14px;font-weight:700"' : '';
         const bodyStyle = isHighlight ? 'style="padding:12px 14px"' : '';
         return `
@@ -11350,7 +13047,7 @@ function renderHome() {
               <button type="button" class="text-link" data-action="navigate" data-route="tickets">Xem tất cả</button>
             </div>
             <div class="dashboard-widget-body stack gap8" ${bodyStyle}>
-              ${mine.length ? mine.map(t => {
+              ${mine.length ? mine.slice(0, 3).map(t => {
                 const s = ticketSla(t);
                 const rem = Math.min(s.remaining, s.hard);
                 const isLate = s.overdue;
@@ -11390,9 +13087,6 @@ function renderHome() {
                   </button>
                 </div>
               `}
-              <div class="caption muted text-right" style="font-size:11px;padding-top:4px">
-                * Cam kết phản hồi ban đầu trong vòng 4h làm việc
-              </div>
             </div>
           </div>
         `;
@@ -11609,8 +13303,8 @@ function renderHome() {
       wKpiHr: (cls = '') => widgetRenderers.wPriorityQueue(cls),
       wTicketQueue: (cls = '') => widgetRenderers.wPriorityQueue(cls),
       wRecruitFunnel: (cls = '') => {
-        const apps = db.applications || [];
-        const activeApps = apps.filter(a => !['hired', 'rejected'].includes(a.status));
+        const apps = visibleApplications(u);
+        const activeApps = apps.filter(a => !['hired', 'rejected'].includes(getRecruitStatus(a).id));
         return `
           <div class="dashboard-widget ${cls}">
             <div class="dashboard-widget-header">
@@ -11620,8 +13314,8 @@ function renderHome() {
             <div class="dashboard-widget-body stack gap12" style="padding:14px 16px">
               <!-- Phân bố tỷ trọng hồ sơ trực quan -->
               <div class="candidate-dist-bar" style="display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--soft);gap:2px">
-                ${RECRUIT_STATUSES.slice(0, 6).map(s => {
-                  const count = apps.filter(a => (a.status||getRecruitStatus(a).id) === s.id).length;
+                ${RECRUIT_STATUSES.map(s => {
+                  const count = apps.filter(a => getRecruitStatus(a).id === s.id).length;
                   const pct = apps.length ? (count / apps.length * 100) : 0;
                   return pct > 0 ? `<div style="flex:${count};background:var(--st-${s.hue}-fg, var(--primary));border-radius:2px" title="${s.label}: ${count} (${Math.round(pct)}%)"></div>` : '';
                 }).join('')}
@@ -11629,11 +13323,11 @@ function renderHome() {
 
               <!-- Thẻ phân loại trạng thái ứng viên (Không gán số bước cứng nhắc) -->
               <div class="pipeline-track" style="gap:8px">
-                ${RECRUIT_STATUSES.slice(0, 6).map((s) => {
-                  const count = apps.filter(a => (a.status||getRecruitStatus(a).id) === s.id).length;
+                ${RECRUIT_STATUSES.map((s) => {
+                  const count = apps.filter(a => getRecruitStatus(a).id === s.id).length;
                   const hasActive = count > 0;
                   return `
-                    <div class="pipeline-stage-card clickable" data-action="navigate" data-route="recruitment" data-status="${s.id}" style="background:${hasActive ? 'var(--surface)' : 'var(--soft)'};border:1px solid ${hasActive ? 'var(--st-' + s.hue + '-bd, var(--st-blue-bd))' : 'var(--line)'};border-radius:8px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .18s;cursor:pointer;box-shadow:${hasActive ? '0 1px 4px rgba(0,0,0,0.04)' : 'none'}">
+                    <div class="overview-stage-stat" style="background:${hasActive ? 'var(--surface)' : 'var(--soft)'};border:1px solid ${hasActive ? 'var(--st-' + s.hue + '-bd, var(--st-blue-bd))' : 'var(--line)'};border-radius:8px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px">
                       <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--st-${s.hue}-bg, var(--soft));color:var(--st-${s.hue}-fg, var(--muted))">
                         ${icon(s.icon || 'filter', 'xs')}
                       </span>
@@ -11644,7 +13338,6 @@ function renderHome() {
                 }).join('')}
               </div>
               <div class="between items-center wrap gap8 caption muted pt4" style="border-top:1px solid var(--line);font-size:11.5px">
-                <span>Đang tuyển: <strong>3 vị trí</strong> (Sấy lạnh, Cơ điện, QA lab)</span>
                 <span>Hồ sơ đang xử lý: <strong>${activeApps.length}</strong> ứng viên</span>
               </div>
             </div>
@@ -11652,7 +13345,7 @@ function renderHome() {
         `;
       },
       wProbationVerify: (cls = '') => {
-        const prob = (db.applications || []).filter(a => (a.status==='probation'||a.step===3) && !a.trialConfirmed);
+        const prob = (db.applications || []).filter(a => canConfirmTrial(a, u));
         return `
           <div class="dashboard-widget ${cls}">
             <div class="dashboard-widget-header">
@@ -11670,25 +13363,13 @@ function renderHome() {
                     <div style="flex:1;min-width:0">
                       <div class="between items-center">
                         <strong style="font-size:14px;color:var(--ink)">${esc(a.candidate)}</strong>
-                        <span class="badge st-amber" style="font-size:11px;padding:2px 8px">${icon('clock','sm')} Đạt 60 ngày</span>
+                        <span class="badge st-amber" style="font-size:11px;padding:2px 8px">${icon('clock','sm')} Thử việc</span>
                       </div>
                       <div class="caption muted" style="font-size:12px;margin-top:2px">${esc(jobObj.title)} · ${esc(jobObj.department)}</div>
                     </div>
                   </div>
 
-                  <div style="background:var(--soft);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
-                    <div class="between items-center" style="font-size:11.5px">
-                      <span style="font-weight:600;color:var(--ink)">Tiến độ thử việc</span>
-                      <span style="font-weight:700;color:var(--st-green-fg)">60 / 60 ngày (100%)</span>
-                    </div>
-                    <div style="height:6px;border-radius:99px;background:var(--line);overflow:hidden">
-                      <div style="height:100%;width:100%;background:linear-gradient(90deg, #F59E0B, #10B981);border-radius:99px"></div>
-                    </div>
-                    <div class="between items-center caption muted" style="font-size:11px">
-                      <span>Bắt đầu: 01/09/2026</span>
-                      <span style="color:var(--st-green-fg);font-weight:600">Đủ điều kiện tiếp nhận</span>
-                    </div>
-                  </div>
+                  ${a.probationPeriod ? `<div class="caption muted">${esc(a.probationPeriod)}</div>` : ''}
 
                   <div class="row gap8 items-center" style="margin-top:2px">
                     <button type="button" class="btn" style="flex:1;min-height:36px;padding:6px 10px;font-size:12.5px" data-action="open-application" data-id="${a.id}">${icon('user','sm')} Xem hồ sơ</button>
@@ -11698,12 +13379,9 @@ function renderHome() {
               }).join('') : `
                 <div class="text-center p-3 muted">
                   ${icon('checkCircle','lg')}
-                  <p class="small mt4">Không có hồ sơ nào tới kỳ hạn đánh giá thử việc 60 ngày.</p>
+                  <p class="small mt4">Không có hồ sơ chờ xác nhận.</p>
                 </div>
               `}
-              <div class="caption muted" style="font-size:11px;border-top:1px solid var(--line);padding-top:8px;display:flex;align-items:center;gap:6px">
-                ${icon('shield','sm')} <span>Quy chế thử việc & Thỏa ước LĐTT Nhà máy iLD Coffee</span>
-              </div>
             </div>
           </div>
         `;
@@ -11786,7 +13464,7 @@ function renderHome() {
         </div>
       `,
       wApprovals: (cls = '') => {
-        const pNews = (db.news || []).filter(n => n.status==='pending');
+        const pNews = (db.news || []).filter(n => canApproveNews(n, u));
         const show = pNews.slice(0, 3);
         return `
           <div class="dashboard-widget ${cls}">
@@ -11807,12 +13485,10 @@ function renderHome() {
                   </div>
                   <div style="flex:1">
                     <div style="font-size:12px;font-weight:700;color:var(--ink)">Không có bản tin nào chờ duyệt</div>
-                    <div class="caption muted" style="font-size:11px">Toàn bộ thông báo nội bộ HR & An toàn đã được phê duyệt.</div>
                   </div>
                 </div>
               `}
               <div class="between items-center pt4" style="border-top:1px solid var(--line)">
-                <span class="caption muted" style="font-size:11px">Phê duyệt theo phân quyền HR Manager</span>
                 <button type="button" class="btn ghost" style="min-height:28px;padding:2px 10px;font-size:11px" data-action="compose-news">${icon('plus','sm')} Soạn tin mới</button>
               </div>
             </div>
@@ -11851,12 +13527,12 @@ function renderHome() {
         </div>
       `,
       wConfidentialMini: (cls = '') => {
-        const conf = (db.tickets || []).filter(t => t.anonymous && t.status !== 'done');
+        const conf = visibleTickets(u).filter(t => t.anonymous && t.status !== 'done');
         const show = conf.slice(0, 3);
         return `
           <div class="dashboard-widget ${cls}">
             <div class="dashboard-widget-header">
-              <h3>${icon('lock','sm')} Khiếu nại ẩn danh mở (${conf.length})</h3>
+              <h3>${icon('lock','sm')} Phiếu ẩn danh đang mở (${conf.length})</h3>
               ${conf.length > 3 ? `<button type="button" class="text-link" data-action="navigate" data-route="tickets">Xem tất cả</button>` : ''}
             </div>
             <div class="dashboard-widget-body stack gap6" style="padding:12px 14px">
@@ -11868,16 +13544,13 @@ function renderHome() {
                   </div>
                   <span class="badge st-red t-micro">${icon('lock','sm')} Bảo mật cao</span>
                 </div>
-              `).join('') : '<p class="small muted p-3 text-center">✓ Không có khiếu nại ẩn danh nào đang mở.</p>'}
-              <div class="caption muted text-right t-micro" style="padding-top:4px">
-                * Chỉ Trưởng phòng HR & TGD có quyền tiếp cận
-              </div>
+              `).join('') : '<p class="small muted p-3 text-center">Không có phiếu ẩn danh đang mở.</p>'}
             </div>
           </div>
         `;
       },
       wConfidentialSummary: (cls = '') => {
-        const conf = (db.tickets || []).filter(t => t.anonymous && t.status !== 'done');
+        const conf = visibleTickets(u).filter(t => t.anonymous && t.status !== 'done');
         const overdue = conf.filter(t => ticketSla(t).overdue).length;
         return `
           <div class="dashboard-widget ${cls}">
@@ -11970,17 +13643,24 @@ function renderHome() {
                     ${icon('checkCircle','sm')}
                   </div>
                   <div style="flex:1;min-width:0">
-                    <div style="font-weight:700;font-size:13px;color:var(--ink)">Trạng thái chỉ đạo điều hành chuẩn mực</div>
-                    <div class="caption muted" style="font-size:12px;margin-top:2px">Không có văn bản chỉ đạo khẩn hoặc thông báo an toàn PCCC tồn đọng cần phê duyệt.</div>
+                    <div style="font-weight:700;font-size:13px;color:var(--ink)">Không có thông báo khẩn chờ ký</div>
                   </div>
                 </div>
               `}
-              <div class="caption muted text-right" style="font-size:11px">
-                * Thẩm quyền ban hành chỉ đạo khẩn thuộc Tổng Giám đốc theo Quy chế vận hành
-              </div>
             </div>
           </div>
         `;
+      },
+      wExecutiveReviews: (cls = '') => {
+        const pendingNews = (db.news || []).filter(n => canApproveNews(n, u) && !n.emergency).length;
+        const pendingCards = (db.cards || []).filter(c => canModerateCard(c, u)).length;
+        return `<div class="dashboard-widget ${cls}">
+          <div class="dashboard-widget-header"><h3>${icon('shield','sm')} Chờ phê duyệt</h3></div>
+          <div class="dashboard-widget-body stack gap8" style="padding:12px 14px">
+            <div class="between items-center wrap gap8"><span>Bản tin <strong class="num">${pendingNews}</strong></span><button type="button" class="btn ghost" data-action="home-primary">Xem bản tin</button></div>
+            <div class="between items-center wrap gap8"><span>Thiệp công khai <strong class="num">${pendingCards}</strong></span><button type="button" class="btn ghost" data-action="open-recognition-pending">Xem thiệp</button></div>
+          </div>
+        </div>`;
       },
       wRecruitPositions: (cls = '') => `
         <div class="dashboard-widget ${cls}">
@@ -12125,67 +13805,67 @@ function renderHome() {
     const pulseHtml = '';
     const emergencyHtml = widgetRenderers.wEmergencyBanner();
 
-    if (role === 'EMPLOYEE_FACTORY' || role === 'ENGINEER') {
-      return `
-        <div class="dashboard-page">
-          <div class="dashboard-grid-v2">
-            ${pulseHtml}
-            ${emergencyHtml}
-            ${widgetRenderers.wMyTickets('g-span-7', true)}
-            ${widgetRenderers.wShortcuts('g-span-5')}
-            ${widgetRenderers.wNewsMini('g-span-4 widget-compact')}
-            ${widgetRenderers.wBirthdayToday('g-span-4 widget-compact')}
-            ${widgetRenderers.wMyCards('g-span-4 widget-compact')}
+    // Topic panels are scoped to records this role may already see.
+    const ticketRecords = (role === 'EMPLOYEE_FACTORY' || role === 'ENGINEER')
+      ? visibleTickets(u).filter(t => t.creator === u.id)
+      : visibleTickets(u);
+    const statusRows = [
+      ['Chờ phân loại', ticketRecords.filter(t => t.status === 'new' && !t.pendingClosure).length],
+      ['Đã giao', ticketRecords.filter(t => t.status === 'assigned' && !t.pendingClosure).length],
+      ['Đang xử lý', ticketRecords.filter(t => t.status === 'progress' && !t.pendingClosure).length],
+      ['Chờ bổ sung', ticketRecords.filter(t => t.status === 'waiting' && !t.pendingClosure).length],
+      ['Chờ đánh giá', ticketRecords.filter(t => t.pendingClosure && t.status !== 'done').length],
+      ['Đã hoàn tất', ticketRecords.filter(t => t.status === 'done').length]
+    ];
+    const barChart = (title, rows) => {
+      const maximum = Math.max(1, ...rows.map(row => row[1]));
+      return `<section class="overview-chart" aria-label="${esc(title)}"><h3>${esc(title)}</h3><div class="overview-chart-rows">${rows.map(([label, value]) => `<div class="overview-chart-row"><span>${esc(label)}</span><span class="overview-bar-track" aria-hidden="true"><span class="overview-bar" style="width:${value / maximum * 100}%"></span></span><strong>${value}</strong></div>`).join('')}</div></section>`;
+    };
+    const recruitRows = RECRUIT_STATUSES.map(s => [s.label, visibleApplications(u).filter(a => getRecruitStatus(a).id === s.id).length]);
+    const ticketChart = barChart('Trạng thái phiếu', statusRows);
+    const recruitChart = () => barChart('Hồ sơ theo trạng thái', recruitRows);
+    const engineer = role === 'EMPLOYEE_FACTORY' || role === 'ENGINEER';
+    const openTickets = ticketRecords.filter(t => t.status !== 'done');
+    const leadershipMetrics = role === 'HR_MANAGER' ? [
+      ['Phiếu đang mở', openTickets.length],
+      ['Phiếu quá hạn', ticketRecords.filter(t => ticketSla(t).overdue).length],
+      ['Phiếu ẩn danh đang mở', openTickets.filter(t => t.anonymous).length]
+    ] : role === 'GENERAL_DIRECTOR' ? [
+      ['Tin thường & thiệp chờ duyệt', (db.news || []).filter(n => !n.emergency && canApproveNews(n, u)).length + (db.cards || []).filter(c => canModerateCard(c, u)).length],
+      ['Phiếu đang mở', openTickets.length],
+      ['Hồ sơ đang xử lý', visibleApplications(u).filter(a => !['hired', 'rejected'].includes(getRecruitStatus(a).id)).length]
+    ] : null;
+    const topics = engineer ? [
+      { label: 'Phiếu của tôi', chart: ticketChart, detail: widgetRenderers.wMyTickets('overview-detail', true) },
+      { label: 'Tin nội bộ', chart: '', detail: widgetRenderers.wNewsMini('overview-detail') },
+      { label: 'Gắn kết', chart: '', detail: widgetRenderers.wMyCards('overview-detail') + widgetRenderers.wBirthdayToday('overview-detail') }
+    ] : role === 'HR_HANDLER' ? [
+      { label: 'Phiếu liên hệ', chart: ticketChart, detail: widgetRenderers.wPriorityQueue('overview-detail') },
+      { label: 'Tuyển dụng', chart: recruitChart(), detail: widgetRenderers.wRecruitFunnel('overview-detail') },
+      { label: 'Công việc khác', chart: '', detail: widgetRenderers.wProbationVerify('overview-detail') + widgetRenderers.wCremaFaq('overview-detail') }
+    ] : role === 'HR_MANAGER' ? [
+      { label: 'Cần xem xét', chart: '', detail: widgetRenderers.wConfidentialMini('overview-detail') + widgetRenderers.wApprovals('overview-detail') },
+      { label: 'Phiếu liên hệ', chart: ticketChart, detail: widgetRenderers.wPriorityQueue('overview-detail') },
+      { label: 'Tuyển dụng', chart: recruitChart(), detail: widgetRenderers.wRecruitFunnel('overview-detail') }
+    ] : role === 'GENERAL_DIRECTOR' ? [
+      { label: 'Phê duyệt', chart: '', detail: widgetRenderers.wEmergencySign('overview-detail') + widgetRenderers.wExecutiveReviews('overview-detail') },
+      { label: 'Tuyển dụng', chart: recruitChart(), detail: widgetRenderers.wRecruitPositions('overview-detail') },
+      { label: 'Phiếu liên hệ', chart: ticketChart, detail: widgetRenderers.wConfidentialMini('overview-detail') }
+    ] : null;
+    if (topics) {
+      return `<div class="dashboard-page overview-topics ${engineer ? 'dashboard-engineer' : 'dashboard-' + role.toLowerCase()}">
+        ${emergencyHtml}
+        ${leadershipMetrics ? `<dl class="overview-leadership-metrics" aria-label="Chỉ số tổng quan">${leadershipMetrics.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd class="num">${value}</dd></div>`).join('')}</dl>` : ''}
+        <div class="overview-layout">
+          <div class="overview-main">
+            <div class="overview-tabs" role="radiogroup" aria-label="Chủ đề tổng quan">
+              ${topics.map((topic, i) => `<input type="radio" name="overview-topic" id="overview-topic-${i}" ${i === 0 ? 'checked' : ''}><label for="overview-topic-${i}">${esc(topic.label)}</label>`).join('')}
+              ${topics.map((topic, i) => `<div class="overview-topic-panel overview-panel-${i}">${role === 'HR_HANDLER' ? `<div class="overview-details">${topic.detail}</div>${topic.chart}` : `${topic.chart}<div class="overview-details">${topic.detail}</div>`}</div>`).join('')}
+            </div>
           </div>
+          ${engineer ? `<aside class="overview-aside">${widgetRenderers.wShortcuts('overview-detail')}</aside>` : role === 'HR_HANDLER' ? `<aside class="overview-aside overview-operations"><section class="dashboard-widget overview-detail"><div class="dashboard-widget-header"><h3>${icon('checkCircle','sm')} Chờ xác nhận thử việc</h3></div><div class="overview-action-summary"><strong class="num">${(db.applications || []).filter(a => canConfirmTrial(a, u)).length}</strong><button type="button" class="btn" data-action="navigate" data-route="recruitment">Xem hồ sơ</button></div></section></aside>` : ''}
         </div>
-      `;
-    }
-
-    if (role === 'HR_HANDLER') {
-      return `
-        <div class="dashboard-page">
-          <div class="dashboard-grid-v2">
-            ${pulseHtml}
-            ${emergencyHtml}
-            ${widgetRenderers.wPriorityQueue('g-span-8')}
-            ${widgetRenderers.wProbationVerify('g-span-4')}
-            ${widgetRenderers.wRecruitFunnel('g-span-8 widget-compact')}
-            ${widgetRenderers.wCremaFaq('g-span-4 widget-compact')}
-          </div>
-        </div>
-      `;
-    }
-
-    if (role === 'HR_MANAGER') {
-      return `
-        <div class="dashboard-page">
-          <div class="dashboard-grid-v2">
-            ${pulseHtml}
-            ${emergencyHtml}
-            ${widgetRenderers.wKpiManager('g-span-12')}
-            ${widgetRenderers.wConfidentialMini('g-span-6')}
-            ${widgetRenderers.wApprovals('g-span-6')}
-            ${widgetRenderers.wSlaChartMini('g-span-6 widget-context')}
-            ${widgetRenderers.wRecruitFunnel('g-span-6 widget-context')}
-          </div>
-        </div>
-      `;
-    }
-
-    if (role === 'GENERAL_DIRECTOR') {
-      return `
-        <div class="dashboard-page">
-          <div class="dashboard-grid-v2">
-            ${pulseHtml}
-            ${emergencyHtml}
-            ${widgetRenderers.wKpiDirector('g-span-12')}
-            ${widgetRenderers.wEmergencySign('g-span-7')}
-            ${widgetRenderers.wConfidentialSummary('g-span-5')}
-            ${widgetRenderers.wRecruitPositions('g-span-8 widget-context')}
-            ${widgetRenderers.wDeptCardsMini('g-span-4 widget-context')}
-          </div>
-        </div>
-      `;
+      </div>`;
     }
 
     return `
@@ -12509,8 +14189,7 @@ function statusBadge(t) {
       </div>
     `;
   }
-  function slaInlineMarkup(t) {
-    const s = ticketSla(t);
+  function slaInlineMarkup(t, s = ticketSla(t)) {
     if (t.status === 'done') {
       return `<span class="sla-inline is-done num">${icon('checkCircle', 'xs')}<span>${S.tickets.completed}</span></span>`;
     }
@@ -12521,9 +14200,9 @@ function statusBadge(t) {
         ? S.tickets.dueToday
         : fmt(S.tickets.remaining, { n: remaining });
     const cls = s.overdue ? 'is-overdue' : (s.frozen ? 'is-frozen' : (s.soon ? 'is-soon' : 'is-normal'));
-    const ico = s.frozen ? icon('snow', 'xs') : (s.overdue ? icon('alert', 'xs') : '');
+    const ico = s.overdue ? icon('alert', 'xs') : s.frozen ? icon('snow', 'xs') : s.soon ? icon('clock', 'xs') : '';
     const progressDesc = `Đã sử dụng ${Math.max(4, Math.min(100, Math.round(s.used / 7 * 100)))}% thời hạn SLA`;
-    return `<span class="sla-inline ${cls} num" title="${esc(progressDesc)}">${ico}<span>${esc(label)}</span></span>`;
+    return `<span class="sla-inline ${cls} num" title="${esc(progressDesc)}">${ico}<span>${s.frozen && !s.overdue ? 'Tạm dừng' : esc(label)}</span></span>`;
   }
   function priorityCellMarkup(t, u = currentUser()) {
     if (!canViewPriority(u) || (t?.ticketType || 'request') !== 'request' || !t?.priority) {
@@ -12538,8 +14217,7 @@ function statusBadge(t) {
     }
     return statusBadge(t);
   }
-  function ticketTable(list) {
-    const u = currentUser();
+  function ticketTable(list, u) {
     const showPrio = canViewPriority(u);
     const curSort = state.ticketSort || 'sla';
     const isSlaSort = curSort === 'sla' || curSort === 'sla-desc';
@@ -12552,7 +14230,8 @@ function statusBadge(t) {
         ${active && !numAlign ? `<span class="th-sort-arrow" aria-hidden="true">${arrow}</span>` : ''}
       </button>
     `;
-    return list.length ? `
+    if (!list.length) return empty('Không có phiếu phù hợp với bộ lọc.');
+    return `
       <div class="table-wrap ticket-table-wrap">
         <table class="ticket-table senior-table ${showPrio ? 'has-prio' : 'no-prio'}">
           <thead>
@@ -12568,9 +14247,15 @@ function statusBadge(t) {
           </thead>
           <tbody>
             ${sortTickets(list).map(t => {
-              const catLabel = t.anonymous ? S.tickets.secure : serviceTypeLabel(t);
+              const sla = ticketSla(t);
+              const isUrgent = sla.overdue || (showPrio && t.status !== 'done' && (t.ticketType || 'request') === 'request' && t.priority === 'high');
+              const attention = [
+                t.anonymous ? { key: 'secure', icon: 'lock', text: S.tickets.secure } : null,
+                isUrgent ? { key: 'urgent', icon: 'alert', text: sla.overdue ? S.tickets.overdue : 'Ưu tiên cao' } : null
+              ].filter(Boolean);
+              const catLabel = serviceTypeLabel(t);
               return `
-              <tr class="clickable" data-action="open-ticket" data-id="${t.id}" tabindex="0" aria-label="${esc(t.title)}">
+              <tr class="clickable${t.anonymous ? ' ticket-row-secure' : ''}${isUrgent ? ' ticket-row-urgent' : ''}" data-action="open-ticket" data-id="${t.id}" tabindex="0" aria-label="${esc([t.code, t.title, ...attention.map(flag => flag.text)].join(S.common.dot))}">
                 <td class="col-code" data-label="Mã phiếu">
                   <span class="ticket-code num">${esc(t.code)}</span>
                 </td>
@@ -12578,10 +14263,10 @@ function statusBadge(t) {
                   <div class="ticket-cell-title" title="${esc(t.title)}">${esc(t.title)}</div>
                 </td>
                 <td class="col-cat" data-label="Phân loại">
-                  <span class="ticket-cell-cat ${t.anonymous ? 'is-anon' : ''}" title="${esc(catLabel)}">
-                    ${t.anonymous ? icon('lock', 'xs') : ''}
-                    <span>${esc(catLabel)}</span>
-                  </span>
+                  <div class="ticket-cell-classification">
+                    <span class="ticket-cell-cat" title="${esc(catLabel)}">${esc(catLabel)}</span>
+                    ${attention.map(flag => `<span class="ticket-attention is-${flag.key}">${icon(flag.icon, 'xs')}${esc(flag.text)}</span>`).join('')}
+                  </div>
                 </td>
                 <td class="col-status" data-label="${S.common.status}">
                   ${ticketStatusCellBadge(t)}
@@ -12591,7 +14276,7 @@ function statusBadge(t) {
                   <span class="num" title="${dateLabel(t.created)}">${shortDate(t.created)}</span>
                 </td>
                 <td class="col-sla is-num" data-label="${S.tickets.sla}">
-                  ${slaInlineMarkup(t)}
+                  ${slaInlineMarkup(t, sla)}
                 </td>
               </tr>
             `;
@@ -12599,78 +14284,93 @@ function statusBadge(t) {
           </tbody>
         </table>
       </div>
-    ` : empty(state.ticketMine ? 'Bạn chưa tạo phiếu yêu cầu nào. Hãy bấm nút "Gửi phiếu" bên trên để gửi yêu cầu đầu tiên.' : 'Không tìm thấy phiếu yêu cầu nào phù hợp với bộ lọc hiện tại. Thử chọn trạng thái khác.');
-  }
-  function renderTickets() {
-    const baseVisible = visibleTickets();
-    const u = currentUser();
-    const showPrio = canViewPriority(u);
-    const stats = ticketStats(baseVisible);
-    const stageSource = state.ticketMine ? baseVisible.filter(t => t.creator === state.userId) : baseVisible;
-    const stageCounts = {
-      all: stageSource.length,
-      triage: stageSource.filter(t => t.status === 'new' || (!t.received && t.status !== 'done')).length,
-      active: stageSource.filter(t => ['assigned', 'progress'].includes(t.status) && t.received && !t.pendingClosure).length,
-      waiting: stageSource.filter(t => t.status === 'waiting').length,
-      closing: stageSource.filter(t => !!t.pendingClosure && t.status !== 'done').length,
-      done: stageSource.filter(t => t.status === 'done').length
-    };
-    const stagePills = [
-      { key: 'all', label: 'Tất cả', dot: 'var(--muted)' },
-      { key: 'triage', label: 'Chờ phân loại', dot: '#2563EB' },
-      { key: 'active', label: 'Đang xử lý', dot: '#D97706' },
-      { key: 'waiting', label: 'Chờ bổ sung', dot: '#64748B' },
-      { key: 'closing', label: 'Chờ đánh giá', dot: '#7C3AED' },
-      { key: 'done', label: 'Đã giải quyết', dot: '#16A34A' }
-    ];
-
-    let list = stageSource.slice();
-    if (state.ticketTypeFilter && state.ticketTypeFilter !== 'all') list = list.filter(t => (t.ticketType || 'request') === state.ticketTypeFilter);
-    if (state.ticketFilter && state.ticketFilter !== 'all') {
-      if (state.ticketFilter === 'triage') list = list.filter(t => t.status === 'new' || (!t.received && t.status !== 'done'));
-      else if (state.ticketFilter === 'active') list = list.filter(t => ['assigned', 'progress'].includes(t.status) && t.received && !t.pendingClosure);
-      else if (state.ticketFilter === 'closing') list = list.filter(t => !!t.pendingClosure && t.status !== 'done');
-      else list = list.filter(t => t.status === state.ticketFilter);
-    }
-    if (showPrio && state.ticketPriorityFilter && state.ticketPriorityFilter !== 'all') list = list.filter(t => (t.ticketType || 'request') === 'request' && (t.priority === 'high' ? 'high' : 'normal') === state.ticketPriorityFilter);
-    const hrPills = u ? `
-      <div class="subpage-nav-pills tickets-subnav">
-        <button type="button" class="subpage-pill active" data-action="navigate" data-route="tickets">
-          ${icon('ticket','sm')} Danh sách phiếu sự vụ
-        </button>
-        <button type="button" class="subpage-pill" data-action="navigate" data-route="hr">
-          ${icon('briefcase','sm')} Dịch vụ Nhân sự
-        </button>
-      </div>
-    ` : '';
-
-    const headerActions = `
-      ${confidential(u) ? btn(S.tickets.report, 'sla-report', 'chart') : ''}
-      ${btn('Tra cứu', 'lookup-ticket', 'search')}
-      ${btn(S.tickets.create, 'new-ticket', 'plus', 'primary')}
     `;
-
+  }
+  function usesTicketQueue(u) {
+    return hrStaff(u) || hasRole(u, 'DEPT_MANAGER');
+  }
+  function ticketHeader(u, activeRoute) {
+    const routes = [
+      { key: 'tickets', label: usesTicketQueue(u) ? 'Danh sách phiếu' : S.tickets.my, icon: 'ticket' },
+      { key: 'hr', label: 'Dịch vụ Nhân sự', icon: 'briefcase' }
+    ];
     return `
-      <div class="tickets-page-container">
-        <div class="tickets-page-header mb20">
-          ${hrPills}
-          <div class="tickets-header-actions row gap8 items-center">
-            ${headerActions}
-          </div>
+      <div class="tickets-page-header mb20">
+        <nav class="subpage-nav-pills tickets-subnav" aria-label="Phiếu và dịch vụ Nhân sự">
+          ${routes.map(route => `<button type="button" class="subpage-pill${activeRoute === route.key ? ' active' : ''}" data-action="navigate" data-route="${route.key}"${activeRoute === route.key ? ' aria-current="page"' : ''}>${icon(route.icon, 'sm')}${esc(route.label)}</button>`).join('')}
+        </nav>
+        <div class="tickets-header-actions row gap8 items-center">
+          ${confidential(u) ? btn(S.tickets.report, 'sla-report', 'chart') : ''}
+          ${btn('Tra cứu', 'lookup-ticket', 'search')}
+          ${btn(S.tickets.create, 'new-ticket', 'plus', 'primary')}
         </div>
-        ${stats}
-        <div class="ticket-stage-pills mb16" role="tablist" aria-label="Lọc theo giai đoạn xử lý">
-          ${stagePills.map(sp => {
-            const act = (state.ticketFilter || 'all') === sp.key;
-            return `
-              <button type="button" class="stage-filter-pill ${act ? 'active' : ''}" data-action="set-ticket-stage" data-stage="${sp.key}" role="tab" aria-selected="${act}">
-                <span class="stage-dot" style="background:${sp.dot}"></span>
-                <span>${sp.label}</span>
-                <span class="stage-count num">${stageCounts[sp.key] ?? 0}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
+      </div>
+    `;
+  }
+  function ticketStageFilters(stages, active, source) {
+    return `
+      <div class="ticket-stage-pills mb16" role="group" aria-label="Lọc theo trạng thái">
+        ${stages.map(stage => `
+          <button type="button" class="stage-filter-pill${active === stage.key ? ' active' : ''}" data-action="set-ticket-stage" data-stage="${stage.key}" aria-pressed="${active === stage.key}">
+            ${icon(stage.icon, 'sm')}
+            <span>${esc(stage.label)}</span>
+            <span class="stage-count num">${source.filter(stage.matches).length}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+  }
+  function renderPersonalTickets(source) {
+    const stages = [
+      { key: 'all', label: S.common.all, icon: 'ticket', matches: () => true },
+      { key: 'open', label: S.tickets.open, icon: 'clock', matches: t => t.status !== 'done' && !t.pendingClosure },
+      { key: 'waiting', label: S.tickets.states.waiting, icon: 'snow', matches: t => t.status === 'waiting' && !t.pendingClosure },
+      { key: 'closing', label: S.tickets.waitingRating, icon: 'star', matches: t => t.pendingClosure && t.status !== 'done' },
+      { key: 'done', label: S.tickets.states.done, icon: 'checkCircle', matches: t => t.status === 'done' }
+    ];
+    const active = stages.find(stage => stage.key === state.ticketFilter) || stages[0];
+    const list = sortTickets(source.filter(active.matches), 'date-desc');
+    if (active.key === 'all' || active.key === 'open') {
+      const needsAction = t => t.status !== 'done' && (t.pendingClosure || t.status === 'waiting');
+      list.sort((a, b) => Number(needsAction(b)) - Number(needsAction(a)));
+    }
+    return `
+      ${source.length ? ticketStageFilters(stages, active.key, source) : ''}
+      ${list.length ? `<ul class="personal-ticket-list">
+        ${list.map(t => `<li>
+          <button type="button" class="personal-ticket-row" data-action="open-ticket" data-id="${esc(t.id)}">
+            <span class="personal-ticket-details">
+              <span class="personal-ticket-meta"><span class="ticket-code num">${esc(t.code)}</span><span>${esc(serviceTypeLabel(t))}</span></span>
+              <strong>${esc(t.title)}</strong>
+            </span>
+            <span class="personal-ticket-progress">
+              ${ticketStatusCellBadge(t)}
+              <time class="num" datetime="${esc(t.created)}">${dateLabel(t.created)}</time>
+            </span>
+            ${icon('right', 'sm')}
+          </button>
+        </li>`).join('')}
+      </ul>` : empty(source.length ? 'Không có phiếu ở trạng thái này.' : 'Bạn chưa gửi phiếu nào.')}
+    `;
+  }
+  function renderTicketQueue(baseVisible, u) {
+    const showPrio = canViewPriority(u);
+    const stages = [
+      { key: 'all', label: S.common.all, icon: 'ticket', matches: () => true },
+      { key: 'triage', label: S.tickets.states.new, icon: 'plus', matches: t => !t.pendingClosure && (t.status === 'new' || (!t.received && ['assigned', 'progress'].includes(t.status))) },
+      { key: 'active', label: S.tickets.states.progress, icon: 'clock', matches: t => ['assigned', 'progress'].includes(t.status) && t.received && !t.pendingClosure },
+      { key: 'waiting', label: S.tickets.states.waiting, icon: 'snow', matches: t => t.status === 'waiting' && !t.pendingClosure },
+      { key: 'closing', label: S.tickets.waitingRating, icon: 'star', matches: t => t.pendingClosure && t.status !== 'done' },
+      { key: 'done', label: S.tickets.states.done, icon: 'checkCircle', matches: t => t.status === 'done' }
+    ];
+    const active = stages.find(stage => stage.key === state.ticketFilter) || stages[0];
+    const stageSource = state.ticketMine ? baseVisible.filter(t => t.creator === u.id) : baseVisible;
+    let list = stageSource.filter(active.matches);
+    if (state.ticketTypeFilter && state.ticketTypeFilter !== 'all') list = list.filter(t => (t.ticketType || 'request') === state.ticketTypeFilter);
+    if (showPrio && state.ticketPriorityFilter && state.ticketPriorityFilter !== 'all') list = list.filter(t => (t.ticketType || 'request') === 'request' && (t.priority === 'high' ? 'high' : 'normal') === state.ticketPriorityFilter);
+    return `
+        ${ticketStats(baseVisible)}
+        ${ticketStageFilters(stages, active.key, stageSource)}
         <div class="toolbar tickets-toolbar mb16">
           <div class="toolbar-left row gap12 items-center wrap">
             <div class="filter-select-wrap">
@@ -12703,9 +14403,17 @@ function statusBadge(t) {
             </div>
           </div>
         </div>
-        ${ticketTable(list)}
-      </div>
+        ${ticketTable(list, u)}
     `;
+  }
+  function renderTickets() {
+    const u = currentUser();
+    const source = visibleTickets(u);
+    const isQueue = usesTicketQueue(u);
+    return `<div class="tickets-page-container ${isQueue ? 'staff-ticket-page' : 'personal-ticket-page'}">
+      ${ticketHeader(u, 'tickets')}
+      ${isQueue ? renderTicketQueue(source, u) : renderPersonalTickets(source)}
+    </div>`;
   }
   function mapMarkup(selected) {const rooms=[{x:12,y:12,w:124,h:100},{x:148,y:12,w:260,h:100},{x:12,y:128,w:244,h:140},{x:272,y:128,w:136,h:64},{x:272,y:204,w:136,h:64}];return `<svg class="map" viewBox="0 0 420 280" role="group" aria-label="${S.tickets.location}">${rooms.map((r,i)=>`<g tabindex="0" role="button" data-action="map-room" data-index="${i}" aria-label="${esc(S.tickets.locations[i])}" aria-pressed="${i===selected}"><rect class="map-room ${i===selected?'selected':''}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4"/><text x="${r.x+r.w/2}" y="${r.y+r.h/2+6}" text-anchor="middle" style="font-size:16px">${esc(S.tickets.locations[i])}</text></g>`).join('')}<path class="map-line" d="M12 120h396M264 128v140"/></svg>`;}
   function getDraft() {if(state.draft?.userId===state.userId)return state.draft;if(state.kiosk)return null;const drafts=readStored(STORAGE.draft,{});return drafts[state.userId]||null;}
@@ -13205,8 +14913,7 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
     return `
       <div class="subpage-container">
         ${backRow(S.tickets.lookup, 'tickets')}
-        <div class="panel panel-pad" style="max-width:560px;margin:0 auto">
-          <h3 class="mb16">${S.tickets.lookup}</h3>
+        <div class="panel panel-pad ticket-lookup-panel">
           <form id="lookup-form" novalidate>
             <div class="field">
               <label for="lookup-code">${S.tickets.code}</label>
@@ -13226,8 +14933,7 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
     return `
       <div class="subpage-container">
         ${backRow(S.tickets.lookup, 'tickets')}
-        <div class="panel panel-pad" style="max-width:560px;margin:0 auto">
-          <h3 class="mb16">${S.tickets.lookup}</h3>
+        <div class="panel panel-pad ticket-lookup-panel">
           <form id="qr-form" data-scope="ticket" novalidate>
             <div class="field">
               <label for="qr-code">Nhập mã phiếu</label>
@@ -13432,7 +15138,7 @@ function renderServiceExtraFields(serviceType, meta = {}) {
     }
     const topics = tType === 'report' ? S.tickets.reportTopics : S.tickets.complaintTopics;
     const topicVal = topics.includes(d.topic) ? d.topic : topics[0];
-    const isAnon = tType === 'report' ? (d.anonymous !== false) : !!d.anonymous;
+    const isAnon = d.anonymous ?? tType === 'report';
     return `
       <div class="form-grid">
         <div class="field full">
@@ -13441,12 +15147,16 @@ function renderServiceExtraFields(serviceType, meta = {}) {
             ${topics.map(item => `<option value="${esc(item)}" ${topicVal === item ? 'selected' : ''}>${esc(item)}</option>`).join('')}
           </select>
         </div>
-        <div class="full">
+        <div class="field full">
           <input type="hidden" name="anonymous" value="${isAnon}">
-          ${setting(S.tickets.anonymous, S.tickets.anonHelp, 'toggle-anonymous', isAnon)}
+          <span class="ticket-field-label">Danh tính người gửi</span>
+          <button type="button" class="ticket-privacy-switch${isAnon ? ' active' : ''}" data-action="toggle-anonymous" role="switch" aria-label="${S.tickets.anonymous}" aria-checked="${isAnon}">
+            <span class="ticket-privacy-option is-named" aria-hidden="true">${icon('user', 'sm')}Có tên</span>
+            <span class="ticket-privacy-option is-anonymous" aria-hidden="true">${icon('lock', 'sm')}${S.common.anonymous}</span>
+          </button>
         </div>
-        <div id="anonymous-recipient-block" class="field full ${isAnon ? '' : 'hidden'}">
-          <label>${S.tickets.anonymousRecipientLabel}</label>
+        <fieldset id="anonymous-recipient-block" class="field full ticket-recipient${isAnon ? '' : ' hidden'}">
+          <legend>${S.tickets.anonymousRecipientLabel}</legend>
           <div class="anon-recipient-row">
             <label class="anon-recipient-opt">
               <input type="radio" name="anonymousRecipient" value="HR_POOL" ${(!d.anonymousRecipient || d.anonymousRecipient === 'HR_POOL') ? 'checked' : ''}>
@@ -13457,7 +15167,7 @@ function renderServiceExtraFields(serviceType, meta = {}) {
               <span>${S.tickets.anonymousHead}</span>
             </label>
           </div>
-        </div>
+        </fieldset>
       </div>
     `;
   }
@@ -13465,29 +15175,19 @@ function renderServiceExtraFields(serviceType, meta = {}) {
 function renderTicketFormPage() {
     const u=currentUser();
     if(!u)return empty();
-    const draft=getDraft(),d=draft?.fields||{title:'',body:'',ticketType:'request',priority:'normal',serviceType:'payroll',topic:'',serviceMeta:null,anonymous:false,anonymousRecipient:'HR_POOL'};
-    if(state.formContext?.ticketType && ['request','complaint','report'].includes(state.formContext.ticketType)){
-      d.ticketType=state.formContext.ticketType;
-    } else if(state.formContext?.anonymous===true){
-      d.ticketType='report';
-    } else if(!['request','complaint','report'].includes(d.ticketType)){
-      d.ticketType=d.anonymous||d.category==='complaint'?'complaint':'request';
-    }
-    if(state.formContext?.anonymous!==undefined&&state.formContext?.anonymous!==null){
-      d.anonymous=state.formContext.anonymous;
-    } else if(d.ticketType==='report'){
-      d.anonymous=true;
-    } else if(d.ticketType==='request'){
-      d.anonymous=false;
-    }
-    if(state.formContext?.serviceType){
-      d.serviceType=state.formContext.serviceType;
-    }
-    if(!['normal','high'].includes(d.priority)) d.priority='normal';
-    const isAnon = d.ticketType === 'request' ? false : Boolean(d.anonymous);
+    const draft = getDraft();
+    const d = { title: '', body: '', priority: 'normal', serviceType: 'payroll', ...draft?.fields };
+    const context = state.formContext;
+    const types = ['request', 'complaint', 'report'];
+    if (types.includes(context?.ticketType)) d.ticketType = context.ticketType;
+    else if (context?.anonymous === true) d.ticketType = 'report';
+    else if (!types.includes(d.ticketType)) d.ticketType = d.anonymous || d.category === 'complaint' ? 'complaint' : 'request';
+    d.anonymous = d.ticketType !== 'request' && (context?.anonymous ?? d.anonymous ?? d.ticketType === 'report');
+    if (context?.serviceType) d.serviceType = context.serviceType;
+    const isAnon = d.anonymous;
     state.ticketFiles=clone(draft?.files||[]);
     const submitText = d.ticketType === 'report' ? 'Gửi báo cáo' : d.ticketType === 'complaint' ? 'Gửi khiếu nại' : 'Gửi yêu cầu';
-    return `<div class="form-page-wrap">
+    return `<div class="form-page-wrap ticket-compose-page">
       <div class="nav-back-row">
         <h1>${S.tickets.create}</h1>
         ${btn(S.common.back,'back-to-tickets','left')}
@@ -13501,9 +15201,23 @@ function renderTicketFormPage() {
           </div>
           <input type="hidden" name="ticketType" value="${esc(d.ticketType)}">
 
-          <div class="form-section">
-            <div class="form-section-title">Người gửi</div>
-            <div class="requester-strip">
+          <div class="form-section ticket-compose-main">
+            <div class="field ticket-compose-mode">
+              <span class="ticket-field-label" id="ticket-type-label">${S.tickets.ticketType}</span>
+              <div class="ticket-type-selector" role="group" aria-labelledby="ticket-type-label">
+                ${S.tickets.ticketTypeCards.map(card => `
+                  <button type="button" class="ticket-type-card ${d.ticketType === card.key ? 'active' : ''}" data-action="select-ticket-type" data-type="${card.key}" aria-pressed="${d.ticketType === card.key}">
+                    <span class="ticket-mode-icon">${icon(card.icon, 'md')}</span>
+                    <span>${esc(card.title)}</span>
+                    <span class="ticket-mode-check">${icon('check', 'xs')}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div id="ticket-form-dynamic" class="ticket-compose-options">${renderTicketFormDynamicSection(d)}</div>
+
+            <div class="requester-strip" aria-label="Người gửi">
               <div class="requester-field">
                 <span class="requester-label">Họ và tên</span>
                 <div class="requester-value" id="req-info-name">${esc(isAnon ? S.tickets.anonymousSender : u.name)}</div>
@@ -13513,29 +15227,15 @@ function renderTicketFormPage() {
                 <div class="requester-value num" id="req-info-code">${esc(isAnon ? 'Đã ẩn' : u.id)}</div>
               </div>
               <div class="requester-field">
-                <span class="requester-label">Vai trò</span>
-                <div class="requester-value" id="req-info-dept">${esc(isAnon ? 'Bảo mật' : generalRoleTitle(u))}</div>
+                <span class="requester-label">Bộ phận</span>
+                <div class="requester-value" id="req-info-dept">${esc(isAnon ? 'Bảo mật danh tính' : (u.department || 'iLD Coffee'))}</div>
               </div>
             </div>
-          </div>
-
-          <div class="form-section">
-            <div class="form-section-title">Nội dung phiếu</div>
-            <div class="field mb16">
-              <label>${S.tickets.ticketType}</label>
-              <div class="ticket-type-selector" role="radiogroup" aria-label="${S.tickets.ticketType}">
-                ${S.tickets.ticketTypeCards.map(card => `
-                  <button type="button" class="ticket-type-card ${d.ticketType === card.key ? 'active' : ''}" data-action="select-ticket-type" data-type="${card.key}" aria-pressed="${d.ticketType === card.key}">
-                    ${icon(card.icon, 'sm')}
-                    <span>${esc(card.title)}</span>
-                  </button>
-                `).join('')}
-              </div>
+            <div class="ticket-anonymous-note" role="status">
+              ${icon('shield', 'sm')}<span>${S.tickets.anonHelp}</span>
             </div>
 
-            <div id="ticket-form-dynamic" class="mb16">${renderTicketFormDynamicSection(d)}</div>
-
-            <div class="form-grid">
+            <div class="form-grid ticket-compose-content">
               <div class="field full"><label for="ticket-title">${S.tickets.title}</label><input name="title" id="ticket-title" placeholder="${S.tickets.titlePlaceholder}" maxlength="160" value="${esc(d.title)}"></div>
               <div class="field full">
                 <label for="ticket-body">${S.tickets.body}</label>
@@ -13587,7 +15287,17 @@ function renderTicketFormPage() {
       isBot:Boolean(f.get('company_fax'))
     };
   }
-  function saveTicketDraft() {const form=$('#ticket-form');if(!form||!currentUser())return;state.draft={userId:state.userId,fields:collectTicketForm(form),files:clone(state.ticketFiles)};if(!state.kiosk){const drafts=readStored(STORAGE.draft,{});drafts[state.userId]=state.draft;writeStored(STORAGE.draft,drafts);}}
+  function saveTicketDraft() {
+    const form = $('#ticket-form');
+    if (!form || !currentUser()) return;
+    state.draft = { userId: state.userId, fields: collectTicketForm(form), files: clone(state.ticketFiles) };
+    state.formContext = null;
+    if (!state.kiosk) {
+      const drafts = readStored(STORAGE.draft, {});
+      drafts[state.userId] = state.draft;
+      writeStored(STORAGE.draft, drafts);
+    }
+  }
   function clearTicketDraft() {state.draft=null;state.ticketFiles=[];if(!state.kiosk){const drafts=readStored(STORAGE.draft,{});delete drafts[state.userId];if(Object.keys(drafts).length)writeStored(STORAGE.draft,drafts);else try{localStorage.removeItem(STORAGE.draft);}catch{}}}
   function renderTicketFiles() {const root=$('#ticket-file-list');if(root)root.innerHTML=state.ticketFiles.map((f,i)=>`<div class="file-item"><span>${icon('file','sm')}</span><span class="grow">${esc(f.name)}<span class="muted num">${S.common.dot}${fmt(S.files.size,{n:(f.size/1024/1024).toFixed(2)})}</span></span>${ibtn(S.common.delete,'remove-ticket-file','close','',`data-index="${i}"`)}</div>`).join('');}
   const allowedFileType = type => ['image/jpeg','image/png','image/webp','image/gif','application/pdf'].includes(type);
@@ -13678,44 +15388,23 @@ function renderTicketFormPage() {
   }
   function renderHR() {
     const u = currentUser();
-    const hrPills = `
-      <div class="subpage-nav-pills tickets-subnav">
-        <button type="button" class="subpage-pill" data-action="navigate" data-route="tickets">
-          ${icon('ticket','sm')} Danh sách phiếu sự vụ
-        </button>
-        <button type="button" class="subpage-pill active" data-action="navigate" data-route="hr">
-          ${icon('briefcase','sm')} Dịch vụ Nhân sự
-        </button>
-      </div>
-    `;
-    const headerActions = `
-      ${confidential(u) ? btn(S.tickets.report, 'sla-report', 'chart') : ''}
-      ${btn('Tra cứu', 'lookup-ticket', 'search')}
-      ${btn(S.tickets.create, 'new-ticket', 'plus', 'primary')}
-    `;
     const renderCards = (items) => items.map(s => `
       <button type="button" class="hr-service-card ${s.sensitive ? 'is-sensitive' : ''}" data-action="new-service-ticket" data-ticket-type="${s.ticketType || 'request'}" data-service="${s.key}" data-anonymous="${s.anonymous ? 'true' : 'false'}">
         <div class="hr-service-top">
           <span class="hr-service-icon">${icon(s.icon, 'lg')}</span>
-          <span class="badge ${s.sensitive ? 'st-red' : 'st-slate'}">${esc(s.badge)}</span>
+          ${s.anonymous ? `<span class="badge st-violet">${icon('lock', 'xs')}${S.common.anonymous}</span>` : ''}
         </div>
         <h3>${esc(s.title)}</h3>
-        <p>${esc(s.desc)}</p>
       </button>
     `).join('');
     return `
-      <div class="tickets-page-container">
-        <div class="tickets-page-header mb20">
-          ${hrPills}
-          <div class="tickets-header-actions row gap8 items-center">
-            ${headerActions}
-          </div>
-        </div>
-        <div class="hr-section-label">Dịch vụ Nhân sự</div>
+      <div class="tickets-page-container ticket-services-page">
+        ${ticketHeader(u, 'hr')}
+        <div class="hr-section-label">Yêu cầu hỗ trợ</div>
         <div class="hr-service-grid">${renderCards(S.hr.services || [])}</div>
         <div class="hr-section-label mt24">Khiếu nại &amp; Báo cáo</div>
         <div class="hr-service-grid">${renderCards(S.hr.channels || [])}</div>
-        <div class="notice mt20 row gap12">${icon('info')}<span>${esc(S.hr.leaveNote)}</span></div>
+        <div class="notice mt20 row gap12">${icon('alert')}<span>Khẩn cấp tại xưởng báo ngay quản lý hoặc HSE.</span></div>
       </div>
     `;
   }
@@ -14829,7 +16518,7 @@ function rewardLabel(a) {
     // 1. GÓC NHÌN NHÂN VIÊN (Anh A): Danh sách Job mở để ứng tuyển/giới thiệu + Hồ sơ của tôi
     if (!isManager) {
       const myApps = u ? allApps.filter(a => a.owner === u.id) : [];
-      const employeeTable = myApps.length ? `<div class="jb-table-wrap">
+      const employeeTable = myApps.length ? `<div class="jb-table-wrap employee-applications">
         <table class="jb-table">
           <thead>
             <tr>
@@ -14846,7 +16535,7 @@ function rewardLabel(a) {
               const st = getRecruitStatus(a);
               return `
               <tr class="clickable" data-action="open-application" data-id="${a.id}" tabindex="0" aria-label="${esc(a.candidate)}">
-                <td data-label="Ứng viên">
+                <td data-label="Ứng viên" class="employee-applicant">
                   <div class="jb-cand-cell">
                     <span class="jb-mini-avatar">${esc(initials(a.candidate) || 'UV')}</span>
                     <div class="min-w-0">
@@ -14854,11 +16543,12 @@ function rewardLabel(a) {
                       <div class="small muted">${a.type === 'internal' ? S.recruitment.internal : S.recruitment.external}${a.type === 'external' && !a.cv ? ` · <strong style="color:var(--st-red-fg)">${S.recruitment.missingDoc}</strong>` : ''}</div>
                     </div>
                   </div>
+                  ${icon('right', 'sm employee-application-arrow')}
                 </td>
                 <td data-label="${S.recruitment.position}">${esc(jobs[a.job]?.title || '')}</td>
                 <td data-label="${S.common.date}" class="num small muted">${shortDate(a.date)}</td>
-                <td data-label="Giai đoạn"><span class="jb-stage-pill ${st.cls}">${esc(st.label)}</span></td>
-                <td data-label="Phản hồi" class="small muted" style="max-width:300px;white-space:normal">${esc(lastNote)}</td>
+                <td data-label="Giai đoạn"><span class="jb-stage-pill ${st.cls}">${icon(st.icon, 'xs employee-application-stage-icon')}${esc(st.label)}</span></td>
+                <td data-label="Phản hồi từ HR" class="small muted employee-application-note">${esc(lastNote)}</td>
               </tr>
             `;
             }).join('')}
@@ -16215,7 +17905,7 @@ async function submitApplication(form) {
             <span class="badge st-amber">Cần hoàn thiện</span>
           </div>
           <p class="stage-waiting-note">
-            ${esc(a.missingDocNote || (a.type === 'external' && !a.cv ? 'Hồ sơ giới thiệu ngoài chưa đính kèm tệp CV định dạng PDF. Vui lòng liên hệ người giới thiệu hoặc ứng viên để tải lên hồ sơ năng lực.' : 'Vui lòng bổ sung giấy tờ tùy thân, giấy khám sức khỏe hoặc chứng chỉ chuyên môn theo yêu cầu của phòng HR.'))}
+            ${esc(a.missingDocNote || (a.type === 'external' && !a.cv ? 'Chưa có CV định dạng PDF.' : 'Hồ sơ cần bổ sung tài liệu.'))}
           </p>
         </div>
       `;
@@ -18244,6 +19934,17 @@ let cardDesignState = {
 };
 
 const isMobileCardViewport = () => typeof window !== 'undefined' && window.innerWidth <= 768;
+let pendingRecognitionSend = null;
+
+function cardEditorOrigin() {
+  return location.protocol === 'file:' ? '*' : location.origin;
+}
+
+function recognitionInteractiveUrl(mode, recipientName) {
+  if (mode === 'interactive_zodiac') return `./cards/zodiac_birthday.html?name=${encodeURIComponent(recipientName)}`;
+  if (mode === 'interactive_cartoon') return `./cards/cartoon_thankyou.html?to=${encodeURIComponent(recipientName)}`;
+  return '';
+}
 
 // Cầu nối giao tiếp hai chiều với trình thiết kế thiệp & Soạn thiệp nhanh
 if (typeof window !== 'undefined' && !window.__ILD_CANVA_LISTENER_ATTACHED__) {
@@ -18260,6 +19961,18 @@ if (typeof window !== 'undefined' && !window.__ILD_CANVA_LISTENER_ATTACHED__) {
   });
   window.addEventListener('message', function (e) {
     if (!e.data || typeof e.data !== 'object') return;
+    const iframe = document.getElementById('ild-canva-iframe');
+    const targetOrigin = cardEditorOrigin();
+    if (!iframe || e.source !== iframe.contentWindow || (targetOrigin !== '*' && e.origin !== targetOrigin)) return;
+    const cardForm = document.getElementById('card-form');
+    if (cardForm && ['ILD_CARD_EXPORTED', 'ILD_CARD_EXPORT_FAILED'].includes(e.data.action)) {
+      const pending = pendingRecognitionSend;
+      if (pending?.form === cardForm && pending.frame === iframe &&
+          (pending.mode !== 'fast' || e.data.requestId === pending.id)) {
+        pending.receive?.(e.data);
+      }
+      return;
+    }
     if (e.data.action === 'ILD_CARD_EXPORTED' && e.data.dataUrl) {
       cardDesignState.exportedDataUrl = e.data.dataUrl;
       cardDesignState.exportedJson = e.data.json || null;
@@ -18271,12 +19984,9 @@ if (typeof window !== 'undefined' && !window.__ILD_CANVA_LISTENER_ATTACHED__) {
         badge.style.display = 'inline-flex';
       }
       
-      const cardForm = document.getElementById('card-form');
       const bdayForm = document.getElementById('birthday-form');
       const bdaySecretForm = document.getElementById('birthday-secret-form');
-      if (cardForm) {
-        submitCard(cardForm);
-      } else if (bdayForm) {
+      if (bdayForm) {
         submitBirthdayWish(bdayForm);
       } else if (bdaySecretForm) {
         submitBirthdaySecretWish(bdaySecretForm);
@@ -18358,6 +20068,10 @@ function getManualBgObj(id) {
 
 function renderCardArtwork(design, fallbackMsg='', recipientName='', senderName='', valueIndex=0) {
   if(!design) return `<p class="card-message">${esc(fallbackMsg)}</p>`;
+  const interactiveUrl = design.mode === 'interactive' && recognitionInteractiveUrl(design.templateId, design.recipientName || recipientName);
+  if (interactiveUrl) {
+    return `<div class="card-art-box"><iframe src="${esc(interactiveUrl)}" title="Thiệp tương tác" loading="lazy" style="display:block;width:100%;aspect-ratio:5/3;border:0"></iframe></div>`;
+  }
   
   // 1. Paint studio artwork
   if(design.mode === 'paint' || (design.stickers && design.stickers.length && design.texts)) {
@@ -18379,7 +20093,7 @@ function renderCardArtwork(design, fallbackMsg='', recipientName='', senderName=
   }
   
   // 2. Image data URL
-  if(design.dataUrl) return `<div class="card-art-box"><img src="${design.dataUrl}" alt="Thiệp nghệ thuật" class="card-art-image"></div>`;
+  if(design.dataUrl) return `<div class="card-art-box"><img src="${esc(design.dataUrl)}" alt="Thiệp nghệ thuật" class="card-art-image"></div>`;
   
   // 3. Artisan Template Mode
   if(design.mode === 'template') {
@@ -18515,7 +20229,7 @@ function renderBirthday() {
     const u = currentUser(); if (!u) return;
     const targetId = recipient || (db.people.find(p => p.id !== u.id)?.id);
     const recPerson = person(targetId);
-    state.formContext = { recipient: targetId };
+    state.formContext = { recipient: targetId, visibility: 'private' };
     cardDesignState.currentKind = 'birthday';
     cardDesignState.mode = cardDesignState.mode || 'template';
     cardDesignState.recipientName = recPerson ? recPerson.name : '';
@@ -18741,16 +20455,16 @@ function renderSendCardDropdown() {
     const open = !!state.recognitionSendMenuOpen;
     return `
       <div class="dropdown-action-wrap">
-        <button type="button" class="btn primary" data-action="toggle-send-card-menu" aria-expanded="${open}" aria-haspopup="menu">
+        <button type="button" class="btn primary" data-action="toggle-send-card-menu" aria-expanded="${open}">
           ${icon('plus','sm')}<span>Gửi thiệp</span>${icon('chevron','sm')}
         </button>
         ${open ? `
-          <div class="action-dropdown-menu" role="menu">
-            <button type="button" class="action-dropdown-item" role="menuitem" data-action="new-card">
+          <div class="action-dropdown-menu">
+            <button type="button" class="action-dropdown-item" data-action="new-card">
               ${icon('award','sm')}
               <strong>Gửi thiệp tri ân</strong>
             </button>
-            <button type="button" class="action-dropdown-item" role="menuitem" data-action="go-birthday-from-menu">
+            <button type="button" class="action-dropdown-item" data-action="go-birthday-from-menu">
               ${icon('cake','sm')}
               <strong>Gửi thiệp sinh nhật</strong>
             </button>
@@ -18760,6 +20474,25 @@ function renderSendCardDropdown() {
     `;
   }
 function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="0 0 76 96" fill="none" aria-hidden="true"><rect x="12" y="5" width="52" height="9" rx="4" stroke="currentColor" stroke-width="1.4"/><path d="M16 14c0 9-6 8-6 15v54a6 6 0 0 0 6 6h44a6 6 0 0 0 6-6V29c0-7-6-6-6-15" stroke="currentColor" stroke-width="1.4"/><path d="M16 34v46m44-46v46" stroke="currentColor" opacity=".15"/>${Array.from({length:beans},(_,i)=>{const x=17+(i%5)*10+(Math.floor(i/5)%2?1:0),y=80-Math.floor(i/5)*8;return `<g transform="translate(${x} ${y}) rotate(${i%2?25:-25})"><ellipse rx="3" ry="4" fill="var(--soft)" stroke="currentColor" stroke-width=".8"/><path d="M0-3C-2-1 2 1 0 3" stroke="currentColor" stroke-width=".7"/></g>`;}).join('')}</svg>`;}
+  function wallJarMarkup(count) {
+    const beans = Array.from({ length: count }, (_, i) => {
+      const row = Math.floor(i / 5);
+      const x = 27 + (i % 5) * 10 + (row % 2);
+      const y = 91 - row * 8;
+      return `<g class="wall-jar-bean" transform="translate(${x} ${y}) rotate(${i % 2 ? 28 : -28})">
+        <ellipse rx="3.4" ry="4.2" />
+        <path d="M0-3C-2-1 2 1 0 3" />
+      </g>`;
+    }).join('');
+    return `<svg class="wall-jar-art" viewBox="0 0 96 112" fill="none" aria-hidden="true">
+      <ellipse cx="48" cy="104" rx="36" ry="3" fill="currentColor" opacity=".11" />
+      <path class="wall-jar-glass" d="M26 20c0 8-8 9-8 18v54a9 9 0 0 0 9 9h42a9 9 0 0 0 9-9V38c0-9-8-10-8-18Z" />
+      <path d="M24 41v43m48-43v30M34 96h28" stroke="currentColor" stroke-linecap="round" opacity=".32" />
+      ${beans}
+      <rect class="wall-jar-lid" x="22" y="10" width="52" height="12" rx="4" />
+      <path d="M29 16h38" stroke="currentColor" stroke-linecap="round" opacity=".42" />
+    </svg>`;
+  }
   function recognitionList(tab) {
     const u = currentUser();
     return visibleCards().filter(c => {
@@ -18775,84 +20508,110 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     const canMod = moderator(u);
     const allowedTabs = canMod ? ['wall', 'mine', 'sent', 'pending'] : ['wall', 'mine', 'sent'];
     if (!allowedTabs.includes(state.recognitionTab)) state.recognitionTab = 'wall';
-    const count = db.cards.filter(c => (c.status || 'approved') === 'approved' && person(c.sender)?.department === u.department).length;
+    const count = Math.min(40, db.cards.filter(c => (c.status || 'approved') === 'approved' && person(c.sender)?.department === u.department).length);
     const list = recognitionList(state.recognitionTab);
     const countWall = db.cards.filter(c => c.visibility === 'public' && (c.status || 'approved') === 'approved').length;
     const countMine = db.cards.filter(c => c.recipient === u.id && (c.visibility === 'private' || (c.status || 'approved') === 'approved')).length;
     const countSent = db.cards.filter(c => c.sender === u.id).length;
     const countPending = canMod ? db.cards.filter(c => c.visibility === 'public' && c.status === 'pending').length : 0;
 
-    const leadActions = isLeadOrHead(u) ? `${btn('Báo cáo','recognition-report','chart')}${btn('Xuất CSV','export-recognition-csv','download')}` : '';
+    const leadActions = isLeadOrHead(u)
+      ? `<div class="wall-lead-actions">${btn('Báo cáo','recognition-report','chart')}${btn('Xuất CSV','export-recognition-csv','download')}</div>`
+      : '';
+    const tabs = [
+      ['wall', 'heartHand', S.recognition.wall, countWall],
+      ['mine', 'user', S.recognition.mine, countMine],
+      ['sent', 'send', S.recognition.sentTab, countSent]
+    ];
+    if (canMod) tabs.push(['pending', 'shield', 'Chờ duyệt', countPending]);
 
     return `
-      <div class="recognition-top between wrap gap16 mb20">
-        <div class="row gap12 items-center wrap">
+      <section class="engagement-wall" aria-labelledby="wall-title">
+        <header class="wall-masthead">
+          <div class="wall-heading">
+            <h1 id="wall-title">Tường tri ân</h1>
+            ${renderSendCardDropdown()}
+          </div>
+          <figure class="wall-jar">
+            ${wallJarMarkup(count)}
+            <figcaption>
+              <span>${esc(fmt(S.recognition.jar, { department: u.department }))}</span>
+              <strong class="num">${fmt(S.recognition.beans, { n: count })}</strong>
+            </figcaption>
+          </figure>
+        </header>
+        <div class="wall-toolbar">
+          <div class="wall-tabs" role="tablist" aria-label="Thiệp tri ân">
+            ${tabs.map(([tab, tabIcon, label, total]) => `
+              <button class="wall-tab" type="button" role="tab" aria-selected="${state.recognitionTab === tab}" tabindex="${state.recognitionTab === tab ? '0' : '-1'}" aria-controls="wall-cards" id="wall-tab-${tab}" data-action="recognition-tab" data-tab="${tab}">
+                ${icon(tabIcon,'sm')}<span>${esc(label)}</span><span class="wall-tab-count num">${total}</span>
+              </button>
+            `).join('')}
+          </div>
           ${leadActions}
         </div>
-        <div class="bean-jar" title="${S.recognition.beanHelp}">
-          ${jarMarkup(count)}
-          <div>
-            <strong class="num">${fmt(S.recognition.beans, { n: Math.min(40, count) })}</strong>
-            <small>${esc(fmt(S.recognition.jar, { department: u.department }))}</small>
-          </div>
+        <div id="wall-cards" role="tabpanel" aria-labelledby="wall-tab-${state.recognitionTab}">
+          ${list.length ? `<div class="wall-grid">${list.map(thankCard).join('')}</div>` : empty(state.recognitionTab === 'pending' ? 'Không có thiệp công khai nào đang chờ kiểm duyệt.' : 'Chưa có thiệp tri ân nào trong mục này.')}
         </div>
-      </div>
-
-      <div class="recognition-tabs-bar">
-        <div class="tabs" role="tablist">
-          <button class="tab ${state.recognitionTab==='wall'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='wall'}" data-action="recognition-tab" data-tab="wall">
-            ${icon('heartHand','sm')} Thiệp công khai
-            <span class="caption num">${countWall}</span>
-          </button>
-          <button class="tab ${state.recognitionTab==='mine'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='mine'}" data-action="recognition-tab" data-tab="mine">
-            ${icon('user','sm')} Gửi đến tôi
-            <span class="caption num">${countMine}</span>
-          </button>
-          <button class="tab ${state.recognitionTab==='sent'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='sent'}" data-action="recognition-tab" data-tab="sent">
-            ${icon('send','sm')} Tôi đã gửi
-            <span class="caption num">${countSent}</span>
-          </button>
-          ${canMod ? `
-            <button class="tab ${state.recognitionTab==='pending'?'active':''}" type="button" role="tab" aria-selected="${state.recognitionTab==='pending'}" data-action="recognition-tab" data-tab="pending">
-              ${icon('shield','sm')} Chờ duyệt
-              <span class="caption num">${countPending}</span>
-            </button>
-          ` : ''}
-        </div>
-        <div class="recognition-tabs-actions">
-          ${renderSendCardDropdown()}
-        </div>
-      </div>
-
-      ${list.length ? `<div class="recognition-grid">${list.map(thankCard).join('')}</div>` : empty(state.recognitionTab === 'pending' ? 'Không có thiệp công khai nào đang chờ kiểm duyệt.' : 'Chưa có thiệp tri ân nào trong mục này.')}
+      </section>
     `;
   }
   function thankCard(c) {
-    const u=currentUser(),st=c.status||'approved',frost=c.recipient===u.id&&c.sender!==u.id&&!c.opened.includes(u.id)&&st==='approved',isPublic=c.visibility==='public';
+    const u = currentUser();
+    const st = c.status || 'approved';
+    const isPublic = c.visibility === 'public';
+    const frost = c.recipient === u.id && c.sender !== u.id && !c.opened.includes(u.id) && st === 'approved';
     const canMod = canModerateCard(c, u);
-    const modBadge = st === 'pending'
-      ? `<span class="badge st-amber">⏳ Chờ duyệt tường công khai</span>`
-      : (st === 'rejected' ? `<span class="badge st-red">Từ chối đăng tường</span>` : `<span class="caption muted" style="margin-bottom:24px">${c.visibility==='private'?S.common.private:S.common.public}</span>`);
-    return `<article id="card-${c.id}" class="thank-card ${frost?'frosted':''}" data-card="${c.id}">
-      <div class="frost-content" ${frost?'aria-hidden="true"':''}>
-        <div class="between wrap gap8">
-          <div class="card-value">${icon(['users','shield','sprout','heartHand'][c.value])}${S.recognition.values[c.value]}</div>
-          ${modBadge}
+    const recipient = personName(c.recipient);
+    const sender = personName(c.sender);
+    const [statusIcon, statusLabel] = st === 'pending'
+      ? ['clock', 'Chờ duyệt tường công khai']
+      : st === 'rejected'
+        ? ['close', 'Từ chối đăng tường']
+        : isPublic ? ['eye', S.common.public] : ['lock', S.common.private];
+    const reactions = [
+      ['hearts', 'heart', S.recognition.heart],
+      ['claps', 'clap', S.recognition.clap]
+    ];
+
+    return `<article id="card-${c.id}" class="thank-card ${frost ? 'frosted' : ''}" data-card="${c.id}" data-value="${Number(c.value)}">
+      <div class="frost-content" ${frost ? 'aria-hidden="true" inert' : ''}>
+        <div class="wall-note-meta">
+          <span class="wall-value">${icon(['users','shield','sprout','heartHand'][c.value], 'sm')}${esc(S.recognition.values[c.value])}</span>
+          <span class="wall-note-status" data-status="${st}">${icon(statusIcon, 'sm')}${esc(statusLabel)}</span>
         </div>
-        <div class="card-people">${avatar(c.recipient)}<span><span class="caption muted">${S.common.to}</span><br><strong>${esc(personName(c.recipient))}</strong></span></div>
-        ${renderCardArtwork(c.design, c.message, personName(c.recipient), personName(c.sender), c.value)}
-        <div class="card-bottom">
-          <span class="row gap8">${avatar(c.sender,'sm')}<span>${esc(personName(c.sender))}<small class="muted" style="display:block;font-size:12px">${shortDate(c.date)}</small></span></span>
-          ${isPublic && st === 'approved' ? `<div class="row gap8"><button type="button" class="reaction ${c.hearts.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="hearts" aria-label="${S.recognition.heart}" aria-pressed="${c.hearts.includes(u.id)}">${icon('heart','sm')}<span class="num">${c.hearts.length}</span></button><button type="button" class="reaction ${c.claps.includes(u.id)?'active':''}" data-action="react-card" data-id="${c.id}" data-kind="claps" aria-label="${S.recognition.clap}" aria-pressed="${c.claps.includes(u.id)}">${icon('clap','sm')}<span class="num">${c.claps.length}</span></button></div>` : (!isPublic ? icon('lock','sm') : '')}
+        <div class="wall-note-recipient">
+          ${avatar(c.recipient)}
+          <span><small>${esc(S.common.to)}</small><strong>${esc(recipient)}</strong></span>
         </div>
+        <div class="wall-note-art">
+          ${renderCardArtwork(c.design, c.message, recipient, sender, c.value)}
+        </div>
+        <footer class="wall-note-footer">
+          <div class="wall-note-sender">
+            ${avatar(c.sender, 'sm')}
+            <span><strong>${esc(sender)}</strong><time datetime="${esc(c.date)}">${shortDate(c.date)}</time></span>
+          </div>
+          ${isPublic && st === 'approved' ? `<div class="wall-reactions">
+            ${reactions.map(([kind, reactionIcon, label]) => {
+              const active = c[kind].includes(u.id);
+              return `<button type="button" class="reaction ${active ? 'active' : ''}" data-action="react-card" data-id="${c.id}" data-kind="${kind}" aria-label="${esc(label)}, ${c[kind].length}" aria-pressed="${active}">
+                ${icon(reactionIcon, 'sm')}<span class="num">${c[kind].length}</span>
+              </button>`;
+            }).join('')}
+          </div>` : ''}
+        </footer>
         ${canMod ? `
-          <div class="row gap8 mt12 pt12" style="border-top:1px dashed var(--line);justify-content:flex-end">
-            <button type="button" class="btn danger sm" data-action="reject-card" data-id="${c.id}">${icon('close','sm')} Từ chối</button>
-            <button type="button" class="btn primary sm" data-action="approve-card" data-id="${c.id}">${icon('checkCircle','sm')} Duyệt lên tường</button>
+          <div class="wall-mod-actions">
+            <button type="button" class="btn danger" data-action="reject-card" data-id="${c.id}">${icon('close','sm')} Từ chối</button>
+            <button type="button" class="btn primary" data-action="approve-card" data-id="${c.id}">${icon('checkCircle','sm')} Duyệt lên tường</button>
           </div>
         ` : ''}
       </div>
-      ${frost?`<button type="button" class="frost-overlay" data-action="reveal-card" data-id="${c.id}" aria-label="${S.recognition.open}">${icon('snow','lg')}<strong>${S.recognition.frost}</strong><span class="caption">${S.recognition.frostHelp}</span></button>`:''}
+      ${frost ? `<button type="button" class="frost-overlay" data-action="reveal-card" data-id="${c.id}">
+        <span class="wall-envelope" aria-hidden="true">${icon('heartHand', 'lg')}</span>
+        <strong>${esc(S.recognition.open)}</strong>
+      </button>` : ''}
     </article>`;
   }
   function openCardForm(recipient=null) {
@@ -18885,16 +20644,14 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     let editorSrc = `./editor/index.html?kind=thanks&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(cardMsg)}`;
     if (editorMode === 'fast') {
       editorSrc = `./cards/kudos_fast.html?kind=thanks&to=${encodeURIComponent(recName)}&from=${encodeURIComponent(u.name)}&role=${encodeURIComponent(generalRoleTitle(u))}&date=${encodeURIComponent(dateLabel(ENV.businessDate))}&occasion=kaizen`;
-    } else if (editorMode === 'interactive_zodiac') {
-      editorSrc = `./cards/zodiac_birthday.html?name=${encodeURIComponent(recName)}`;
-    } else if (editorMode === 'interactive_cartoon') {
-      editorSrc = `./cards/cartoon_thankyou.html?to=${encodeURIComponent(recName)}`;
+    } else {
+      editorSrc = recognitionInteractiveUrl(editorMode, recName) || editorSrc;
     }
 
     return `
       <div class="studio-page-layout" style="display:flex; flex-direction:column; width:100%; height:100%; flex:1 1 0%; min-height:0; overflow:hidden; gap:8px;">
         <!-- TOP STUDIO COMMAND BAR -->
-        <form id="card-form" novalidate style="margin:0; display:flex; flex-direction:column; flex:1 1 0%; height:100%; min-height:0; overflow:hidden; gap:8px;">
+        <form id="card-form" data-editor-mode="${editorMode}" novalidate style="margin:0; display:flex; flex-direction:column; flex:1 1 0%; height:100%; min-height:0; overflow:hidden; gap:8px;">
           <div class="studio-header-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; padding:10px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,0.04); flex-shrink:0;">
             ${mobileOnlyFast ? '' : `
             <!-- STUDIO MODE SELECTOR (DESKTOP ONLY) -->
@@ -18921,7 +20678,7 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
             <div class="row gap12 items-center wrap studio-controls-row" style="flex:1 1 auto; justify-content:flex-end;">
               <div class="row gap8 items-center" style="min-width:0;">
                 <label for="card-recipient" class="form-label" style="color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Người nhận:</label>
-                <select id="card-recipient" name="recipient" data-action="sync-card-recipient-select" class="studio-select">
+                <select id="card-recipient" name="recipient" class="studio-select">
                   ${db.people.filter(p => p.id !== u.id).map(p => `
                     <option value="${p.id}" ${p.id === recipient ? 'selected' : ''}>
                       ${esc(p.name + S.common.dot + generalRoleTitle(p))}
@@ -18933,8 +20690,8 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
               <div class="row gap8 items-center" style="min-width:0;">
                 <label class="form-label" style="color:var(--ink-light); white-space:nowrap; flex-shrink:0;">Phạm vi:</label>
                 <select name="visibility" class="studio-select">
-                  <option value="private" selected>🔒 Riêng tư</option>
-                  <option value="public">🌐 Tường công khai</option>
+                  <option value="private" ${state.formContext?.visibility !== 'public' ? 'selected' : ''}>🔒 Riêng tư</option>
+                  <option value="public" ${state.formContext?.visibility === 'public' ? 'selected' : ''}>🌐 Tường công khai</option>
                 </select>
               </div>
 
@@ -18949,6 +20706,8 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
             <iframe 
               id="ild-canva-iframe" 
               src="${editorSrc}" 
+              data-recipient-name="${esc(recName)}"
+              data-recipient-department="${esc(recDept)}"
               style="width:100%; height:100%; border:none; display:block;"
               title="Trình thiết kế đồ họa iLD Studio"
               allow="clipboard-write"
@@ -18959,38 +20718,121 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     `;
   }
 
-  function submitCard(form) {
+  function syncRecognitionRecipient(select) {
+    const recipient = person(select.value);
+    const frame = select.form?.querySelector('#ild-canva-iframe');
+    if (!recipient || !frame) return;
+    state.formContext = { ...state.formContext, recipient: recipient.id };
+    const mode = select.form.dataset.editorMode;
+    const interactiveUrl = recognitionInteractiveUrl(mode, recipient.name);
+    if (interactiveUrl) {
+      frame.src = interactiveUrl;
+      return;
+    }
+    if (mode === 'fast') {
+      frame.contentWindow?.postMessage({action:'ILD_SET_CARD_DATA', recipient:recipient.name}, cardEditorOrigin());
+      return;
+    }
+    const department = recipient.department || 'Phân xưởng sản xuất';
+    if (location.protocol !== 'file:') {
+      const canvas = frame.contentWindow?.canvasEditor?.canvas;
+      if (canvas?.getObjects().length > 1) {
+        const objects = canvas.getObjects();
+        objects.find(object => object.text === frame.dataset.recipientName)?.set('text', recipient.name);
+        objects.find(object => object.text === `Đơn vị: ${frame.dataset.recipientDepartment}`)?.set('text', `Đơn vị: ${department}`);
+        canvas.requestRenderAll();
+        frame.dataset.recipientName = recipient.name;
+        frame.dataset.recipientDepartment = department;
+        return;
+      }
+      const url = new URL(frame.src);
+      url.searchParams.set('recipient', recipient.name);
+      url.searchParams.set('department', department);
+      frame.src = url.href;
+      return;
+    }
+    frame.contentWindow?.postMessage({
+      action:'ILD_SET_CARD_DATA', kind:'thanks', recipient:recipient.name, department, message:cardDesignState.wishMessage
+    }, cardEditorOrigin());
+  }
+
+  async function exportRecognitionArtwork(request) {
+    const { frame, mode } = request;
+    if (mode === 'canva' && location.protocol !== 'file:') {
+      let editor;
+      for (let attempt = 0; attempt < 40; attempt++) {
+        if (!request.form.isConnected || currentUser()?.id !== request.sender) return null;
+        editor = frame.contentWindow?.canvasEditor;
+        if (editor?.canvas?.getObjects().length > 1) {
+          const quote = editor.canvas.getObjects().find(object => object.type === 'textbox' && /^".+"$/s.test(object.text || ''));
+          return {dataUrl:await editor.preview(), message:quote?.text.slice(1, -1)};
+        }
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      return null;
+    }
+    return new Promise(resolve => {
+      request.receive = resolve;
+      frame.contentWindow.postMessage({action:'ILD_REQUEST_EXPORT', requestId:request.id}, cardEditorOrigin());
+    });
+  }
+
+  async function submitCard(form) {
+    if (pendingRecognitionSend?.form === form) return;
     const u = currentUser();
     const fd = new FormData(form);
     const recipient = String(fd.get('recipient'));
     const visibility = fd.get('visibility') || 'private';
     clearError(form);
-
-    if (!u || !person(recipient) || recipient === u.id) return formError(form, S.recognition.invalidRecipient);
+    const recPerson = person(recipient);
+    if (!u || !recPerson || recipient === u.id) return formError(form, S.recognition.invalidRecipient);
     if (!['private', 'public'].includes(visibility)) return formError(form, S.common.required);
 
-    const recPerson = person(recipient);
-    const recipientName = cardDesignState.recipientName || recPerson?.name || 'Kỹ sư đồng nghiệp';
-    const wishMessage = cardDesignState.wishMessage || 'Cảm ơn sự đóng góp tích cực, tinh thần trách nhiệm và sự đồng hành quý báu của bạn!';
-
-    if (!cardDesignState.exportedDataUrl) {
-      const iframe = document.getElementById('ild-canva-iframe');
-      if (iframe && iframe.contentWindow) {
-        toast('Đang kết xuất thiệp độ nét cao...');
-        iframe.contentWindow.postMessage({ action: 'ILD_REQUEST_EXPORT' }, '*');
-        return;
-      }
-    }
-
-    let design = {
-      mode: 'canva',
-      dataUrl: cardDesignState.exportedDataUrl,
-      canvasDataUrl: cardDesignState.exportedDataUrl,
-      recipientName,
-      message: wishMessage,
+    const mode = form.dataset.editorMode;
+    const frame = form.querySelector('#ild-canva-iframe');
+    if (!frame?.contentWindow) return formError(form, S.common.error);
+    const design = {
+      recipientName: recPerson.name,
+      message: cardDesignState.wishMessage || 'Cảm ơn bạn đã đồng hành và hỗ trợ.',
       senderName: u.name,
       date: ENV.businessDate
     };
+    if (recognitionInteractiveUrl(mode, recPerson.name)) {
+      design.mode = 'interactive';
+      design.templateId = mode;
+    } else {
+      const request = {id:uid('CE'), form, frame, mode, sender:u.id};
+      const controls = Array.from(form.querySelectorAll('button:not(:disabled), select:not(:disabled)'));
+      pendingRecognitionSend = request;
+      controls.forEach(control => { control.disabled = true; });
+      form.setAttribute('aria-busy', 'true');
+      toast('Đang kết xuất thiệp…');
+      let timeout;
+      let artwork;
+      try {
+        artwork = await Promise.race([
+          exportRecognitionArtwork(request),
+          new Promise(resolve => { timeout = setTimeout(resolve, 10000); })
+        ]);
+      } catch {
+        artwork = null;
+      } finally {
+        clearTimeout(timeout);
+        if (pendingRecognitionSend === request) pendingRecognitionSend = null;
+        controls.forEach(control => { control.disabled = false; });
+        form.removeAttribute('aria-busy');
+      }
+      if (!form.isConnected || currentUser()?.id !== u.id || state.route !== 'card-new') return;
+      if (typeof artwork?.dataUrl !== 'string' || !/^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/]+=*$/i.test(artwork.dataUrl)) {
+        const message = 'Chưa thể xuất ảnh thiệp. Vui lòng thử gửi lại.';
+        formError(form, message);
+        toast(message, true);
+        return;
+      }
+      design.mode = 'canva';
+      design.dataUrl = artwork.dataUrl;
+      design.message = String(artwork.message || '').trim() || design.message;
+    }
 
     const isPublicPending = visibility === 'public';
     const c = {
@@ -18998,7 +20840,7 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
       sender: u.id,
       recipient,
       value: 0,
-      message: wishMessage,
+      message: design.message,
       visibility,
       status: isPublicPending ? 'pending' : 'approved',
       design,
@@ -19009,22 +20851,26 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
       moderator: null
     };
 
+    const notificationsBefore = db.notifications.slice();
     db.cards.unshift(c);
     if (isPublicPending) {
       (db.people || []).filter(p => moderator(p) && p.id !== u.id).forEach(m => {
         notify(m.id, `Thiệp tri ân công khai mới từ ${u.name} đang chờ duyệt lên tường.`, 'recognition', c.id, 'card');
       });
-      state.recognitionTab = 'sent';
     } else {
       notify(recipient, fmt(S.recognition.notification, { sender: u.name }), 'recognition', c.id, 'card');
-      state.recognitionTab = 'sent';
     }
-    persist();
+    if (!persist()) {
+      db.cards.splice(db.cards.indexOf(c), 1);
+      db.notifications.splice(0, db.notifications.length, ...notificationsBefore);
+      formError(form, state.kiosk ? 'Không thể gửi thiệp ở chế độ thiết bị dùng chung.' : 'Không thể lưu thiệp. Vui lòng thử lại sau khi kiểm tra bộ nhớ trình duyệt.');
+      return;
+    }
+    state.recognitionTab = 'sent';
     go('recognition');
     renderHeader();
     toast(isPublicPending ? 'Đã gửi thiệp công khai! Thiệp đang chờ Quản lý duyệt trước khi hiển thị lên Tường tri ân.' : S.recognition.sent);
     playSound();
-    cardDesignState.exportedDataUrl = null;
   }
 
   function approveCard(id) {
@@ -19225,7 +21071,23 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
   function reactCard(id,kind) {const c=db.cards.find(c=>c.id===id),u=currentUser();if(!c||!canReadCard(c,u)||c.visibility!=='public'||!['hearts','claps'].includes(kind))return toast(S.common.denied,true);const list=c[kind],i=list.indexOf(u.id);if(i>=0)list.splice(i,1);else list.push(u.id);persist();renderPage(true);}
   function queueReveal(card,delay) {const id=card.dataset.card;if(frostTimers.has(id))clearTimeout(frostTimers.get(id));const guard=epoch;frostTimers.set(id,setTimeout(()=>{frostTimers.delete(id);if(guard===epoch)revealCard(id);},delay));}
   function cancelReveal(card) {const id=card?.dataset.card;if(!id)return;clearTimeout(frostTimers.get(id));frostTimers.delete(id);}
-  function revealCard(id) {const c=db?.cards.find(c=>c.id===id),u=currentUser();if(!c||!u||!canReadCard(c,u)||c.recipient!==u.id||c.sender===u.id||c.opened.includes(u.id))return;c.opened.push(u.id);persist();const el=$('#card-'+id);if(el){el.classList.remove('frosted');el.classList.add('revealed');const content=$('.frost-content',el);if(content){content.removeAttribute('aria-hidden');content.inert=false;}const cover=$('.frost-overlay',el);if(cover){cover.setAttribute('aria-hidden','true');cover.tabIndex=-1;later(()=>cover.remove(),350);}}playSound('ting');}
+  function revealCard(id) {
+    const c=db?.cards.find(c=>c.id===id),u=currentUser();
+    if(!c||!u||!canReadCard(c,u)||c.recipient!==u.id||c.sender===u.id||c.opened.includes(u.id))return;
+    c.opened.push(u.id);persist();
+    const el=$('#card-'+id);
+    if(el){
+      const content=$('.frost-content',el), cover=$('.frost-overlay',el);
+      const keyboardFocus=!!cover && document.activeElement===cover && cover.matches(':focus-visible');
+      el.classList.remove('frosted');el.classList.add('revealed');
+      if(content){
+        content.removeAttribute('aria-hidden');content.inert=false;
+        if(keyboardFocus){content.tabIndex=-1;content.focus({preventScroll:true});}
+      }
+      if(cover){cover.setAttribute('aria-hidden','true');cover.tabIndex=-1;later(()=>cover.remove(),350);}
+    }
+    playSound('ting');
+  }
 
   document.addEventListener('input', (event) => {
     const control = event.target.closest('[data-action]');
@@ -19870,7 +21732,7 @@ function openAccount() { go("account"); return;
   function resetPasswordFlag() {if(!hasRole(currentUser(),'SUPER_ADMIN'))return toast(S.common.denied,true);const u=person($('#reset-account')?.value);if(!u?.username)return;u.mustChange=true;u.passwordChanged=false;persist();toast(S.account.reset);}
   function openMore() { go("more"); return; }
   function openPrivacy() { go("privacy"); return; }
-  function openNotification(id) {const u=currentUser(),n=db.notifications.find(n=>n.id===id&&n.to===u?.id);if(!n)return;n.read=true;persist();state.popover=false;renderHeader();if(n.type==='wish')return openWishDetail(n.target);if(n.type==='ticket'||n.type==='closure')return openTicket(n.target);if(n.type==='news')return openNewsArticle(n.target);if(n.type==='application')return openApplication(n.target);if(n.type==='card'){const c=db.cards.find(c=>c.id===n.target&&canReadCard(c,u));state.recognitionTab=c?.sender===u.id?'sent':'mine';go('recognition');}else go(n.route);}
+  function openNotification(id) {const u=currentUser(),n=db.notifications.find(n=>n.id===id&&n.to===u?.id);if(!n)return;n.read=true;persist();state.popover=false;renderHeader();if(n.type==='wish')return openWishDetail(n.target);if(n.type==='ticket'||n.type==='closure')return openTicket(n.target);if(n.type==='news')return openNewsArticle(n.target);if(n.type==='application')return openApplication(n.target);if(n.type==='card'){const c=db.cards.find(c=>c.id===n.target&&canReadCard(c,u));state.recognitionTab=c?.sender===u.id?'sent':canModerateCard(c,u)?'pending':c?.recipient===u.id?'mine':'wall';go('recognition');}else go(n.route);}
 
 function renderSettingsPage(tabParam) {
     const u = currentUser();
@@ -20454,6 +22316,24 @@ function renderSettingsPage(tabParam) {
     const u = currentUser();
     return `
       <div class="subpage-container">
+        <section class="mobile-more" aria-labelledby="mobile-more-title">
+          <h1 id="mobile-more-title">${S.mobile.more}</h1>
+          <div class="mobile-more-group">
+            ${btn(S.common.search, 'search', 'search', 'mobile-more-action')}
+            ${u ? `<div id="mobile-more-bell" class="bell-wrap">${mobileNotificationMarkup(u)}</div>` : ''}
+            ${btn(S.common.account, 'account', 'user', 'mobile-more-action')}
+            ${btn('Cài đặt', 'settings', 'settings', 'mobile-more-action')}
+          </div>
+          <div class="mobile-more-group">
+            ${btn(S.nav.birthday, 'navigate', 'cake', 'mobile-more-action', 'data-route="birthday"')}
+            ${btn('Thư viện quy chế', 'navigate', 'file', 'mobile-more-action', 'data-route="library"')}
+          </div>
+          <div class="mobile-more-group">
+            ${btn('Khóa màn hình', 'rest-lock', 'lock', 'mobile-more-action')}
+            ${btn(S.common.logout, 'logout', 'door', 'mobile-more-action')}
+          </div>
+        </section>
+        <div class="desktop-more">
         ${backRow('Khám phá & Tiện ích', 'home')}
         ${u ? `
           <div class="panel panel-pad mb20 row gap16 items-center" style="cursor:pointer" data-action="account">
@@ -20491,6 +22371,7 @@ function renderSettingsPage(tabParam) {
             <h4 class="doc-card-title">Cài đặt hệ thống</h4>
             <p class="small muted">Giao diện, âm thanh, thông báo và dữ liệu.</p>
           </div>
+        </div>
         </div>
       </div>
     `;
@@ -21095,7 +22976,7 @@ function resetKioskTimer() {
         const appId = control.dataset.id;
         const target = control.dataset.target;
         if (typeof advanceCandidateStatus === 'function') {
-          const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const reduceMotion = isReducedMotion();
           if (control.classList.contains('jb-k-advance-btn') && !reduceMotion) {
             state.advancingAppId = appId;
             renderPage(true);
@@ -21171,7 +23052,6 @@ function resetKioskTimer() {
         }
         break;
       }
-      case 'sync-card-recipient-select':
       case 'sync-wish-recipient-select': {
         const p = person(control.value);
         if (p) {
@@ -21390,6 +23270,9 @@ function resetKioskTimer() {
         const form = $('#ticket-form');
         if (!form) break;
         const hiddenType = $('input[name="ticketType"]', form);
+        if (hiddenType?.value === nextType) break;
+        const wasAnonymous = $('input[name="anonymous"]', form)?.value === 'true';
+        const anonymous = nextType === 'report' || (nextType === 'complaint' && wasAnonymous);
         if (hiddenType) hiddenType.value = nextType;
         $$('.ticket-type-card', form).forEach(card => {
           const isAct = card.dataset.type === nextType;
@@ -21397,10 +23280,10 @@ function resetKioskTimer() {
           card.setAttribute('aria-pressed', String(isAct));
         });
         const dyn = $('#ticket-form-dynamic', form);
-        if (dyn) dyn.innerHTML = renderTicketFormDynamicSection({ ticketType: nextType, anonymous: nextType === 'report' });
+        if (dyn) dyn.innerHTML = renderTicketFormDynamicSection({ ticketType: nextType, anonymous });
         const submitLbl = $('#ticket-submit-label', form);
         if (submitLbl) submitLbl.textContent = nextType === 'report' ? 'Gửi báo cáo' : nextType === 'complaint' ? 'Gửi khiếu nại' : 'Gửi yêu cầu';
-        syncRequesterStrip(nextType === 'report');
+        syncRequesterStrip(anonymous);
         saveTicketDraft();
         break;
       }
@@ -21428,6 +23311,7 @@ function resetKioskTimer() {
         event.stopPropagation();
         state.recognitionSendMenuOpen = !state.recognitionSendMenuOpen;
         renderPage(true);
+        $('[data-action="toggle-send-card-menu"]')?.focus({ preventScroll: true });
         break;
       case 'go-birthday-from-menu':
         state.recognitionSendMenuOpen = false;
@@ -21800,7 +23684,7 @@ function resetKioskTimer() {
       case 'scroll-to-top': {
         const sc = $('#content-scroll');
         if (sc) {
-          const rm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const rm = isReducedMotion();
           sc.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
         }
         break;
@@ -21997,7 +23881,11 @@ function resetKioskTimer() {
       case 'wish-detail':openWishDetail(id);break;
       case 'recognition-tab':
         if(control.dataset.tab==='birthday-link'){go('birthday');break;}
-        if(['wall','mine','sent','pending'].includes(control.dataset.tab)){state.recognitionTab=control.dataset.tab;renderPage(true);}
+        if(['wall','mine','sent','pending'].includes(control.dataset.tab)){
+          state.recognitionTab=control.dataset.tab;
+          renderPage(true);
+          document.getElementById(`wall-tab-${state.recognitionTab}`)?.focus({ preventScroll: true });
+        }
         break;
       case 'open-recognition-pending':state.recognitionTab='pending';go('recognition');break;
       case 'approve-card':approveCard(id);break;
@@ -22203,7 +24091,11 @@ function resetKioskTimer() {
       const wrap = $('#bulk-unselected-msg-wrap');
       if (wrap) wrap.classList.toggle('hidden', !el.checked);
     }
-    if(el.id==='card-recipient'||el.id==='wish-recipient'){
+    if (el.id === 'card-recipient') syncRecognitionRecipient(el);
+    if (el.name === 'visibility' && el.form?.id === 'card-form') {
+      state.formContext = { ...state.formContext, visibility: el.value };
+    }
+    if(el.id==='wish-recipient'){
       const p=person(el.value);
       const recName = p?.name || '';
       cardDesignState.recipientName = recName;
@@ -22225,9 +24117,24 @@ function resetKioskTimer() {
     if(el.closest('#ticket-form')&&el.type!=='file')saveTicketDraft();
   });
   document.addEventListener('keydown',event=>{
+    const wallTab = event.target.closest?.('.wall-tabs [role="tab"]');
+    if (wallTab && ['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) {
+      const tabs = Array.from(wallTab.closest('[role="tablist"]').querySelectorAll('[role="tab"]'));
+      const index = tabs.indexOf(wallTab);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      event.preventDefault();
+      tabs[next]?.click();
+      return;
+    }
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();if(currentUser())openSearch();else $('#login-username')?.focus();return;}
     if((event.ctrlKey||event.metaKey)&&event.key===','){event.preventDefault();go('settings');return;}
     if(event.key==='Escape'){
+      if(state.recognitionSendMenuOpen){
+        state.recognitionSendMenuOpen = false;
+        renderPage(true);
+        $('[data-action="toggle-send-card-menu"]')?.focus({ preventScroll: true });
+        return;
+      }
       if(state.jobSwitcherOpen){
         state.jobSwitcherOpen = false;
         renderPage(true);

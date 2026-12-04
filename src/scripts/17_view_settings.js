@@ -488,7 +488,7 @@ function openAccount() { go("account"); return;
   function resetPasswordFlag() {if(!hasRole(currentUser(),'SUPER_ADMIN'))return toast(S.common.denied,true);const u=person($('#reset-account')?.value);if(!u?.username)return;u.mustChange=true;u.passwordChanged=false;persist();toast(S.account.reset);}
   function openMore() { go("more"); return; }
   function openPrivacy() { go("privacy"); return; }
-  function openNotification(id) {const u=currentUser(),n=db.notifications.find(n=>n.id===id&&n.to===u?.id);if(!n)return;n.read=true;persist();state.popover=false;renderHeader();if(n.type==='wish')return openWishDetail(n.target);if(n.type==='ticket'||n.type==='closure')return openTicket(n.target);if(n.type==='news')return openNewsArticle(n.target);if(n.type==='application')return openApplication(n.target);if(n.type==='card'){const c=db.cards.find(c=>c.id===n.target&&canReadCard(c,u));state.recognitionTab=c?.sender===u.id?'sent':'mine';go('recognition');}else go(n.route);}
+  function openNotification(id) {const u=currentUser(),n=db.notifications.find(n=>n.id===id&&n.to===u?.id);if(!n)return;n.read=true;persist();state.popover=false;renderHeader();if(n.type==='wish')return openWishDetail(n.target);if(n.type==='ticket'||n.type==='closure')return openTicket(n.target);if(n.type==='news')return openNewsArticle(n.target);if(n.type==='application')return openApplication(n.target);if(n.type==='card'){const c=db.cards.find(c=>c.id===n.target&&canReadCard(c,u));state.recognitionTab=c?.sender===u.id?'sent':canModerateCard(c,u)?'pending':c?.recipient===u.id?'mine':'wall';go('recognition');}else go(n.route);}
 
 function renderSettingsPage(tabParam) {
     const u = currentUser();
@@ -1072,6 +1072,24 @@ function renderSettingsPage(tabParam) {
     const u = currentUser();
     return `
       <div class="subpage-container">
+        <section class="mobile-more" aria-labelledby="mobile-more-title">
+          <h1 id="mobile-more-title">${S.mobile.more}</h1>
+          <div class="mobile-more-group">
+            ${btn(S.common.search, 'search', 'search', 'mobile-more-action')}
+            ${u ? `<div id="mobile-more-bell" class="bell-wrap">${mobileNotificationMarkup(u)}</div>` : ''}
+            ${btn(S.common.account, 'account', 'user', 'mobile-more-action')}
+            ${btn('Cài đặt', 'settings', 'settings', 'mobile-more-action')}
+          </div>
+          <div class="mobile-more-group">
+            ${btn(S.nav.birthday, 'navigate', 'cake', 'mobile-more-action', 'data-route="birthday"')}
+            ${btn('Thư viện quy chế', 'navigate', 'file', 'mobile-more-action', 'data-route="library"')}
+          </div>
+          <div class="mobile-more-group">
+            ${btn('Khóa màn hình', 'rest-lock', 'lock', 'mobile-more-action')}
+            ${btn(S.common.logout, 'logout', 'door', 'mobile-more-action')}
+          </div>
+        </section>
+        <div class="desktop-more">
         ${backRow('Khám phá & Tiện ích', 'home')}
         ${u ? `
           <div class="panel panel-pad mb20 row gap16 items-center" style="cursor:pointer" data-action="account">
@@ -1109,6 +1127,7 @@ function renderSettingsPage(tabParam) {
             <h4 class="doc-card-title">Cài đặt hệ thống</h4>
             <p class="small muted">Giao diện, âm thanh, thông báo và dữ liệu.</p>
           </div>
+        </div>
         </div>
       </div>
     `;

@@ -140,7 +140,7 @@ function rewardLabel(a) {
     // 1. GÓC NHÌN NHÂN VIÊN (Anh A): Danh sách Job mở để ứng tuyển/giới thiệu + Hồ sơ của tôi
     if (!isManager) {
       const myApps = u ? allApps.filter(a => a.owner === u.id) : [];
-      const employeeTable = myApps.length ? `<div class="jb-table-wrap">
+      const employeeTable = myApps.length ? `<div class="jb-table-wrap employee-applications">
         <table class="jb-table">
           <thead>
             <tr>
@@ -157,7 +157,7 @@ function rewardLabel(a) {
               const st = getRecruitStatus(a);
               return `
               <tr class="clickable" data-action="open-application" data-id="${a.id}" tabindex="0" aria-label="${esc(a.candidate)}">
-                <td data-label="Ứng viên">
+                <td data-label="Ứng viên" class="employee-applicant">
                   <div class="jb-cand-cell">
                     <span class="jb-mini-avatar">${esc(initials(a.candidate) || 'UV')}</span>
                     <div class="min-w-0">
@@ -165,11 +165,12 @@ function rewardLabel(a) {
                       <div class="small muted">${a.type === 'internal' ? S.recruitment.internal : S.recruitment.external}${a.type === 'external' && !a.cv ? ` · <strong style="color:var(--st-red-fg)">${S.recruitment.missingDoc}</strong>` : ''}</div>
                     </div>
                   </div>
+                  ${icon('right', 'sm employee-application-arrow')}
                 </td>
                 <td data-label="${S.recruitment.position}">${esc(jobs[a.job]?.title || '')}</td>
                 <td data-label="${S.common.date}" class="num small muted">${shortDate(a.date)}</td>
-                <td data-label="Giai đoạn"><span class="jb-stage-pill ${st.cls}">${esc(st.label)}</span></td>
-                <td data-label="Phản hồi" class="small muted" style="max-width:300px;white-space:normal">${esc(lastNote)}</td>
+                <td data-label="Giai đoạn"><span class="jb-stage-pill ${st.cls}">${icon(st.icon, 'xs employee-application-stage-icon')}${esc(st.label)}</span></td>
+                <td data-label="Phản hồi từ HR" class="small muted employee-application-note">${esc(lastNote)}</td>
               </tr>
             `;
             }).join('')}
@@ -1526,7 +1527,7 @@ async function submitApplication(form) {
             <span class="badge st-amber">Cần hoàn thiện</span>
           </div>
           <p class="stage-waiting-note">
-            ${esc(a.missingDocNote || (a.type === 'external' && !a.cv ? 'Hồ sơ giới thiệu ngoài chưa đính kèm tệp CV định dạng PDF. Vui lòng liên hệ người giới thiệu hoặc ứng viên để tải lên hồ sơ năng lực.' : 'Vui lòng bổ sung giấy tờ tùy thân, giấy khám sức khỏe hoặc chứng chỉ chuyên môn theo yêu cầu của phòng HR.'))}
+            ${esc(a.missingDocNote || (a.type === 'external' && !a.cv ? 'Chưa có CV định dạng PDF.' : 'Hồ sơ cần bổ sung tài liệu.'))}
           </p>
         </div>
       `;

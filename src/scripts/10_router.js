@@ -56,9 +56,9 @@ function parseRoute(hash = location.hash) {
   const PREFS_DEFAULTS = {
     theme: 'system', // 'light' | 'dark' | 'system'
     concept: 'espresso', // 'espresso' | 'herbal'
-    fontScale: 1, // 0: 15px, 1: 16px, 2: 18px
-    density: 'comfortable', // 'comfortable' | 'compact'
-    motion: 'auto', // 'auto' | 'reduce' | 'full'
+    fontScale: 2, // fixed large text default
+    density: 'compact', // fixed compact density default
+    motion: 'full', // full motion default
     deviceMode: 'auto', // 'auto' | 'desktop' | 'phone'
     navStyle: 'top', // 'top' (Scroll-Morphing Pill Header)
     sound: {

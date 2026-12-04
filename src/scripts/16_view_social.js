@@ -289,6 +289,14 @@ function renderCardArtwork(design, fallbackMsg='', recipientName='', senderName=
   if (interactiveUrl) {
     return `<div class="card-art-box"><iframe src="${esc(interactiveUrl)}" title="Thiệp tương tác" loading="lazy" style="display:block;width:100%;aspect-ratio:5/3;border:0"></iframe></div>`;
   }
+
+  if (design.mode === 'template_asset' && design.dataUrl) {
+    const message = design.message || fallbackMsg;
+    return `<div class="card-art-box template-asset-art">
+      <img src="${esc(design.dataUrl)}" alt="Thiệp cảm ơn từ mẫu Cảm Ơn Tối Giản" class="card-art-image">
+      ${message ? `<p class="template-asset-message">${esc(message)}</p>` : ''}
+    </div>`;
+  }
   
   // 1. Paint studio artwork
   if(design.mode === 'paint' || (design.stickers && design.stickers.length && design.texts)) {

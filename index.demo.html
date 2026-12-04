@@ -5135,36 +5135,6 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     }
   }
 
-  /* 4. Pinned Bottom Safety Disclaimer */
-  .crema-canvas-bottom-disclaimer {
-    flex-shrink: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    max-width: 860px !important;
-    width: 100% !important;
-    margin: 16px auto 4px auto !important;
-    padding: 4px 12px !important;
-    text-align: center !important;
-  }
-  .crema-canvas-bottom-disclaimer .disclaimer-icon {
-    flex-shrink: 0 !important;
-    display: inline-flex !important;
-  }
-  .crema-bottom-disclaimer-text {
-    font-size: var(--fs-caption) !important;
-    line-height: 1.45 !important;
-    color: #64748b !important;
-    margin: 0 !important;
-    text-align: center !important;
-    text-wrap: balance !important;
-    max-width: 820px !important;
-  }
-  [data-night="true"] .crema-bottom-disclaimer-text {
-    color: #94a3b8 !important;
-  }
-
   /* --- B. CONVERSATION STATE (UNBOXED TEXT & BOTTOM DOCK) --- */
   .conversation-canvas-state {
     flex: 1 1 0% !important;
@@ -5576,20 +5546,6 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     justify-content: center !important;
     border-radius: 8px !important;
   }
-  .crema-dock-disclaimer-wrap {
-    display: flex !important;
-    align-items: flex-start !important;
-    gap: 6px !important;
-    max-width: 760px !important;
-    margin: 4px auto 0 !important;
-  }
-  .crema-dock-disclaimer {
-    font-size: 11px !important;
-    color: var(--muted) !important;
-    line-height: 1.4 !important;
-    margin: 0 !important;
-  }
-
   /* --- Responsive Rules for Crema (<1024px Drawer, <640px Stacked) --- */
   @media (max-width: 1024px) {
     .crema-left-sidebar {
@@ -8950,16 +8906,113 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
 .overview-topic-panel { display:none; width:100%; min-width:0; margin-top:12px; }
 #overview-topic-0:checked ~ .overview-panel-0, #overview-topic-1:checked ~ .overview-panel-1, #overview-topic-2:checked ~ .overview-panel-2 { display:grid; grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr); gap:16px; align-items:start; }
 .overview-topic-panel:not(:has(.overview-chart)) { grid-template-columns:1fr !important; }
-.overview-chart { padding:22px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink); }
-.overview-chart h3 { font-size:15px; margin:0 0 22px; }
-.overview-chart-rows { display:grid; gap:16px; }
-.overview-chart-row { display:grid; grid-template-columns:minmax(90px,1fr) minmax(50px,1.4fr) 26px; gap:10px; align-items:center; font-size:12px; }
-.overview-chart-row strong { text-align:right; font-variant-numeric:tabular-nums; }
-.overview-bar-track { height:9px; background:var(--soft); border-radius:9px; overflow:hidden; }
-.overview-bar { display:block; height:100%; background:var(--primary); border-radius:9px; }
+.overview-chart { min-width:0; padding:22px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink); }
+.overview-chart-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.overview-chart h3 { min-width:0; font-size:15px; margin:0; }
+.overview-chart-total { flex:0 0 auto; color:var(--muted); font-size:12px; font-weight:700; }
+.overview-chart-rows { display:grid; gap:14px; }
+.overview-chart-row { display:grid; grid-template-columns:minmax(104px,.95fr) minmax(52px,1.4fr) 28px; gap:10px; align-items:center; font-size:12px; }
+.overview-chart-row.is-empty { color:var(--muted); }
+.overview-chart-label { display:flex; min-width:0; align-items:center; gap:8px; }
+.overview-status-dot,.recruitment-status-dot { flex:0 0 auto; width:9px; height:9px; border-radius:50%; background:var(--chart-status-color,var(--status-color,var(--muted))); }
+.overview-chart-row strong { text-align:right; font-variant-numeric:tabular-nums; font-size:13px; }
+.overview-chart-row.is-empty strong { color:var(--muted); }
+.overview-bar-track { height:10px; background:var(--soft); border-radius:999px; overflow:hidden; }
+.overview-bar { display:block; height:100%; background:var(--chart-status-color,var(--primary)); border-radius:999px; }
+.recruitment-distribution { display:grid; grid-template-columns:minmax(112px, .9fr) minmax(0,1.1fr); gap:16px; align-items:center; }
+.recruitment-pie-wrap { position:relative; display:grid; place-items:center; width:min(100%,184px); aspect-ratio:1; justify-self:center; }
+.recruitment-pie { display:block; width:100%; height:100%; overflow:visible; transform-origin:50% 50%; }
+.recruitment-pie-slice { cursor:help; transition:filter 120ms ease; }
+.recruitment-pie-slice:hover { filter:brightness(1.08); }
+.recruitment-pie-slice:focus-visible { stroke:var(--ink); stroke-width:3; outline:none; }
+.recruitment-pie-empty { fill:var(--soft); }
+.recruitment-pie-tooltip { position:absolute; z-index:2; width:max-content; max-width:calc(100% - 8px); padding:6px 9px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); box-shadow:0 4px 14px rgba(15,23,42,.18); font-size:12px; font-weight:700; line-height:1.35; text-align:center; pointer-events:none; }
+.recruitment-pie-tooltip[hidden] { display:none; }
+@keyframes recruitment-pie-enter { from { opacity:.65; transform:rotate(-180deg) scale(.96); } to { opacity:1; transform:rotate(0deg) scale(1); } }
+.overview-topics #overview-topic-1:checked ~ .overview-panel-1 .recruitment-pie { animation:recruitment-pie-enter 300ms cubic-bezier(.16,1,.3,1) both; }
+@media (prefers-reduced-motion:reduce) {
+  .recruitment-pie-slice { transition:none; }
+  .overview-topics #overview-topic-1:checked ~ .overview-panel-1 .recruitment-pie { animation:recruitment-pie-fade 240ms ease-out both; }
+  @keyframes recruitment-pie-fade { from { opacity:.65; } to { opacity:1; } }
+}
+.recruitment-status-legend { display:grid; width:min(100%,11rem); gap:5px; min-width:0; justify-self:end; margin:0; padding:0; list-style:none; }
+.recruitment-status-total { display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:4px; align-items:center; margin-bottom:3px; padding-bottom:7px; border-bottom:1px solid var(--line); color:var(--ink); font-size:12px; font-weight:700; }
+.recruitment-status-total strong { min-width:22px; text-align:right; font-size:13px; font-variant-numeric:tabular-nums; }
+.recruitment-status-item { display:grid; grid-template-columns:15px minmax(0,1fr) max-content; gap:4px; align-items:center; width:100%; min-height:22px; color:var(--ink); font-size:12px; text-align:left; }
+.recruitment-status-item.is-empty { color:var(--muted); }
+.recruitment-status-item strong { min-width:22px; text-align:right; font-size:12px; font-variant-numeric:tabular-nums; }
+.recruitment-status-label { text-align:left; }
+.recruitment-status-item.is-empty strong { color:var(--muted); }
+.recruitment-status-dot { width:15px; height:15px; border-radius:2px; }
+.recruitment-overview-chart { height:100%; }
+.recruitment-widget.overview-detail { display:flex; flex-direction:column; }
+.recruitment-widget.overview-detail .recruitment-body { flex:1; display:flex; flex-direction:column; }
+.recruitment-widget.overview-detail .recruitment-footer { display:flex; justify-content:flex-end; margin-top:auto; padding-top:12px; }
 .overview-details { display:grid; gap:14px; min-width:0; }
 .overview-detail { min-width:0; }
 .overview-aside .dashboard-widget { height:auto; }
+.overview-topics .home-kpi-4col .priority-kpi-item {
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(4px,.6vw,8px);
+  min-width:0;
+  text-align:left !important;
+}
+.overview-topics .home-kpi-4col .priority-kpi-value {
+  width:auto !important;
+  flex:0 0 auto !important;
+  margin:0;
+  font-size:clamp(1rem,1.25vw,1.125rem) !important;
+  line-height:1;
+}
+.overview-topics .home-kpi-4col .priority-kpi-label {
+  width:auto !important;
+  flex:1 1 auto !important;
+  min-width:0;
+  margin:0 !important;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  text-align:left;
+  font-size:clamp(.625rem,.8vw,.6875rem);
+}
+.dashboard-hr_manager .overview-priority .priority-kpi-item {
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(4px,.6vw,8px);
+}
+.dashboard-hr_manager .overview-priority .priority-kpi-value { width:auto !important; flex:0 0 auto; }
+.dashboard-hr_manager .overview-priority .priority-kpi-label {
+  width:auto !important;
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.overview-profile-action {
+  min-height:44px !important;
+  justify-content:center;
+  border:1px solid var(--st-blue-bd) !important;
+  background:var(--st-blue-bg) !important;
+  color:var(--st-blue-fg) !important;
+  font-weight:700;
+  transition:background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
+}
+.overview-profile-action:hover {
+  border-color:var(--st-blue-fg) !important;
+  background:var(--st-blue-fg) !important;
+  color:var(--on-primary) !important;
+  box-shadow:0 3px 10px color-mix(in srgb,var(--st-blue-fg) 24%,transparent);
+}
+.overview-profile-action:focus-visible { outline:3px solid var(--st-blue-fg); outline-offset:2px; }
+@media (prefers-reduced-motion:reduce) { .overview-profile-action { transition:none; } }
 @media (max-width:1024px) { .dashboard-engineer .overview-layout { grid-template-columns:1fr; } }
 @media (max-width:768px) {
   .overview-leadership-metrics { gap:0; margin-bottom:12px; padding:12px; }
@@ -8994,26 +9047,130 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
   }
   .overview-topics .overview-detail .ticket-row-hover[data-action="open-news"] > .badge { flex-shrink:0; }
 }
+@media (max-width:520px) {
+  .overview-chart-row { grid-template-columns:minmax(96px,1fr) minmax(48px,1.15fr) 24px; gap:8px; }
+  .recruitment-distribution { grid-template-columns:minmax(104px,.85fr) minmax(0,1.15fr); gap:8px; align-items:center; }
+  .recruitment-pie-wrap { width:min(100%,140px); }
+  .recruitment-status-legend { width:min(100%,11rem); max-width:100%; justify-self:end; justify-items:stretch; }
+  .recruitment-status-item {
+    display:grid;
+    width:100%;
+    max-width:100%;
+    grid-template-columns:15px minmax(0,1fr) max-content;
+    justify-content:stretch;
+    gap:4px;
+    text-align:left;
+  }
+  .recruitment-status-item strong { text-align:right; }
+  .recruitment-widget .dashboard-widget-header { align-items:flex-start; flex-wrap:wrap; row-gap:8px; }
+  .recruitment-widget .dashboard-widget-header h3 { flex:1 1 100%; }
+  .recruitment-widget .dashboard-widget-header .text-link { margin-inline-start:auto; }
+}
 [data-night="true"] .overview-tabs > input:checked + label { color:#102534; }
 /* Different priorities for operational and leadership overviews. */
 @media (min-width:769px) {
-  .dashboard-hr_handler #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr); }
-  .dashboard-hr_manager #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-tabs { justify-content:flex-end; }
+  .dashboard-hr_handler #overview-topic-0:checked ~ .overview-panel-0,
+  .dashboard-hr_manager #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(220px,.82fr) minmax(0,1.18fr); }
+  .dashboard-hr_manager .overview-panel-0 .overview-details { grid-template-columns:minmax(0,1fr); align-items:start; }
   .dashboard-general_director #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr); }
 }
 @media (min-width:1025px) {
   .dashboard-engineer .overview-aside .shortcuts-grid { grid-template-columns:minmax(0,1fr) !important; }
 }
+@media (min-width:901px) {
+  .dashboard-hr_manager #overview-topic-0:checked ~ .overview-panel-0 {
+    grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
+    align-items:start;
+  }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority,
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side { min-width:0; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side { display:grid; align-content:start; gap:14px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .overview-details { grid-template-columns:minmax(0,1fr); }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .home-kpi-4col {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px !important;
+  }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .priority-kpi-item {
+    display:flex;
+    min-width:0;
+    min-height:40px;
+    flex-direction:row;
+    flex-wrap:nowrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    padding:6px !important;
+    text-align:left !important;
+  }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .priority-kpi-value { flex:0 0 auto; font-size:clamp(1rem,1.25vw,1.125rem) !important; line-height:1; }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .priority-kpi-label { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:clamp(.625rem,.8vw,.6875rem); line-height:1.2; }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .ticket-row-hover[data-action="open-ticket"] { flex-wrap:nowrap; gap:6px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .ticket-row-hover[data-action="open-ticket"] .row:has(> .t-code) {
+    flex:1 1 0;
+    min-width:0;
+    gap:6px;
+    margin-right:4px !important;
+  }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .ticket-row-hover[data-action="open-ticket"] .row:has(> .t-code) > .small {
+    flex:1 1 auto;
+    min-width:0;
+  }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .ticket-row-hover[data-action="open-ticket"] > .row:last-child { flex:0 0 auto; gap:5px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-status-chart { padding:16px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-status-chart .overview-chart-rows { gap:9px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-status-chart .overview-chart-row { grid-template-columns:minmax(96px,.9fr) minmax(40px,1.2fr) 24px; gap:7px; font-size:11px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-status-chart .overview-chart-label { gap:6px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-status-chart .overview-chart-row strong { font-size:12px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-row-hover[data-action="open-ticket"] { gap:6px; padding:6px !important; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-row-hover[data-action="open-ticket"] > .row:first-child { flex:1 1 0; min-width:0; gap:6px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-row-hover[data-action="open-ticket"] > .row:last-child { flex:0 0 auto; white-space:nowrap; }
+
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .overview-details:has(.recruitment-widget + .dashboard-widget) {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+    align-items:stretch;
+  }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-widget {
+    display:flex;
+    height:100%;
+    flex-direction:column;
+  }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-widget .dashboard-widget-header {
+    align-items:center;
+    flex-direction:row;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:10px 14px;
+  }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-widget .dashboard-widget-header h3 { flex:1 1 auto; font-size:13px; }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-widget .dashboard-widget-header .text-link { align-self:auto; }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-widget .dashboard-widget-body {
+    flex:1;
+    padding:14px 16px !important;
+  }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-distribution {
+    grid-template-columns:minmax(112px,.9fr) minmax(0,1.1fr);
+    gap:14px;
+  }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-pie-wrap { width:min(100%,184px); }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-status-legend { gap:4px; }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-pie-wrap { width:min(100%,220px); }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-status-legend { width:min(100%,11rem); max-width:100%; justify-self:end; }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-status-item {
+    grid-template-columns:15px minmax(0,1fr) max-content;
+    width:100%;
+    gap:4px;
+    font-size:13px;
+  }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-status-item strong { min-width:22px; font-size:13px; }
+}
 
 /* Each role opens on the work that needs its attention first. */
 .overview-action-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; }
 .overview-action-summary strong { font-size:28px; line-height:1; color:var(--ink); }
-@media (min-width:1025px) {
-  .dashboard-hr_handler .overview-layout { grid-template-columns:minmax(0,1fr) minmax(230px,280px); }
-  .dashboard-hr_handler #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(0,1fr); }
-}
 @media (min-width:769px) {
-  .dashboard-hr_manager .overview-panel-0 .overview-details { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
   .dashboard-general_director .overview-panel-0 .overview-details { grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); align-items:start; }
   .dashboard-general_director .overview-panel-0 .dashboard-widget-header h3 { font-size:16px; }
 }
@@ -9614,7 +9771,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
 
 .wall-masthead {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 36%);
+  grid-template-columns: minmax(240px, 36%) minmax(0, 1fr);
   align-items: center;
   gap: 28px;
   min-height: 198px;
@@ -9626,11 +9783,15 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
 }
 
 .wall-heading {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   column-gap: 24px;
   row-gap: 16px;
+  text-align: right;
 }
 
 .wall-heading h1 {
@@ -9639,6 +9800,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
   font: 600 3rem / 1.14 var(--font-serif);
   letter-spacing: -.032em;
   text-wrap: balance;
+  text-align: right;
 }
 
 .wall-heading .dropdown-action-wrap > .btn {
@@ -9660,7 +9822,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
 }
 
 .wall-heading .action-dropdown-menu {
-  inset-inline: 0 auto;
+  inset-inline: auto 0;
   background: var(--wall-paper);
   border-color: var(--wall-line);
 }
@@ -9682,13 +9844,15 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
 }
 
 .wall-jar {
+  grid-column: 1;
+  grid-row: 1;
   display: flex;
   align-items: center;
   gap: 14px;
   min-width: 0;
   margin: 0;
-  padding-inline-start: 22px;
-  border-inline-start: 1px solid #f3d7b747;
+  padding-inline-end: 22px;
+  border-inline-end: 1px solid #f3d7b747;
   color: var(--wall-hero-muted);
 }
 
@@ -9734,6 +9898,29 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
   font-size: var(--fs-h1);
   font-weight: var(--fw-semibold);
   letter-spacing: var(--ls-tight);
+}
+
+.template-asset-art {
+  padding: 10px;
+  border-radius: var(--r-input);
+  background: var(--wall-soft);
+}
+
+.template-asset-art .card-art-image {
+  margin: 0 auto;
+  max-height: 260px;
+  object-fit: contain;
+  border: 0;
+  background: transparent;
+}
+
+.template-asset-message {
+  max-width: 58ch;
+  margin: 8px auto 0;
+  color: var(--wall-ink);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  text-align: center;
 }
 
 .wall-toolbar {
@@ -10075,8 +10262,15 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
 
 @media (max-width: 768px) {
   .wall-masthead {
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
     padding: 18px 22px;
+  }
+
+  .wall-heading,
+  .wall-jar {
+    grid-column: auto;
+    grid-row: auto;
   }
 
   .wall-heading h1 {
@@ -10128,9 +10322,14 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     padding: 16px;
   }
 
+  .wall-heading,
+  .wall-jar {
+    grid-column: auto;
+  }
+
   .wall-heading {
     position: relative;
-    justify-content: space-between;
+    justify-content: flex-end;
     column-gap: 12px;
     row-gap: 12px;
   }
@@ -10138,6 +10337,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
   .wall-heading h1 {
     flex: 0 1 auto;
     font-size: 1.9rem;
+    text-align: right;
   }
 
   .wall-heading .action-dropdown-menu {
@@ -10152,6 +10352,7 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     gap: 12px;
     padding: 10px 0 0;
     border-inline-start: 0;
+    border-inline-end: 0;
     border-top: 1px solid #f3d7b747;
   }
 
@@ -10168,6 +10369,37 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
 }
 
 @media (max-width: 768px) {
+  html,
+  body,
+  #device,
+  #app,
+  .shell.no-sidebar {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .shell.no-sidebar,
+  .shell.no-sidebar .workspace,
+  .shell.no-sidebar #content-scroll {
+    min-height: 0;
+  }
+
+  .shell.no-sidebar,
+  .shell.no-sidebar * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .shell.no-sidebar::-webkit-scrollbar,
+  .shell.no-sidebar *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
   /* iOS zooms when editable controls use text smaller than 16px. Preserve
      larger user-selected root sizes and do not change non-text controls. */
   #device :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="hidden"]), select, textarea):not(.studio-page-layout *) {
@@ -10187,39 +10419,143 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     position: relative;
     inset: auto;
     flex: none;
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
     min-height: 0;
-    padding: 0 4px env(safe-area-inset-bottom, 0px);
+    padding: 4px 8px env(safe-area-inset-bottom, 0px);
+    background: #fff;
+    border-top: 1px solid #eee;
+    color: #888;
   }
 
   .shell.no-sidebar .tabbar > .tab-item {
-    justify-content: flex-start;
-    gap: 4px;
+    position: relative;
+    isolation: isolate;
+    justify-content: center;
+    gap: 3px;
+    flex: 1 1 0;
     min-height: 64px;
-    padding: 5px 2px 4px;
-    border-block-start: 2px solid transparent;
-    font-size: 11px;
+    padding: 6px 2px 4px;
+    border: 0;
+    border-radius: 12px;
+    font-size: 0;
     line-height: 1.2;
     text-align: center;
     white-space: normal;
+    transform: translateX(0) scale(1);
+    transition: transform 200ms ease-out, color 180ms ease-out;
+  }
+
+  .shell.no-sidebar .tabbar > .tab-item::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #e7e7e7;
+    opacity: 0;
+    transform: scale(.45);
+    pointer-events: none;
+  }
+
+  .shell.no-sidebar .tabbar > .tab-item:active::before {
+    animation: mobile-tab-ripple 260ms ease-out both;
+  }
+
+  @keyframes mobile-tab-ripple {
+    0% { opacity: .72; transform: scale(.45); }
+    100% { opacity: 0; transform: scale(1.35); }
   }
 
   .shell.no-sidebar .tabbar > .tab-item > .icon {
     flex: none;
-    width: 20px;
-    height: 20px;
+    width: 23px;
+    height: 23px;
+    color: currentColor;
+    fill: none;
   }
 
   .shell.no-sidebar .tabbar > .tab-item > span {
-    overflow: visible;
-    text-overflow: clip;
+    display: none;
   }
 
   .shell.no-sidebar .tabbar > .tab-item.active {
-    border-block-start-color: var(--primary);
-    background: var(--soft);
+    color: #ed1c24;
+    background: transparent;
+    font-size: 11px;
+    font-weight: 700;
+    transform: scale(1.08);
+  }
+
+  .shell.no-sidebar .tabbar > .tab-item.active > span {
+    display: block;
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+  }
+
+  .shell.no-sidebar .tabbar > .tab-item.active > .icon {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2.5;
+  }
+
+  .shell.no-sidebar .tabbar[data-active-index="0"] > .tab-item:nth-child(2),
+  .shell.no-sidebar .tabbar[data-active-index="1"] > .tab-item:nth-child(3) {
+    transform: translateX(5px);
+  }
+
+  .shell.no-sidebar .tabbar[data-active-index="3"] > .tab-item:nth-child(3),
+  .shell.no-sidebar .tabbar[data-active-index="4"] > .tab-item:nth-child(4) {
+    transform: translateX(-5px);
+  }
+
+  .shell.no-sidebar .tabbar[data-active-index="2"] > .tab-item:nth-child(2) {
+    transform: translateX(-5px);
+  }
+
+  .shell.no-sidebar .tabbar[data-active-index="2"] > .tab-item:nth-child(4) {
+    transform: translateX(5px);
+  }
+
+  .shell.no-sidebar .tabbar > .tab-item.active > .nav-solid {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .shell.no-sidebar .tabbar .nav-cut {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+
+  html[data-night="true"] .shell.no-sidebar .tabbar .nav-cut {
+    stroke: #000;
+  }
+
+  html[data-night="true"] .shell.no-sidebar > .tabbar {
+    background: #000;
+    border-top-color: #242424;
+    color: #858585;
+  }
+
+  html[data-night="true"] .shell.no-sidebar .tabbar > .tab-item.active {
+    color: #a60012;
+  }
+
+  html[data-night="true"] .shell.no-sidebar .tabbar > .tab-item::before {
+    background: #383838;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shell.no-sidebar .tabbar > .tab-item,
+    .shell.no-sidebar .tabbar > .tab-item::before {
+      transition: none;
+      animation: none;
+    }
   }
 
   .shell.no-sidebar .tabbar > .tab-item:focus-visible {
@@ -10237,15 +10573,77 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
 
   .mobile-more {
     display: grid;
-    gap: 14px;
+    gap: 12px;
     max-width: 560px;
     margin-inline: auto;
+  }
+
+  .mobile-profile-hero {
+    position: relative;
+    display: flex;
+    min-height: 174px;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 9px;
+    overflow: hidden;
+    padding: 18px 20px;
+    border-radius: 18px;
+    color: #fff;
+    isolation: isolate;
+    cursor: pointer;
+  }
+
+  .mobile-profile-cover,
+  .mobile-profile-shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mobile-profile-cover {
+    z-index: -2;
+    object-fit: cover;
+    object-position: center 48%;
+  }
+
+  .mobile-profile-shade {
+    z-index: -1;
+    background: linear-gradient(180deg, rgb(5 13 18 / 8%) 8%, rgb(5 13 18 / 74%) 100%);
+  }
+
+  .mobile-profile-hero .avatar {
+    width: 48px;
+    height: 48px;
+    border: 2px solid rgb(255 255 255 / 88%);
+    box-shadow: 0 2px 12px rgb(0 0 0 / 22%);
+  }
+
+  .mobile-profile-name {
+    max-width: 100%;
+    overflow: hidden;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-shadow: 0 1px 8px rgb(0 0 0 / 35%);
   }
 
   .mobile-more-group {
     border: 1px solid var(--line);
     border-radius: var(--r-panel);
     background: var(--surface);
+  }
+
+  .mobile-more-logout {
+    margin-top: 2px;
+    border-color: color-mix(in srgb, var(--danger, #dc2626) 20%, var(--line));
+  }
+
+  .mobile-more-logout .mobile-more-action {
+    color: var(--danger, #dc2626);
   }
 
   .mobile-more-group > * + * {
@@ -11476,6 +11874,7 @@ function addOverviewSamples(data) {
     });
     const cardSpecs=[['ILD-002','ILD-009',0,'public','approved'],['ILD-006','ILD-014',1,'public','approved'],['ILD-009','ILD-019',2,'public','approved'],['ILD-001','ILD-002',3,'public','approved'],['ILD-006','ILD-001',0,'private','approved'],['ILD-003','ILD-001',3,'private','approved']];
     const cards=cardSpecs.map((x,i)=>({id:`C${i+1}`,sender:x[0],recipient:x[1],value:x[2],visibility:x[3],status:x[4],message:S.recognition.seedMessages[i],date:'2026-11-02',opened:[],hearts:i===0?['ILD-003','ILD-006']:[],claps:i===1?['ILD-001']:[],moderator:null}));
+    cards.push({id:'CARD-TEMPLATE-TY4',sender:'ILD-002',recipient:'ILD-009',value:0,visibility:'public',status:'approved',message:S.recognition.seedMessages[0],design:{mode:'template_asset',dataUrl:'./editor/templates/TY_4.png',message:S.recognition.seedMessages[0]},date:'2026-11-02',opened:[],hearts:[],claps:[],moderator:null});
     const applications=[
       {
         id:'A1',job:0,type:'internal',owner:'ILD-001',candidate:people[0].name,specialty:'Kỹ sư vận hành · Phân xưởng Sấy lạnh',status:'received',step:0,phone:'',cv:null,trialConfirmed:false,
@@ -11564,6 +11963,15 @@ function addOverviewSamples(data) {
     const data={...seed,...old,version:ENV.version,overviewSamplesAdded:old.overviewSamplesAdded};
     ['people','tickets','news','cards','applications','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=seed[k];});
     data.cards = data.cards.map(c => c ? { ...c, status: c.status || 'approved' } : c);
+    const hasTemplateAsset = data.cards.some(c => c?.design?.mode === 'template_asset' && c.design.dataUrl === './editor/templates/TY_4.png');
+    if (hasTemplateAsset) {
+      data.cards = data.cards.filter(c => !(c?.id === 'CARD-TEMPLATE-TY4' && c.design?.dataUrl === './editor/templates/TY_4.png'));
+    }
+    if (!old.recognitionWallTemplateAssetAdded) {
+      const templateSample = seed.cards.find(c => c.id === 'CARD-TEMPLATE-TY4');
+      if (!hasTemplateAsset && templateSample && !data.cards.some(c => c?.id === templateSample.id)) data.cards.push(templateSample);
+      data.recognitionWallTemplateAssetAdded = true;
+    }
     if (!Array.isArray(data.jobs) || !data.jobs.length) data.jobs = seed.jobs;
     S.jobs = data.jobs;
     if (!data.cremaConversations || data.cremaConversations.length === 0) {
@@ -12655,14 +13063,22 @@ function renderDemo() {
   }
 
   function tabbarMarkup() {
-    const sections = [...MAIN_ROUTES, 'more'];
-    const activeRoute = sections.includes(state.route) ? state.route : (['settings', 'account', 'password', 'provision-new'].includes(state.route) ? 'more' : ROUTE_PARENTS[state.route]);
+    const sections = ['tickets', 'news', 'home', 'chatbot', 'more'];
+    const solidIcons = {
+      tickets: '<path d="M4 5h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6V6a1 1 0 0 1 1-1Z"/><path class="nav-cut" d="M14 8v2m0 4v2"/>',
+      news: '<rect x="4" y="3" width="16" height="18" rx="2"/><path class="nav-cut" d="M8 8h8M8 12h8M8 16h5"/>',
+      home: '<path d="M2.5 10.5 12 3l9.5 7.5-1.4 1.6-1.1-.9V20a1 1 0 0 1-1 1h-4v-6h-4v6H6a1 1 0 0 1-1-1v-8.8l-1.1.9Z"/>',
+      chatbot: '<path d="M18.5 4.2c4 3.5 2.6 10-1.5 14s-9.7 4.6-13 1.3S2.1 9.7 6.1 5.7s8.9-4.5 12.4-1.5Z"/><path class="nav-cut" d="M17.8 4.6c-6.5 1.3-3.5 10.6-12.6 14.5"/>',
+      more: '<circle cx="12" cy="7.5" r="4.2"/><path d="M4 20a8 8 0 0 1 16 0v1H4Z"/>'
+    };
+    const activeRoute = sections.includes(state.route) ? state.route : 'more';
+    const labels = { tickets: 'Phiếu', news: S.nav.news, home: S.nav.home, chatbot: S.nav.chatbot, more: 'Cá nhân' };
     return `
-      <nav class="tabbar" aria-label="${S.menu}">
+      <nav class="tabbar" aria-label="${S.menu}" data-active-index="${sections.indexOf(activeRoute)}">
         ${sections.map(route => {
-          const isMore = route === 'more';
           const active = activeRoute === route;
-          return `<a class="tab-item${active ? ' active' : ''}" href="#${route}"${active ? ' aria-current="page"' : ''}>${icon(isMore ? 'more' : NAV_ICONS[route], 'sm')}<span>${esc(isMore ? S.mobile.more : S.nav[route])}</span></a>`;
+          const glyph = active ? `<svg class="icon nav-solid" viewBox="0 0 24 24" aria-hidden="true">${solidIcons[route]}</svg>` : icon(route === 'more' ? 'user' : NAV_ICONS[route], 'sm');
+          return `<a class="tab-item${active ? ' active' : ''}" href="#${route}" aria-label="${esc(labels[route])}"${active ? ' aria-current="page"' : ''}>${glyph}<span>${esc(labels[route])}</span></a>`;
         }).join('')}
       </nav>
     `;
@@ -12737,9 +13153,9 @@ function parseRoute(hash = location.hash) {
   const PREFS_DEFAULTS = {
     theme: 'system', // 'light' | 'dark' | 'system'
     concept: 'espresso', // 'espresso' | 'herbal'
-    fontScale: 1, // 0: 15px, 1: 16px, 2: 18px
-    density: 'comfortable', // 'comfortable' | 'compact'
-    motion: 'auto', // 'auto' | 'reduce' | 'full'
+    fontScale: 2, // fixed large text default
+    density: 'compact', // fixed compact density default
+    motion: 'full', // full motion default
     deviceMode: 'auto', // 'auto' | 'desktop' | 'phone'
     navStyle: 'top', // 'top' (Scroll-Morphing Pill Header)
     sound: {
@@ -12855,6 +13271,94 @@ function renderPage(keepScroll=false) {
 
 
 // === MODULE: 11_view_home.js ===
+function recruitmentDistributionMarkup(applications) {
+  const counts = RECRUIT_STATUSES.map(status => ({
+    ...status,
+    count: applications.filter(application => getRecruitStatus(application).id === status.id).length
+  }));
+  const total = applications.length;
+  let angle = 0;
+  const slices = counts.filter(status => status.count > 0).map(status => {
+    const start = angle;
+    const sweep = status.count / total * 360;
+    angle += sweep;
+    const end = angle;
+    const title = `${esc(status.label)} · ${status.count} hồ sơ`;
+    const color = `var(--st-${status.hue}-fg, var(--primary))`;
+    if (sweep >= 359.999) return `<circle class="recruitment-pie-slice" cx="100" cy="100" r="98" fill="${color}" tabindex="0" role="img" aria-label="${title}" data-status="${esc(status.label)}" data-tooltip="${title}"><title>${title}</title></circle>`;
+    const toPoint = degrees => {
+      const radians = (degrees - 90) * Math.PI / 180;
+      return [100 + 98 * Math.cos(radians), 100 + 98 * Math.sin(radians)];
+    };
+    const [x1, y1] = toPoint(start);
+    const [x2, y2] = toPoint(end);
+    const largeArc = sweep > 180 ? 1 : 0;
+    const path = `M 100 100 L ${x1.toFixed(3)} ${y1.toFixed(3)} A 98 98 0 ${largeArc} 1 ${x2.toFixed(3)} ${y2.toFixed(3)} Z`;
+    return `<path class="recruitment-pie-slice" d="${path}" fill="${color}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round" tabindex="0" role="img" aria-label="${title}" data-status="${esc(status.label)}" data-tooltip="${title}"><title>${title}</title></path>`;
+  });
+  const pieSlices = slices.length ? slices.join('') : '<circle class="recruitment-pie-empty" cx="100" cy="100" r="98" />';
+  return `<div class="recruitment-distribution">
+      <div class="recruitment-pie-wrap">
+        <svg class="recruitment-pie" viewBox="0 0 200 200" role="group" aria-label="Biểu đồ hồ sơ tuyển dụng theo trạng thái">${pieSlices}</svg>
+        <div class="recruitment-pie-tooltip" role="status" aria-live="polite" hidden></div>
+      </div>
+      <ul class="recruitment-status-legend" aria-label="Số hồ sơ theo trạng thái">
+        <li class="recruitment-status-total"><span>Tổng hồ sơ</span><strong class="num">${total}</strong></li>
+        ${counts.map(status => `<li class="recruitment-status-item ${status.count ? '' : 'is-empty'}">
+          <span class="recruitment-status-dot" style="--status-color:var(--st-${status.hue}-fg, var(--primary))" aria-hidden="true"></span>
+          <span class="recruitment-status-label">${esc(status.label)}</span>
+          <strong class="num">${status.count}</strong>
+        </li>`).join('')}
+      </ul>
+  </div>`;
+}
+
+function showRecruitmentPieTooltip(slice, clientX, clientY) {
+  const wrap = slice?.closest('.recruitment-pie-wrap');
+  const tooltip = wrap?.querySelector('.recruitment-pie-tooltip');
+  if (!wrap || !tooltip) return;
+  tooltip.textContent = slice.dataset.tooltip || slice.getAttribute('aria-label') || '';
+  tooltip.hidden = false;
+  const bounds = wrap.getBoundingClientRect();
+  const left = Math.max(4, Math.min(clientX - bounds.left + 8, bounds.width - tooltip.offsetWidth - 4));
+  const top = Math.max(4, Math.min(clientY - bounds.top + 8, bounds.height - tooltip.offsetHeight - 4));
+  tooltip.style.left = `${left}px`;
+  tooltip.style.top = `${top}px`;
+}
+
+function hideRecruitmentPieTooltip(wrap) {
+  const tooltip = wrap?.querySelector('.recruitment-pie-tooltip');
+  if (!tooltip) return;
+  tooltip.hidden = true;
+  tooltip.textContent = '';
+}
+
+document.addEventListener('pointerover', event => {
+  if (event.pointerType === 'touch') return;
+  const slice = event.target?.closest?.('.recruitment-pie-slice');
+  if (slice) showRecruitmentPieTooltip(slice, event.clientX, event.clientY);
+});
+document.addEventListener('pointerout', event => {
+  const slice = event.target?.closest?.('.recruitment-pie-slice');
+  if (!slice) return;
+  const wrap = slice.closest('.recruitment-pie-wrap');
+  const nextSlice = event.relatedTarget?.closest?.('.recruitment-pie-slice');
+  if (nextSlice) showRecruitmentPieTooltip(nextSlice, event.clientX, event.clientY);
+  else if (!document.activeElement?.matches?.('.recruitment-pie-slice')) hideRecruitmentPieTooltip(wrap);
+});
+document.addEventListener('focusin', event => {
+  const slice = event.target?.closest?.('.recruitment-pie-slice');
+  if (!slice) return;
+  const bounds = slice.closest('.recruitment-pie-wrap').getBoundingClientRect();
+  showRecruitmentPieTooltip(slice, bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+});
+document.addEventListener('focusout', event => {
+  const slice = event.target?.closest?.('.recruitment-pie-slice');
+  if (!slice) return;
+  const wrap = slice.closest('.recruitment-pie-wrap');
+  if (!wrap?.contains(event.relatedTarget)) hideRecruitmentPieTooltip(wrap);
+});
+
 // === DASHBOARD HOME VIEW & ROLE CONFIGURATIONS ===
 const DASHBOARD_CONFIGS = {
     EMPLOYEE_FACTORY: {
@@ -13255,21 +13759,21 @@ function renderHome() {
             </div>
             <div class="dashboard-widget-body stack gap10" style="padding:14px 16px">
               <div class="stats home-kpi-4col" style="gap:8px">
-                <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
-                  <div class="value num t-h2 ${overdue ? 'danger' : ''}">${overdue}</div>
-                  <small class="t-micro fw-semibold">Quá hạn</small>
+                <div class="stat priority-kpi-item" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
+                  <div class="value num t-h2 priority-kpi-value ${overdue ? 'danger' : ''}">${overdue}</div>
+                  <small class="t-micro fw-semibold priority-kpi-label">Quá hạn</small>
                 </div>
-                <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
-                  <div class="value num t-h2 ${soon ? 'warning' : ''}">${soon}</div>
-                  <small class="t-micro fw-semibold">Sắp đến hạn</small>
+                <div class="stat priority-kpi-item" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
+                  <div class="value num t-h2 priority-kpi-value ${soon ? 'warning' : ''}">${soon}</div>
+                  <small class="t-micro fw-semibold priority-kpi-label">Sắp đến hạn</small>
                 </div>
-                <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
-                  <div class="value num t-h2">${waiting}</div>
-                  <small class="t-micro fw-semibold">Chờ bổ sung</small>
+                <div class="stat priority-kpi-item" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
+                  <div class="value num t-h2 priority-kpi-value">${waiting}</div>
+                  <small class="t-micro fw-semibold priority-kpi-label">Chờ bổ sung</small>
                 </div>
-                <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
-                  <div class="value num t-h2 success">${open}</div>
-                  <small class="t-micro fw-semibold">Đang mở</small>
+                <div class="stat priority-kpi-item" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
+                  <div class="value num t-h2 priority-kpi-value success">${open}</div>
+                  <small class="t-micro fw-semibold priority-kpi-label">Đang mở</small>
                 </div>
               </div>
               <div class="stack gap6 pt4" style="border-top:1px solid var(--line)">
@@ -13283,7 +13787,7 @@ function renderHome() {
                     <div class="between items-center wrap gap8 p-2 ticket-row-hover" style="cursor:pointer;border-bottom:1px solid var(--line);border-radius:4px" data-action="open-ticket" data-id="${t.id}">
                       <div class="row gap8 items-center" style="min-width:0;flex:1 1 auto;margin-right:12px">
                         <span class="badge neutral t-code" style="flex-shrink:0">${esc(t.code || ('#TKT-' + t.id))}</span>
-                        <span class="small font-medium" style="${isLate ? 'color:var(--danger);font-weight:700' : 'color:var(--ink)'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</span>
+                        <span class="small font-medium" title="${esc(t.title)}" style="${isLate ? 'color:var(--danger);font-weight:700' : 'color:var(--ink)'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</span>
                         ${t.anonymous ? `<span class="badge st-red t-micro" style="padding:1px 6px;flex-shrink:0">${icon('lock','sm')} Ẩn danh</span>` : ''}
                       </div>
                       <div class="row gap8 items-center" style="flex-shrink:0">
@@ -13305,47 +13809,24 @@ function renderHome() {
       wRecruitFunnel: (cls = '') => {
         const apps = visibleApplications(u);
         const activeApps = apps.filter(a => !['hired', 'rejected'].includes(getRecruitStatus(a).id));
+        const showProcessingSummary = !String(cls).split(/\s+/).includes('overview-detail');
         return `
-          <div class="dashboard-widget ${cls}">
+          <div class="dashboard-widget recruitment-widget ${cls}">
             <div class="dashboard-widget-header">
-              <h3>${icon('users','sm')} Phân loại Hồ sơ Tuyển dụng (${apps.length})</h3>
-              <button type="button" class="text-link" data-action="navigate" data-route="recruitment">Quản lý hồ sơ →</button>
+              <h3>${icon('users','sm')} Phân loại Hồ sơ Tuyển dụng</h3>
+              ${showProcessingSummary ? '<button type="button" class="text-link" data-action="navigate" data-route="recruitment">Quản lý hồ sơ →</button>' : ''}
             </div>
-            <div class="dashboard-widget-body stack gap12" style="padding:14px 16px">
-              <!-- Phân bố tỷ trọng hồ sơ trực quan -->
-              <div class="candidate-dist-bar" style="display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--soft);gap:2px">
-                ${RECRUIT_STATUSES.map(s => {
-                  const count = apps.filter(a => getRecruitStatus(a).id === s.id).length;
-                  const pct = apps.length ? (count / apps.length * 100) : 0;
-                  return pct > 0 ? `<div style="flex:${count};background:var(--st-${s.hue}-fg, var(--primary));border-radius:2px" title="${s.label}: ${count} (${Math.round(pct)}%)"></div>` : '';
-                }).join('')}
-              </div>
-
-              <!-- Thẻ phân loại trạng thái ứng viên (Không gán số bước cứng nhắc) -->
-              <div class="pipeline-track" style="gap:8px">
-                ${RECRUIT_STATUSES.map((s) => {
-                  const count = apps.filter(a => getRecruitStatus(a).id === s.id).length;
-                  const hasActive = count > 0;
-                  return `
-                    <div class="overview-stage-stat" style="background:${hasActive ? 'var(--surface)' : 'var(--soft)'};border:1px solid ${hasActive ? 'var(--st-' + s.hue + '-bd, var(--st-blue-bd))' : 'var(--line)'};border-radius:8px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px">
-                      <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--st-${s.hue}-bg, var(--soft));color:var(--st-${s.hue}-fg, var(--muted))">
-                        ${icon(s.icon || 'filter', 'xs')}
-                      </span>
-                      <div class="num" style="font-size:19px;font-weight:800;color:${hasActive ? 'var(--st-' + s.hue + '-fg, var(--ink))' : 'var(--muted)'};line-height:1.1">${count}</div>
-                      <span style="font-size:11px;font-weight:600;color:var(--ink);line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:26px" title="${s.label}">${s.label}</span>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-              <div class="between items-center wrap gap8 caption muted pt4" style="border-top:1px solid var(--line);font-size:11.5px">
-                <span>Hồ sơ đang xử lý: <strong>${activeApps.length}</strong> ứng viên</span>
-              </div>
+            <div class="dashboard-widget-body stack gap12 recruitment-body" style="padding:14px 16px">
+              ${recruitmentDistributionMarkup(apps)}
+              ${showProcessingSummary ? `<div class="between items-center wrap gap8 caption muted pt4" style="border-top:1px solid var(--line);font-size:11.5px"><span>Hồ sơ đang xử lý: <strong>${activeApps.length}</strong> ứng viên</span></div>` : ''}
+              ${!showProcessingSummary ? '<div class="recruitment-footer"><button type="button" class="text-link" data-action="navigate" data-route="recruitment">Quản lý hồ sơ →</button></div>' : ''}
             </div>
           </div>
         `;
       },
       wProbationVerify: (cls = '') => {
         const prob = (db.applications || []).filter(a => canConfirmTrial(a, u));
+        const showConfirmAction = !String(cls).split(/\s+/).includes('overview-detail');
         return `
           <div class="dashboard-widget ${cls}">
             <div class="dashboard-widget-header">
@@ -13372,8 +13853,8 @@ function renderHome() {
                   ${a.probationPeriod ? `<div class="caption muted">${esc(a.probationPeriod)}</div>` : ''}
 
                   <div class="row gap8 items-center" style="margin-top:2px">
-                    <button type="button" class="btn" style="flex:1;min-height:36px;padding:6px 10px;font-size:12.5px" data-action="open-application" data-id="${a.id}">${icon('user','sm')} Xem hồ sơ</button>
-                    <button type="button" class="btn primary" style="flex:1.4;min-height:36px;padding:6px 12px;font-size:12.5px;font-weight:600" data-action="confirm-trial" data-id="${a.id}">${icon('check','sm')} Xác nhận đạt</button>
+                    <button type="button" class="btn ${showConfirmAction ? '' : 'overview-profile-action'}" style="flex:1;min-height:36px;padding:6px 10px;font-size:12.5px" data-action="open-application" data-id="${a.id}">${icon('user','sm')} Xem hồ sơ</button>
+                    ${showConfirmAction ? `<button type="button" class="btn primary" style="flex:1.4;min-height:36px;padding:6px 12px;font-size:12.5px;font-weight:600" data-action="confirm-trial" data-id="${a.id}">${icon('check','sm')} Xác nhận đạt</button>` : ''}
                   </div>
                 `;
               }).join('') : `
@@ -13810,44 +14291,56 @@ function renderHome() {
       ? visibleTickets(u).filter(t => t.creator === u.id)
       : visibleTickets(u);
     const statusRows = [
-      ['Chờ phân loại', ticketRecords.filter(t => t.status === 'new' && !t.pendingClosure).length],
-      ['Đã giao', ticketRecords.filter(t => t.status === 'assigned' && !t.pendingClosure).length],
-      ['Đang xử lý', ticketRecords.filter(t => t.status === 'progress' && !t.pendingClosure).length],
-      ['Chờ bổ sung', ticketRecords.filter(t => t.status === 'waiting' && !t.pendingClosure).length],
-      ['Chờ đánh giá', ticketRecords.filter(t => t.pendingClosure && t.status !== 'done').length],
-      ['Đã hoàn tất', ticketRecords.filter(t => t.status === 'done').length]
+      ['Chờ phân loại', ticketRecords.filter(t => t.status === 'new' && !t.pendingClosure).length, 'blue'],
+      ['Đã giao', ticketRecords.filter(t => t.status === 'assigned' && !t.pendingClosure).length, 'violet'],
+      ['Đang xử lý', ticketRecords.filter(t => t.status === 'progress' && !t.pendingClosure).length, 'amber'],
+      ['Chờ bổ sung', ticketRecords.filter(t => t.status === 'waiting' && !t.pendingClosure).length, 'slate'],
+      ['Chờ đánh giá', ticketRecords.filter(t => t.pendingClosure && t.status !== 'done').length, 'violet'],
+      ['Đã hoàn tất', ticketRecords.filter(t => t.status === 'done').length, 'green']
     ];
     const barChart = (title, rows) => {
       const maximum = Math.max(1, ...rows.map(row => row[1]));
-      return `<section class="overview-chart" aria-label="${esc(title)}"><h3>${esc(title)}</h3><div class="overview-chart-rows">${rows.map(([label, value]) => `<div class="overview-chart-row"><span>${esc(label)}</span><span class="overview-bar-track" aria-hidden="true"><span class="overview-bar" style="width:${value / maximum * 100}%"></span></span><strong>${value}</strong></div>`).join('')}</div></section>`;
+      const total = rows.reduce((sum, row) => sum + row[1], 0);
+      return `<section class="overview-chart ticket-status-chart" aria-label="${esc(title)}">
+        <header class="overview-chart-header"><h3>${esc(title)}</h3><span class="overview-chart-total num">${total} phiếu</span></header>
+        <div class="overview-chart-rows">${rows.map(([label, value, hue]) => `<div class="overview-chart-row ${value ? '' : 'is-empty'}" style="--chart-status-color:var(--st-${hue}-fg, var(--primary));--chart-status-bg:var(--st-${hue}-bg, var(--soft))">
+          <span class="overview-chart-label"><span class="overview-status-dot" aria-hidden="true"></span>${esc(label)}</span>
+          <span class="overview-bar-track" aria-hidden="true"><span class="overview-bar" style="width:${value / maximum * 100}%"></span></span>
+          <strong class="num">${value}</strong>
+        </div>`).join('')}</div>
+      </section>`;
     };
-    const recruitRows = RECRUIT_STATUSES.map(s => [s.label, visibleApplications(u).filter(a => getRecruitStatus(a).id === s.id).length]);
     const ticketChart = barChart('Trạng thái phiếu', statusRows);
-    const recruitChart = () => barChart('Hồ sơ theo trạng thái', recruitRows);
+    const recruitChart = () => `<section class="overview-chart recruitment-overview-chart" aria-label="Hồ sơ theo trạng thái">
+      <header class="overview-chart-header"><h3>Hồ sơ theo trạng thái</h3></header>
+      ${recruitmentDistributionMarkup(visibleApplications(u))}
+    </section>`;
     const engineer = role === 'EMPLOYEE_FACTORY' || role === 'ENGINEER';
     const openTickets = ticketRecords.filter(t => t.status !== 'done');
-    const leadershipMetrics = role === 'HR_MANAGER' ? [
-      ['Phiếu đang mở', openTickets.length],
-      ['Phiếu quá hạn', ticketRecords.filter(t => ticketSla(t).overdue).length],
-      ['Phiếu ẩn danh đang mở', openTickets.filter(t => t.anonymous).length]
-    ] : role === 'GENERAL_DIRECTOR' ? [
+    const leadershipMetrics = role === 'GENERAL_DIRECTOR' ? [
       ['Tin thường & thiệp chờ duyệt', (db.news || []).filter(n => !n.emergency && canApproveNews(n, u)).length + (db.cards || []).filter(c => canModerateCard(c, u)).length],
       ['Phiếu đang mở', openTickets.length],
       ['Hồ sơ đang xử lý', visibleApplications(u).filter(a => !['hired', 'rejected'].includes(getRecruitStatus(a).id)).length]
+    ] : null;
+    const isHrOverview = ['HR_HANDLER', 'HR_MANAGER'].includes(role);
+    const hrOverviewTopics = isHrOverview ? [
+      {
+        label: 'Phiếu liên hệ',
+        chart: ticketChart,
+        primary: role === 'HR_MANAGER' ? widgetRenderers.wPriorityQueue('overview-detail') : '',
+        detail: role === 'HR_MANAGER' ? widgetRenderers.wConfidentialMini('overview-detail') : widgetRenderers.wPriorityQueue('overview-detail')
+      },
+      {
+        label: 'Tuyển dụng',
+        chart: '',
+        detail: widgetRenderers.wRecruitFunnel('overview-detail') + ((db.applications || []).some(application => canConfirmTrial(application, u)) ? widgetRenderers.wProbationVerify('overview-detail') : '')
+      }
     ] : null;
     const topics = engineer ? [
       { label: 'Phiếu của tôi', chart: ticketChart, detail: widgetRenderers.wMyTickets('overview-detail', true) },
       { label: 'Tin nội bộ', chart: '', detail: widgetRenderers.wNewsMini('overview-detail') },
       { label: 'Gắn kết', chart: '', detail: widgetRenderers.wMyCards('overview-detail') + widgetRenderers.wBirthdayToday('overview-detail') }
-    ] : role === 'HR_HANDLER' ? [
-      { label: 'Phiếu liên hệ', chart: ticketChart, detail: widgetRenderers.wPriorityQueue('overview-detail') },
-      { label: 'Tuyển dụng', chart: recruitChart(), detail: widgetRenderers.wRecruitFunnel('overview-detail') },
-      { label: 'Công việc khác', chart: '', detail: widgetRenderers.wProbationVerify('overview-detail') + widgetRenderers.wCremaFaq('overview-detail') }
-    ] : role === 'HR_MANAGER' ? [
-      { label: 'Cần xem xét', chart: '', detail: widgetRenderers.wConfidentialMini('overview-detail') + widgetRenderers.wApprovals('overview-detail') },
-      { label: 'Phiếu liên hệ', chart: ticketChart, detail: widgetRenderers.wPriorityQueue('overview-detail') },
-      { label: 'Tuyển dụng', chart: recruitChart(), detail: widgetRenderers.wRecruitFunnel('overview-detail') }
-    ] : role === 'GENERAL_DIRECTOR' ? [
+    ] : isHrOverview ? hrOverviewTopics : role === 'GENERAL_DIRECTOR' ? [
       { label: 'Phê duyệt', chart: '', detail: widgetRenderers.wEmergencySign('overview-detail') + widgetRenderers.wExecutiveReviews('overview-detail') },
       { label: 'Tuyển dụng', chart: recruitChart(), detail: widgetRenderers.wRecruitPositions('overview-detail') },
       { label: 'Phiếu liên hệ', chart: ticketChart, detail: widgetRenderers.wConfidentialMini('overview-detail') }
@@ -13860,10 +14353,10 @@ function renderHome() {
           <div class="overview-main">
             <div class="overview-tabs" role="radiogroup" aria-label="Chủ đề tổng quan">
               ${topics.map((topic, i) => `<input type="radio" name="overview-topic" id="overview-topic-${i}" ${i === 0 ? 'checked' : ''}><label for="overview-topic-${i}">${esc(topic.label)}</label>`).join('')}
-              ${topics.map((topic, i) => `<div class="overview-topic-panel overview-panel-${i}">${role === 'HR_HANDLER' ? `<div class="overview-details">${topic.detail}</div>${topic.chart}` : `${topic.chart}<div class="overview-details">${topic.detail}</div>`}</div>`).join('')}
+              ${topics.map((topic, i) => `<div class="overview-topic-panel overview-panel-${i}">${isHrOverview && role === 'HR_MANAGER' && i === 0 ? `<div class="overview-priority">${topic.primary}</div><div class="overview-ticket-side">${topic.chart}<div class="overview-details">${topic.detail}</div></div>` : isHrOverview ? `${topic.chart}<div class="overview-details">${topic.detail}</div>` : role === 'HR_HANDLER' ? `<div class="overview-details">${topic.detail}</div>${topic.chart}` : `${topic.chart}<div class="overview-details">${topic.detail}</div>`}</div>`).join('')}
             </div>
           </div>
-          ${engineer ? `<aside class="overview-aside">${widgetRenderers.wShortcuts('overview-detail')}</aside>` : role === 'HR_HANDLER' ? `<aside class="overview-aside overview-operations"><section class="dashboard-widget overview-detail"><div class="dashboard-widget-header"><h3>${icon('checkCircle','sm')} Chờ xác nhận thử việc</h3></div><div class="overview-action-summary"><strong class="num">${(db.applications || []).filter(a => canConfirmTrial(a, u)).length}</strong><button type="button" class="btn" data-action="navigate" data-route="recruitment">Xem hồ sơ</button></div></section></aside>` : ''}
+          ${engineer ? `<aside class="overview-aside">${widgetRenderers.wShortcuts('overview-detail')}</aside>` : ''}
         </div>
       </div>`;
     }
@@ -18223,13 +18716,7 @@ function renderCrema(convIdParam) {
             <div class="canvas-title-group row gap8 items-center">
               <span class="canvas-bean text-crema" aria-hidden="true">${icon('bean', 'sm')}</span>
               <strong class="canvas-app-name">${S.nav.chatbot}</strong>
-              <span class="caption muted">· ${S.crema.assistant}</span>
             </div>
-          </div>
-          <div class="canvas-topbar-right">
-            <span class="badge success chip-approved" title="Trả lời chỉ dựa trên văn bản quy chuẩn HSE nội bộ đã được phê duyệt" aria-label="Trả lời chỉ dựa trên văn bản quy chuẩn HSE nội bộ đã được phê duyệt">
-              ${icon('shield', 'sm')} ${S.common.approved}
-            </span>
           </div>
         </header>
 
@@ -18320,11 +18807,6 @@ function renderCrema(convIdParam) {
               </div>
             </div>
 
-            <!-- 4. Pinned Safety Disclaimer at Canvas Bottom (The ONLY place with info icon) -->
-            <footer class="crema-canvas-bottom-disclaimer">
-              <span class="disclaimer-icon text-muted" aria-hidden="true">${icon('info','xs')}</span>
-              <p class="crema-bottom-disclaimer-text">${esc(S.crema.disclaimer)}</p>
-            </footer>
           </div>
         ` : `
           <!-- B. CONVERSATION STATE: SCROLLABLE CHAT MESSAGES + DOCKED INPUT -->
@@ -18405,10 +18887,6 @@ function renderCrema(convIdParam) {
                     </div>
                   </div>
                 </form>
-                <div class="crema-dock-disclaimer-wrap mt6">
-                  <span class="disclaimer-icon text-muted" aria-hidden="true">${icon('info','xs')}</span>
-                  <p class="crema-dock-disclaimer">${esc(S.crema.disclaimer)}</p>
-                </div>
               </div>
             </div>
           </div>
@@ -20072,6 +20550,14 @@ function renderCardArtwork(design, fallbackMsg='', recipientName='', senderName=
   if (interactiveUrl) {
     return `<div class="card-art-box"><iframe src="${esc(interactiveUrl)}" title="Thiệp tương tác" loading="lazy" style="display:block;width:100%;aspect-ratio:5/3;border:0"></iframe></div>`;
   }
+
+  if (design.mode === 'template_asset' && design.dataUrl) {
+    const message = design.message || fallbackMsg;
+    return `<div class="card-art-box template-asset-art">
+      <img src="${esc(design.dataUrl)}" alt="Thiệp cảm ơn từ mẫu Cảm Ơn Tối Giản" class="card-art-image">
+      ${message ? `<p class="template-asset-message">${esc(message)}</p>` : ''}
+    </div>`;
+  }
   
   // 1. Paint studio artwork
   if(design.mode === 'paint' || (design.stickers && design.stickers.length && design.texts)) {
@@ -21263,6 +21749,11 @@ const Settings = {
         console.warn('Could not read prefs:', e);
       }
       this.data.navStyle = 'top';
+      this.data.concept = 'espresso';
+      this.data.fontScale = 2;
+      this.data.density = 'compact';
+      this.data.motion = 'full';
+      this.save();
       this.applyTheme();
       if (window.matchMedia) {
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -21327,7 +21818,7 @@ const Settings = {
     applyTheme() {
       const dark = this.isDark();
       document.documentElement.setAttribute('data-night', dark ? 'true' : 'false');
-      document.documentElement.setAttribute('data-concept', this.data.concept);
+      document.documentElement.setAttribute('data-concept', 'espresso');
       document.documentElement.setAttribute('data-density', this.data.density);
       document.documentElement.setAttribute('data-motion', this.data.motion);
       const fontSizes = ['15px', '16px', '18px'];
@@ -21338,7 +21829,7 @@ const Settings = {
 
       const meta = $('meta[name="theme-color"]');
       if (meta) {
-        meta.setAttribute('content', dark ? '#0F172A' : (this.data.concept === 'herbal' ? '#064E3B' : '#0F172A'));
+        meta.setAttribute('content', dark ? '#0F172A' : '#0F172A');
       }
       const device = $('#device');
       if (device) {
@@ -21737,138 +22228,25 @@ function openAccount() { go("account"); return;
 function renderSettingsPage(tabParam) {
     const u = currentUser();
     const isGuest = !u;
-    const tab = tabParam || state.settingsTab || (isGuest ? 'appearance' : 'appearance');
+    const tabAliases = { appearance:'account-set', device:'account-set' };
+    const requestedTab = tabParam || state.settingsTab || 'account-set';
+    const tab = tabAliases[requestedTab] || requestedTab;
     state.settingsTab = tab;
 
     const navItems = [
-      { id:'appearance', label:'1. Giao diện', icon:'palette', guest:true },
-      { id:'device', label:'2. Thiết bị & hiển thị', icon:'monitor', guest:true },
-      { id:'sound', label:'3. Âm thanh', icon:'volume', guest:true },
-      { id:'notifications', label:'4. Thông báo', icon:'bell', guest:false },
-      { id:'privacy-set', label:'5. Quyền riêng tư', icon:'lock', guest:false },
-      { id:'account-set', label:'6. Tài khoản & bảo mật', icon:'user', guest:false },
-      { id:'rbac', label:'7. Phân quyền vai trò (RBAC)', icon:'shield', guest:false },
-      { id:'demo-data', label:'8. Dữ liệu & Lưu trữ', icon:'database', guest:true },
-      ...(hasRole(u, 'SUPER_ADMIN') ? [{ id:'admin', label:'9. Quản trị hệ thống', icon:'tools', guest:false }] : []),
-      { id:'about', label: (hasRole(u, 'SUPER_ADMIN') ? '10. Thông tin hệ thống' : '9. Thông tin hệ thống'), icon:'info', guest:true }
+      { id:'account-set', label:'Tài khoản và bảo mật', icon:'user', guest:false },
+      { id:'privacy-set', label:'Quyền riêng tư', icon:'lock', guest:false },
+      { id:'sound', label:'Thông báo', icon:'bell', guest:true },
+      { id:'rbac', label:'RBAC', icon:'shield', guest:false },
+      { id:'demo-data', label:'Dữ liệu trên máy', icon:'database', guest:true },
+      ...(hasRole(u, 'SUPER_ADMIN') ? [{ id:'admin', label:'Quản trị hệ thống', icon:'tools', guest:false }] : []),
+      { id:'about', label:'Thông tin về hệ thống', icon:'info', guest:true }
     ];
 
     const currentTabObj = navItems.find(n => n.id === tab) || navItems[0];
 
     const renderGroupContent = (groupId) => {
       switch(groupId) {
-        case 'appearance': {
-          const theme = Settings.get('theme');
-          const concept = Settings.get('concept');
-          const fontScale = Settings.get('fontScale');
-          const density = Settings.get('density');
-          const motion = Settings.get('motion');
-
-          return `
-            <div class="settings-group">
-              <div class="settings-group-title">${icon('palette','sm')}<span>Giao diện & Bảng màu</span></div>
-              <p class="settings-group-desc">Tùy biến hiển thị phong cách thương hiệu và độ tương phản phù hợp môi trường làm việc.</p>
-              
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Chế độ hiển thị</div>
-                  <div class="setting-desc">Tự động điều chỉnh theo hệ thống hoặc cố định chế độ sáng/tối.</div>
-                </div>
-                <div class="setting-control">
-                  <div class="mode-segmented">
-                    <button type="button" class="mode-tab ${theme==='light'?'active':''}" data-action="set-pref" data-key="theme" data-val="light">Sáng</button>
-                    <button type="button" class="mode-tab ${theme==='dark'?'active':''}" data-action="set-pref" data-key="theme" data-val="dark">Tối</button>
-                    <button type="button" class="mode-tab ${theme==='system'?'active':''}" data-action="set-pref" data-key="theme" data-val="system">Hệ thống</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Bảng màu thương hiệu</div>
-                  <div class="setting-desc">Đen - Trắng (tối giản, sắc nét) hoặc Xanh lá - Trắng (thảo mộc tươi sáng).</div>
-                </div>
-              </div>
-              <div class="row gap16 wrap mb20">
-                <div class="theme-preview-card ${concept==='espresso'?'active':''}" data-action="set-pref" data-key="concept" data-val="espresso">
-                  <div class="theme-preview-box" style="background:#18181B;border:1px solid #E2E8F0"><div style="width:30%;background:#0F172A"></div><div style="flex:1;background:#FFFFFF;border-left:1px solid #E2E8F0"></div></div>
-                  <strong>Đen - Trắng</strong>
-                  <div class="caption muted">Tông đen tuyền tối giản & trắng sạch</div>
-                </div>
-                <div class="theme-preview-card ${concept==='herbal'?'active':''}" data-action="set-pref" data-key="concept" data-val="herbal">
-                  <div class="theme-preview-box" style="background:#059669;border:1px solid #E2E8F0"><div style="width:30%;background:#064E3B"></div><div style="flex:1;background:#FFFFFF;border-left:1px solid #E2E8F0"></div></div>
-                  <strong>Xanh lá - Trắng</strong>
-                  <div class="caption muted">Tông xanh lá tươi mát & trắng sáng</div>
-                </div>
-              </div>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Cỡ chữ văn bản</div>
-                  <div class="setting-desc">Điều chỉnh độ lớn phông chữ toàn bộ cổng thông tin.</div>
-                </div>
-                <div class="setting-control">
-                  <div class="mode-segmented">
-                    <button type="button" class="mode-tab ${fontScale===0?'active':''}" data-action="set-pref" data-key="fontScale" data-val="0">Nhỏ (15px)</button>
-                    <button type="button" class="mode-tab ${fontScale===1?'active':''}" data-action="set-pref" data-key="fontScale" data-val="1">Chuẩn (16px)</button>
-                    <button type="button" class="mode-tab ${fontScale===2?'active':''}" data-action="set-pref" data-key="fontScale" data-val="2">Lớn (18px)</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Mật độ hiển thị</div>
-                  <div class="setting-desc">Khoảng cách padding bảng số liệu và danh sách.</div>
-                </div>
-                <div class="setting-control">
-                  <div class="mode-segmented">
-                    <button type="button" class="mode-tab ${density==='comfortable'?'active':''}" data-action="set-pref" data-key="density" data-val="comfortable">Thoáng</button>
-                    <button type="button" class="mode-tab ${density==='compact'?'active':''}" data-action="set-pref" data-key="density" data-val="compact">Gọn</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Giảm chuyển động (Motion)</div>
-                  <div class="setting-desc">Hạn chế hiệu ứng lướt và hoạt ảnh cho thiết bị yếu hoặc người dùng nhạy cảm.</div>
-                </div>
-                <div class="setting-control">
-                  <div class="mode-segmented">
-                    <button type="button" class="mode-tab ${motion==='auto'?'active':''}" data-action="set-pref" data-key="motion" data-val="auto">Tự động</button>
-                    <button type="button" class="mode-tab ${motion==='reduce'?'active':''}" data-action="set-pref" data-key="motion" data-val="reduce">Giảm</button>
-                    <button type="button" class="mode-tab ${motion==='full'?'active':''}" data-action="set-pref" data-key="motion" data-val="full">Đầy đủ</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="mt24">
-                <button type="button" class="btn ghost danger" data-action="reset-settings-group" data-group="appearance">${icon('close','sm')}<span>Khôi phục giao diện mặc định</span></button>
-              </div>
-            </div>
-          `;
-        }
-
-        case 'device': {
-          return `
-            <div class="settings-group">
-              <div class="settings-group-title">${icon('monitor','sm')}<span>Thiết bị & Hiển thị</span></div>
-              <p class="settings-group-desc">Cấu hình chế độ khóa màn hình.</p>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Chế độ Nghỉ ngơi (Desktop Screen Lock)</div>
-                  <div class="setting-desc">Tự động khóa màn hình sau 5 phút không thao tác.</div>
-                </div>
-                <div class="setting-control">
-                  <button type="button" class="btn" data-action="rest-lock">${icon('moon','sm')} Khóa ngay</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }
-
         case 'sound': {
           const snd = Settings.get('sound') || {};
           const enabled = !!snd.enabled;
@@ -21940,7 +22318,7 @@ function renderSettingsPage(tabParam) {
           `;
         }
 
-        case 'notifications': {
+        case 'privacy-set': {
           const userSet = u?.settings?.notify || { ticket:true, news:true, social:true, recruit:true, approval:true };
           return `
             <div class="settings-group">
@@ -21994,7 +22372,7 @@ function renderSettingsPage(tabParam) {
           `;
         }
 
-        case 'privacy-set': {
+        case 'birthday-privacy': {
           const vis = u?.birthdayVisibility || 'public';
           return `
             <div class="settings-group">
@@ -22041,8 +22419,17 @@ function renderSettingsPage(tabParam) {
           if (!u) return '<p class="muted">Vui lòng đăng nhập để xem thông tin tài khoản.</p>';
           return `
             <div class="settings-group">
-              <div class="settings-group-title">${icon('user','sm')}<span>Tài khoản & Bảo mật</span></div>
+              <div class="settings-group-title">${icon('user','sm')}<span>Tài khoản và bảo mật</span></div>
               <p class="settings-group-desc">Thông tin định danh và quản lý phiên làm việc hiện tại.</p>
+
+              <section class="settings-subsection">
+                <div class="setting-label">Chế độ hiển thị</div>
+                <div class="mode-segmented">
+                  <button type="button" class="mode-tab ${Settings.get('theme')==='light'?'active':''}" data-action="set-pref" data-key="theme" data-val="light">Sáng</button>
+                  <button type="button" class="mode-tab ${Settings.get('theme')==='dark'?'active':''}" data-action="set-pref" data-key="theme" data-val="dark">Tối</button>
+                  <button type="button" class="mode-tab ${Settings.get('theme')==='system'?'active':''}" data-action="set-pref" data-key="theme" data-val="system">Hệ thống</button>
+                </div>
+              </section>
 
               <dl class="detail-facts mb24">
                 <dt>Họ và tên</dt><dd><strong>${esc(u.name)}</strong></dd>
@@ -22126,7 +22513,7 @@ function renderSettingsPage(tabParam) {
         case 'demo-data': {
           return `
             <div class="settings-group">
-              <div class="settings-group-title">${icon('database','sm')}<span>Dữ liệu & Lưu trữ</span></div>
+              <div class="settings-group-title">${icon('database','sm')}<span>Dữ liệu trên máy</span></div>
               <p class="settings-group-desc">Quản lý bộ nhớ đệm và phiên bản dữ liệu hệ thống.</p>
 
               <dl class="detail-facts mb24">
@@ -22317,19 +22704,28 @@ function renderSettingsPage(tabParam) {
     return `
       <div class="subpage-container">
         <section class="mobile-more" aria-labelledby="mobile-more-title">
-          <h1 id="mobile-more-title">${S.mobile.more}</h1>
-          <div class="mobile-more-group">
-            ${btn(S.common.search, 'search', 'search', 'mobile-more-action')}
-            ${u ? `<div id="mobile-more-bell" class="bell-wrap">${mobileNotificationMarkup(u)}</div>` : ''}
-            ${btn(S.common.account, 'account', 'user', 'mobile-more-action')}
-            ${btn('Cài đặt', 'settings', 'settings', 'mobile-more-action')}
-          </div>
+          <header class="mobile-profile-hero" id="mobile-more-title" ${u ? 'data-action="account"' : ''}>
+            <img class="mobile-profile-cover" src="ild.png" alt="" onerror="this.onerror=null;this.src='04_Assets/images/ild.png';">
+            <div class="mobile-profile-shade"></div>
+            ${u ? `${avatar(u.id,'lg')}<strong class="mobile-profile-name">${esc(u.name)}</strong>` : `<strong class="mobile-profile-name">${S.mobile.more}</strong>`}
+          </header>
           <div class="mobile-more-group">
             ${btn(S.nav.birthday, 'navigate', 'cake', 'mobile-more-action', 'data-route="birthday"')}
+            ${btn('Gắn kết', 'navigate', 'heart', 'mobile-more-action', 'data-route="recognition"')}
+            ${btn('Tuyển dụng', 'navigate', 'users', 'mobile-more-action', 'data-route="recruitment"')}
             ${btn('Thư viện quy chế', 'navigate', 'file', 'mobile-more-action', 'data-route="library"')}
           </div>
           <div class="mobile-more-group">
-            ${btn('Khóa màn hình', 'rest-lock', 'lock', 'mobile-more-action')}
+            ${btn('Tài khoản và bảo mật', 'settings', 'user', 'mobile-more-action', 'data-tab="account-set"')}
+            ${btn('Quyền riêng tư', 'settings', 'lock', 'mobile-more-action', 'data-tab="privacy-set"')}
+            ${btn('Thông báo', 'settings', 'bell', 'mobile-more-action', 'data-tab="sound"')}
+          </div>
+          <div class="mobile-more-group">
+            ${btn('RBAC', 'settings', 'shield', 'mobile-more-action', 'data-tab="rbac"')}
+            ${btn('Dữ liệu trên máy', 'settings', 'database', 'mobile-more-action', 'data-tab="demo-data"')}
+            ${btn('Thông tin về hệ thống', 'settings', 'info', 'mobile-more-action', 'data-tab="about"')}
+          </div>
+          <div class="mobile-more-group mobile-more-logout">
             ${btn(S.common.logout, 'logout', 'door', 'mobile-more-action')}
           </div>
         </section>
@@ -22461,6 +22857,7 @@ function resetKioskTimer() {
   }
 
   function triggerRestLock(auto = false) {
+    if (window.matchMedia('(max-width: 768px)').matches) return;
     // Nếu là timer 5 phút tự động kích hoạt, kiểm tra người dùng và màn hình
     if (auto && (!currentUser() || !isDesktopScreen())) return;
 
@@ -22549,7 +22946,7 @@ function resetKioskTimer() {
     };
 
     const formatDate = (d) => {
-      const weekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+      const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       const w = weekdays[d.getDay()];
       const day = String(d.getDate()).padStart(2, '0');
       const mon = String(d.getMonth() + 1).padStart(2, '0');

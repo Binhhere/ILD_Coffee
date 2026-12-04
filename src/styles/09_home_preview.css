@@ -54,16 +54,113 @@
 .overview-topic-panel { display:none; width:100%; min-width:0; margin-top:12px; }
 #overview-topic-0:checked ~ .overview-panel-0, #overview-topic-1:checked ~ .overview-panel-1, #overview-topic-2:checked ~ .overview-panel-2 { display:grid; grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr); gap:16px; align-items:start; }
 .overview-topic-panel:not(:has(.overview-chart)) { grid-template-columns:1fr !important; }
-.overview-chart { padding:22px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink); }
-.overview-chart h3 { font-size:15px; margin:0 0 22px; }
-.overview-chart-rows { display:grid; gap:16px; }
-.overview-chart-row { display:grid; grid-template-columns:minmax(90px,1fr) minmax(50px,1.4fr) 26px; gap:10px; align-items:center; font-size:12px; }
-.overview-chart-row strong { text-align:right; font-variant-numeric:tabular-nums; }
-.overview-bar-track { height:9px; background:var(--soft); border-radius:9px; overflow:hidden; }
-.overview-bar { display:block; height:100%; background:var(--primary); border-radius:9px; }
+.overview-chart { min-width:0; padding:22px; border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink); }
+.overview-chart-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.overview-chart h3 { min-width:0; font-size:15px; margin:0; }
+.overview-chart-total { flex:0 0 auto; color:var(--muted); font-size:12px; font-weight:700; }
+.overview-chart-rows { display:grid; gap:14px; }
+.overview-chart-row { display:grid; grid-template-columns:minmax(104px,.95fr) minmax(52px,1.4fr) 28px; gap:10px; align-items:center; font-size:12px; }
+.overview-chart-row.is-empty { color:var(--muted); }
+.overview-chart-label { display:flex; min-width:0; align-items:center; gap:8px; }
+.overview-status-dot,.recruitment-status-dot { flex:0 0 auto; width:9px; height:9px; border-radius:50%; background:var(--chart-status-color,var(--status-color,var(--muted))); }
+.overview-chart-row strong { text-align:right; font-variant-numeric:tabular-nums; font-size:13px; }
+.overview-chart-row.is-empty strong { color:var(--muted); }
+.overview-bar-track { height:10px; background:var(--soft); border-radius:999px; overflow:hidden; }
+.overview-bar { display:block; height:100%; background:var(--chart-status-color,var(--primary)); border-radius:999px; }
+.recruitment-distribution { display:grid; grid-template-columns:minmax(112px, .9fr) minmax(0,1.1fr); gap:16px; align-items:center; }
+.recruitment-pie-wrap { position:relative; display:grid; place-items:center; width:min(100%,184px); aspect-ratio:1; justify-self:center; }
+.recruitment-pie { display:block; width:100%; height:100%; overflow:visible; transform-origin:50% 50%; }
+.recruitment-pie-slice { cursor:help; transition:filter 120ms ease; }
+.recruitment-pie-slice:hover { filter:brightness(1.08); }
+.recruitment-pie-slice:focus-visible { stroke:var(--ink); stroke-width:3; outline:none; }
+.recruitment-pie-empty { fill:var(--soft); }
+.recruitment-pie-tooltip { position:absolute; z-index:2; width:max-content; max-width:calc(100% - 8px); padding:6px 9px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); box-shadow:0 4px 14px rgba(15,23,42,.18); font-size:12px; font-weight:700; line-height:1.35; text-align:center; pointer-events:none; }
+.recruitment-pie-tooltip[hidden] { display:none; }
+@keyframes recruitment-pie-enter { from { opacity:.65; transform:rotate(-180deg) scale(.96); } to { opacity:1; transform:rotate(0deg) scale(1); } }
+.overview-topics #overview-topic-1:checked ~ .overview-panel-1 .recruitment-pie { animation:recruitment-pie-enter 300ms cubic-bezier(.16,1,.3,1) both; }
+@media (prefers-reduced-motion:reduce) {
+  .recruitment-pie-slice { transition:none; }
+  .overview-topics #overview-topic-1:checked ~ .overview-panel-1 .recruitment-pie { animation:recruitment-pie-fade 240ms ease-out both; }
+  @keyframes recruitment-pie-fade { from { opacity:.65; } to { opacity:1; } }
+}
+.recruitment-status-legend { display:grid; width:min(100%,11rem); gap:5px; min-width:0; justify-self:end; margin:0; padding:0; list-style:none; }
+.recruitment-status-total { display:grid; grid-template-columns:minmax(0,1fr) max-content; gap:4px; align-items:center; margin-bottom:3px; padding-bottom:7px; border-bottom:1px solid var(--line); color:var(--ink); font-size:12px; font-weight:700; }
+.recruitment-status-total strong { min-width:22px; text-align:right; font-size:13px; font-variant-numeric:tabular-nums; }
+.recruitment-status-item { display:grid; grid-template-columns:15px minmax(0,1fr) max-content; gap:4px; align-items:center; width:100%; min-height:22px; color:var(--ink); font-size:12px; text-align:left; }
+.recruitment-status-item.is-empty { color:var(--muted); }
+.recruitment-status-item strong { min-width:22px; text-align:right; font-size:12px; font-variant-numeric:tabular-nums; }
+.recruitment-status-label { text-align:left; }
+.recruitment-status-item.is-empty strong { color:var(--muted); }
+.recruitment-status-dot { width:15px; height:15px; border-radius:2px; }
+.recruitment-overview-chart { height:100%; }
+.recruitment-widget.overview-detail { display:flex; flex-direction:column; }
+.recruitment-widget.overview-detail .recruitment-body { flex:1; display:flex; flex-direction:column; }
+.recruitment-widget.overview-detail .recruitment-footer { display:flex; justify-content:flex-end; margin-top:auto; padding-top:12px; }
 .overview-details { display:grid; gap:14px; min-width:0; }
 .overview-detail { min-width:0; }
 .overview-aside .dashboard-widget { height:auto; }
+.overview-topics .home-kpi-4col .priority-kpi-item {
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(4px,.6vw,8px);
+  min-width:0;
+  text-align:left !important;
+}
+.overview-topics .home-kpi-4col .priority-kpi-value {
+  width:auto !important;
+  flex:0 0 auto !important;
+  margin:0;
+  font-size:clamp(1rem,1.25vw,1.125rem) !important;
+  line-height:1;
+}
+.overview-topics .home-kpi-4col .priority-kpi-label {
+  width:auto !important;
+  flex:1 1 auto !important;
+  min-width:0;
+  margin:0 !important;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  text-align:left;
+  font-size:clamp(.625rem,.8vw,.6875rem);
+}
+.dashboard-hr_manager .overview-priority .priority-kpi-item {
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(4px,.6vw,8px);
+}
+.dashboard-hr_manager .overview-priority .priority-kpi-value { width:auto !important; flex:0 0 auto; }
+.dashboard-hr_manager .overview-priority .priority-kpi-label {
+  width:auto !important;
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.overview-profile-action {
+  min-height:44px !important;
+  justify-content:center;
+  border:1px solid var(--st-blue-bd) !important;
+  background:var(--st-blue-bg) !important;
+  color:var(--st-blue-fg) !important;
+  font-weight:700;
+  transition:background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease;
+}
+.overview-profile-action:hover {
+  border-color:var(--st-blue-fg) !important;
+  background:var(--st-blue-fg) !important;
+  color:var(--on-primary) !important;
+  box-shadow:0 3px 10px color-mix(in srgb,var(--st-blue-fg) 24%,transparent);
+}
+.overview-profile-action:focus-visible { outline:3px solid var(--st-blue-fg); outline-offset:2px; }
+@media (prefers-reduced-motion:reduce) { .overview-profile-action { transition:none; } }
 @media (max-width:1024px) { .dashboard-engineer .overview-layout { grid-template-columns:1fr; } }
 @media (max-width:768px) {
   .overview-leadership-metrics { gap:0; margin-bottom:12px; padding:12px; }
@@ -98,26 +195,130 @@
   }
   .overview-topics .overview-detail .ticket-row-hover[data-action="open-news"] > .badge { flex-shrink:0; }
 }
+@media (max-width:520px) {
+  .overview-chart-row { grid-template-columns:minmax(96px,1fr) minmax(48px,1.15fr) 24px; gap:8px; }
+  .recruitment-distribution { grid-template-columns:minmax(104px,.85fr) minmax(0,1.15fr); gap:8px; align-items:center; }
+  .recruitment-pie-wrap { width:min(100%,140px); }
+  .recruitment-status-legend { width:min(100%,11rem); max-width:100%; justify-self:end; justify-items:stretch; }
+  .recruitment-status-item {
+    display:grid;
+    width:100%;
+    max-width:100%;
+    grid-template-columns:15px minmax(0,1fr) max-content;
+    justify-content:stretch;
+    gap:4px;
+    text-align:left;
+  }
+  .recruitment-status-item strong { text-align:right; }
+  .recruitment-widget .dashboard-widget-header { align-items:flex-start; flex-wrap:wrap; row-gap:8px; }
+  .recruitment-widget .dashboard-widget-header h3 { flex:1 1 100%; }
+  .recruitment-widget .dashboard-widget-header .text-link { margin-inline-start:auto; }
+}
 [data-night="true"] .overview-tabs > input:checked + label { color:#102534; }
 /* Different priorities for operational and leadership overviews. */
 @media (min-width:769px) {
-  .dashboard-hr_handler #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr); }
-  .dashboard-hr_manager #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-tabs { justify-content:flex-end; }
+  .dashboard-hr_handler #overview-topic-0:checked ~ .overview-panel-0,
+  .dashboard-hr_manager #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(220px,.82fr) minmax(0,1.18fr); }
+  .dashboard-hr_manager .overview-panel-0 .overview-details { grid-template-columns:minmax(0,1fr); align-items:start; }
   .dashboard-general_director #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr); }
 }
 @media (min-width:1025px) {
   .dashboard-engineer .overview-aside .shortcuts-grid { grid-template-columns:minmax(0,1fr) !important; }
 }
+@media (min-width:901px) {
+  .dashboard-hr_manager #overview-topic-0:checked ~ .overview-panel-0 {
+    grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
+    align-items:start;
+  }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority,
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side { min-width:0; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side { display:grid; align-content:start; gap:14px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .overview-details { grid-template-columns:minmax(0,1fr); }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .home-kpi-4col {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px !important;
+  }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .priority-kpi-item {
+    display:flex;
+    min-width:0;
+    min-height:40px;
+    flex-direction:row;
+    flex-wrap:nowrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    padding:6px !important;
+    text-align:left !important;
+  }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .priority-kpi-value { flex:0 0 auto; font-size:clamp(1rem,1.25vw,1.125rem) !important; line-height:1; }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .priority-kpi-label { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:clamp(.625rem,.8vw,.6875rem); line-height:1.2; }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .ticket-row-hover[data-action="open-ticket"] { flex-wrap:nowrap; gap:6px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .ticket-row-hover[data-action="open-ticket"] .row:has(> .t-code) {
+    flex:1 1 0;
+    min-width:0;
+    gap:6px;
+    margin-right:4px !important;
+  }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .ticket-row-hover[data-action="open-ticket"] .row:has(> .t-code) > .small {
+    flex:1 1 auto;
+    min-width:0;
+  }
+  .dashboard-hr_manager .overview-panel-0 .overview-priority .ticket-row-hover[data-action="open-ticket"] > .row:last-child { flex:0 0 auto; gap:5px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-status-chart { padding:16px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-status-chart .overview-chart-rows { gap:9px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-status-chart .overview-chart-row { grid-template-columns:minmax(96px,.9fr) minmax(40px,1.2fr) 24px; gap:7px; font-size:11px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-status-chart .overview-chart-label { gap:6px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-status-chart .overview-chart-row strong { font-size:12px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-row-hover[data-action="open-ticket"] { gap:6px; padding:6px !important; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-row-hover[data-action="open-ticket"] > .row:first-child { flex:1 1 0; min-width:0; gap:6px; }
+  .dashboard-hr_manager .overview-panel-0 .overview-ticket-side .ticket-row-hover[data-action="open-ticket"] > .row:last-child { flex:0 0 auto; white-space:nowrap; }
+
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .overview-details:has(.recruitment-widget + .dashboard-widget) {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+    align-items:stretch;
+  }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-widget {
+    display:flex;
+    height:100%;
+    flex-direction:column;
+  }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-widget .dashboard-widget-header {
+    align-items:center;
+    flex-direction:row;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:10px 14px;
+  }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-widget .dashboard-widget-header h3 { flex:1 1 auto; font-size:13px; }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-widget .dashboard-widget-header .text-link { align-self:auto; }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-widget .dashboard-widget-body {
+    flex:1;
+    padding:14px 16px !important;
+  }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-distribution {
+    grid-template-columns:minmax(112px,.9fr) minmax(0,1.1fr);
+    gap:14px;
+  }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-pie-wrap { width:min(100%,184px); }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-status-legend { gap:4px; }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-pie-wrap { width:min(100%,220px); }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-status-legend { width:min(100%,11rem); max-width:100%; justify-self:end; }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-status-item {
+    grid-template-columns:15px minmax(0,1fr) max-content;
+    width:100%;
+    gap:4px;
+    font-size:13px;
+  }
+  .overview-topics:is(.dashboard-hr_handler,.dashboard-hr_manager) .overview-panel-1 .recruitment-status-item strong { min-width:22px; font-size:13px; }
+}
 
 /* Each role opens on the work that needs its attention first. */
 .overview-action-summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; }
 .overview-action-summary strong { font-size:28px; line-height:1; color:var(--ink); }
-@media (min-width:1025px) {
-  .dashboard-hr_handler .overview-layout { grid-template-columns:minmax(0,1fr) minmax(230px,280px); }
-  .dashboard-hr_handler #overview-topic-0:checked ~ .overview-panel-0 { grid-template-columns:minmax(0,1fr); }
-}
 @media (min-width:769px) {
-  .dashboard-hr_manager .overview-panel-0 .overview-details { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
   .dashboard-general_director .overview-panel-0 .overview-details { grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); align-items:start; }
   .dashboard-general_director .overview-panel-0 .dashboard-widget-header h3 { font-size:16px; }
 }

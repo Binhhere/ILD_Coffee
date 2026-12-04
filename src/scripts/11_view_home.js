@@ -1,3 +1,91 @@
+function recruitmentDistributionMarkup(applications) {
+  const counts = RECRUIT_STATUSES.map(status => ({
+    ...status,
+    count: applications.filter(application => getRecruitStatus(application).id === status.id).length
+  }));
+  const total = applications.length;
+  let angle = 0;
+  const slices = counts.filter(status => status.count > 0).map(status => {
+    const start = angle;
+    const sweep = status.count / total * 360;
+    angle += sweep;
+    const end = angle;
+    const title = `${esc(status.label)} · ${status.count} hồ sơ`;
+    const color = `var(--st-${status.hue}-fg, var(--primary))`;
+    if (sweep >= 359.999) return `<circle class="recruitment-pie-slice" cx="100" cy="100" r="98" fill="${color}" tabindex="0" role="img" aria-label="${title}" data-status="${esc(status.label)}" data-tooltip="${title}"><title>${title}</title></circle>`;
+    const toPoint = degrees => {
+      const radians = (degrees - 90) * Math.PI / 180;
+      return [100 + 98 * Math.cos(radians), 100 + 98 * Math.sin(radians)];
+    };
+    const [x1, y1] = toPoint(start);
+    const [x2, y2] = toPoint(end);
+    const largeArc = sweep > 180 ? 1 : 0;
+    const path = `M 100 100 L ${x1.toFixed(3)} ${y1.toFixed(3)} A 98 98 0 ${largeArc} 1 ${x2.toFixed(3)} ${y2.toFixed(3)} Z`;
+    return `<path class="recruitment-pie-slice" d="${path}" fill="${color}" stroke="var(--surface)" stroke-width="1.5" stroke-linejoin="round" tabindex="0" role="img" aria-label="${title}" data-status="${esc(status.label)}" data-tooltip="${title}"><title>${title}</title></path>`;
+  });
+  const pieSlices = slices.length ? slices.join('') : '<circle class="recruitment-pie-empty" cx="100" cy="100" r="98" />';
+  return `<div class="recruitment-distribution">
+      <div class="recruitment-pie-wrap">
+        <svg class="recruitment-pie" viewBox="0 0 200 200" role="group" aria-label="Biểu đồ hồ sơ tuyển dụng theo trạng thái">${pieSlices}</svg>
+        <div class="recruitment-pie-tooltip" role="status" aria-live="polite" hidden></div>
+      </div>
+      <ul class="recruitment-status-legend" aria-label="Số hồ sơ theo trạng thái">
+        <li class="recruitment-status-total"><span>Tổng hồ sơ</span><strong class="num">${total}</strong></li>
+        ${counts.map(status => `<li class="recruitment-status-item ${status.count ? '' : 'is-empty'}">
+          <span class="recruitment-status-dot" style="--status-color:var(--st-${status.hue}-fg, var(--primary))" aria-hidden="true"></span>
+          <span class="recruitment-status-label">${esc(status.label)}</span>
+          <strong class="num">${status.count}</strong>
+        </li>`).join('')}
+      </ul>
+  </div>`;
+}
+
+function showRecruitmentPieTooltip(slice, clientX, clientY) {
+  const wrap = slice?.closest('.recruitment-pie-wrap');
+  const tooltip = wrap?.querySelector('.recruitment-pie-tooltip');
+  if (!wrap || !tooltip) return;
+  tooltip.textContent = slice.dataset.tooltip || slice.getAttribute('aria-label') || '';
+  tooltip.hidden = false;
+  const bounds = wrap.getBoundingClientRect();
+  const left = Math.max(4, Math.min(clientX - bounds.left + 8, bounds.width - tooltip.offsetWidth - 4));
+  const top = Math.max(4, Math.min(clientY - bounds.top + 8, bounds.height - tooltip.offsetHeight - 4));
+  tooltip.style.left = `${left}px`;
+  tooltip.style.top = `${top}px`;
+}
+
+function hideRecruitmentPieTooltip(wrap) {
+  const tooltip = wrap?.querySelector('.recruitment-pie-tooltip');
+  if (!tooltip) return;
+  tooltip.hidden = true;
+  tooltip.textContent = '';
+}
+
+document.addEventListener('pointerover', event => {
+  if (event.pointerType === 'touch') return;
+  const slice = event.target?.closest?.('.recruitment-pie-slice');
+  if (slice) showRecruitmentPieTooltip(slice, event.clientX, event.clientY);
+});
+document.addEventListener('pointerout', event => {
+  const slice = event.target?.closest?.('.recruitment-pie-slice');
+  if (!slice) return;
+  const wrap = slice.closest('.recruitment-pie-wrap');
+  const nextSlice = event.relatedTarget?.closest?.('.recruitment-pie-slice');
+  if (nextSlice) showRecruitmentPieTooltip(nextSlice, event.clientX, event.clientY);
+  else if (!document.activeElement?.matches?.('.recruitment-pie-slice')) hideRecruitmentPieTooltip(wrap);
+});
+document.addEventListener('focusin', event => {
+  const slice = event.target?.closest?.('.recruitment-pie-slice');
+  if (!slice) return;
+  const bounds = slice.closest('.recruitment-pie-wrap').getBoundingClientRect();
+  showRecruitmentPieTooltip(slice, bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+});
+document.addEventListener('focusout', event => {
+  const slice = event.target?.closest?.('.recruitment-pie-slice');
+  if (!slice) return;
+  const wrap = slice.closest('.recruitment-pie-wrap');
+  if (!wrap?.contains(event.relatedTarget)) hideRecruitmentPieTooltip(wrap);
+});
+
 // === DASHBOARD HOME VIEW & ROLE CONFIGURATIONS ===
 const DASHBOARD_CONFIGS = {
     EMPLOYEE_FACTORY: {
@@ -398,21 +486,21 @@ function renderHome() {
             </div>
             <div class="dashboard-widget-body stack gap10" style="padding:14px 16px">
               <div class="stats home-kpi-4col" style="gap:8px">
-                <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
-                  <div class="value num t-h2 ${overdue ? 'danger' : ''}">${overdue}</div>
-                  <small class="t-micro fw-semibold">Quá hạn</small>
+                <div class="stat priority-kpi-item" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
+                  <div class="value num t-h2 priority-kpi-value ${overdue ? 'danger' : ''}">${overdue}</div>
+                  <small class="t-micro fw-semibold priority-kpi-label">Quá hạn</small>
                 </div>
-                <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
-                  <div class="value num t-h2 ${soon ? 'warning' : ''}">${soon}</div>
-                  <small class="t-micro fw-semibold">Sắp đến hạn</small>
+                <div class="stat priority-kpi-item" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
+                  <div class="value num t-h2 priority-kpi-value ${soon ? 'warning' : ''}">${soon}</div>
+                  <small class="t-micro fw-semibold priority-kpi-label">Sắp đến hạn</small>
                 </div>
-                <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
-                  <div class="value num t-h2">${waiting}</div>
-                  <small class="t-micro fw-semibold">Chờ bổ sung</small>
+                <div class="stat priority-kpi-item" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
+                  <div class="value num t-h2 priority-kpi-value">${waiting}</div>
+                  <small class="t-micro fw-semibold priority-kpi-label">Chờ bổ sung</small>
                 </div>
-                <div class="stat" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
-                  <div class="value num t-h2 success">${open}</div>
-                  <small class="t-micro fw-semibold">Đang mở</small>
+                <div class="stat priority-kpi-item" style="background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:8px 10px;text-align:center">
+                  <div class="value num t-h2 priority-kpi-value success">${open}</div>
+                  <small class="t-micro fw-semibold priority-kpi-label">Đang mở</small>
                 </div>
               </div>
               <div class="stack gap6 pt4" style="border-top:1px solid var(--line)">
@@ -426,7 +514,7 @@ function renderHome() {
                     <div class="between items-center wrap gap8 p-2 ticket-row-hover" style="cursor:pointer;border-bottom:1px solid var(--line);border-radius:4px" data-action="open-ticket" data-id="${t.id}">
                       <div class="row gap8 items-center" style="min-width:0;flex:1 1 auto;margin-right:12px">
                         <span class="badge neutral t-code" style="flex-shrink:0">${esc(t.code || ('#TKT-' + t.id))}</span>
-                        <span class="small font-medium" style="${isLate ? 'color:var(--danger);font-weight:700' : 'color:var(--ink)'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</span>
+                        <span class="small font-medium" title="${esc(t.title)}" style="${isLate ? 'color:var(--danger);font-weight:700' : 'color:var(--ink)'};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title)}</span>
                         ${t.anonymous ? `<span class="badge st-red t-micro" style="padding:1px 6px;flex-shrink:0">${icon('lock','sm')} Ẩn danh</span>` : ''}
                       </div>
                       <div class="row gap8 items-center" style="flex-shrink:0">
@@ -448,47 +536,24 @@ function renderHome() {
       wRecruitFunnel: (cls = '') => {
         const apps = visibleApplications(u);
         const activeApps = apps.filter(a => !['hired', 'rejected'].includes(getRecruitStatus(a).id));
+        const showProcessingSummary = !String(cls).split(/\s+/).includes('overview-detail');
         return `
-          <div class="dashboard-widget ${cls}">
+          <div class="dashboard-widget recruitment-widget ${cls}">
             <div class="dashboard-widget-header">
-              <h3>${icon('users','sm')} Phân loại Hồ sơ Tuyển dụng (${apps.length})</h3>
-              <button type="button" class="text-link" data-action="navigate" data-route="recruitment">Quản lý hồ sơ →</button>
+              <h3>${icon('users','sm')} Phân loại Hồ sơ Tuyển dụng</h3>
+              ${showProcessingSummary ? '<button type="button" class="text-link" data-action="navigate" data-route="recruitment">Quản lý hồ sơ →</button>' : ''}
             </div>
-            <div class="dashboard-widget-body stack gap12" style="padding:14px 16px">
-              <!-- Phân bố tỷ trọng hồ sơ trực quan -->
-              <div class="candidate-dist-bar" style="display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--soft);gap:2px">
-                ${RECRUIT_STATUSES.map(s => {
-                  const count = apps.filter(a => getRecruitStatus(a).id === s.id).length;
-                  const pct = apps.length ? (count / apps.length * 100) : 0;
-                  return pct > 0 ? `<div style="flex:${count};background:var(--st-${s.hue}-fg, var(--primary));border-radius:2px" title="${s.label}: ${count} (${Math.round(pct)}%)"></div>` : '';
-                }).join('')}
-              </div>
-
-              <!-- Thẻ phân loại trạng thái ứng viên (Không gán số bước cứng nhắc) -->
-              <div class="pipeline-track" style="gap:8px">
-                ${RECRUIT_STATUSES.map((s) => {
-                  const count = apps.filter(a => getRecruitStatus(a).id === s.id).length;
-                  const hasActive = count > 0;
-                  return `
-                    <div class="overview-stage-stat" style="background:${hasActive ? 'var(--surface)' : 'var(--soft)'};border:1px solid ${hasActive ? 'var(--st-' + s.hue + '-bd, var(--st-blue-bd))' : 'var(--line)'};border-radius:8px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px">
-                      <span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--st-${s.hue}-bg, var(--soft));color:var(--st-${s.hue}-fg, var(--muted))">
-                        ${icon(s.icon || 'filter', 'xs')}
-                      </span>
-                      <div class="num" style="font-size:19px;font-weight:800;color:${hasActive ? 'var(--st-' + s.hue + '-fg, var(--ink))' : 'var(--muted)'};line-height:1.1">${count}</div>
-                      <span style="font-size:11px;font-weight:600;color:var(--ink);line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:26px" title="${s.label}">${s.label}</span>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-              <div class="between items-center wrap gap8 caption muted pt4" style="border-top:1px solid var(--line);font-size:11.5px">
-                <span>Hồ sơ đang xử lý: <strong>${activeApps.length}</strong> ứng viên</span>
-              </div>
+            <div class="dashboard-widget-body stack gap12 recruitment-body" style="padding:14px 16px">
+              ${recruitmentDistributionMarkup(apps)}
+              ${showProcessingSummary ? `<div class="between items-center wrap gap8 caption muted pt4" style="border-top:1px solid var(--line);font-size:11.5px"><span>Hồ sơ đang xử lý: <strong>${activeApps.length}</strong> ứng viên</span></div>` : ''}
+              ${!showProcessingSummary ? '<div class="recruitment-footer"><button type="button" class="text-link" data-action="navigate" data-route="recruitment">Quản lý hồ sơ →</button></div>' : ''}
             </div>
           </div>
         `;
       },
       wProbationVerify: (cls = '') => {
         const prob = (db.applications || []).filter(a => canConfirmTrial(a, u));
+        const showConfirmAction = !String(cls).split(/\s+/).includes('overview-detail');
         return `
           <div class="dashboard-widget ${cls}">
             <div class="dashboard-widget-header">
@@ -515,8 +580,8 @@ function renderHome() {
                   ${a.probationPeriod ? `<div class="caption muted">${esc(a.probationPeriod)}</div>` : ''}
 
                   <div class="row gap8 items-center" style="margin-top:2px">
-                    <button type="button" class="btn" style="flex:1;min-height:36px;padding:6px 10px;font-size:12.5px" data-action="open-application" data-id="${a.id}">${icon('user','sm')} Xem hồ sơ</button>
-                    <button type="button" class="btn primary" style="flex:1.4;min-height:36px;padding:6px 12px;font-size:12.5px;font-weight:600" data-action="confirm-trial" data-id="${a.id}">${icon('check','sm')} Xác nhận đạt</button>
+                    <button type="button" class="btn ${showConfirmAction ? '' : 'overview-profile-action'}" style="flex:1;min-height:36px;padding:6px 10px;font-size:12.5px" data-action="open-application" data-id="${a.id}">${icon('user','sm')} Xem hồ sơ</button>
+                    ${showConfirmAction ? `<button type="button" class="btn primary" style="flex:1.4;min-height:36px;padding:6px 12px;font-size:12.5px;font-weight:600" data-action="confirm-trial" data-id="${a.id}">${icon('check','sm')} Xác nhận đạt</button>` : ''}
                   </div>
                 `;
               }).join('') : `
@@ -953,44 +1018,56 @@ function renderHome() {
       ? visibleTickets(u).filter(t => t.creator === u.id)
       : visibleTickets(u);
     const statusRows = [
-      ['Chờ phân loại', ticketRecords.filter(t => t.status === 'new' && !t.pendingClosure).length],
-      ['Đã giao', ticketRecords.filter(t => t.status === 'assigned' && !t.pendingClosure).length],
-      ['Đang xử lý', ticketRecords.filter(t => t.status === 'progress' && !t.pendingClosure).length],
-      ['Chờ bổ sung', ticketRecords.filter(t => t.status === 'waiting' && !t.pendingClosure).length],
-      ['Chờ đánh giá', ticketRecords.filter(t => t.pendingClosure && t.status !== 'done').length],
-      ['Đã hoàn tất', ticketRecords.filter(t => t.status === 'done').length]
+      ['Chờ phân loại', ticketRecords.filter(t => t.status === 'new' && !t.pendingClosure).length, 'blue'],
+      ['Đã giao', ticketRecords.filter(t => t.status === 'assigned' && !t.pendingClosure).length, 'violet'],
+      ['Đang xử lý', ticketRecords.filter(t => t.status === 'progress' && !t.pendingClosure).length, 'amber'],
+      ['Chờ bổ sung', ticketRecords.filter(t => t.status === 'waiting' && !t.pendingClosure).length, 'slate'],
+      ['Chờ đánh giá', ticketRecords.filter(t => t.pendingClosure && t.status !== 'done').length, 'violet'],
+      ['Đã hoàn tất', ticketRecords.filter(t => t.status === 'done').length, 'green']
     ];
     const barChart = (title, rows) => {
       const maximum = Math.max(1, ...rows.map(row => row[1]));
-      return `<section class="overview-chart" aria-label="${esc(title)}"><h3>${esc(title)}</h3><div class="overview-chart-rows">${rows.map(([label, value]) => `<div class="overview-chart-row"><span>${esc(label)}</span><span class="overview-bar-track" aria-hidden="true"><span class="overview-bar" style="width:${value / maximum * 100}%"></span></span><strong>${value}</strong></div>`).join('')}</div></section>`;
+      const total = rows.reduce((sum, row) => sum + row[1], 0);
+      return `<section class="overview-chart ticket-status-chart" aria-label="${esc(title)}">
+        <header class="overview-chart-header"><h3>${esc(title)}</h3><span class="overview-chart-total num">${total} phiếu</span></header>
+        <div class="overview-chart-rows">${rows.map(([label, value, hue]) => `<div class="overview-chart-row ${value ? '' : 'is-empty'}" style="--chart-status-color:var(--st-${hue}-fg, var(--primary));--chart-status-bg:var(--st-${hue}-bg, var(--soft))">
+          <span class="overview-chart-label"><span class="overview-status-dot" aria-hidden="true"></span>${esc(label)}</span>
+          <span class="overview-bar-track" aria-hidden="true"><span class="overview-bar" style="width:${value / maximum * 100}%"></span></span>
+          <strong class="num">${value}</strong>
+        </div>`).join('')}</div>
+      </section>`;
     };
-    const recruitRows = RECRUIT_STATUSES.map(s => [s.label, visibleApplications(u).filter(a => getRecruitStatus(a).id === s.id).length]);
     const ticketChart = barChart('Trạng thái phiếu', statusRows);
-    const recruitChart = () => barChart('Hồ sơ theo trạng thái', recruitRows);
+    const recruitChart = () => `<section class="overview-chart recruitment-overview-chart" aria-label="Hồ sơ theo trạng thái">
+      <header class="overview-chart-header"><h3>Hồ sơ theo trạng thái</h3></header>
+      ${recruitmentDistributionMarkup(visibleApplications(u))}
+    </section>`;
     const engineer = role === 'EMPLOYEE_FACTORY' || role === 'ENGINEER';
     const openTickets = ticketRecords.filter(t => t.status !== 'done');
-    const leadershipMetrics = role === 'HR_MANAGER' ? [
-      ['Phiếu đang mở', openTickets.length],
-      ['Phiếu quá hạn', ticketRecords.filter(t => ticketSla(t).overdue).length],
-      ['Phiếu ẩn danh đang mở', openTickets.filter(t => t.anonymous).length]
-    ] : role === 'GENERAL_DIRECTOR' ? [
+    const leadershipMetrics = role === 'GENERAL_DIRECTOR' ? [
       ['Tin thường & thiệp chờ duyệt', (db.news || []).filter(n => !n.emergency && canApproveNews(n, u)).length + (db.cards || []).filter(c => canModerateCard(c, u)).length],
       ['Phiếu đang mở', openTickets.length],
       ['Hồ sơ đang xử lý', visibleApplications(u).filter(a => !['hired', 'rejected'].includes(getRecruitStatus(a).id)).length]
+    ] : null;
+    const isHrOverview = ['HR_HANDLER', 'HR_MANAGER'].includes(role);
+    const hrOverviewTopics = isHrOverview ? [
+      {
+        label: 'Phiếu liên hệ',
+        chart: ticketChart,
+        primary: role === 'HR_MANAGER' ? widgetRenderers.wPriorityQueue('overview-detail') : '',
+        detail: role === 'HR_MANAGER' ? widgetRenderers.wConfidentialMini('overview-detail') : widgetRenderers.wPriorityQueue('overview-detail')
+      },
+      {
+        label: 'Tuyển dụng',
+        chart: '',
+        detail: widgetRenderers.wRecruitFunnel('overview-detail') + ((db.applications || []).some(application => canConfirmTrial(application, u)) ? widgetRenderers.wProbationVerify('overview-detail') : '')
+      }
     ] : null;
     const topics = engineer ? [
       { label: 'Phiếu của tôi', chart: ticketChart, detail: widgetRenderers.wMyTickets('overview-detail', true) },
       { label: 'Tin nội bộ', chart: '', detail: widgetRenderers.wNewsMini('overview-detail') },
       { label: 'Gắn kết', chart: '', detail: widgetRenderers.wMyCards('overview-detail') + widgetRenderers.wBirthdayToday('overview-detail') }
-    ] : role === 'HR_HANDLER' ? [
-      { label: 'Phiếu liên hệ', chart: ticketChart, detail: widgetRenderers.wPriorityQueue('overview-detail') },
-      { label: 'Tuyển dụng', chart: recruitChart(), detail: widgetRenderers.wRecruitFunnel('overview-detail') },
-      { label: 'Công việc khác', chart: '', detail: widgetRenderers.wProbationVerify('overview-detail') + widgetRenderers.wCremaFaq('overview-detail') }
-    ] : role === 'HR_MANAGER' ? [
-      { label: 'Cần xem xét', chart: '', detail: widgetRenderers.wConfidentialMini('overview-detail') + widgetRenderers.wApprovals('overview-detail') },
-      { label: 'Phiếu liên hệ', chart: ticketChart, detail: widgetRenderers.wPriorityQueue('overview-detail') },
-      { label: 'Tuyển dụng', chart: recruitChart(), detail: widgetRenderers.wRecruitFunnel('overview-detail') }
-    ] : role === 'GENERAL_DIRECTOR' ? [
+    ] : isHrOverview ? hrOverviewTopics : role === 'GENERAL_DIRECTOR' ? [
       { label: 'Phê duyệt', chart: '', detail: widgetRenderers.wEmergencySign('overview-detail') + widgetRenderers.wExecutiveReviews('overview-detail') },
       { label: 'Tuyển dụng', chart: recruitChart(), detail: widgetRenderers.wRecruitPositions('overview-detail') },
       { label: 'Phiếu liên hệ', chart: ticketChart, detail: widgetRenderers.wConfidentialMini('overview-detail') }
@@ -1003,10 +1080,10 @@ function renderHome() {
           <div class="overview-main">
             <div class="overview-tabs" role="radiogroup" aria-label="Chủ đề tổng quan">
               ${topics.map((topic, i) => `<input type="radio" name="overview-topic" id="overview-topic-${i}" ${i === 0 ? 'checked' : ''}><label for="overview-topic-${i}">${esc(topic.label)}</label>`).join('')}
-              ${topics.map((topic, i) => `<div class="overview-topic-panel overview-panel-${i}">${role === 'HR_HANDLER' ? `<div class="overview-details">${topic.detail}</div>${topic.chart}` : `${topic.chart}<div class="overview-details">${topic.detail}</div>`}</div>`).join('')}
+              ${topics.map((topic, i) => `<div class="overview-topic-panel overview-panel-${i}">${isHrOverview && role === 'HR_MANAGER' && i === 0 ? `<div class="overview-priority">${topic.primary}</div><div class="overview-ticket-side">${topic.chart}<div class="overview-details">${topic.detail}</div></div>` : isHrOverview ? `${topic.chart}<div class="overview-details">${topic.detail}</div>` : role === 'HR_HANDLER' ? `<div class="overview-details">${topic.detail}</div>${topic.chart}` : `${topic.chart}<div class="overview-details">${topic.detail}</div>`}</div>`).join('')}
             </div>
           </div>
-          ${engineer ? `<aside class="overview-aside">${widgetRenderers.wShortcuts('overview-detail')}</aside>` : role === 'HR_HANDLER' ? `<aside class="overview-aside overview-operations"><section class="dashboard-widget overview-detail"><div class="dashboard-widget-header"><h3>${icon('checkCircle','sm')} Chờ xác nhận thử việc</h3></div><div class="overview-action-summary"><strong class="num">${(db.applications || []).filter(a => canConfirmTrial(a, u)).length}</strong><button type="button" class="btn" data-action="navigate" data-route="recruitment">Xem hồ sơ</button></div></section></aside>` : ''}
+          ${engineer ? `<aside class="overview-aside">${widgetRenderers.wShortcuts('overview-detail')}</aside>` : ''}
         </div>
       </div>`;
     }

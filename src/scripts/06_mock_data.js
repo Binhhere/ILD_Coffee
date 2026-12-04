@@ -219,6 +219,7 @@ function addOverviewSamples(data) {
     });
     const cardSpecs=[['ILD-002','ILD-009',0,'public','approved'],['ILD-006','ILD-014',1,'public','approved'],['ILD-009','ILD-019',2,'public','approved'],['ILD-001','ILD-002',3,'public','approved'],['ILD-006','ILD-001',0,'private','approved'],['ILD-003','ILD-001',3,'private','approved']];
     const cards=cardSpecs.map((x,i)=>({id:`C${i+1}`,sender:x[0],recipient:x[1],value:x[2],visibility:x[3],status:x[4],message:S.recognition.seedMessages[i],date:'2026-11-02',opened:[],hearts:i===0?['ILD-003','ILD-006']:[],claps:i===1?['ILD-001']:[],moderator:null}));
+    cards.push({id:'CARD-TEMPLATE-TY4',sender:'ILD-002',recipient:'ILD-009',value:0,visibility:'public',status:'approved',message:S.recognition.seedMessages[0],design:{mode:'template_asset',dataUrl:'./editor/templates/TY_4.png',message:S.recognition.seedMessages[0]},date:'2026-11-02',opened:[],hearts:[],claps:[],moderator:null});
     const applications=[
       {
         id:'A1',job:0,type:'internal',owner:'ILD-001',candidate:people[0].name,specialty:'Kỹ sư vận hành · Phân xưởng Sấy lạnh',status:'received',step:0,phone:'',cv:null,trialConfirmed:false,
@@ -307,6 +308,15 @@ function addOverviewSamples(data) {
     const data={...seed,...old,version:ENV.version,overviewSamplesAdded:old.overviewSamplesAdded};
     ['people','tickets','news','cards','applications','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=seed[k];});
     data.cards = data.cards.map(c => c ? { ...c, status: c.status || 'approved' } : c);
+    const hasTemplateAsset = data.cards.some(c => c?.design?.mode === 'template_asset' && c.design.dataUrl === './editor/templates/TY_4.png');
+    if (hasTemplateAsset) {
+      data.cards = data.cards.filter(c => !(c?.id === 'CARD-TEMPLATE-TY4' && c.design?.dataUrl === './editor/templates/TY_4.png'));
+    }
+    if (!old.recognitionWallTemplateAssetAdded) {
+      const templateSample = seed.cards.find(c => c.id === 'CARD-TEMPLATE-TY4');
+      if (!hasTemplateAsset && templateSample && !data.cards.some(c => c?.id === templateSample.id)) data.cards.push(templateSample);
+      data.recognitionWallTemplateAssetAdded = true;
+    }
     if (!Array.isArray(data.jobs) || !data.jobs.length) data.jobs = seed.jobs;
     S.jobs = data.jobs;
     if (!data.cremaConversations || data.cremaConversations.length === 0) {

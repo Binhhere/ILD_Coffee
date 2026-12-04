@@ -78,6 +78,7 @@ function resetKioskTimer() {
   }
 
   function triggerRestLock(auto = false) {
+    if (window.matchMedia('(max-width: 768px)').matches) return;
     // Nếu là timer 5 phút tự động kích hoạt, kiểm tra người dùng và màn hình
     if (auto && (!currentUser() || !isDesktopScreen())) return;
 
@@ -166,7 +167,7 @@ function resetKioskTimer() {
     };
 
     const formatDate = (d) => {
-      const weekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+      const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       const w = weekdays[d.getDay()];
       const day = String(d.getDate()).padStart(2, '0');
       const mon = String(d.getMonth() + 1).padStart(2, '0');

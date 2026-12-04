@@ -151,13 +151,7 @@ function renderCrema(convIdParam) {
             <div class="canvas-title-group row gap8 items-center">
               <span class="canvas-bean text-crema" aria-hidden="true">${icon('bean', 'sm')}</span>
               <strong class="canvas-app-name">${S.nav.chatbot}</strong>
-              <span class="caption muted">· ${S.crema.assistant}</span>
             </div>
-          </div>
-          <div class="canvas-topbar-right">
-            <span class="badge success chip-approved" title="Trả lời chỉ dựa trên văn bản quy chuẩn HSE nội bộ đã được phê duyệt" aria-label="Trả lời chỉ dựa trên văn bản quy chuẩn HSE nội bộ đã được phê duyệt">
-              ${icon('shield', 'sm')} ${S.common.approved}
-            </span>
           </div>
         </header>
 
@@ -248,11 +242,6 @@ function renderCrema(convIdParam) {
               </div>
             </div>
 
-            <!-- 4. Pinned Safety Disclaimer at Canvas Bottom (The ONLY place with info icon) -->
-            <footer class="crema-canvas-bottom-disclaimer">
-              <span class="disclaimer-icon text-muted" aria-hidden="true">${icon('info','xs')}</span>
-              <p class="crema-bottom-disclaimer-text">${esc(S.crema.disclaimer)}</p>
-            </footer>
           </div>
         ` : `
           <!-- B. CONVERSATION STATE: SCROLLABLE CHAT MESSAGES + DOCKED INPUT -->
@@ -333,10 +322,6 @@ function renderCrema(convIdParam) {
                     </div>
                   </div>
                 </form>
-                <div class="crema-dock-disclaimer-wrap mt6">
-                  <span class="disclaimer-icon text-muted" aria-hidden="true">${icon('info','xs')}</span>
-                  <p class="crema-dock-disclaimer">${esc(S.crema.disclaimer)}</p>
-                </div>
               </div>
             </div>
           </div>

@@ -154,6 +154,8 @@ def build():
         os.path.join(dist_netlify, "editor", "templates", "TY_2.png"),
         os.path.join(dist_netlify, "editor", "templates", "TY_3_1.png"),
         os.path.join(dist_netlify, "editor", "templates", "TY_3_2.png"),
+        os.path.join(dist_netlify, "editor", "templates", "TY_4.png"),
+        os.path.join(dist_netlify, "editor", "templates", "HP_4.png"),
         os.path.join(dist_netlify, "cards", "kudos_fast.html"),
         os.path.join(dist_netlify, "cards", "zodiac_birthday.html"),
         os.path.join(dist_netlify, "cards", "cartoon_birthday.html"),
@@ -165,7 +167,7 @@ def build():
     missing = [p for p in required_assets if not os.path.exists(p) or os.path.getsize(p) == 0]
     if missing:
         raise RuntimeError(f"Audit FAILED! Missing or empty assets:\n" + "\n".join(missing))
-    print(f"✓ All {len(required_assets)} critical assets verified (Canva, 7 PNG templates, 4 Cards, Wallpapers)")
+    print(f"✓ All {len(required_assets)} critical assets verified (Canva, 9 PNG templates, 4 Cards, Wallpapers)")
         
     print("==================================================")
     print("Build SUCCESS! 100% standalone, ready to run.")

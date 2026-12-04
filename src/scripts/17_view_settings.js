@@ -19,6 +19,11 @@ const Settings = {
         console.warn('Could not read prefs:', e);
       }
       this.data.navStyle = 'top';
+      this.data.concept = 'espresso';
+      this.data.fontScale = 2;
+      this.data.density = 'compact';
+      this.data.motion = 'full';
+      this.save();
       this.applyTheme();
       if (window.matchMedia) {
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -83,7 +88,7 @@ const Settings = {
     applyTheme() {
       const dark = this.isDark();
       document.documentElement.setAttribute('data-night', dark ? 'true' : 'false');
-      document.documentElement.setAttribute('data-concept', this.data.concept);
+      document.documentElement.setAttribute('data-concept', 'espresso');
       document.documentElement.setAttribute('data-density', this.data.density);
       document.documentElement.setAttribute('data-motion', this.data.motion);
       const fontSizes = ['15px', '16px', '18px'];
@@ -94,7 +99,7 @@ const Settings = {
 
       const meta = $('meta[name="theme-color"]');
       if (meta) {
-        meta.setAttribute('content', dark ? '#0F172A' : (this.data.concept === 'herbal' ? '#064E3B' : '#0F172A'));
+        meta.setAttribute('content', dark ? '#0F172A' : '#0F172A');
       }
       const device = $('#device');
       if (device) {
@@ -493,138 +498,25 @@ function openAccount() { go("account"); return;
 function renderSettingsPage(tabParam) {
     const u = currentUser();
     const isGuest = !u;
-    const tab = tabParam || state.settingsTab || (isGuest ? 'appearance' : 'appearance');
+    const tabAliases = { appearance:'account-set', device:'account-set' };
+    const requestedTab = tabParam || state.settingsTab || 'account-set';
+    const tab = tabAliases[requestedTab] || requestedTab;
     state.settingsTab = tab;
 
     const navItems = [
-      { id:'appearance', label:'1. Giao diện', icon:'palette', guest:true },
-      { id:'device', label:'2. Thiết bị & hiển thị', icon:'monitor', guest:true },
-      { id:'sound', label:'3. Âm thanh', icon:'volume', guest:true },
-      { id:'notifications', label:'4. Thông báo', icon:'bell', guest:false },
-      { id:'privacy-set', label:'5. Quyền riêng tư', icon:'lock', guest:false },
-      { id:'account-set', label:'6. Tài khoản & bảo mật', icon:'user', guest:false },
-      { id:'rbac', label:'7. Phân quyền vai trò (RBAC)', icon:'shield', guest:false },
-      { id:'demo-data', label:'8. Dữ liệu & Lưu trữ', icon:'database', guest:true },
-      ...(hasRole(u, 'SUPER_ADMIN') ? [{ id:'admin', label:'9. Quản trị hệ thống', icon:'tools', guest:false }] : []),
-      { id:'about', label: (hasRole(u, 'SUPER_ADMIN') ? '10. Thông tin hệ thống' : '9. Thông tin hệ thống'), icon:'info', guest:true }
+      { id:'account-set', label:'Tài khoản và bảo mật', icon:'user', guest:false },
+      { id:'privacy-set', label:'Quyền riêng tư', icon:'lock', guest:false },
+      { id:'sound', label:'Thông báo', icon:'bell', guest:true },
+      { id:'rbac', label:'RBAC', icon:'shield', guest:false },
+      { id:'demo-data', label:'Dữ liệu trên máy', icon:'database', guest:true },
+      ...(hasRole(u, 'SUPER_ADMIN') ? [{ id:'admin', label:'Quản trị hệ thống', icon:'tools', guest:false }] : []),
+      { id:'about', label:'Thông tin về hệ thống', icon:'info', guest:true }
     ];
 
     const currentTabObj = navItems.find(n => n.id === tab) || navItems[0];
 
     const renderGroupContent = (groupId) => {
       switch(groupId) {
-        case 'appearance': {
-          const theme = Settings.get('theme');
-          const concept = Settings.get('concept');
-          const fontScale = Settings.get('fontScale');
-          const density = Settings.get('density');
-          const motion = Settings.get('motion');
-
-          return `
-            <div class="settings-group">
-              <div class="settings-group-title">${icon('palette','sm')}<span>Giao diện & Bảng màu</span></div>
-              <p class="settings-group-desc">Tùy biến hiển thị phong cách thương hiệu và độ tương phản phù hợp môi trường làm việc.</p>
-              
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Chế độ hiển thị</div>
-                  <div class="setting-desc">Tự động điều chỉnh theo hệ thống hoặc cố định chế độ sáng/tối.</div>
-                </div>
-                <div class="setting-control">
-                  <div class="mode-segmented">
-                    <button type="button" class="mode-tab ${theme==='light'?'active':''}" data-action="set-pref" data-key="theme" data-val="light">Sáng</button>
-                    <button type="button" class="mode-tab ${theme==='dark'?'active':''}" data-action="set-pref" data-key="theme" data-val="dark">Tối</button>
-                    <button type="button" class="mode-tab ${theme==='system'?'active':''}" data-action="set-pref" data-key="theme" data-val="system">Hệ thống</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Bảng màu thương hiệu</div>
-                  <div class="setting-desc">Đen - Trắng (tối giản, sắc nét) hoặc Xanh lá - Trắng (thảo mộc tươi sáng).</div>
-                </div>
-              </div>
-              <div class="row gap16 wrap mb20">
-                <div class="theme-preview-card ${concept==='espresso'?'active':''}" data-action="set-pref" data-key="concept" data-val="espresso">
-                  <div class="theme-preview-box" style="background:#18181B;border:1px solid #E2E8F0"><div style="width:30%;background:#0F172A"></div><div style="flex:1;background:#FFFFFF;border-left:1px solid #E2E8F0"></div></div>
-                  <strong>Đen - Trắng</strong>
-                  <div class="caption muted">Tông đen tuyền tối giản & trắng sạch</div>
-                </div>
-                <div class="theme-preview-card ${concept==='herbal'?'active':''}" data-action="set-pref" data-key="concept" data-val="herbal">
-                  <div class="theme-preview-box" style="background:#059669;border:1px solid #E2E8F0"><div style="width:30%;background:#064E3B"></div><div style="flex:1;background:#FFFFFF;border-left:1px solid #E2E8F0"></div></div>
-                  <strong>Xanh lá - Trắng</strong>
-                  <div class="caption muted">Tông xanh lá tươi mát & trắng sáng</div>
-                </div>
-              </div>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Cỡ chữ văn bản</div>
-                  <div class="setting-desc">Điều chỉnh độ lớn phông chữ toàn bộ cổng thông tin.</div>
-                </div>
-                <div class="setting-control">
-                  <div class="mode-segmented">
-                    <button type="button" class="mode-tab ${fontScale===0?'active':''}" data-action="set-pref" data-key="fontScale" data-val="0">Nhỏ (15px)</button>
-                    <button type="button" class="mode-tab ${fontScale===1?'active':''}" data-action="set-pref" data-key="fontScale" data-val="1">Chuẩn (16px)</button>
-                    <button type="button" class="mode-tab ${fontScale===2?'active':''}" data-action="set-pref" data-key="fontScale" data-val="2">Lớn (18px)</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Mật độ hiển thị</div>
-                  <div class="setting-desc">Khoảng cách padding bảng số liệu và danh sách.</div>
-                </div>
-                <div class="setting-control">
-                  <div class="mode-segmented">
-                    <button type="button" class="mode-tab ${density==='comfortable'?'active':''}" data-action="set-pref" data-key="density" data-val="comfortable">Thoáng</button>
-                    <button type="button" class="mode-tab ${density==='compact'?'active':''}" data-action="set-pref" data-key="density" data-val="compact">Gọn</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Giảm chuyển động (Motion)</div>
-                  <div class="setting-desc">Hạn chế hiệu ứng lướt và hoạt ảnh cho thiết bị yếu hoặc người dùng nhạy cảm.</div>
-                </div>
-                <div class="setting-control">
-                  <div class="mode-segmented">
-                    <button type="button" class="mode-tab ${motion==='auto'?'active':''}" data-action="set-pref" data-key="motion" data-val="auto">Tự động</button>
-                    <button type="button" class="mode-tab ${motion==='reduce'?'active':''}" data-action="set-pref" data-key="motion" data-val="reduce">Giảm</button>
-                    <button type="button" class="mode-tab ${motion==='full'?'active':''}" data-action="set-pref" data-key="motion" data-val="full">Đầy đủ</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="mt24">
-                <button type="button" class="btn ghost danger" data-action="reset-settings-group" data-group="appearance">${icon('close','sm')}<span>Khôi phục giao diện mặc định</span></button>
-              </div>
-            </div>
-          `;
-        }
-
-        case 'device': {
-          return `
-            <div class="settings-group">
-              <div class="settings-group-title">${icon('monitor','sm')}<span>Thiết bị & Hiển thị</span></div>
-              <p class="settings-group-desc">Cấu hình chế độ khóa màn hình.</p>
-
-              <div class="setting-row">
-                <div>
-                  <div class="setting-label">Chế độ Nghỉ ngơi (Desktop Screen Lock)</div>
-                  <div class="setting-desc">Tự động khóa màn hình sau 5 phút không thao tác.</div>
-                </div>
-                <div class="setting-control">
-                  <button type="button" class="btn" data-action="rest-lock">${icon('moon','sm')} Khóa ngay</button>
-                </div>
-              </div>
-            </div>
-          `;
-        }
-
         case 'sound': {
           const snd = Settings.get('sound') || {};
           const enabled = !!snd.enabled;
@@ -696,7 +588,7 @@ function renderSettingsPage(tabParam) {
           `;
         }
 
-        case 'notifications': {
+        case 'privacy-set': {
           const userSet = u?.settings?.notify || { ticket:true, news:true, social:true, recruit:true, approval:true };
           return `
             <div class="settings-group">
@@ -750,7 +642,7 @@ function renderSettingsPage(tabParam) {
           `;
         }
 
-        case 'privacy-set': {
+        case 'birthday-privacy': {
           const vis = u?.birthdayVisibility || 'public';
           return `
             <div class="settings-group">
@@ -797,8 +689,17 @@ function renderSettingsPage(tabParam) {
           if (!u) return '<p class="muted">Vui lòng đăng nhập để xem thông tin tài khoản.</p>';
           return `
             <div class="settings-group">
-              <div class="settings-group-title">${icon('user','sm')}<span>Tài khoản & Bảo mật</span></div>
+              <div class="settings-group-title">${icon('user','sm')}<span>Tài khoản và bảo mật</span></div>
               <p class="settings-group-desc">Thông tin định danh và quản lý phiên làm việc hiện tại.</p>
+
+              <section class="settings-subsection">
+                <div class="setting-label">Chế độ hiển thị</div>
+                <div class="mode-segmented">
+                  <button type="button" class="mode-tab ${Settings.get('theme')==='light'?'active':''}" data-action="set-pref" data-key="theme" data-val="light">Sáng</button>
+                  <button type="button" class="mode-tab ${Settings.get('theme')==='dark'?'active':''}" data-action="set-pref" data-key="theme" data-val="dark">Tối</button>
+                  <button type="button" class="mode-tab ${Settings.get('theme')==='system'?'active':''}" data-action="set-pref" data-key="theme" data-val="system">Hệ thống</button>
+                </div>
+              </section>
 
               <dl class="detail-facts mb24">
                 <dt>Họ và tên</dt><dd><strong>${esc(u.name)}</strong></dd>
@@ -882,7 +783,7 @@ function renderSettingsPage(tabParam) {
         case 'demo-data': {
           return `
             <div class="settings-group">
-              <div class="settings-group-title">${icon('database','sm')}<span>Dữ liệu & Lưu trữ</span></div>
+              <div class="settings-group-title">${icon('database','sm')}<span>Dữ liệu trên máy</span></div>
               <p class="settings-group-desc">Quản lý bộ nhớ đệm và phiên bản dữ liệu hệ thống.</p>
 
               <dl class="detail-facts mb24">
@@ -1073,19 +974,28 @@ function renderSettingsPage(tabParam) {
     return `
       <div class="subpage-container">
         <section class="mobile-more" aria-labelledby="mobile-more-title">
-          <h1 id="mobile-more-title">${S.mobile.more}</h1>
-          <div class="mobile-more-group">
-            ${btn(S.common.search, 'search', 'search', 'mobile-more-action')}
-            ${u ? `<div id="mobile-more-bell" class="bell-wrap">${mobileNotificationMarkup(u)}</div>` : ''}
-            ${btn(S.common.account, 'account', 'user', 'mobile-more-action')}
-            ${btn('Cài đặt', 'settings', 'settings', 'mobile-more-action')}
-          </div>
+          <header class="mobile-profile-hero" id="mobile-more-title" ${u ? 'data-action="account"' : ''}>
+            <img class="mobile-profile-cover" src="ild.png" alt="" onerror="this.onerror=null;this.src='04_Assets/images/ild.png';">
+            <div class="mobile-profile-shade"></div>
+            ${u ? `${avatar(u.id,'lg')}<strong class="mobile-profile-name">${esc(u.name)}</strong>` : `<strong class="mobile-profile-name">${S.mobile.more}</strong>`}
+          </header>
           <div class="mobile-more-group">
             ${btn(S.nav.birthday, 'navigate', 'cake', 'mobile-more-action', 'data-route="birthday"')}
+            ${btn('Gắn kết', 'navigate', 'heart', 'mobile-more-action', 'data-route="recognition"')}
+            ${btn('Tuyển dụng', 'navigate', 'users', 'mobile-more-action', 'data-route="recruitment"')}
             ${btn('Thư viện quy chế', 'navigate', 'file', 'mobile-more-action', 'data-route="library"')}
           </div>
           <div class="mobile-more-group">
-            ${btn('Khóa màn hình', 'rest-lock', 'lock', 'mobile-more-action')}
+            ${btn('Tài khoản và bảo mật', 'settings', 'user', 'mobile-more-action', 'data-tab="account-set"')}
+            ${btn('Quyền riêng tư', 'settings', 'lock', 'mobile-more-action', 'data-tab="privacy-set"')}
+            ${btn('Thông báo', 'settings', 'bell', 'mobile-more-action', 'data-tab="sound"')}
+          </div>
+          <div class="mobile-more-group">
+            ${btn('RBAC', 'settings', 'shield', 'mobile-more-action', 'data-tab="rbac"')}
+            ${btn('Dữ liệu trên máy', 'settings', 'database', 'mobile-more-action', 'data-tab="demo-data"')}
+            ${btn('Thông tin về hệ thống', 'settings', 'info', 'mobile-more-action', 'data-tab="about"')}
+          </div>
+          <div class="mobile-more-group mobile-more-logout">
             ${btn(S.common.logout, 'logout', 'door', 'mobile-more-action')}
           </div>
         </section>

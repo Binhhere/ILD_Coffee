@@ -643,11 +643,11 @@ function rewardLabel(a) {
 
     const miniStages = [
       { id: 'received', label: tr('Tiếp nhận', 'Received'), color: '#2563EB' },
-      { id: 'screening', label: tr('Thẩm định', 'Screening'), color: '#7C3AED' },
-      { id: 'waiting', label: tr('Bổ sung', 'Awaiting'), color: '#64748B' },
-      { id: 'interview', label: tr('Phỏng vấn', 'Interview'), color: '#D97706' },
-      { id: 'probation', label: tr('Thử việc', 'Probation'), color: '#0284C7' },
-      { id: 'hired', label: tr('Đã tuyển', 'Hired'), color: '#16A34A' }
+      { id: 'screening', label: tr('Thẩm định', 'Screening'), color: '#EAB308' },
+      { id: 'waiting', label: tr('Bổ sung', 'Awaiting'), color: '#0F766E' },
+      { id: 'interview', label: tr('Phỏng vấn', 'Interview'), color: '#F97316' },
+      { id: 'probation', label: tr('Thử việc', 'Probation'), color: '#6D28D9' },
+      { id: 'hired', label: tr('Đã tuyển', 'Hired'), color: '#22C55E' }
     ];
 
     return `

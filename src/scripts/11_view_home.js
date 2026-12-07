@@ -11,7 +11,7 @@ function recruitmentDistributionMarkup(applications) {
     angle += sweep;
     const end = angle;
     const title = `${esc(status.label)} · ${status.count} ${tr('hồ sơ', 'apps')}`;
-    const color = `var(--st-${status.hue}-fg, var(--primary))`;
+    const color = `var(--chart-rec-${status.id}, var(--st-${status.hue}-fg, var(--primary)))`;
     if (sweep >= 359.999) return `<circle class="recruitment-pie-slice" cx="100" cy="100" r="98" fill="${color}" tabindex="0" role="img" aria-label="${title}" data-status="${esc(status.label)}" data-tooltip="${title}"><title>${title}</title></circle>`;
     const toPoint = degrees => {
       const radians = (degrees - 90) * Math.PI / 180;
@@ -32,7 +32,7 @@ function recruitmentDistributionMarkup(applications) {
       <ul class="recruitment-status-legend" aria-label="${esc(tr('Số hồ sơ theo trạng thái', 'Applications by status'))}">
         <li class="recruitment-status-total"><span>${tr('Tổng hồ sơ', 'Total applications')}</span><strong class="num">${total}</strong></li>
         ${counts.map(status => `<li class="recruitment-status-item ${status.count ? '' : 'is-empty'}">
-          <span class="recruitment-status-dot" style="--status-color:var(--st-${status.hue}-fg, var(--primary))" aria-hidden="true"></span>
+          <span class="recruitment-status-dot" style="--status-color:var(--chart-rec-${status.id}, var(--st-${status.hue}-fg, var(--primary)))" aria-hidden="true"></span>
           <span class="recruitment-status-label">${esc(status.label)}</span>
           <strong class="num">${status.count}</strong>
         </li>`).join('')}

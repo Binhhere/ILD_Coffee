@@ -53,6 +53,7 @@
       --st-slate-bg:#E8EDF2; --st-slate-fg:#3B4A5A; --st-slate-bd:#C5D0DA;
       --st-green-bg:#DDF3E0; --st-green-fg:#1B5E20; --st-green-bd:#A9D9AE;
       --st-red-bg:#FDE3E1; --st-red-fg:#A31616; --st-red-bd:#F3B1AC;
+      --chart-rec-received:#2563EB; --chart-rec-screening:#FACC15; --chart-rec-waiting:#0F766E; --chart-rec-interview:#F97316; --chart-rec-probation:#6D28D9; --chart-rec-hired:#22C55E; --chart-rec-rejected:#991B1B;
       --logo-ink:#000000; --logo-red:#E30613;
       --white:#FFFFFF; --clear:transparent; --scrim:rgba(15,23,42,.55); --glass:rgba(255,255,255,.85);
       --demo-height:0px; --sidebar:0px; --header:64px; --r-input:4px; --r-panel:8px; --r-round:999px;
@@ -68,7 +69,7 @@
       --crema-50:#FFFBEB; --crema-100:#FEF3C7; --crema-200:#FDE68A; --crema-300:#FCD34D;
       --crema-400:#F59E0B; --crema-500:#D97706; --crema-600:#B45309; --crema-700:#92400E;
     }
-    [data-night="true"] { --text-tracking:0.004em; --page:#0B1620; --surface:#12222F; --text:#E6EDF3; --ink:#E6EDF3; --muted:#A7B7C4; --line:#243748; --primary:#5AB0EA; --deep:#0B1620; --soft:#182C3B; --tan:#9FB8CC; --warn-text:#0B1620; --danger:#EF7A70; --success:#74C07A; --st-blue-bg:color-mix(in srgb,#5AB0EA 18%,var(--surface)); --st-blue-fg:#79C0FF; --st-blue-bd:color-mix(in srgb,#5AB0EA 40%,var(--surface)); --st-violet-bg:color-mix(in srgb,#A78BFA 18%,var(--surface)); --st-violet-fg:#C4B5FD; --st-violet-bd:color-mix(in srgb,#A78BFA 40%,var(--surface)); --st-amber-bg:color-mix(in srgb,#FBBF24 18%,var(--surface)); --st-amber-fg:#FCD34D; --st-amber-bd:color-mix(in srgb,#FBBF24 40%,var(--surface)); --st-slate-bg:color-mix(in srgb,#94A3B8 18%,var(--surface)); --st-slate-fg:#CBD5E1; --st-slate-bd:color-mix(in srgb,#94A3B8 40%,var(--surface)); --st-green-bg:color-mix(in srgb,#4ADE80 18%,var(--surface)); --st-green-fg:#86EFAC; --st-green-bd:color-mix(in srgb,#4ADE80 40%,var(--surface)); --st-red-bg:color-mix(in srgb,#F87171 18%,var(--surface)); --st-red-fg:#FCA5A5; --st-red-bd:color-mix(in srgb,#F87171 40%,var(--surface)); --scrim:rgba(0,0,0,.55); --glass:rgba(11,22,32,.75); --crema-50:rgba(245,158,11,.08); --crema-100:rgba(245,158,11,.15); --crema-200:rgba(245,158,11,.25); --crema-300:rgba(245,158,11,.35); --crema-400:#FBBF24; --crema-500:#F59E0B; --crema-600:#FDE68A; --crema-700:#FEF3C7; color-scheme:dark; }
+    [data-night="true"] { --text-tracking:0.004em; --page:#0B1620; --surface:#12222F; --text:#E6EDF3; --ink:#E6EDF3; --muted:#A7B7C4; --line:#243748; --primary:#5AB0EA; --deep:#0B1620; --soft:#182C3B; --tan:#9FB8CC; --warn-text:#0B1620; --danger:#EF7A70; --success:#74C07A; --st-blue-bg:color-mix(in srgb,#5AB0EA 18%,var(--surface)); --st-blue-fg:#79C0FF; --st-blue-bd:color-mix(in srgb,#5AB0EA 40%,var(--surface)); --st-violet-bg:color-mix(in srgb,#A78BFA 18%,var(--surface)); --st-violet-fg:#C4B5FD; --st-violet-bd:color-mix(in srgb,#A78BFA 40%,var(--surface)); --st-amber-bg:color-mix(in srgb,#FBBF24 18%,var(--surface)); --st-amber-fg:#FCD34D; --st-amber-bd:color-mix(in srgb,#FBBF24 40%,var(--surface)); --st-slate-bg:color-mix(in srgb,#94A3B8 18%,var(--surface)); --st-slate-fg:#CBD5E1; --st-slate-bd:color-mix(in srgb,#94A3B8 40%,var(--surface)); --st-green-bg:color-mix(in srgb,#4ADE80 18%,var(--surface)); --st-green-fg:#86EFAC; --st-green-bd:color-mix(in srgb,#4ADE80 40%,var(--surface)); --st-red-bg:color-mix(in srgb,#F87171 18%,var(--surface)); --st-red-fg:#FCA5A5; --st-red-bd:color-mix(in srgb,#F87171 40%,var(--surface)); --chart-rec-received:#60A5FA; --chart-rec-screening:#FDE047; --chart-rec-waiting:#2DD4BF; --chart-rec-interview:#FB923C; --chart-rec-probation:#A78BFA; --chart-rec-hired:#4ADE80; --chart-rec-rejected:#EF4444; --scrim:rgba(0,0,0,.55); --glass:rgba(11,22,32,.75); --crema-50:rgba(245,158,11,.08); --crema-100:rgba(245,158,11,.15); --crema-200:rgba(245,158,11,.25); --crema-300:rgba(245,158,11,.35); --crema-400:#FBBF24; --crema-500:#F59E0B; --crema-600:#FDE68A; --crema-700:#FEF3C7; color-scheme:dark; }
     [data-night="true"] { --on-primary:var(--deep); }
     /* Keep the desktop header's palette intact while theme choices color the workspace. */
     :root:not([data-night="true"]) .content-scroll { --muted:#586A7E; }
@@ -16947,7 +16948,7 @@ function recruitmentDistributionMarkup(applications) {
     angle += sweep;
     const end = angle;
     const title = `${esc(status.label)} · ${status.count} ${tr('hồ sơ', 'apps')}`;
-    const color = `var(--st-${status.hue}-fg, var(--primary))`;
+    const color = `var(--chart-rec-${status.id}, var(--st-${status.hue}-fg, var(--primary)))`;
     if (sweep >= 359.999) return `<circle class="recruitment-pie-slice" cx="100" cy="100" r="98" fill="${color}" tabindex="0" role="img" aria-label="${title}" data-status="${esc(status.label)}" data-tooltip="${title}"><title>${title}</title></circle>`;
     const toPoint = degrees => {
       const radians = (degrees - 90) * Math.PI / 180;
@@ -16968,7 +16969,7 @@ function recruitmentDistributionMarkup(applications) {
       <ul class="recruitment-status-legend" aria-label="${esc(tr('Số hồ sơ theo trạng thái', 'Applications by status'))}">
         <li class="recruitment-status-total"><span>${tr('Tổng hồ sơ', 'Total applications')}</span><strong class="num">${total}</strong></li>
         ${counts.map(status => `<li class="recruitment-status-item ${status.count ? '' : 'is-empty'}">
-          <span class="recruitment-status-dot" style="--status-color:var(--st-${status.hue}-fg, var(--primary))" aria-hidden="true"></span>
+          <span class="recruitment-status-dot" style="--status-color:var(--chart-rec-${status.id}, var(--st-${status.hue}-fg, var(--primary)))" aria-hidden="true"></span>
           <span class="recruitment-status-label">${esc(status.label)}</span>
           <strong class="num">${status.count}</strong>
         </li>`).join('')}
@@ -22196,11 +22197,11 @@ function rewardLabel(a) {
 
     const miniStages = [
       { id: 'received', label: tr('Tiếp nhận', 'Received'), color: '#2563EB' },
-      { id: 'screening', label: tr('Thẩm định', 'Screening'), color: '#7C3AED' },
-      { id: 'waiting', label: tr('Bổ sung', 'Awaiting'), color: '#64748B' },
-      { id: 'interview', label: tr('Phỏng vấn', 'Interview'), color: '#D97706' },
-      { id: 'probation', label: tr('Thử việc', 'Probation'), color: '#0284C7' },
-      { id: 'hired', label: tr('Đã tuyển', 'Hired'), color: '#16A34A' }
+      { id: 'screening', label: tr('Thẩm định', 'Screening'), color: '#EAB308' },
+      { id: 'waiting', label: tr('Bổ sung', 'Awaiting'), color: '#0F766E' },
+      { id: 'interview', label: tr('Phỏng vấn', 'Interview'), color: '#F97316' },
+      { id: 'probation', label: tr('Thử việc', 'Probation'), color: '#6D28D9' },
+      { id: 'hired', label: tr('Đã tuyển', 'Hired'), color: '#22C55E' }
     ];
 
     return `

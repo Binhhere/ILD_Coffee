@@ -3370,10 +3370,10 @@
     align-items: center !important;
   }
   .chat-plus-btn {
-    width: 32px !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    min-width: 32px !important;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    min-width: 32px;
     padding: 0 !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -3446,10 +3446,10 @@
 
   /* Voice Mic Button */
   .chat-mic-btn {
-    width: 32px !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    min-width: 32px !important;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    min-width: 32px;
     padding: 0 !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -4105,15 +4105,15 @@
     justify-content: space-between !important;
   }
   .chat-send-btn {
-    width: 32px !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    min-width: 32px !important;
-    padding: 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-radius: 8px !important;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    min-width: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
   }
   /* --- Responsive Rules for Crema (<1024px Drawer, <640px Stacked) --- */
   @media (max-width: 1024px) {
@@ -4161,8 +4161,8 @@
       display: none !important;
     }
     .chat-plus-btn, .chat-mic-btn {
-      min-width: 44px !important;
-      min-height: 44px !important;
+      min-width: 44px;
+      min-height: 44px;
     }
   }
 

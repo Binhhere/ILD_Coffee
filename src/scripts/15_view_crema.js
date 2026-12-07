@@ -82,6 +82,12 @@ function renderCrema(convIdParam) {
       ${!isSidebarCollapsed ? '<div class="crema-sidebar-scrim" data-action="close-crema-sidebar" aria-hidden="true"></div>' : ''}
       <!-- 1. LEFT SIDEBAR: CONVERSATION HISTORY & NAVIGATION (FLAT LIST) -->
       <aside id="crema-sidebar" class="crema-left-sidebar" aria-label="Thanh lịch sử hội thoại">
+        ${isMobileShell() ? `
+          <div class="m-crema-sidebar-head">
+            <strong class="m-crema-sidebar-title">Crema AI</strong>
+            <button type="button" class="m-icon-btn" data-action="close-crema-sidebar" aria-label="Đóng thanh lịch sử">${icon('close', 'sm')}</button>
+          </div>
+        ` : ''}
         <!-- Top 3 Flat Nav Items (icon + text, left-aligned) -->
         <div class="crema-sidebar-top-nav">
           <!-- Item 1: Cuộc trò chuyện mới -->
@@ -183,17 +189,32 @@ function renderCrema(convIdParam) {
                       ${renderCremaPendingAttachmentsHtml()}
                     </div>
 
-                    <input 
-                      type="text" 
-                      name="question" 
-                      id="crema-input" 
-                      maxlength="500" 
-                      placeholder="${S.crema.input}" 
-                      aria-label="${S.crema.input}" 
-                      autocomplete="off" 
-                      ${state.chatBusy ? 'disabled' : ''}
-                      autofocus
-                    >
+                    ${isMobileShell() ? `
+                      <textarea
+                        name="question"
+                        id="crema-input"
+                        class="m-crema-input"
+                        rows="1"
+                        maxlength="500"
+                        enterkeyhint="send"
+                        placeholder="Hỏi quy định, ATLĐ..."
+                        aria-label="${S.crema.input}"
+                        autocomplete="off"
+                        ${state.chatBusy ? 'disabled' : ''}
+                      ></textarea>
+                    ` : `
+                      <input 
+                        type="text" 
+                        name="question" 
+                        id="crema-input" 
+                        maxlength="500" 
+                        placeholder="${S.crema.input}" 
+                        aria-label="${S.crema.input}" 
+                        autocomplete="off" 
+                        ${state.chatBusy ? 'disabled' : ''}
+                        autofocus
+                      >
+                    `}
                     <div class="crema-hero-form-bar between items-center">
                       <div class="crema-form-bar-left row gap8 items-center">
                         <div class="crema-attach-wrap">
@@ -280,16 +301,31 @@ function renderCrema(convIdParam) {
                       ${renderCremaPendingAttachmentsHtml()}
                     </div>
 
-                    <input 
-                      type="text" 
-                      name="question" 
-                      id="crema-input" 
-                      maxlength="500" 
-                      placeholder="${S.crema.input}" 
-                      aria-label="${S.crema.input}" 
-                      autocomplete="off" 
-                      ${state.chatBusy ? 'disabled' : ''}
-                    >
+                    ${isMobileShell() ? `
+                      <textarea
+                        name="question"
+                        id="crema-input"
+                        class="m-crema-input"
+                        rows="1"
+                        maxlength="500"
+                        enterkeyhint="send"
+                        placeholder="Hỏi quy định, ATLĐ..."
+                        aria-label="${S.crema.input}"
+                        autocomplete="off"
+                        ${state.chatBusy ? 'disabled' : ''}
+                      ></textarea>
+                    ` : `
+                      <input 
+                        type="text" 
+                        name="question" 
+                        id="crema-input" 
+                        maxlength="500" 
+                        placeholder="${S.crema.input}" 
+                        aria-label="${S.crema.input}" 
+                        autocomplete="off" 
+                        ${state.chatBusy ? 'disabled' : ''}
+                      >
+                    `}
                     <div class="crema-dock-form-bar between items-center">
                       <div class="crema-form-bar-left row gap8 items-center">
                         <div class="crema-attach-wrap">
@@ -1159,14 +1195,26 @@ function citationMarkup(d, c, isDocExpired = false) {
       .catch((err) => {
         if (guard !== epoch || state.userId !== u.id || !db) return;
         const isRateLimited = Number(err && err.status) === 429;
-        const errMsg = (err && err.message) ? err.message : 'Không thể kết nối máy chủ Crema AI. Vui lòng thử lại sau.';
-        toast(errMsg, true);
-        saveCremaMessage(convId, 'assistant', errMsg, {
-          isRag: true,
-          ragStatus: isRateLimited ? 'RATE_LIMITED' : 'OUT_OF_SCOPE',
-          kind: isRateLimited ? 'warning' : 'unknown',
-          citations: [],
-          followUpSuggestions: []
+        if (isRateLimited) {
+          const errMsg = (err && err.message) ? err.message : 'Bạn đang gửi yêu cầu quá nhanh. Vui lòng đợi 1 phút rồi thử lại.';
+          toast(errMsg, true);
+          saveCremaMessage(convId, 'assistant', errMsg, {
+            isRag: true,
+            ragStatus: 'RATE_LIMITED',
+            kind: 'warning',
+            citations: [],
+            followUpSuggestions: []
+          });
+          return;
+        }
+        // Fallback seamlessly to local knowledge classifier when server/network is unavailable
+        const result = classifyCrema(q, db, attached);
+        if (result.kind === 'unknown') recordLocalFaqFallback(q);
+        saveCremaMessage(convId, 'assistant', result.text, {
+          doc: result.doc || null,
+          clause: result.clause || null,
+          kind: result.kind || 'answer',
+          offlineFallback: true
         });
       })
       .finally(() => {
@@ -1402,6 +1450,100 @@ function citationMarkup(d, c, isDocExpired = false) {
       ? `Máy chủ RAG sẵn sàng · ${health.total_documents} tài liệu (${health.total_chunks} chunks) · Model ${health.generation_model} · Ngưỡng cos ≥ ${health.tau_cosine_reject}`
       : `Sẵn sàng · ${activeDocs.length} tài liệu hiệu lực (${totalClauses} điều khoản) · ${expiredDocs.length} lưu trữ · Ngưỡng cos ≥ 0.69`;
 
+    if (isMobileShell()) {
+      return `
+        <div class="m-page m-crema-admin">
+          ${mSubpageHeader({
+            title: 'Quản trị tri thức',
+            fallback: 'chatbot',
+            rightHtml: `<button type="button" class="m-icon-btn" data-action="open-library" aria-label="Thư viện quy chế">${icon('book', 'sm')}</button>`
+          })}
+          <div class="m-sub-body">
+            <div class="m-kpi-strip">
+              <div class="m-kpi-cell">
+                <span class="m-kpi-val num is-success">${health ? health.total_documents : activeDocs.length}</span>
+                <span class="m-kpi-lbl">Văn bản bật</span>
+              </div>
+              <div class="m-kpi-cell">
+                <span class="m-kpi-val num">${health ? health.total_chunks : totalClauses}</span>
+                <span class="m-kpi-lbl">${health ? 'Mục tri thức' : 'Điều khoản'}</span>
+              </div>
+              <div class="m-kpi-cell">
+                <span class="m-kpi-val num">${unresolvedFaqs.length}</span>
+                <span class="m-kpi-lbl">FAQ chờ</span>
+              </div>
+            </div>
+            <div class="m-pad"><div class="notice">
+              <strong>Kho tri thức:</strong> ${health ? esc(statusLine) : `Sẵn sàng · ${activeDocs.length} văn bản đang kích hoạt`}
+            </div></div>
+            <div class="crema-admin-grid mb16">
+              <section class="panel panel-pad">
+                <h3 class="row gap8 items-center" style="margin:0 0 10px">${icon('upload','sm')}<span>Nạp tài liệu mới</span></h3>
+                <form id="crema-ingest-form" class="stack gap12" novalidate>
+                  <div class="field">
+                    <label for="ingest-doc-id">Mã tài liệu *</label>
+                    <input type="text" id="ingest-doc-id" name="doc_id" placeholder="VD: ATLD-QD-09" required maxlength="32">
+                  </div>
+                  <div class="field">
+                    <label for="ingest-doc-title">Tên văn bản *</label>
+                    <input type="text" id="ingest-doc-title" name="title" placeholder="VD: Quy định An toàn Nồi hơi 2026" required maxlength="160">
+                  </div>
+                  <div class="field">
+                    <label for="ingest-effective">Ngày hiệu lực</label>
+                    <input type="date" id="ingest-effective" name="effective_date" value="${ENV.businessDate}">
+                  </div>
+                  <div class="field">
+                    <label for="ingest-expires">Ngày hết hạn</label>
+                    <input type="date" id="ingest-expires" name="expires_date" value="2027-12-31">
+                  </div>
+                  <div class="field">
+                    <label for="ingest-text">Nội dung văn bản *</label>
+                    <textarea id="ingest-text" name="text" rows="5" placeholder="Dán toàn văn hoặc chọn tệp TXT/MD..." required></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="ingest-file">Hoặc chọn tệp (.txt, .md)</label>
+                    <input type="file" id="ingest-file" name="file" accept=".txt,.md,text/plain,text/markdown">
+                  </div>
+                  <button type="submit" class="btn primary wide" ${state.cremaIngestBusy ? 'disabled' : ''}>
+                    ${icon('upload','sm')} ${state.cremaIngestBusy ? 'Đang lập chỉ mục...' : 'Nạp vào Crema AI'}
+                  </button>
+                </form>
+              </section>
+              <section class="panel panel-pad">
+                <h3 style="margin:0 0 12px">${icon('inbox','sm')} FAQ chưa giải quyết (${unresolvedFaqs.length})</h3>
+                ${unresolvedFaqs.length ? `<div class="stack gap8">${unresolvedFaqs.map(f => `
+                  <div class="faq-backlog-item" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)">
+                    <div class="between gap8 items-center mb8">
+                      <span class="badge st-amber num">${f.count} lượt</span>
+                      <span class="caption muted num">${dateLabel(f.date)}</span>
+                    </div>
+                    <p class="small mb8" style="font-weight:600">${esc(f.question)}</p>
+                    <button type="button" class="btn ghost sm" data-action="resolve-faq" data-id="${f.id}">${icon('checkCircle','xs')} Đánh dấu đã xử lý</button>
+                  </div>
+                `).join('')}</div>` : mEmptyState({ iconName: 'checkCircle', title: 'Không còn câu hỏi tồn đọng' })}
+              </section>
+            </div>
+            <section class="panel panel-pad">
+              <h3 style="margin:0 0 10px">${icon('book','sm')} Danh mục văn bản (${allDocs.length})</h3>
+              <div class="m-flat-list">
+                ${allDocs.map(d => {
+                  const isExp = docStatus(d) === 'expired';
+                  return mFlatRow({
+                    code: d.id,
+                    title: d.title,
+                    metaLeft: `Hiệu lực: ${dateLabel(d.effective)} – ${dateLabel(d.expires)}`,
+                    metaRight: `${d.clauses?.length || 0} điều`,
+                    badgeHtml: `<span class="badge ${isExp ? 'st-red' : 'st-green'}">${isExp ? 'Ngưng trích' : 'Kích hoạt'}</span>`,
+                    action: 'read-document',
+                    id: d.id
+                  });
+                }).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow('Quản trị Tri thức & Nạp tài liệu Crema AI', 'chatbot', btn('Thư viện quy chế', 'open-library', 'book', 'ghost'))}
@@ -1544,7 +1686,7 @@ function citationMarkup(d, c, isDocExpired = false) {
                       <td data-label="Thao tác">
                         <div class="row gap8">
                           <button type="button" class="btn ghost sm" data-action="read-document" data-id="${d.id}">Xem</button>
-                          <button type="button" class="btn ghost sm" data-action="download-document" data-id="${d.id}">${icon('download','xs')}</button>
+                          <button type="button" class="btn ghost sm" data-action="download-document" data-id="${d.id}" aria-label="Tải ${esc(d.id)}">${icon('download','xs')}</button>
                         </div>
                       </td>
                     </tr>
@@ -1584,6 +1726,43 @@ function renderLibraryPage() {
       displayed = displayed.filter(d => d.title.toLowerCase().includes(q) || d.id.toLowerCase().includes(q));
     }
 
+    if (isMobileShell()) {
+      const chipItems = [
+        { key: 'all', label: 'Tất cả', count: allDocs.length },
+        { key: 'valid', label: 'Còn hiệu lực', count: validDocs.length },
+        { key: 'expired', label: 'Hết hiệu lực', count: expiredDocs.length }
+      ];
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({
+            title: 'Thư viện quy chế',
+            fallback: 'chatbot',
+            rightHtml: isCremaAdmin(currentUser()) ? `<button type="button" class="m-icon-btn" data-action="open-crema-admin" aria-label="Quản trị tri thức">${icon('upload', 'sm')}</button>` : ''
+          })}
+          <div class="m-pad" style="background:var(--surface);border-bottom:1px solid var(--line)">
+            <div class="m-search-box" style="margin-bottom:0">
+              <span class="m-search-ico">${icon('search', 'sm')}</span>
+              <input type="search" inputmode="search" placeholder="Tìm theo tên hoặc mã tệp..." aria-label="Tìm quy chế" value="${esc(state.librarySearch||'')}" data-action="search-library">
+            </div>
+          </div>
+          ${mChipStrip(chipItems, activeTab, 'set-library-tab', 'data-tab')}
+          <div class="m-flat-list">
+            ${displayed.length ? displayed.map(d => {
+              const isExp = docStatus(d) === 'expired';
+              return mFlatRow({
+                code: d.id,
+                title: d.title,
+                metaLeft: `Hiệu lực: ${dateLabel(d.effective)}`,
+                metaRight: `Hết hạn: ${dateLabel(d.expires)}`,
+                badgeHtml: `<span class="badge ${isExp ? 'st-red' : 'st-green'}">${isExp ? 'Hết hiệu lực' : 'Còn hiệu lực'}</span>`,
+                action: 'read-document',
+                id: d.id
+              });
+            }).join('') : mEmptyState({ iconName: 'book', title: 'Không tìm thấy văn bản phù hợp' })}
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow('Thư viện quy chế & chính sách iLD', 'chatbot', isCremaAdmin(currentUser()) ? btn('Nạp tài liệu & FAQ Backlog', 'open-crema-admin', 'upload', 'primary') : '')}
@@ -1646,6 +1825,48 @@ function renderLibraryPage() {
     const daysLeft = (!isExp && d.expires) ? calendarDays(ENV.businessDate, d.expires) : null;
     const isSoonExp = daysLeft !== null && daysLeft >= 0 && daysLeft <= 30;
 
+    if (isMobileShell()) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: d.title, fallback: 'library' })}
+          <div class="m-sub-body">
+            ${isExp ? `
+              <div class="notice warning mb12">
+                <strong>Đã hết hiệu lực:</strong> Văn bản chỉ dùng đối chiếu lịch sử, Crema không trích dẫn hướng dẫn hiện hành.
+              </div>
+            ` : ''}
+            ${isSoonExp ? `
+              <div class="notice warning mb12">
+                <strong>Sắp hết hiệu lực:</strong> Còn ${daysLeft} ngày (${dateLabel(d.expires)}).
+              </div>
+            ` : ''}
+            <div class="m-detail-meta">
+              <div class="between wrap gap8 mb8">
+                <span class="badge ${isExp?'st-red':(isUpcoming?'st-slate':'st-green')}">
+                  ${icon(isExp?'lock':'checkCircle','sm')} ${isExp?'Hết hiệu lực':(isUpcoming?'Sắp có hiệu lực':'Còn hiệu lực')}
+                </span>
+                <span class="caption muted num">Mã: <strong>${esc(d.id)}</strong></span>
+              </div>
+              <h2 style="font-size:18px;line-height:1.35;margin:0 0 6px">${esc(d.title)}</h2>
+              <p class="small muted m0">${esc(d.name)} · Hiệu lực ${dateLabel(d.effective)} – ${dateLabel(d.expires)}</p>
+            </div>
+            <div class="stack gap12">
+              ${(d.clauses||[]).map(c => `
+                <article class="panel panel-pad">
+                  <div class="between items-center gap8 mb8">
+                    <h3 style="font-size:15px;margin:0">${esc(c.code ? c.code + S.common.dot + c.title : c.title)}</h3>
+                    <span class="badge neutral nowrap">${fmt(S.common.page,{n:c.page})}</span>
+                  </div>
+                  <p style="font-size:15px;line-height:1.6;margin:0">${esc(c.text || c.body || '')}</p>
+                </article>
+              `).join('')}
+            </div>
+            <div class="notice mt16">${S.crema.mockPdf}</div>
+          </div>
+          ${mStickyFooter(`<button type="button" class="btn primary grow" data-action="download-document" data-id="${esc(d.id)}">${icon('download', 'sm')} ${S.common.download}</button>`)}
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow(d.title, 'library')}

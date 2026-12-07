@@ -484,6 +484,8 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .m-flat-title {
   font-size: 15px;
@@ -557,8 +559,8 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
 .m-kpi-strip::-webkit-scrollbar { display: none; }
 .m-kpi-cell {
   flex: 1 1 0;
-  min-width: 96px;
-  padding: 10px 12px;
+  min-width: 72px;
+  padding: 10px 8px;
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -574,7 +576,7 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
 .m-kpi-val.is-danger { color: var(--danger); }
 .m-kpi-val.is-success { color: var(--success); }
 .m-kpi-lbl {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -746,11 +748,14 @@ html[data-mobile="true"] .m-has-fab {
   background: var(--soft);
   margin-bottom: 12px;
 }
-.m-search-box input {
+html[data-mobile="true"] #device .m-search-box input {
   flex: 1 1 auto;
   min-width: 0;
   border: 0;
+  border-radius: 0;
   background: transparent;
+  box-shadow: none;
+  padding: 0;
   color: var(--ink);
   font-size: 16px;
   outline: none;
@@ -848,17 +853,42 @@ html[data-mobile="true"] .m-has-fab {
   font-weight: 700;
 }
 
-/* Ensure touch target >= 44px for form inputs & selects inside studio too */
-html[data-mobile="true"] #device select,
+/* Ensure touch target >= 44px for form controls (follows AGENTS.md select padding+line-height rule) */
+html[data-mobile="true"] #device select {
+  height: auto;
+  min-height: 0;
+  padding: 10px 12px;
+  line-height: 22px;
+  font-size: 16px;
+  background-image: none;
+}
 html[data-mobile="true"] #device input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
 html[data-mobile="true"] #device textarea {
   font-size: 16px;
+  min-height: 44px;
+}
+html[data-mobile="true"] #content-scroll {
+  overflow-x: hidden;
+}
+html[data-mobile="true"] #device .sr-only {
+  width: 1px;
+  height: 1px;
+  min-height: 1px;
+  padding: 0;
+  border: 0;
+  left: 0;
+}
+html[data-mobile="true"] #device .priority-toggle-opt {
   min-height: 44px;
 }
 html[data-mobile="true"] #device .btn,
 html[data-mobile="true"] #device .icon-btn,
 html[data-mobile="true"] #device .text-link {
   min-height: 44px;
+}
+html[data-mobile="true"] #device .btn.grow {
+  flex: 1 1 auto;
+  justify-content: center;
 }
 html[data-mobile="true"] .scroll-top-btn {
   bottom: calc(74px + env(safe-area-inset-bottom, 0px));
@@ -869,6 +899,41 @@ html[data-mobile="true"] .m-has-fab ~ .scroll-top-btn {
 }
 
 /* Mobile Crema overrides (edge-to-edge, auto-grow textarea, drawer close) */
+.m-crema-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.m-crema-sidebar-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.m-sub-body {
+  padding: 12px 14px;
+}
+.m-detail-meta {
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.m-has-sticky-footer {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.m-has-sticky-footer > .m-sub-body {
+  flex: 1 0 auto;
+}
+.badge.nowrap,
+.nowrap {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 html[data-mobile="true"] .crema-workspace {
   height: 100%;
   min-height: 0;
@@ -899,8 +964,11 @@ html[data-mobile="true"] .crema-dock-input-inner textarea.m-crema-input {
   resize: none;
   outline: none;
 }
-html[data-mobile="true"] .crema-form-bar-right .btn.primary,
-html[data-mobile="true"] .crema-form-bar-left .btn.icon-btn {
+html[data-mobile="true"] #device .chat-send-btn,
+html[data-mobile="true"] #device .chat-plus-btn,
+html[data-mobile="true"] #device .chat-mic-btn {
+  width: 44px;
+  height: 44px;
   min-width: 44px;
   min-height: 44px;
 }

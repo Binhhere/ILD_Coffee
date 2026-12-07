@@ -1133,6 +1133,55 @@ function resetKioskTimer() {
       }
 
       case 'claim-ticket':claimTicket(id);break;
+      case 'open-ticket-filter-sheet':
+        if (typeof openTicketFilterSheet === 'function') openTicketFilterSheet();
+        break;
+      case 'open-ticket-sort-sheet':
+        if (typeof openTicketSortSheet === 'function') openTicketSortSheet();
+        break;
+      case 'm-toggle-ticket-mine': {
+        state.ticketMine = !state.ticketMine;
+        renderPage(true);
+        if (state.bottomSheet?.id === 'ticket-filter' && typeof openTicketFilterSheet === 'function') {
+          openTicketFilterSheet();
+        }
+        break;
+      }
+      case 'm-set-ticket-type': {
+        state.ticketTypeFilter = control.dataset.value || 'all';
+        renderPage(true);
+        if (state.bottomSheet?.id === 'ticket-filter' && typeof openTicketFilterSheet === 'function') {
+          openTicketFilterSheet();
+        }
+        break;
+      }
+      case 'm-set-ticket-prio': {
+        state.ticketPriorityFilter = control.dataset.value || 'all';
+        renderPage(true);
+        if (state.bottomSheet?.id === 'ticket-filter' && typeof openTicketFilterSheet === 'function') {
+          openTicketFilterSheet();
+        }
+        break;
+      }
+      case 'm-set-ticket-sort': {
+        state.ticketSort = control.dataset.value || 'sla';
+        if (typeof closeBottomSheet === 'function') closeBottomSheet();
+        renderPage(true);
+        break;
+      }
+      case 'reset-ticket-filters': {
+        state.ticketFilter = 'all';
+        state.ticketTypeFilter = 'all';
+        state.ticketPriorityFilter = 'all';
+        state.ticketMine = false;
+        if (state.bottomSheet && typeof closeBottomSheet === 'function') closeBottomSheet();
+        renderPage(true);
+        break;
+      }
+      case 'm-open-ticket-timeline': {
+        if (typeof openTicketTimelineSheet === 'function') openTicketTimelineSheet(control.dataset.id || state.currentTicket);
+        break;
+      }
       case 'open-job-detail': {
         state.selectedJob = index;
         state.jobDetailTab = 'pipeline';
@@ -1615,10 +1664,24 @@ function resetKioskTimer() {
         if (typeof pos === 'number') { try { inp.setSelectionRange(pos, pos); } catch {} }
       }
     }
+    if(event.target.dataset?.action==='search-library'){
+      const pos = event.target.selectionStart;
+      state.librarySearch = event.target.value;
+      renderPage(true);
+      const inp = $('[data-action="search-library"]');
+      if (inp) {
+        inp.focus({ preventScroll: true });
+        if (typeof pos === 'number') { try { inp.setSelectionRange(pos, pos); } catch {} }
+      }
+    }
     if(id==='crema-input'){
       const val = (event.target.value || '').trim();
       const form = event.target.closest('form');
       if (form) form.classList.toggle('has-text', val.length > 0);
+      if (event.target.tagName === 'TEXTAREA') {
+        event.target.style.height = 'auto';
+        event.target.style.height = Math.min(event.target.scrollHeight, 120) + 'px';
+      }
       cremaVoiceEdited = true;
       if (typeof updateCremaHintSlot === 'function') {
         updateCremaHintSlot();
@@ -1881,6 +1944,15 @@ function resetKioskTimer() {
       }
     }
     if(event.key==='Tab'&&state.modal){const nodes=$$('button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea,a[href],[tabindex="0"]',$('#modal-root')).filter(el=>el.getClientRects().length&&!el.closest('[aria-hidden="true"]'));const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}
+    if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&event.target.id==='crema-input'&&event.target.tagName==='TEXTAREA'){
+      event.preventDefault();
+      const cf=event.target.closest('#crema-form');
+      if(cf){
+        if(typeof cf.requestSubmit==='function') cf.requestSubmit();
+        else cf.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+      }
+      return;
+    }
     if(event.key==='Enter'&&event.target.closest('#login-form')){event.preventDefault();const lf=$('#login-form');if(lf)authenticate(lf);return;}
     if((event.key==='Enter'||event.key===' ')&&event.target.matches('tr[data-action],article[data-action],div.jb-k-card[data-action],g[data-action]')){event.preventDefault();event.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
   });

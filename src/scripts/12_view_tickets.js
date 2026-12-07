@@ -391,10 +391,198 @@ function statusBadge(t) {
         ${ticketTable(list, u)}
     `;
   }
+  function openTicketFilterSheet() {
+    const u = currentUser();
+    const showPrio = canViewPriority(u);
+    openBottomSheet({
+      id: 'ticket-filter',
+      title: 'Bộ lọc phiếu',
+      bodyHtml: `
+        <div class="stack gap16">
+          <div>
+            <div class="caption muted mb8">Phạm vi</div>
+            <button type="button" class="m-option-btn ${state.ticketMine ? 'is-active' : ''}" data-action="m-toggle-ticket-mine">
+              <span>${esc(S.tickets.my)}</span>
+              <span>${state.ticketMine ? icon('check', 'sm') : ''}</span>
+            </button>
+          </div>
+          <div>
+            <div class="caption muted mb8">${esc(S.tickets.ticketType)}</div>
+            <div class="m-option-list">
+              <button type="button" class="m-option-btn ${(state.ticketTypeFilter || 'all') === 'all' ? 'is-active' : ''}" data-action="m-set-ticket-type" data-value="all">
+                <span>${esc(S.tickets.ticketTypeFilterAll)}</span>
+                <span>${(state.ticketTypeFilter || 'all') === 'all' ? icon('check', 'sm') : ''}</span>
+              </button>
+              ${Object.entries(S.tickets.ticketTypes).map(([k, v]) => `
+                <button type="button" class="m-option-btn ${state.ticketTypeFilter === k ? 'is-active' : ''}" data-action="m-set-ticket-type" data-value="${esc(k)}">
+                  <span>${esc(v)}</span>
+                  <span>${state.ticketTypeFilter === k ? icon('check', 'sm') : ''}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          ${showPrio ? `
+            <div>
+              <div class="caption muted mb8">${esc(S.tickets.priority)}</div>
+              <div class="m-option-list">
+                <button type="button" class="m-option-btn ${(state.ticketPriorityFilter || 'all') === 'all' ? 'is-active' : ''}" data-action="m-set-ticket-prio" data-value="all">
+                  <span>${esc(S.tickets.priorityFilterAll)}</span>
+                  <span>${(state.ticketPriorityFilter || 'all') === 'all' ? icon('check', 'sm') : ''}</span>
+                </button>
+                ${Object.entries(S.tickets.priorities).map(([k, v]) => `
+                  <button type="button" class="m-option-btn ${state.ticketPriorityFilter === k ? 'is-active' : ''}" data-action="m-set-ticket-prio" data-value="${esc(k)}">
+                    <span>${esc(v)}</span>
+                    <span>${state.ticketPriorityFilter === k ? icon('check', 'sm') : ''}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `,
+      footerHtml: `
+        <button type="button" class="btn ghost grow" data-action="reset-ticket-filters">Đặt lại</button>
+        <button type="button" class="btn primary grow" data-action="close-bottom-sheet">Xong</button>
+      `
+    });
+  }
+
+  function openTicketSortSheet() {
+    const u = currentUser();
+    const showPrio = canViewPriority(u);
+    const cur = state.ticketSort || 'sla';
+    openBottomSheet({
+      id: 'ticket-sort',
+      title: 'Sắp xếp danh sách',
+      bodyHtml: `
+        <div class="m-option-list">
+          ${Object.entries(S.tickets.sortOptions)
+            .filter(([k]) => showPrio || !k.startsWith('priority-'))
+            .map(([k, v]) => `
+              <button type="button" class="m-option-btn ${cur === k ? 'is-active' : ''}" data-action="m-set-ticket-sort" data-value="${esc(k)}">
+                <span>${esc(v)}</span>
+                <span>${cur === k ? icon('check', 'sm') : ''}</span>
+              </button>
+            `).join('')}
+        </div>
+      `
+    });
+  }
+
+  function renderTicketsMobile(baseVisible, u) {
+    const isQueue = usesTicketQueue(u);
+    const showPrio = canViewPriority(u);
+    const stages = isQueue ? [
+      { key: 'all', label: S.common.all, matches: () => true },
+      { key: 'overdue', label: S.tickets.overdue, tone: 'danger', matches: t => ticketSla(t).overdue },
+      { key: 'triage', label: S.tickets.states.new, matches: t => !t.pendingClosure && (t.status === 'new' || (!t.received && ['assigned', 'progress'].includes(t.status))) },
+      { key: 'active', label: S.tickets.states.progress, matches: t => ['assigned', 'progress'].includes(t.status) && t.received && !t.pendingClosure },
+      { key: 'waiting', label: S.tickets.states.waiting, matches: t => t.status === 'waiting' && !t.pendingClosure },
+      { key: 'closing', label: S.tickets.waitingRating, matches: t => t.pendingClosure && t.status !== 'done' },
+      { key: 'done', label: S.tickets.states.done, matches: t => t.status === 'done' }
+    ] : [
+      { key: 'all', label: S.common.all, matches: () => true },
+      { key: 'open', label: S.tickets.open, matches: t => t.status !== 'done' && !t.pendingClosure },
+      { key: 'waiting', label: S.tickets.states.waiting, matches: t => t.status === 'waiting' && !t.pendingClosure },
+      { key: 'closing', label: S.tickets.waitingRating, matches: t => t.pendingClosure && t.status !== 'done' },
+      { key: 'done', label: S.tickets.states.done, matches: t => t.status === 'done' }
+    ];
+    const active = stages.find(s => s.key === state.ticketFilter) || stages[0];
+    const stageSource = (isQueue && state.ticketMine) ? baseVisible.filter(t => t.creator === u.id) : baseVisible;
+    let list = stageSource.filter(active.matches);
+    if (isQueue) {
+      if (state.ticketTypeFilter && state.ticketTypeFilter !== 'all') list = list.filter(t => (t.ticketType || 'request') === state.ticketTypeFilter);
+      if (showPrio && state.ticketPriorityFilter && state.ticketPriorityFilter !== 'all') list = list.filter(t => (t.ticketType || 'request') === 'request' && (t.priority === 'high' ? 'high' : 'normal') === state.ticketPriorityFilter);
+      list = sortTickets(list);
+    } else {
+      list = sortTickets(list, 'date-desc');
+      if (active.key === 'all' || active.key === 'open') {
+        const needsAction = t => t.status !== 'done' && (t.pendingClosure || t.status === 'waiting');
+        list.sort((a, b) => Number(needsAction(b)) - Number(needsAction(a)));
+      }
+    }
+    const chipItems = stages.map(s => ({
+      key: s.key, label: s.label, tone: s.tone, count: stageSource.filter(s.matches).length
+    }));
+    const activeFilters = (state.ticketTypeFilter && state.ticketTypeFilter !== 'all' ? 1 : 0)
+      + (showPrio && state.ticketPriorityFilter && state.ticketPriorityFilter !== 'all' ? 1 : 0)
+      + (state.ticketMine ? 1 : 0);
+    const hasFilter = activeFilters > 0 || active.key !== 'all';
+    const curSortLabel = S.tickets.sortOptions[state.ticketSort || 'sla'] || 'SLA gần nhất';
+    const segHtml = `
+      <div class="m-seg-wrap" role="tablist" aria-label="Phiếu và dịch vụ Nhân sự">
+        <button type="button" class="m-seg-btn is-active" data-action="navigate" data-route="tickets" aria-current="page">${esc(isQueue ? 'Danh sách phiếu' : S.tickets.my)}</button>
+        <button type="button" class="m-seg-btn" data-action="navigate" data-route="hr">Dịch vụ Nhân sự</button>
+      </div>
+    `;
+    const topActions = `
+      ${confidential(u) ? `<button type="button" class="m-icon-btn" data-action="sla-report" aria-label="${esc(S.tickets.report)}">${icon('chart', 'sm')}</button>` : ''}
+      <button type="button" class="m-icon-btn" data-action="lookup-ticket" aria-label="Tra cứu mã phiếu">${icon('qr', 'sm')}</button>
+    `;
+    const rowsHtml = list.length ? `
+      <div class="m-flat-list">
+        ${list.map(t => {
+          const sla = ticketSla(t);
+          const isUrgent = sla.overdue || (showPrio && t.status !== 'done' && (t.ticketType || 'request') === 'request' && t.priority === 'high');
+          const catStr = `${serviceTypeLabel(t)}${t.anonymous ? ' · Ẩn danh' : ''}`;
+          const rightStr = t.status === 'done'
+            ? dateLabel(t.lockedAt || t.created)
+            : (t.status === 'waiting' && !sla.overdue ? dateLabel(t.created) : (sla.overdue ? `Trễ ${Math.abs(Math.min(sla.remaining, sla.hard))}d` : (Math.min(sla.remaining, sla.hard) === 0 ? 'Hạn hôm nay' : `Còn ${Math.min(sla.remaining, sla.hard)}d`)));
+          return mFlatRow({
+            code: t.code,
+            title: t.title,
+            badgeHtml: ticketStatusCellBadge(t),
+            metaLeft: catStr,
+            metaRight: `<span style="color:${sla.overdue ? 'var(--danger)' : (sla.soon ? '#B45309' : 'inherit')}">${esc(rightStr)}</span>`,
+            urgent: isUrgent,
+            secure: !!t.anonymous,
+            action: 'open-ticket',
+            id: t.id
+          });
+        }).join('')}
+      </div>
+    ` : mEmptyState({
+      iconName: 'ticket',
+      title: stageSource.length || baseVisible.length ? 'Không có phiếu phù hợp' : 'Chưa có phiếu nào',
+      subtitle: hasFilter ? 'Thử đặt lại bộ lọc để xem toàn bộ phiếu hiện có.' : 'Nhấn "Gửi phiếu" ở góc dưới khi cần hỗ trợ HR.',
+      actionLabel: hasFilter ? 'Xóa bộ lọc' : 'Gửi phiếu mới',
+      action: hasFilter ? 'reset-ticket-filters' : 'new-ticket'
+    });
+    return `
+      <div class="m-has-fab">
+        ${mTopbar({ title: 'Phiếu liên hệ', actionsHtml: topActions, subRowHtml: segHtml })}
+        ${mChipStrip(chipItems, active.key, 'set-ticket-stage', 'data-stage')}
+        ${isQueue ? `
+          <div class="m-filter-bar">
+            <div class="m-filter-left">
+              <button type="button" class="m-filter-pill ${activeFilters ? 'is-on' : ''}" data-action="open-ticket-filter-sheet">
+                ${icon('filter', 'xs')}
+                <span>Lọc</span>
+                ${activeFilters ? `<span class="m-filter-count num">${activeFilters}</span>` : ''}
+              </button>
+              <button type="button" class="m-filter-pill ${state.ticketMine ? 'is-on' : ''}" data-action="m-toggle-ticket-mine">
+                <span>Của tôi</span>
+              </button>
+            </div>
+            <button type="button" class="m-filter-pill" data-action="open-ticket-sort-sheet">
+              <span>${esc(curSortLabel)}</span>
+              ${icon('chevron', 'xs')}
+            </button>
+          </div>
+        ` : ''}
+        ${rowsHtml}
+        ${mFab({ label: S.tickets.create, iconName: 'plus', action: 'new-ticket' })}
+      </div>
+    `;
+  }
+
   function renderTickets() {
     const u = currentUser();
     const source = visibleTickets(u);
     const isQueue = usesTicketQueue(u);
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return renderTicketsMobile(source, u);
+    }
     return `<div class="tickets-page-container ${isQueue ? 'staff-ticket-page' : 'personal-ticket-page'}">
       ${ticketHeader(u, 'tickets')}
       ${isQueue ? renderTicketQueue(source, u) : renderPersonalTickets(source)}
@@ -483,6 +671,200 @@ function statusBadge(t) {
     `;
   }
 
+function openTicketTimelineSheet(id) {
+    const t = db?.tickets.find(x => x.id === id);
+    const u = currentUser();
+    if (!t) return;
+    const visibleHistory = (t.history || []).filter(h => canViewPriority(u) || h.event !== 'eventPriority');
+    openBottomSheet({
+      id: 'ticket-timeline',
+      title: `Tiến trình ${t.code}`,
+      bodyHtml: `
+        <div class="mb16">${ticketStepperMarkup(t)}</div>
+        <div class="m-flat-list">
+          ${visibleHistory.length ? visibleHistory.map(h => `
+            <div class="m-flat-row" style="cursor:default">
+              <span class="m-flat-ico">${icon('clock', 'sm')}</span>
+              <span class="m-flat-body">
+                <span class="m-flat-top"><span class="m-flat-code num">${dateLabel(h.date)}</span></span>
+                <strong class="m-flat-title">${esc(h.note || S.tickets[h.event] || h.event)}</strong>
+                <span class="m-flat-meta"><span>${h.actor ? esc(personName(h.actor)) : 'Hệ thống'}</span></span>
+              </span>
+            </div>
+          `).join('') : '<p class="small muted">Chưa có lịch sử cập nhật.</p>'}
+        </div>
+      `
+    });
+  }
+
+  function renderTicketDetailMobile(t, u, token) {
+    const canSeeInternal = canViewInternalNotes(t, u);
+    const canAddInternal = canAddInternalNote(t, u);
+    if (!canSeeInternal) state.ticketDetailTab = 'public';
+    const activeTab = canSeeInternal && state.ticketDetailTab === 'internal' ? 'internal' : 'public';
+    const internalList = visibleInternalNotes(t, u);
+    const s = ticketSla(t), sender = isTicketSender(t, u, token), handler = canProcessTicket(t, u), canReply = canMutateTicket(t, u, 'reply', token);
+    const pDept = S.tickets.depts[t.primaryDept] || S.tickets.depts.HR;
+    const isReq = (t.ticketType || 'request') === 'request';
+    const showPrio = isReq && canViewPriority(u);
+    const showDeptReceive = canDeptReceiveTicket(t, u);
+    const cw = ticketClosureWindow(t);
+    const escInfo = ticketEscalationInfo(t);
+    const stepIdx = t.status === 'done' ? 4 : (t.pendingClosure || t.status === 'waiting' ? 3 : (t.received ? 2 : 1));
+    const stepLabel = S.tickets.states[t.status] || t.status;
+    const rightHtml = `
+      <button type="button" class="m-icon-btn" data-action="copy-code" data-code="${esc(t.code)}" aria-label="Sao chép mã ${esc(t.code)}">${icon('copy', 'sm')}</button>
+    `;
+
+    return `
+      <div class="m-detail-page">
+        ${mSubpageHeader({ title: t.code, fallback: 'tickets', rightHtml })}
+        ${state.justCreatedTicket === t.id ? `
+          <div class="m-pad" style="background:var(--st-green-bg);color:var(--st-green-fg);border-bottom:1px solid var(--st-green-bd)">
+            <strong>${esc(fmt(S.tickets.sent, { code: t.code }))}</strong>
+            ${t.anonymous ? `<div class="small mt4">${esc(S.tickets.keepCode)}</div>` : ''}
+          </div>
+        ` : ''}
+        <div class="m-pad" style="background:var(--surface);border-bottom:1px solid var(--line)">
+          <div class="row gap8 wrap items-center mb8">
+            ${ticketStatusCellBadge(t)}
+            ${ticketTypeBadge(t)}
+            ${t.anonymous ? `<span class="badge st-violet">${icon('lock', 'xs')}${esc(S.tickets.anonymous)}</span>` : ''}
+          </div>
+          <h2 style="margin:0 0 8px;font-size:17px;line-height:1.35">${esc(t.title)}</h2>
+          <p style="margin:0;font-size:14.5px;line-height:1.55;color:var(--ink);white-space:pre-line">${esc(t.body)}</p>
+          ${renderServiceMetaBox(t)}
+          ${t.attachments?.length ? `
+            <div class="file-list mt12">
+              ${t.attachments.map((f, i) => `
+                <button type="button" class="file-item" data-action="ticket-attachment" data-id="${t.id}" data-index="${i}">
+                  ${icon('file', 'sm')}<span class="grow">${esc(f.name)}</span>${icon('download', 'sm')}
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        <button type="button" class="m-flat-row" data-action="m-open-ticket-timeline" data-id="${esc(t.id)}">
+          <span class="m-flat-ico">${icon('clock', 'sm')}</span>
+          <span class="m-flat-body">
+            <strong class="m-flat-title">Tiến trình: Bước ${stepIdx}/4 · ${esc(stepLabel)}</strong>
+            <span class="m-flat-meta"><span>${esc(slaInlineMarkup(t, s).replace(/<[^>]+>/g, ''))}</span><span>Xem lịch sử</span></span>
+          </span>
+          <span class="m-flat-chev">${icon('right', 'xs')}</span>
+        </button>
+
+        ${escInfo && escInfo.level >= 2 ? `<div class="m-pad" style="background:var(--st-red-bg);color:var(--st-red-fg);border-bottom:1px solid var(--st-red-bd)"><strong>${esc(escInfo.label)}:</strong> ${esc(escInfo.detail)}</div>` : ''}
+        ${s.frozen ? `<div class="m-pad" style="background:var(--soft);border-bottom:1px solid var(--line)">${icon('snow', 'xs')} <span>${esc(S.tickets.frozen)}</span></div>` : ''}
+
+        <div class="m-section-gap"></div>
+        <div class="m-section-head"><h3>Thông tin xử lý</h3></div>
+        <div class="m-flat-list">
+          <div class="m-flat-row" style="min-height:46px;cursor:default">
+            <span class="m-flat-body"><span class="m-flat-meta"><span>Người gửi</span><strong style="color:var(--ink)">${esc(t.anonymous ? S.tickets.anonymousSender : personName(t.creator))}</strong></span></span>
+          </div>
+          <div class="m-flat-row" style="min-height:46px;cursor:default">
+            <span class="m-flat-body"><span class="m-flat-meta"><span>Phân loại · Chủ trì</span><strong style="color:var(--ink)">${esc(serviceTypeLabel(t))} · ${esc(pDept)}</strong></span></span>
+          </div>
+          <div class="m-flat-row" style="min-height:46px;cursor:default">
+            <span class="m-flat-body"><span class="m-flat-meta"><span>Phụ trách</span><strong style="color:var(--ink)">${esc(t.assignee ? personName(t.assignee) : 'Chờ phân công')}</strong></span></span>
+          </div>
+          ${showPrio ? `
+            <div class="m-flat-row" style="min-height:46px;cursor:default">
+              <span class="m-flat-body"><span class="m-flat-meta"><span>Mức ưu tiên</span><strong style="color:var(--ink)">${esc(S.tickets.priorities[t.priority === 'high' ? 'high' : 'normal'])}</strong></span></span>
+            </div>
+          ` : ''}
+        </div>
+
+        ${(handler && t.status !== 'done') || showDeptReceive ? `
+          <div class="m-section-gap"></div>
+          <div class="m-section-head"><h3>Thao tác &amp; Điều phối</h3></div>
+          <div class="m-pad stack gap10" style="background:var(--surface)">
+            ${showDeptReceive ? `<button type="button" class="btn primary w100" data-action="dept-receive-ticket" data-id="${t.id}">${icon('checkCircle', 'sm')}<span>${esc(S.tickets.deptReceiveBtn)}</span></button>` : ''}
+            ${handler && t.status !== 'done' ? `
+              ${(!t.received || t.status === 'new') ? `
+                <div class="triage-box">
+                  <div class="field mb10"><label for="triage-primary-dept">${S.tickets.primaryDept}</label><select id="triage-primary-dept" ${t.anonymous ? 'disabled' : ''}>${Object.entries(S.tickets.depts).map(([k, lbl]) => `<option value="${k}" ${(t.primaryDept || 'HR') === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></div>
+                  <div class="field mb12"><label for="triage-assignee">${S.tickets.handler}</label><select id="triage-assignee">${db.people.filter(p => canAssignTicket(t, p.id)).map(p => `<option value="${p.id}" ${(t.assignee || u.id) === p.id ? 'selected' : ''}>${esc(p.name)} (${esc(generalRoleTitle(p))})</option>`).join('')}</select></div>
+                  <button type="button" class="btn primary w100" data-action="complete-triage" data-id="${t.id}">${icon('checkCircle', 'sm')}<span>Tiếp nhận &amp; Phân loại</span></button>
+                </div>
+              ` : ''}
+              ${canAssignTicket(t, u.id) && t.assignee !== u.id ? btn('⚡ Nhận thụ lý phiếu', 'claim-ticket', 'bolt', 'ghost w100', `data-id="${t.id}"`) : ''}
+              ${showPrio ? `
+                <div class="priority-toggle-group" role="group" aria-label="${S.tickets.priority}">
+                  ${['normal', 'high'].map(k => {
+                    const active = (t.priority === 'high' ? 'high' : 'normal') === k;
+                    return `<button type="button" class="priority-toggle-opt ${active ? `active is-${k}` : ''}" data-action="set-ticket-priority" data-id="${t.id}" data-priority="${k}" aria-pressed="${active}"><span>${esc(S.tickets.priorities[k])}</span></button>`;
+                  }).join('')}
+                </div>
+              ` : ''}
+              <div class="row gap8">
+                <select id="assign-person" class="grow">${db.people.filter(p => canAssignTicket(t, p.id)).map(p => `<option value="${p.id}" ${p.id === t.assignee ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+                ${btn('Giao', 'assign-ticket', 'user', '', `data-id="${t.id}"`)}
+              </div>
+              <button type="button" class="btn ghost w100" data-action="toggle-assign-dept" data-id="${t.id}">${icon('user', 'sm')}<span>${state.deptCoordOpen ? 'Thu gọn điều phối' : S.tickets.assignDeptBtn}</span></button>
+              ${state.deptCoordOpen ? renderAssignDeptInline(t) : ''}
+              <div class="stack-sm">
+                ${['new', 'assigned'].includes(t.status) ? btn('Bắt đầu xử lý', 'ticket-state', 'clock', 'primary w100', `data-id="${t.id}" data-status="progress"`) : ''}
+                ${t.status === 'progress' ? btn(S.tickets.pauseSlaBtn, 'pause-sla', 'snow', 'ghost w100', `data-id="${t.id}"`) : ''}
+                ${t.status === 'waiting' ? btn(S.tickets.resumeSlaBtn, 'resume-sla', 'play', 'ghost w100', `data-id="${t.id}"`) : ''}
+                ${t.status !== 'waiting' && !t.pendingClosure ? btn(S.tickets.completeBtn, 'request-close-ticket', 'checkCircle', 'primary w100', `data-id="${t.id}"`) : ''}
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+
+        ${t.status === 'done' || t.pendingClosure ? `
+          <div class="m-section-gap"></div>
+          <div class="m-section-head"><h3>Đánh giá dịch vụ (CSAT)</h3></div>
+          <div class="m-pad" style="background:var(--surface)">
+            ${t.status === 'done' ? `
+              ${t.autoClosed && !t.csat ? `<div class="notice">${icon('clock', 'sm')}<span>${esc(S.tickets.closureAutoDoneNotice)}</span></div>` : `
+                <div class="row gap8 items-center">${[1, 2, 3, 4, 5].map(n => `<span class="${n <= (t.csat || 0) ? 'csat-star-filled' : 'csat-star-empty'}">${icon('star', 'md')}</span>`).join('')}<strong>${t.csat ? fmt(S.tickets.star, { n: t.csat }) : S.common.none}</strong></div>
+                ${t.csatComment ? `<p class="small muted mt8">${esc(t.csatComment)}</p>` : ''}
+              `}
+            ` : `
+              <div class="notice warning mb12">${cw ? esc(fmt(S.tickets.closureAutoNote, { from: dateLabel(cw.requestedAt), deadline: dateLabel(cw.deadline) })) : esc(S.tickets.pendingClose)}</div>
+              ${sender ? `
+                <form id="rating-form" data-id="${t.id}" novalidate>
+                  <input name="rating" type="hidden" value="0">
+                  <div class="stars mb12">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="star" data-action="select-rating" data-rating="${n}" aria-label="${fmt(S.tickets.star, { n })}" aria-pressed="false">${icon('star', 'lg')}</button>`).join('')}</div>
+                  <div class="field mb12"><textarea id="csat-comment" name="comment" rows="2" maxlength="500" placeholder="Nhận xét về hỗ trợ..."></textarea></div>
+                  <button type="submit" class="btn primary w100">${icon('checkCircle', 'sm')}${esc(S.tickets.rate)}</button>
+                </form>
+              ` : ''}
+            `}
+          </div>
+        ` : ''}
+
+        <div class="m-section-gap"></div>
+        <div class="m-section-head"><h3>Trao đổi (${(t.messages || []).length})</h3></div>
+        ${canSeeInternal ? `
+          <div class="m-pad" style="background:var(--surface);padding-bottom:6px">
+            <div class="m-seg-wrap" role="tablist">
+              <button type="button" role="tab" aria-selected="${activeTab === 'public'}" class="m-seg-btn ${activeTab === 'public' ? 'is-active' : ''}" data-action="ticket-detail-tab" data-tab="public">${esc(S.tickets.publicRepliesTab)} (${(t.messages || []).length})</button>
+              <button type="button" role="tab" aria-selected="${activeTab === 'internal'}" class="m-seg-btn ${activeTab === 'internal' ? 'is-active' : ''}" data-action="ticket-detail-tab" data-tab="internal">${esc(S.tickets.internalNotesTab)} (${internalList.length})</button>
+            </div>
+          </div>
+        ` : ''}
+        <div class="m-pad stack gap10" style="background:var(--surface)">
+          ${activeTab === 'internal' && canSeeInternal ? `
+            ${internalList.length ? internalList.map(n => `<div class="message internal-note"><div class="message-head"><strong>${esc(personName(n.author))} · Nội bộ</strong><span class="muted num">${dateLabel(n.date)}</span></div><p>${esc(n.text)}</p></div>`).join('') : `<p class="small muted text-center">${esc(S.tickets.internalNotesEmpty)}</p>`}
+            ${canAddInternal ? `<form id="internal-note-form" data-id="${t.id}" class="stack gap8" novalidate><textarea id="internal-note-input" name="note" rows="2" maxlength="4000" placeholder="${esc(S.tickets.internalNotePlaceholder)}"></textarea><button type="submit" class="btn primary w100">${icon('lock', 'sm')}${esc(S.tickets.internalNoteAdd)}</button></form>` : ''}
+          ` : `
+            ${(t.messages || []).length ? t.messages.map(m => ticketMessageMarkup(m, t)).join('') : `<p class="small muted text-center">Chưa có phản hồi trao đổi nào.</p>`}
+            ${canReply && !t.pendingClosure && t.status !== 'done' ? `
+              <form id="ticket-reply-form" data-id="${t.id}" class="stack gap8 mt8" novalidate>
+                <textarea id="ticket-reply" name="message" rows="2" maxlength="4000" enterkeyhint="send" placeholder="${esc(S.tickets.replyPlaceholder)}"></textarea>
+                <button type="submit" class="btn primary w100">${icon('send', 'sm')}${esc(S.tickets.reply)}</button>
+              </form>
+            ` : ''}
+          `}
+        </div>
+      </div>
+    `;
+  }
+
 function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id === id);
     const u = currentUser();
     const token = state.ticketToken;
@@ -502,6 +884,9 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
       if (state.justCreatedTicket !== id) state.justCreatedTicket = null;
     }
     state.currentTicket = id;
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return renderTicketDetailMobile(t, u, token);
+    }
     const canSeeInternal = canViewInternalNotes(t, u);
     const canAddInternal = canAddInternalNote(t, u);
     if (!canSeeInternal) state.ticketDetailTab = 'public';
@@ -893,8 +1278,25 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
 
   /* === TICKET LOOKUP PAGE
 
-    /* === TICKET LOOKUP PAGE === */
+  /* === TICKET LOOKUP & SCANNER PAGE (UNIFIED ON MOBILE) === */
   function renderTicketLookupPage() {
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div>
+          ${mSubpageHeader({ title: S.tickets.lookup, fallback: 'tickets' })}
+          <div class="m-pad">
+            <form id="lookup-form" class="stack gap14" novalidate>
+              <div class="field">
+                <label for="lookup-code">${S.tickets.code}</label>
+                <input name="code" id="lookup-code" autocomplete="off" autocapitalize="characters" enterkeyhint="search" placeholder="${S.tickets.codePlaceholder}" autofocus required>
+              </div>
+              <button type="submit" class="btn primary w100">${icon('search', 'sm')}<span>${S.qr.lookup}</span></button>
+            </form>
+            <div class="notice mt16">${icon('qr', 'sm')}<span>Dùng mã tra cứu in trên phiếu xác nhận (ví dụ: HR-0412) để theo dõi ẩn danh.</span></div>
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow(S.tickets.lookup, 'tickets')}
@@ -915,6 +1317,9 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
 
   /* === SCANNER / QUICK CODE LOOKUP PAGE === */
   function renderScannerPage() {
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return renderTicketLookupPage();
+    }
     return `
       <div class="subpage-container">
         ${backRow(S.tickets.lookup, 'tickets')}
@@ -946,6 +1351,61 @@ function renderTicketDetailPage(id) {    const t = db?.tickets.find(x => x.id ==
       const e = ticketEscalationInfo(t);
       return e && e.level >= 2;
     });
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const openList = list.filter(t => t.status !== 'done');
+      const onTime = openList.filter(t => !ticketSla(t).overdue).length;
+      const pct = openList.length ? Math.round((onTime / openList.length) * 100) : 100;
+      const rated = list.filter(t => t.csat);
+      const avgCsat = rated.length ? (rated.reduce((a, t) => a + t.csat, 0) / rated.length).toFixed(1) : '—';
+      const waitingCsat = list.filter(t => t.pendingClosure && t.status !== 'done').length;
+      return `
+        <div>
+          ${mSubpageHeader({ title: 'Báo cáo SLA & CSAT', fallback: 'tickets', rightHtml: `<button type="button" class="m-icon-btn" data-action="export-sla" aria-label="Xuất CSV">${icon('download', 'sm')}</button>` })}
+          <div class="m-kpi-strip">
+            <div class="m-kpi-cell"><span class="m-kpi-val num is-success">${pct}%</span><span class="m-kpi-lbl">Đúng SLA</span></div>
+            <div class="m-kpi-cell"><span class="m-kpi-val num">${avgCsat}/5</span><span class="m-kpi-lbl">CSAT (${rated.length})</span></div>
+            <div class="m-kpi-cell"><span class="m-kpi-val num ${escalated.length ? 'is-danger' : ''}">${escalated.length}</span><span class="m-kpi-lbl">Chuyển cấp</span></div>
+            <div class="m-kpi-cell"><span class="m-kpi-val num">${waitingCsat}</span><span class="m-kpi-lbl">Chờ CSAT</span></div>
+          </div>
+          ${escalated.length ? `
+            <div class="m-section-gap"></div>
+            <div class="m-section-head"><h3>Phiếu đang chuyển cấp (${escalated.length})</h3></div>
+            <div class="m-flat-list">
+              ${escalated.map(t => {
+                const escInfo = ticketEscalationInfo(t);
+                const shortEsc = escInfo.level === 3 ? 'Cấp 3 · Quá 15d' : (escInfo.level ? `Cấp ${escInfo.level} · Chuyển cấp` : escInfo.label);
+                return mFlatRow({
+                  code: t.code,
+                  title: t.title,
+                  badgeHtml: `<span class="badge st-red nowrap">${esc(shortEsc)}</span>`,
+                  metaLeft: serviceTypeLabel(t),
+                  urgent: true,
+                  action: 'open-ticket',
+                  id: t.id
+                });
+              }).join('')}
+            </div>
+          ` : ''}
+          <div class="m-section-gap"></div>
+          <div class="m-section-head"><h3>Danh sách theo hạn SLA</h3></div>
+          <div class="m-flat-list">
+            ${sortTickets(list).slice(0, 12).map(t => {
+              const sla = ticketSla(t);
+              return mFlatRow({
+                code: t.code,
+                title: t.title,
+                badgeHtml: ticketStatusCellBadge(t),
+                metaLeft: serviceTypeLabel(t),
+                metaRight: esc(slaInlineMarkup(t, sla).replace(/<[^>]+>/g, '')),
+                urgent: sla.overdue,
+                action: 'open-ticket',
+                id: t.id
+              });
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow('Báo cáo SLA, CSAT & Chuyển cấp Quá hạn', 'tickets', btn('Xuất CSV', 'export-sla', 'download', 'primary'))}
@@ -1172,6 +1632,59 @@ function renderTicketFormPage() {
     const isAnon = d.anonymous;
     state.ticketFiles=clone(draft?.files||[]);
     const submitText = d.ticketType === 'report' ? 'Gửi báo cáo' : d.ticketType === 'complaint' ? 'Gửi khiếu nại' : 'Gửi yêu cầu';
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="ticket-compose-page">
+          ${mSubpageHeader({ title: S.tickets.create, fallback: 'tickets' })}
+          <form id="ticket-form" novalidate>
+            <div class="hp-trap" aria-hidden="true" style="opacity:0;position:absolute;top:0;left:0;height:0;width:0;z-index:-1;overflow:hidden;pointer-events:none">
+              <label for="company_fax">Leave this empty</label>
+              <input type="text" id="company_fax" name="company_fax" tabindex="-1" autocomplete="off" value="">
+            </div>
+            <input type="hidden" name="ticketType" value="${esc(d.ticketType)}">
+            <div class="m-pad stack gap14" style="background:var(--surface)">
+              <div class="row between items-center" style="padding:8px 12px;border-radius:10px;background:var(--soft);font-size:13px">
+                <span class="muted">Người gửi:</span>
+                <strong id="req-info-name">${esc(isAnon ? S.tickets.anonymousSender : `${u.name} · ${u.id}`)}</strong>
+                <span id="req-info-code" class="sr-only">${esc(isAnon ? 'Đã ẩn' : u.id)}</span>
+                <span id="req-info-dept" class="sr-only">${esc(isAnon ? 'Bảo mật' : (u.department || 'iLD Coffee'))}</span>
+              </div>
+              <div class="field">
+                <span class="ticket-field-label" id="ticket-type-label">${S.tickets.ticketType}</span>
+                <div class="ticket-type-selector" role="group" aria-labelledby="ticket-type-label">
+                  ${S.tickets.ticketTypeCards.map(card => `
+                    <button type="button" class="ticket-type-card ${d.ticketType === card.key ? 'active' : ''}" data-action="select-ticket-type" data-type="${card.key}" aria-pressed="${d.ticketType === card.key}">
+                      <span class="ticket-mode-icon">${icon(card.icon, 'md')}</span>
+                      <span>${esc(card.title)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <div id="ticket-form-dynamic">${renderTicketFormDynamicSection(d)}</div>
+              <div class="field">
+                <label for="ticket-title">${S.tickets.title}</label>
+                <input name="title" id="ticket-title" enterkeyhint="next" placeholder="${S.tickets.titlePlaceholder}" maxlength="160" value="${esc(d.title)}">
+              </div>
+              <div class="field">
+                <label for="ticket-body">${S.tickets.body}</label>
+                <textarea name="body" id="ticket-body" placeholder="${S.tickets.bodyPlaceholder}" maxlength="4000" rows="4">${esc(d.body)}</textarea>
+                <div class="char-counter" id="ticket-body-count">(${(d.body||'').length} / 4000 ký tự)</div>
+              </div>
+              <div class="field">
+                <label for="ticket-files">${S.tickets.files}</label>
+                <input id="ticket-files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple class="sr-only">
+                <button type="button" class="file-zone" data-action="choose-ticket-files">${icon('upload')}<span class="stack-sm"><span class="small ink">${S.tickets.fileChoose}</span><span class="caption muted">${S.tickets.fileHelp}</span></span></button>
+                <div id="ticket-file-list" class="file-list"></div>
+              </div>
+            </div>
+            ${mStickyFooter(`
+              <button type="button" class="btn ghost" data-action="back-to-tickets">${esc(S.common.cancel)}</button>
+              <button type="submit" class="btn primary grow" ${state.sendingTicket ? 'disabled' : ''}>${icon('send', 'sm')}<span id="ticket-submit-label">${submitText}</span></button>
+            `)}
+          </form>
+        </div>
+      `;
+    }
     return `<div class="form-page-wrap ticket-compose-page">
       <div class="nav-back-row">
         <h1>${S.tickets.create}</h1>
@@ -1373,6 +1886,37 @@ function renderTicketFormPage() {
   }
   function renderHR() {
     const u = currentUser();
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const segHtml = `
+        <div class="m-seg-wrap" role="tablist" aria-label="Phiếu và dịch vụ Nhân sự">
+          <button type="button" class="m-seg-btn" data-action="navigate" data-route="tickets">${esc(usesTicketQueue(u) ? 'Danh sách phiếu' : S.tickets.my)}</button>
+          <button type="button" class="m-seg-btn is-active" data-action="navigate" data-route="hr" aria-current="page">Dịch vụ Nhân sự</button>
+        </div>
+      `;
+      const topActions = `
+        ${confidential(u) ? `<button type="button" class="m-icon-btn" data-action="sla-report" aria-label="${esc(S.tickets.report)}">${icon('chart', 'sm')}</button>` : ''}
+        <button type="button" class="m-icon-btn" data-action="lookup-ticket" aria-label="Tra cứu mã phiếu">${icon('qr', 'sm')}</button>
+      `;
+      const renderServiceRows = (items) => items.map(s => mFlatRow({
+        iconLeft: s.icon,
+        title: s.title,
+        badgeHtml: s.anonymous ? `<span class="badge st-violet">${icon('lock', 'xs')}${esc(S.common.anonymous)}</span>` : '',
+        action: 'new-service-ticket',
+        extraAttr: `data-ticket-type="${esc(s.ticketType || 'request')}" data-service="${esc(s.key)}" data-anonymous="${s.anonymous ? 'true' : 'false'}"`
+      })).join('');
+      return `
+        <div class="m-has-fab">
+          ${mTopbar({ title: 'Nhân sự', actionsHtml: topActions, subRowHtml: segHtml })}
+          <div class="m-section-head"><h3>Yêu cầu hỗ trợ</h3></div>
+          <div class="m-flat-list">${renderServiceRows(S.hr.services || [])}</div>
+          <div class="m-section-gap"></div>
+          <div class="m-section-head"><h3>Khiếu nại &amp; Báo cáo</h3></div>
+          <div class="m-flat-list">${renderServiceRows(S.hr.channels || [])}</div>
+          <div class="m-pad"><div class="notice row gap12">${icon('alert', 'sm')}<span>Khẩn cấp tại xưởng báo ngay quản lý hoặc HSE.</span></div></div>
+          ${mFab({ label: S.tickets.create, iconName: 'plus', action: 'new-ticket' })}
+        </div>
+      `;
+    }
     const renderCards = (items) => items.map(s => `
       <button type="button" class="hr-service-card ${s.sensitive ? 'is-sensitive' : ''}" data-action="new-service-ticket" data-ticket-type="${s.ticketType || 'request'}" data-service="${s.key}" data-anonymous="${s.anonymous ? 'true' : 'false'}">
         <div class="hr-service-top">

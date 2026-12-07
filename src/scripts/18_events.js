@@ -834,6 +834,7 @@ function resetKioskTimer() {
       case 'forgot':go('forgot');break;
       case 'show-password':{const field=$('#'+control.dataset.target);if(!field)break;const visible=field.type==='password';field.type=visible?'text':'password';control.innerHTML=icon(visible?'eyeOff':'eye');control.setAttribute('aria-label',visible?S.login.hidePassword:S.login.showPassword);control.title=visible?S.login.hidePassword:S.login.showPassword;break;}
       case 'close-modal':closeModal();break;
+      case 'go-home':go('home');break;
       case 'navigate':go(control.dataset.route);break;
       case 'drawer':state.drawer=true;$('#sidebar')?.classList.add('drawer-open');$('.drawer-scrim')?.classList.add('open');break;
       case 'drawer-close':state.drawer=false;$('#sidebar')?.classList.remove('drawer-open');$('.drawer-scrim')?.classList.remove('open');break;
@@ -1001,7 +1002,14 @@ function resetKioskTimer() {
         break;
       }
       case 'export-sla':exportSla();break;
+      case 'export-all-tickets':exportAllTickets();break;
+      case 'export-recruitment-csv':exportRecruitmentCsv();break;
       case 'open-new-job':go('job-new');break;
+      case 'open-talent-pool-new':go('talent-pool-new');break;
+      case 'edit-talent-pool':go('talent-pool-new', id);break;
+      case 'delete-talent-pool':deleteTalentPoolEntry(id);break;
+      case 'download-talent-pool-cv':downloadTalentPoolCv(id);break;
+      case 'choose-talent-cv':$('#talent-pool-cv')?.click();break;
       
       case 'set-ticket-stage': {
         state.ticketFilter = control.dataset.stage || 'all';
@@ -1549,6 +1557,11 @@ function resetKioskTimer() {
         showBrew('Đang lọc thể loại', '1013 → 0,5 mbar');
         setTimeout(() => { hideBrew(); renderPage(); }, 180);
         break;
+      case 'clear-news-search':
+        state.newsSearch = '';
+        renderPage(true);
+        later(() => $('#news-search')?.focus({ preventScroll: true }), 20);
+        break;
       case 'm-news-kind': {
         state.newsView = 'active';
         state.newsKind = control.dataset.kind || 'ALL';
@@ -1682,7 +1695,7 @@ function resetKioskTimer() {
     }
   }
   document.addEventListener('click',handleClick);
-  document.addEventListener('submit',event=>{const form=event.target;if(!(form instanceof HTMLFormElement))return;event.preventDefault();if(DEMO_LOCK&&DEMO_BLOCKED_FORMS.has(form.id)){closeModal();toast(S.common.denied);return;}const handlers={'login-form':authenticate,'compose-news-form':submitNews,'password-form':submitPassword,'provision-form':submitProvision,'ticket-form':submitTicket,'ticket-reply-form':submitReply,'internal-note-form':submitInternalNote,'assign-dept-form':f=>submitAssignDept(f,f.dataset.id),'rating-form':submitRating,'application-form':submitApplication,'birthday-secret-form':submitBirthdaySecretWish,'recruit-change-status-form':submitRecruitChangeStatus,'recruit-req-info-form':submitRecruitRequestInfo,'recruit-reject-form':submitRecruitReject,'bulk-recruit-form':submitBulkRecruit,'news-form':submitNews,'reject-news-form':submitRejectNews,'birthday-form':submitBirthdayWish,'new-job-form':submitNewJob,'card-form':submitCard,'crema-ingest-form':submitCremaIngest};if(handlers[form.id])handlers[form.id](form);else if(form.id==='lookup-form')lookupTicket(new FormData(form).get('code'),form);else if(form.id==='qr-form')useQrValue(new FormData(form).get('code'),form.dataset.scope,form);else if(form.id==='crema-form')askCrema(new FormData(form).get('question'));});
+  document.addEventListener('submit',event=>{const form=event.target;if(!(form instanceof HTMLFormElement))return;event.preventDefault();if(DEMO_LOCK&&DEMO_BLOCKED_FORMS.has(form.id)){closeModal();toast(S.common.denied);return;}const handlers={'login-form':authenticate,'compose-news-form':submitNews,'password-form':submitPassword,'provision-form':submitProvision,'ticket-form':submitTicket,'ticket-reply-form':submitReply,'internal-note-form':submitInternalNote,'assign-dept-form':f=>submitAssignDept(f,f.dataset.id),'rating-form':submitRating,'application-form':submitApplication,'talent-pool-form':submitTalentPool,'app-fit-score-form':submitFitScore,'birthday-secret-form':submitBirthdaySecretWish,'recruit-change-status-form':submitRecruitChangeStatus,'recruit-req-info-form':submitRecruitRequestInfo,'recruit-reject-form':submitRecruitReject,'bulk-recruit-form':submitBulkRecruit,'news-form':submitNews,'reject-news-form':submitRejectNews,'birthday-form':submitBirthdayWish,'new-job-form':submitNewJob,'card-form':submitCard,'crema-ingest-form':submitCremaIngest};if(handlers[form.id])handlers[form.id](form);else if(form.id==='lookup-form')lookupTicket(new FormData(form).get('code'),form);else if(form.id==='qr-form')useQrValue(new FormData(form).get('code'),form.dataset.scope,form);else if(form.id==='crema-form')askCrema(new FormData(form).get('question'));});
   document.addEventListener('input',event=>{
     const id=event.target.id;
     if(id==='global-search')updateSearch(event.target.value);
@@ -1691,6 +1704,16 @@ function resetKioskTimer() {
       state.recruitFilter.search=event.target.value;
       renderPage(true);
       const inp = $('#recruit-search');
+      if (inp) {
+        inp.focus({ preventScroll: true });
+        if (typeof pos === 'number') { try { inp.setSelectionRange(pos, pos); } catch {} }
+      }
+    }
+    if(id==='news-search'){
+      const pos = event.target.selectionStart;
+      state.newsSearch = event.target.value;
+      renderPage(true);
+      const inp = $('#news-search');
       if (inp) {
         inp.focus({ preventScroll: true });
         if (typeof pos === 'number') { try { inp.setSelectionRange(pos, pos); } catch {} }
@@ -1795,6 +1818,9 @@ function resetKioskTimer() {
     if(el.id==='ticket-mine'){state.ticketMine=el.checked;renderPage(true);}
     if(el.id==='ticket-files')addTicketFiles(el);
     if(el.id==='application-cv'){const label=$('#application-cv-name');if(label)label.textContent=el.files[0]?.name||S.recruitment.cv;}
+    if(el.id==='talent-pool-cv'){const label=$('#talent-pool-cv-name');if(label)label.textContent=el.files[0]?.name||S.recruitment.cv;}
+    if(el.id==='tp-kind'){const nameInp=$('#tp-name');const cur=currentUser();if(nameInp&&cur&&el.value==='self'&&!nameInp.value.trim())nameInp.value=cur.name;}
+    if(el.id==='recruit-dept-filter'){state.recruitDeptFilter=el.value;renderPage(true);}
     if(el.id==='recruit-filter-job'){state.recruitFilter.job=el.value;renderPage(true);}
     if(el.id==='recruit-filter-type'){state.recruitFilter.type=el.value;renderPage(true);}
     if(el.id==='recruit-filter-status'){state.recruitFilter.status=el.value;renderPage(true);}

@@ -471,7 +471,12 @@ function openAccount() { go("account"); return;
     go('provision-new');
   }
   function renderProvisionPage() {
-    if(!hasRole(currentUser(),'SUPER_ADMIN'))return heading(S.account.provision)+empty();
+    if (!hasRole(currentUser(), 'SUPER_ADMIN')) {
+      if (typeof isMobileShell === 'function' && isMobileShell()) {
+        return `<div class="m-page">${mSubpageHeader({ title: S.account.provision, fallback: 'home' })}<div class="m-sub-body">${mEmptyState({ iconName: 'lock', title: 'Bạn không có quyền truy cập trang này', actionHtml: `<button type="button" class="btn primary" data-action="go-home">${icon('home', 'xs')} Về Trang chủ</button>` })}</div></div>`;
+      }
+      return heading(S.account.provision) + empty('Bạn không có quyền truy cập trang này.', btn('Về Trang chủ', 'go-home', 'home', 'primary'));
+    }
     return `<div class="form-page-wrap">
       <div class="nav-back-row">
         <div><h1>${S.account.provision}</h1></div>
@@ -1066,6 +1071,16 @@ function renderSettingsPage(tabParam) {
               ${btn('Dữ liệu trên máy', 'settings', 'database', 'mobile-more-action', 'data-tab="demo-data"')}
               ${btn('Thông tin về hệ thống', 'settings', 'info', 'mobile-more-action', 'data-tab="about"')}
             </div>
+            <div class="mobile-more-group">
+              <div class="panel panel-pad stack gap6" style="margin:8px 12px">
+                <strong style="font-size:14px">${esc(S.company.title)}</strong>
+                <div class="small"><strong>${esc(S.company.name)}</strong></div>
+                <div class="caption muted">${esc(S.company.address)}</div>
+                <div class="caption muted">${esc(S.company.scale)}</div>
+                <div class="caption">HR: <span class="num">${esc(S.company.hrPhone)}</span> · ${esc(S.company.hrEmail)}</div>
+                <div class="caption muted">${esc(S.company.hrHours)}</div>
+              </div>
+            </div>
             <div class="mobile-more-group mobile-more-logout">
               ${btn(S.common.logout, 'logout', 'door', 'mobile-more-action')}
             </div>
@@ -1139,6 +1154,18 @@ function renderSettingsPage(tabParam) {
             <p class="small muted">Giao diện, âm thanh, thông báo và dữ liệu.</p>
           </div>
         </div>
+        <section class="panel panel-pad mt24 company-hr-card">
+          <div class="between wrap gap12 items-start">
+            <div class="stack gap4">
+              <h3 style="margin:0;font-size:16px">${esc(S.company.title)}</h3>
+              <strong>${esc(S.company.name)}</strong>
+              <p class="small muted m0">${esc(S.company.address)} · ${esc(S.company.scale)}</p>
+              <p class="small m0">Liên hệ Nhân sự: <strong class="num">${esc(S.company.hrPhone)}</strong> · ${esc(S.company.hrEmail)} (${esc(S.company.hrHours)})</p>
+              <p class="caption muted m0">${esc(S.company.note)}</p>
+            </div>
+            ${btn('Gửi phiếu Nhân sự', 'navigate', 'send', 'ghost', 'data-route="hr"')}
+          </div>
+        </section>
         </div>
       </div>
     `;

@@ -1,6 +1,6 @@
 const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recognition'];
   const PSEUDO_ROUTES = [
-    'hr', 'birthday', 'job-new', 'job-detail',
+    'hr', 'birthday', 'job-new', 'job-detail', 'talent-pool-new',
     'ticket-new', 'application-new', 'news-compose', 'card-new', 'birthday-new', 'provision-new', 'recognition-report',
     'ticket', 'ticket-lookup', 'scan', 'application', 'news-article', 'doc', 'library', 'crema-admin', 'sla-report',
     'privacy', 'forgot', 'account', 'password', 'wish', 'more', 'settings', 'birthday-secret', 'plant-telemetry'
@@ -19,6 +19,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
     'sla-report': 'tickets',
     'application-new': 'recruitment',
     'application': 'recruitment',
+    'talent-pool-new': 'recruitment',
     'news-compose': 'news',
     'news-article': 'news',
     'card-new': 'recognition',
@@ -49,6 +50,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
     'sla-report': 'Báo cáo hiệu suất SLA',
     'application-new': 'Nộp hồ sơ tuyển dụng',
     'application': 'Chi tiết hồ sơ ứng viên',
+    'talent-pool-new': 'Gửi CV vào kho dự bị',
     'news-compose': 'Soạn bản tin',
     'news-article': 'Chi tiết bản tin',
     'card-new': 'Tạo thiệp cảm ơn',

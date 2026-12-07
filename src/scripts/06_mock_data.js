@@ -283,6 +283,38 @@ function addOverviewSamples(data) {
     const wishes=[['ILD-002','ILD-024',0],['ILD-001','ILD-014',1],['ILD-003','ILD-001',0],['ILD-006','ILD-019',2],['ILD-009','ILD-001',1]].map((x,i)=>({id:`W${i+1}`,sender:x[0],recipient:x[1],gift:x[2],message:S.birthday.seedWishes[i],date:ENV.businessDate}));
     const notifications=cards.filter(c=>c.visibility==='private').map(c=>({id:`NC${c.id}`,to:c.recipient,text:fmt(S.recognition.notification,{sender:people.find(p=>p.id===c.sender).name}),route:'recognition',target:c.id,type:'card',date:ENV.businessDate,read:false}));
     wishes.forEach(w=>notifications.push({id:`NW${w.id}`,to:w.recipient,text:fmt(S.birthday.notification,{sender:people.find(p=>p.id===w.sender).name,gift:S.birthday.gifts[w.gift].toLowerCase()}),route:'birthday',target:w.id,type:'wish',date:ENV.businessDate,read:false}));
+    const talentPool = [
+      {
+        id: 'TP1',
+        kind: 'self',
+        owner: 'ILD-001',
+        candidate: people[0].name,
+        phone: '0988111222',
+        phoneKey: '0988111222',
+        specialty: 'Vận hành hệ thống sấy lạnh & SCADA',
+        desiredDept: 'Sấy lạnh',
+        note: 'Sẵn sàng luân chuyển khi mở vị trí Kỹ sư trưởng tổ.',
+        consent: true,
+        cv: { generated: true, name: 'cv-nguyen-van-a-du-bi.pdf', type: 'application/pdf', size: 245760 },
+        createdAt: '2026-10-26',
+        updatedAt: '2026-10-26'
+      },
+      {
+        id: 'TP2',
+        kind: 'referral',
+        owner: 'ILD-001',
+        candidate: 'Lê Hoàng Nam',
+        phone: '0977333444',
+        phoneKey: '0977333444',
+        specialty: 'Kỹ sư điện công nghiệp & bảo trì chiller',
+        desiredDept: 'Kỹ thuật',
+        note: 'Ứng viên 4 năm kinh nghiệm nhà máy thực phẩm Bình Dương.',
+        consent: true,
+        cv: { generated: true, name: 'cv-le-hoang-nam.pdf', type: 'application/pdf', size: 312000 },
+        createdAt: '2026-10-29',
+        updatedAt: '2026-10-29'
+      }
+    ];
     const cremaSeed = makeCremaSeed();
     return addOverviewSamples({
       version:ENV.version,
@@ -291,6 +323,7 @@ function addOverviewSamples(data) {
       news,
       cards,
       applications,
+      talentPool,
       wishes,
       notifications,
       jobs: clone(S.jobs).map((j, idx) => ({ id: 'J' + (idx + 1), status: 'open', created: '2026-10-15', ...j })),
@@ -306,7 +339,7 @@ function addOverviewSamples(data) {
     const old=input.data&&typeof input.data==='object'?input.data:input;
     const seed=makeSeed();
     const data={...seed,...old,version:ENV.version,overviewSamplesAdded:old.overviewSamplesAdded};
-    ['people','tickets','news','cards','applications','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=seed[k];});
+    ['people','tickets','news','cards','applications','talentPool','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=seed[k];});
     data.cards = data.cards.map(c => c ? { ...c, status: c.status || 'approved' } : c);
     const hasTemplateAsset = data.cards.some(c => c?.design?.mode === 'template_asset' && c.design.dataUrl === './editor/templates/TY_4.png');
     if (hasTemplateAsset) {
@@ -318,6 +351,19 @@ function addOverviewSamples(data) {
       data.recognitionWallTemplateAssetAdded = true;
     }
     if (!Array.isArray(data.jobs) || !data.jobs.length) data.jobs = seed.jobs;
+    data.jobs = data.jobs.map((j, idx) => {
+      const sj = seed.jobs.find(x => x.id === j.id) || seed.jobs[idx] || {};
+      return {
+        field: sj.field || 'Vận hành & Kỹ thuật nhà máy',
+        workLocation: sj.workLocation || 'KCN Protrade, Bến Cát',
+        educationReq: sj.educationReq || 'Trung cấp / Cao đẳng trở lên',
+        ...j
+      };
+    });
+    if ((old.version || 0) < ENV.version && !data.jobs.some(j => j.id === 'J4')) {
+      const j4 = seed.jobs.find(j => j.id === 'J4');
+      if (j4) data.jobs.push(clone(j4));
+    }
     S.jobs = data.jobs;
     if (!data.cremaConversations || data.cremaConversations.length === 0) {
       const seed = makeCremaSeed();
@@ -458,7 +504,7 @@ function addOverviewSamples(data) {
     } catch { return 'list'; }
   };
   let db=migrateData(readStored(STORAGE.data));
-  let state={userId:null,route:'home',kiosk:false,standby:false,drawer:false,popover:false,modal:null,pendingUserId:null,rememberAfterChange:false,settingsTab:'appearance',searchOpen:false,profileMenuOpen:false,headerCondensed:false,dragShelfOpen:false,ticketFilter:'all',ticketTypeFilter:'all',ticketPriorityFilter:'all',ticketSort:'sla',ticketDetailTab:'public',deptCoordOpen:false,justCreatedTicket:null,recognitionSendMenuOpen:false,ticketMine:false,ticketToken:null,currentTicket:null,ticketFiles:[],sendingTicket:false,newsTab:'current',recognitionTab:'wall',chatBusy:false,calendarMonth:10,calendarYear:2026,calendarDay:null,draft:null,tests:null,formContext:null,cardMode:'template',cardTemplate:'t1',drawColor:'#5D4037',drawWidth:4,drawHistory:[],manualBg:'bg1',manualStickers:[],recruitFilter:{search:'',job:'all',type:'all',status:'all',sort:'date-desc'},selectedJob:0,jobDetailTab:'pipeline',jobStageFilter:'all',recruitViewMode:readRecruitView(),jobStatusFilter:'all',appDecisions:{},selectedApps:[],bulkActionMode:'advance',bulkTargetStatus:'next',bulkNotifyUnselected:false,jobSwitcherOpen:false,kanbanHideEmptyAux:false,advancingAppId:null};
+  let state={userId:null,route:'home',kiosk:false,standby:false,drawer:false,popover:false,modal:null,pendingUserId:null,rememberAfterChange:false,settingsTab:'appearance',searchOpen:false,profileMenuOpen:false,headerCondensed:false,dragShelfOpen:false,ticketFilter:'all',ticketTypeFilter:'all',ticketPriorityFilter:'all',ticketSort:'sla',ticketDetailTab:'public',deptCoordOpen:false,justCreatedTicket:null,recognitionSendMenuOpen:false,ticketMine:false,ticketToken:null,currentTicket:null,ticketFiles:[],sendingTicket:false,newsTab:'current',recognitionTab:'wall',chatBusy:false,calendarMonth:10,calendarYear:2026,calendarDay:null,draft:null,tests:null,formContext:null,cardMode:'template',cardTemplate:'t1',drawColor:'#5D4037',drawWidth:4,drawHistory:[],manualBg:'bg1',manualStickers:[],recruitFilter:{search:'',job:'all',type:'all',status:'all',sort:'date-desc'},recruitDeptFilter:'all',newsSearch:'',selectedJob:0,jobDetailTab:'pipeline',jobStageFilter:'all',recruitViewMode:readRecruitView(),jobStatusFilter:'all',appDecisions:{},selectedApps:[],bulkActionMode:'advance',bulkTargetStatus:'next',bulkNotifyUnselected:false,jobSwitcherOpen:false,kanbanHideEmptyAux:false,advancingAppId:null};
   let epoch=0, audioContext=null, kioskTimer=null, cameraStream=null, cameraTimer=null, particleFrame=null, modalFocus=null, brandTimer=null;
   const timers=new Set();
   const blobUrls=new Set();

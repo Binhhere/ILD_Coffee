@@ -92,3 +92,34 @@ const clone = value => JSON.parse(JSON.stringify(value));
   function isTabletShell() {
     return getShellMode() === 'tablet';
   }
+  function parseJobDeadlineIso(dl) {
+    const raw = String(dl || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    const m = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+  }
+  function isJobExpired(job, refDate = ENV.businessDate) {
+    if (!job || job.status === 'closed') return true;
+    const iso = parseJobDeadlineIso(job.deadline);
+    return !!(iso && iso < refDate);
+  }
+  function normalizePhoneKey(raw) {
+    const clean = String(raw || '').replace(/[\s.\-()]/g, '');
+    if (/^0\d{9}$/.test(clean)) return clean;
+    if (/^\+84\d{9}$/.test(clean)) return '0' + clean.slice(3);
+    if (/^84\d{9}$/.test(clean)) return '0' + clean.slice(2);
+    return '';
+  }
+  function downloadCsvRows(filename, rows) {
+    const csv = rows.map(row => row.map(v => {
+      let str = String(v ?? '');
+      if (/^[=+@\-\t\r]/.test(str)) str = "'" + str;
+      return '"' + str.replace(/"/g, '""') + '"';
+    }).join(',')).join('\r\n');
+    downloadBlob(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }), filename);
+  }
+  function calcFitAverage(fit) {
+    if (!fit || typeof fit !== 'object') return null;
+    const vals = [Number(fit.field), Number(fit.location), Number(fit.education)].filter(n => n >= 1 && n <= 5);
+    return vals.length === 3 ? ((vals[0] + vals[1] + vals[2]) / 3).toFixed(1) : null;
+  }

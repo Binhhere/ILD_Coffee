@@ -2,7 +2,7 @@
 const ROUTE_SCROLL_POS = new Map();
 const MOBILE_HIDE_TABBAR_ROUTES = new Set([
   'ticket-new', 'news-compose', 'card-new', 'birthday-new', 'birthday-secret',
-  'application-new', 'job-new', 'provision-new'
+  'application-new', 'job-new', 'talent-pool-new', 'provision-new'
 ]);
 
 function currentScrollKey(route = state.route, param = state.routeParam) {

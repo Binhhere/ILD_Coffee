@@ -91,7 +91,7 @@ function parseRoute(hash = location.hash) {
 
   /* === SETTINGS MODULE === */
   const PREFS_DEFAULTS = {
-    theme: 'system', // 'light' | 'dark' | 'system'
+    theme: 'light', // 'light' | 'dark' | 'system'
     concept: 'espresso', // 'espresso' | 'herbal'
     fontScale: 2, // fixed large text default
     density: 'compact', // fixed compact density default
@@ -168,6 +168,7 @@ function renderPage(keepScroll=false) {
       'job-new': renderJobFormPage,
       'job-detail': renderJobDetailPage,
       'application-new': renderApplicationFormPage,
+      'talent-pool-new': renderTalentPoolFormPage,
       'news-compose': renderNewsComposePage,
       'card-new': renderCardFormPage,
       'birthday-new': renderBirthdayWishPage,

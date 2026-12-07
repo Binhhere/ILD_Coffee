@@ -286,6 +286,7 @@ function statusBadge(t) {
         </nav>
         <div class="tickets-header-actions row gap8 items-center">
           ${confidential(u) ? btn(S.tickets.report, 'sla-report', 'chart') : ''}
+          ${hrStaff(u) ? btn(S.tickets.exportAll, 'export-all-tickets', 'download', 'ghost') : ''}
           ${btn('Tra cứu', 'lookup-ticket', 'search')}
           ${btn(S.tickets.create, 'new-ticket', 'plus', 'primary')}
         </div>
@@ -515,6 +516,7 @@ function statusBadge(t) {
       </div>
     `;
     const topActions = `
+      ${hrStaff(u) ? `<button type="button" class="m-icon-btn" data-action="export-all-tickets" aria-label="${esc(S.tickets.exportAll)}">${icon('download', 'sm')}</button>` : ''}
       ${confidential(u) ? `<button type="button" class="m-icon-btn" data-action="sla-report" aria-label="${esc(S.tickets.report)}">${icon('chart', 'sm')}</button>` : ''}
       <button type="button" class="m-icon-btn" data-action="lookup-ticket" aria-label="Tra cứu mã phiếu">${icon('qr', 'sm')}</button>
     `;
@@ -1880,7 +1882,40 @@ function renderTicketFormPage() {
     if(!confidential(currentUser()))return toast(S.common.denied,true);const m=reportMetrics(),rows=[['# iLD Coffee Vietnam - Bao cao SLA & CSAT'],[S.tickets.reportTitle,dateLabel(ENV.businessDate)],[S.tickets.inTime,m.percent===null?S.common.none:m.percent+'%'],[S.tickets.csat,m.average||S.common.none],[S.tickets.csatLabel,m.responses],[S.tickets.waitingRating,m.pending],[],[S.tickets.code,S.tickets.title,S.tickets.ticketType,S.tickets.serviceType,S.tickets.priority,S.tickets.creator,S.tickets.handler,S.common.status,S.tickets.secure,S.tickets.sla,S.tickets.csatLabel]];
     sortTickets(m.tickets).forEach(t=>rows.push([t.code,t.title,S.tickets.ticketTypes[t.ticketType||'request'],serviceTypeLabel(t),(t.ticketType||'request')==='request'?S.tickets.priorities[t.priority||'normal']:'Không áp dụng',t.anonymous?S.common.anonymous:personName(t.creator),personName(t.assignee),S.tickets.states[t.status],t.anonymous?S.common.yes:S.common.no,ticketSla(t).remaining,t.csat||(t.autoClosed?S.tickets.closureAutoBadge:'')]));
     rows.push([],[S.common.status,S.tickets.normal,S.tickets.secure,S.tickets.total]);Object.entries(S.tickets.states).forEach(([k,v])=>{const list=m.tickets.filter(t=>t.status===k);rows.push([v,list.filter(t=>!t.anonymous).length,list.filter(t=>t.anonymous).length,list.length]);});
-    const csv=rows.map(row=>row.map(v=>{let str=String(v);if(/^[=+@\-\t\r]/.test(str))str="'"+str;return '"'+str.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');downloadBlob(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),S.tickets.csvFile);toast(S.tickets.exported);
+    downloadCsvRows(S.tickets.csvFile, rows);
+    toast(S.tickets.exported);
+  }
+  function exportAllTickets() {
+    const u = currentUser();
+    if (!u || !hrStaff(u)) return toast(S.common.denied, true);
+    const list = sortTickets(visibleTickets(u, db), state.ticketSort || 'sla', u);
+    const showPrio = canViewPriority(u);
+    const rows = [
+      [S.tickets.code, S.tickets.title, S.tickets.ticketType, S.tickets.serviceType, 'Đơn vị chủ trì', 'Phối hợp', ...(showPrio ? [S.tickets.priority] : []), S.tickets.creator, S.tickets.handler, S.common.status, S.tickets.secure, S.tickets.sla, S.tickets.created, S.tickets.csatLabel]
+    ];
+    list.forEach(t => {
+      const sla = ticketSla(t);
+      const prio = (t.ticketType || 'request') === 'request' ? (S.tickets.priorities[t.priority || 'normal'] || 'Thường') : 'Không áp dụng';
+      const sup = (t.supportingDepts || []).map(d => S.tickets.depts[d] || d).join('; ');
+      rows.push([
+        t.code,
+        t.title,
+        S.tickets.ticketTypes[t.ticketType || 'request'] || '',
+        serviceTypeLabel(t),
+        S.tickets.depts[t.primaryDept || 'HR'] || t.primaryDept || 'HR',
+        sup,
+        ...(showPrio ? [prio] : []),
+        t.anonymous ? S.common.anonymous : personName(t.creator),
+        personName(t.assignee),
+        S.tickets.states[t.status] || t.status,
+        t.anonymous ? S.common.yes : S.common.no,
+        t.status === 'done' ? S.tickets.completed : (sla.overdue ? `Quá ${Math.abs(sla.remaining)} ngày` : `Còn ${sla.remaining} ngày`),
+        t.created || '',
+        t.csat || (t.autoClosed ? S.tickets.closureAutoBadge : '')
+      ]);
+    });
+    downloadCsvRows(S.tickets.allCsvFile, rows);
+    toast(S.tickets.allExported);
   }
   function renderHR() {
     const u = currentUser();
@@ -1952,6 +1987,7 @@ function claimTicket(id) {
   function openApplicationForm(jobIndex,type) {
     const u=currentUser(),job=S.jobs[jobIndex];
     if(!u||!job||!['internal','external'].includes(type))return;
+    if(isJobExpired(job))return toast(S.recruitment.expiredBlocked,true);
     state.formContext={jobIndex,type};
     go('application-new');
   }

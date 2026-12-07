@@ -38,6 +38,10 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
       if (view === 'active' && filterKind !== 'ALL') {
         mobileList = mobileList.filter(n => (n.kind || 'news') === filterKind);
       }
+      const newsQ = normalize(state.newsSearch || '');
+      if (newsQ) {
+        mobileList = mobileList.filter(n => normalize(n.title + ' ' + (n.body || []).join(' ') + ' ' + (n.category || '')).includes(newsQ));
+      }
 
       const activeTabKey = view === 'pending' ? 'v_pending' : (view === 'archive' ? 'v_archive' : (filterKind === 'ALL' ? 'k_ALL' : 'k_' + filterKind));
       const chips = [
@@ -76,6 +80,13 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
               `;
             }).join('')}
           </div>
+          <div class="m-pad" style="background:var(--surface);border-bottom:1px solid var(--line)">
+            <div class="m-search-box" style="margin-bottom:0">
+              <span class="m-search-ico">${icon('search', 'sm')}</span>
+              <input id="news-search" type="search" inputmode="search" placeholder="${esc(S.news.searchPlaceholder)}" value="${esc(state.newsSearch || '')}" aria-label="Tìm bản tin nội bộ">
+              ${state.newsSearch ? `<button type="button" class="m-icon-btn" data-action="clear-news-search" aria-label="Xóa tìm kiếm">${icon('close', 'xs')}</button>` : ''}
+            </div>
+          </div>
           <div class="m-pad stack gap12">
             ${mobileList.length ? mobileList.map(n => storyHTML(n)).join('') : mEmptyState({ iconName: 'news', title: 'Chưa có bản tin trong mục này' })}
           </div>
@@ -98,6 +109,10 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
 
     if (filterKind !== 'ALL') {
       allNews = allNews.filter(n => (n.kind || getArticleKind(n)) === filterKind);
+    }
+    const newsQ = normalize(state.newsSearch || '');
+    if (newsQ) {
+      allNews = allNews.filter(n => normalize(n.title + ' ' + (n.body || []).join(' ') + ' ' + (n.category || '')).includes(newsQ));
     }
 
     // Find urgent announcement for emergency banner (only in active view)
@@ -138,6 +153,11 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
             `).join('')}
           </div>
           <div class="row gap8 items-center wrap">
+            <div class="news-search-wrap">
+              <span class="search-icon-prefix">${icon('search', 'sm')}</span>
+              <input id="news-search" type="search" placeholder="${esc(S.news.searchPlaceholder)}" value="${esc(state.newsSearch || '')}" aria-label="Tìm bản tin nội bộ">
+              ${state.newsSearch ? `<button type="button" class="icon-btn sm" data-action="clear-news-search" aria-label="Xóa tìm kiếm">${icon('close', 'xs')}</button>` : ''}
+            </div>
             ${view !== 'active' ? `<button type="button" class="btn small ghost" data-action="set-news-view" data-view="active">${icon('news','sm')} <span>Về bản tin hiện hành</span></button>` : ''}
             <button type="button" class="btn small text-link muted" data-action="toggle-news-archive" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 14px;font-size:12.5px;color:var(--muted);white-space:nowrap">
               ${icon(view === 'archive' ? 'news' : 'clock', 'sm')}

@@ -6,7 +6,7 @@
 'use strict';
 const ENV = {
   showDemo:false,
-  version:4,
+  version:5,
   businessDate:'2026-11-02',
   kioskTimeout:60000,
   closureLimitDays:3,

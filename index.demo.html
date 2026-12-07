@@ -8788,6 +8788,103 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     }
   }
 
+  /* === PHẦN A: TUYỂN DỤNG CRITERIA, KHO CV DỰ BỊ, FIT SCORECARD & TÌM KIẾM BẢN TIN === */
+  select.jb-filter-select {
+    height: auto;
+    min-height: 0;
+    width: auto;
+    flex: 0 1 auto;
+    max-width: 100%;
+    padding: 7px 10px;
+    border-radius: var(--jb-r-ctrl, 8px);
+    border: 1px solid var(--line);
+    background-color: var(--surface);
+    background-image: none;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    cursor: pointer;
+  }
+  .job-criteria-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 4px;
+  }
+  .job-criteria-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .fit-score-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    gap: 10px;
+    align-items: end;
+  }
+  .fit-score-grid .field select.jb-filter-select {
+    width: 100%;
+    padding: 9px 12px;
+  }
+  .fit-score-submit {
+    display: flex;
+    align-items: flex-end;
+  }
+  .news-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 220px;
+    max-width: 300px;
+  }
+  .news-search-wrap .search-icon-prefix {
+    position: absolute;
+    left: 11px;
+    color: var(--muted);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+  }
+  .news-search-wrap input[type="search"] {
+    width: 100%;
+    height: 36px;
+    min-height: 36px;
+    padding: 6px 30px 6px 34px;
+    font-size: 13px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .news-search-wrap input[type="search"]::-webkit-search-cancel-button,
+  .m-search-box input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .news-search-wrap .icon-btn.sm {
+    position: absolute;
+    right: 4px;
+    width: 28px;
+    height: 28px;
+  }
+  @media (max-width: 768px) {
+    .fit-score-grid {
+      grid-template-columns: 1fr;
+    }
+    .news-search-wrap {
+      width: 100%;
+      max-width: 100%;
+    }
+  }
+
 
 /* === STYLESHEET: 08_responsive.css === */
 /* === RESPONSIVE BREAKPOINTS & MEDIA QUERIES === */
@@ -12494,7 +12591,7 @@ html[data-shell="tablet"] .hr-service-grid {
 'use strict';
 const ENV = {
   showDemo:false,
-  version:4,
+  version:5,
   businessDate:'2026-11-02',
   kioskTimeout:60000,
   closureLimitDays:3,
@@ -12540,7 +12637,7 @@ const STRINGS = {
       {id:'ILD-025',name:'Tạ Quốc Việt',department:'Kỹ thuật',shift:'HC'}, {id:'ILD-026',name:'Phan Thị Xuân',department:'Kế hoạch SX',shift:'HC'}
     ],
     home:{date:'THỨ HAI, 02 THÁNG 11 NĂM 2026',description:'{name} · {shift}',mine:'Việc của tôi',waiting:'Chờ xử lý',approval:'Cần duyệt',ticket:'Gửi phiếu HR',ticketSub:'Thắc mắc & khiếu nại',ask:'Hỏi Crema',askSub:'Tra cứu quy định HSE',thank:'Gửi thiệp cảm ơn',thankSub:'Ghi nhận đồng nghiệp',news:'Bản tin mới',birthdays:'Sinh nhật tuần này',birthdayCount:'{n} đồng nghiệp',recognition:'Ghi nhận từ đồng nghiệp',safety:'Ngày làm việc an toàn',safetySub:'Không có tai nạn mất ngày công',safetyUnit:'ngày',myTickets:'Phiếu cần theo dõi',report:'SLA & mức độ hài lòng',viewReport:'Xem báo cáo'},
-    tickets:{watermark:'HR Case Management — iLD Coffee Vietnam',description:'Quản lý yêu cầu, khiếu nại và báo cáo.',create:'Gửi phiếu',lookup:'Tra cứu phiếu',scan:'Quét QR',report:'Báo cáo SLA',overdue:'Quá hạn',soon:'Sắp đến hạn',waiting:'Chờ bổ sung',open:'Đang mở',all:'Mọi trạng thái',my:'Phiếu của tôi',sort:'Sắp xếp: SLA ít nhất',title:'Tiêu đề',titlePlaceholder:'Nhập tiêu đề ngắn gọn',body:'Nội dung',bodyPlaceholder:'Nhập nội dung chi tiết...',category:'Danh mục',categories:{request:'Yêu cầu',complaint:'Khiếu nại',report:'Báo cáo',question:'Yêu cầu'},categoryHelp:'Chọn nhóm nội dung phù hợp.',ticketType:'Loại phiếu',ticketTypes:{request:'Yêu cầu',complaint:'Khiếu nại',report:'Báo cáo'},ticketTypeFilterAll:'Mọi loại phiếu',ticketTypeCards:[{key:'request',icon:'briefcase',title:'Yêu cầu',hasPriority:true},{key:'complaint',icon:'alert',title:'Khiếu nại',hasPriority:false},{key:'report',icon:'lock',title:'Báo cáo',hasPriority:false}],scope:'Phạm vi',scopes:['Cá nhân','Tổ chuyền công nghệ','Bộ phận','Toàn nhà máy'],scopeHelp:'',location:'Vị trí',locations:['Sảnh','Văn phòng','Phân xưởng sấy lạnh','Kho lạnh','Khu lò hơi'],mapHelp:'',files:'Tệp đính kèm',fileHelp:'Ảnh / PDF · Tối đa 3 tệp, 1,5 MB',fileChoose:'Đính kèm ảnh / PDF',fileLimit:'Chỉ nhận ảnh/PDF: tối đa 3 tệp, 1,5 MB/tệp.',anonymous:'Gửi ẩn danh',anonHelp:'Ẩn danh tính · Theo dõi qua mã phiếu',draft:'Tự động lưu nháp',kioskDraft:'Tạm lưu trong phiên làm việc',sent:'Đã gửi phiếu: {code}',keepCode:'Lưu mã này để tra cứu phiếu ẩn danh.',code:'Mã phiếu',codePlaceholder:'HR-0412',codeHelp:'Nhập mã định dạng HR-XXXX.',invalidCode:'Mã không hợp lệ hoặc không có quyền truy cập.',copiedCode:'Đã sao chép mã phiếu.',status:'Trạng thái',states:{new:'Chờ phân loại',assigned:'Đã giao',progress:'Đang xử lý',waiting:'Chờ bổ sung',done:'Hoàn thành'},sla:'SLA',remaining:'Còn {n} ngày',late:'Quá {n} ngày',dueToday:'Hạn hôm nay',soonMessage:'Còn {n} ngày làm việc để xử lý.',frozen:'SLA đang tạm dừng',hardCap:'Trần 15 ngày: còn {n} ngày',hardLate:'Vượt trần 15 ngày',standard:'SLA 7 ngày làm việc · Tự động đóng sau 3 ngày chờ CSAT',completed:'Đã khóa',locked:'Phiếu đã đóng và khóa vĩnh viễn.',handler:'Người xử lý',creator:'Người gửi',created:'Ngày tạo',history:'Lịch sử',reply:'Gửi phản hồi',replyPlaceholder:'Nhập phản hồi...',start:'Bắt đầu xử lý',wait:'Chờ bổ sung',resume:'Tiếp tục xử lý',requestClose:'Yêu cầu đánh giá',waitingRating:'Chờ đánh giá',pendingClose:'Vui lòng đánh giá CSAT để hoàn tất phiếu.',closureLimitLabel:'Hạn đóng phiếu',closureCountdown:'Còn {n}/3 ngày',closureDueToday:'Hạn cuối hôm nay',closureAutoNote:'Đã xử lý từ {from}. Vui lòng đánh giá trước {deadline} (sau 3 ngày tự động đóng).',closureAutoBadge:'Tự động đóng (3 ngày)',closureAutoDoneNotice:'Phiếu đã tự động đóng & khóa sau 3 ngày chờ đánh giá.',rate:'Gửi đánh giá & đóng',rateTitle:'Đánh giá hỗ trợ',rateHelp:'Chọn 1–5 sao để đóng và khóa phiếu.',star:'{n} sao',selectStar:'Vui lòng chọn số sao.',rated:'Đã đánh giá & khóa phiếu.',assign:'Phân công',reassigned:'Đã phân công xử lý.',replied:'Đã gửi phản hồi.',changed:'Đã cập nhật trạng thái.',closureRequested:'Đã gửi yêu cầu đánh giá (tự đóng sau 3 ngày).',newFollowup:'Tạo phiếu mới',filter:'Trạng thái',secure:'Bảo mật',normal:'Thường',total:'Tổng',inTime:'Đúng hạn SLA',csat:'CSAT TB',responses:'{n} đánh giá',pendingRatings:'{n} chờ đánh giá',export:'Xuất CSV',exported:'Đã xuất CSV.',reportTitle:'Báo cáo SLA & CSAT',reportDescription:'Số liệu ngày 02/11/2026.',csvFile:'iLD_Bao-cao-SLA_2026-11-02.csv',csatLabel:'CSAT',timely:'Đúng hạn',anonymousSender:'Ẩn danh',system:'Hệ thống',eventCreated:'Tạo phiếu',eventAssigned:'Phân công xử lý',eventStarted:'Bắt đầu xử lý',eventPaused:'Tạm dừng SLA chuẩn',eventResumed:'Tiếp tục xử lý',eventClosure:'Đề nghị đánh giá CSAT',eventClosed:'Đánh giá CSAT & khóa phiếu',eventAutoClosed:'Tự động đóng & khóa sau 3 ngày chờ đánh giá',attachmentRead:'Xem tệp',
+    tickets:{watermark:'HR Case Management — iLD Coffee Vietnam',description:'Quản lý yêu cầu, khiếu nại và báo cáo.',create:'Gửi phiếu',lookup:'Tra cứu phiếu',scan:'Quét QR',report:'Báo cáo SLA',overdue:'Quá hạn',soon:'Sắp đến hạn',waiting:'Chờ bổ sung',open:'Đang mở',all:'Mọi trạng thái',my:'Phiếu của tôi',sort:'Sắp xếp: SLA ít nhất',title:'Tiêu đề',titlePlaceholder:'Nhập tiêu đề ngắn gọn',body:'Nội dung',bodyPlaceholder:'Nhập nội dung chi tiết...',category:'Danh mục',categories:{request:'Yêu cầu',complaint:'Khiếu nại',report:'Báo cáo',question:'Yêu cầu'},categoryHelp:'Chọn nhóm nội dung phù hợp.',ticketType:'Loại phiếu',ticketTypes:{request:'Yêu cầu',complaint:'Khiếu nại',report:'Báo cáo'},ticketTypeFilterAll:'Mọi loại phiếu',ticketTypeCards:[{key:'request',icon:'briefcase',title:'Yêu cầu',hasPriority:true},{key:'complaint',icon:'alert',title:'Khiếu nại',hasPriority:false},{key:'report',icon:'lock',title:'Báo cáo',hasPriority:false}],scope:'Phạm vi',scopes:['Cá nhân','Tổ chuyền công nghệ','Bộ phận','Toàn nhà máy'],scopeHelp:'',location:'Vị trí',locations:['Sảnh','Văn phòng','Phân xưởng sấy lạnh','Kho lạnh','Khu lò hơi'],mapHelp:'',files:'Tệp đính kèm',fileHelp:'Ảnh / PDF · Tối đa 3 tệp, 1,5 MB',fileChoose:'Đính kèm ảnh / PDF',fileLimit:'Chỉ nhận ảnh/PDF: tối đa 3 tệp, 1,5 MB/tệp.',anonymous:'Gửi ẩn danh',anonHelp:'Ẩn danh tính · Theo dõi qua mã phiếu',draft:'Tự động lưu nháp',kioskDraft:'Tạm lưu trong phiên làm việc',sent:'Đã gửi phiếu: {code}',keepCode:'Lưu mã này để tra cứu phiếu ẩn danh.',code:'Mã phiếu',codePlaceholder:'HR-0412',codeHelp:'Nhập mã định dạng HR-XXXX.',invalidCode:'Mã không hợp lệ hoặc không có quyền truy cập.',copiedCode:'Đã sao chép mã phiếu.',status:'Trạng thái',states:{new:'Chờ phân loại',assigned:'Đã giao',progress:'Đang xử lý',waiting:'Chờ bổ sung',done:'Hoàn thành'},sla:'SLA',remaining:'Còn {n} ngày',late:'Quá {n} ngày',dueToday:'Hạn hôm nay',soonMessage:'Còn {n} ngày làm việc để xử lý.',frozen:'SLA đang tạm dừng',hardCap:'Trần 15 ngày: còn {n} ngày',hardLate:'Vượt trần 15 ngày',standard:'SLA 7 ngày làm việc · Tự động đóng sau 3 ngày chờ CSAT',completed:'Đã khóa',locked:'Phiếu đã đóng và khóa vĩnh viễn.',handler:'Người xử lý',creator:'Người gửi',created:'Ngày tạo',history:'Lịch sử',reply:'Gửi phản hồi',replyPlaceholder:'Nhập phản hồi...',start:'Bắt đầu xử lý',wait:'Chờ bổ sung',resume:'Tiếp tục xử lý',requestClose:'Yêu cầu đánh giá',waitingRating:'Chờ đánh giá',pendingClose:'Vui lòng đánh giá CSAT để hoàn tất phiếu.',closureLimitLabel:'Hạn đóng phiếu',closureCountdown:'Còn {n}/3 ngày',closureDueToday:'Hạn cuối hôm nay',closureAutoNote:'Đã xử lý từ {from}. Vui lòng đánh giá trước {deadline} (sau 3 ngày tự động đóng).',closureAutoBadge:'Tự động đóng (3 ngày)',closureAutoDoneNotice:'Phiếu đã tự động đóng & khóa sau 3 ngày chờ đánh giá.',rate:'Gửi đánh giá & đóng',rateTitle:'Đánh giá hỗ trợ',rateHelp:'Chọn 1–5 sao để đóng và khóa phiếu.',star:'{n} sao',selectStar:'Vui lòng chọn số sao.',rated:'Đã đánh giá & khóa phiếu.',assign:'Phân công',reassigned:'Đã phân công xử lý.',replied:'Đã gửi phản hồi.',changed:'Đã cập nhật trạng thái.',closureRequested:'Đã gửi yêu cầu đánh giá (tự đóng sau 3 ngày).',newFollowup:'Tạo phiếu mới',filter:'Trạng thái',secure:'Bảo mật',normal:'Thường',total:'Tổng',inTime:'Đúng hạn SLA',csat:'CSAT TB',responses:'{n} đánh giá',pendingRatings:'{n} chờ đánh giá',export:'Xuất CSV',exportAll:'Xuất Data',allCsvFile:'iLD_Du-lieu-phieu_2026-11-02.csv',allExported:'Đã xuất file dữ liệu tổng hợp phiếu.',exported:'Đã xuất CSV.',reportTitle:'Báo cáo SLA & CSAT',reportDescription:'Số liệu ngày 02/11/2026.',csvFile:'iLD_Bao-cao-SLA_2026-11-02.csv',csatLabel:'CSAT',timely:'Đúng hạn',anonymousSender:'Ẩn danh',system:'Hệ thống',eventCreated:'Tạo phiếu',eventAssigned:'Phân công xử lý',eventStarted:'Bắt đầu xử lý',eventPaused:'Tạm dừng SLA chuẩn',eventResumed:'Tiếp tục xử lý',eventClosure:'Đề nghị đánh giá CSAT',eventClosed:'Đánh giá CSAT & khóa phiếu',eventAutoClosed:'Tự động đóng & khóa sau 3 ngày chờ đánh giá',attachmentRead:'Xem tệp',
       depts:{
         HR:'Phòng Nhân sự',
         ADMIN:'Phòng Hành chính',
@@ -12621,8 +12718,13 @@ const STRINGS = {
         { key:'report', ticketType:'report', icon:'lock', badge:'Ẩn danh', title:'Báo cáo bảo mật', desc:'Sự vụ nhạy cảm, an toàn hoặc Quy tắc ứng xử.', anonymous:true, sensitive:true }
       ],
       anonymous:'Báo cáo ẩn danh',confidential:'Chỉ Trưởng phòng HR & TGD',anonBody:'Theo dõi qua mã tra cứu.',named:'Phiếu có tên',standard:'Quy trình HR',namedBody:'Phản hồi trực tiếp trong phiếu.',createAnon:'Gửi báo cáo ẩn danh',createNamed:'Gửi phiếu có tên',warning:''},
-    recruitment:{description:'Vị trí đang tuyển và tiến độ hồ sơ ứng tuyển.',jobs:'Vị trí đang tuyển',apply:'Ứng tuyển nội bộ',refer:'Giới thiệu ngoài',applications:'Hồ sơ theo dõi',internal:'Ứng tuyển nội bộ',external:'Giới thiệu ngoài',name:'Tên ứng viên',phone:'Số điện thoại',phonePlaceholder:'10 số hoặc +84',phoneInvalid:'Số điện thoại cần có 10 chữ số hoặc +84 kèm 9 chữ số.',cv:'CV định dạng PDF',cvHelp:'Tệp PDF tối đa 1,5 MB.',consent:'Ứng viên đã đồng ý cho iLD tiếp nhận và xử lý thông tin tuyển dụng.',consentRequired:'Cần có sự đồng ý của ứng viên và CV PDF hợp lệ.',send:'Gửi hồ sơ',sent:'Đã gửi hồ sơ tuyển dụng.',steps:['Tiếp nhận','Thẩm định','Hẹn phỏng vấn','Đã tuyển'],rejected:'Từ chối',missingDoc:'Thiếu hồ sơ',candidate:'Ứng viên',position:'Vị trí',referrer:'Người giới thiệu',reward:'Trạng thái thử việc',notApplicable:'Nội bộ',notYet:'Đang xử lý',trial:'Đang thử việc',eligible:'Đạt thử việc',confirmTrial:'Xác nhận qua thử việc',confirmed:'Đã xác nhận hoàn thành thử việc.',next:'Cập nhật trạng thái',updated:'Đã cập nhật tiến độ hồ sơ.',rewardNote:'',autofill:'Thông tin được điền từ tài khoản hiện tại.',jobCount:'{n} vị trí',openings:'Đang tuyển',factory:'Nhà máy Protrade, Bình Dương',applicationTitle:'Chi tiết hồ sơ',newApplicationNotice:'Có hồ sơ mới: {name} · {job}',applicationUpdate:'Hồ sơ {job}: {step}',candidateNames:['Nguyễn Thanh Tùng','Lê Quốc Bảo','Trần Minh Đức','Phạm Hải Anh']},
-    jobs:[{title:'Vận hành máy sấy',department:'Sấy lạnh',schedule:'Tổ chuyền công nghệ',deadline:'30/11/2026',openings:2,description:'Vận hành thiết bị sấy thăng hoa, ghi nhận thông số và tuân thủ quy trình an toàn.'},{title:'Kỹ sư bảo trì cơ điện',department:'Kỹ thuật',schedule:'Phân xưởng cơ điện',deadline:'15/12/2026',openings:1,description:'Bảo trì hệ thống cơ điện, kiểm soát khóa-gắn thẻ và hỗ trợ vận hành thiết bị.'},{title:'QA phòng lab',department:'QA lab',schedule:'Phòng kiểm nghiệm QA',deadline:'31/12/2026',openings:1,description:'Kiểm tra chất lượng mẫu, lưu hồ sơ và theo dõi các chỉ tiêu trong quy trình sản xuất.'}],
+    recruitment:{description:'Vị trí đang tuyển và tiến độ hồ sơ ứng tuyển.',jobs:'Vị trí đang tuyển',apply:'Ứng tuyển nội bộ',refer:'Giới thiệu ngoài',applications:'Hồ sơ theo dõi',internal:'Ứng tuyển nội bộ',external:'Giới thiệu ngoài',name:'Tên ứng viên',phone:'Số điện thoại',phonePlaceholder:'10 số hoặc +84',phoneInvalid:'Số điện thoại cần có 10 chữ số hoặc +84 kèm 9 chữ số.',cv:'CV (PDF hoặc ảnh)',cvHelp:'Tệp PDF hoặc ảnh JPG/PNG tối đa 1,5 MB.',consent:'Ứng viên đã đồng ý cho iLD tiếp nhận và xử lý thông tin tuyển dụng.',consentRequired:'Cần có sự đồng ý của ứng viên và tệp CV hợp lệ.',send:'Gửi hồ sơ',sent:'Đã gửi hồ sơ tuyển dụng.',steps:['Tiếp nhận','Thẩm định','Hẹn phỏng vấn','Đã tuyển'],rejected:'Từ chối',missingDoc:'Thiếu hồ sơ',candidate:'Ứng viên',position:'Vị trí',referrer:'Người giới thiệu',reward:'Trạng thái thử việc',notApplicable:'Nội bộ',notYet:'Đang xử lý',trial:'Đang thử việc',eligible:'Đạt thử việc',confirmTrial:'Xác nhận qua thử việc',confirmed:'Đã xác nhận hoàn thành thử việc.',next:'Cập nhật trạng thái',updated:'Đã cập nhật tiến độ hồ sơ.',rewardNote:'',autofill:'Thông tin được điền từ tài khoản hiện tại.',jobCount:'{n} vị trí',openings:'Đang tuyển',factory:'Nhà máy Protrade, Bình Dương',applicationTitle:'Chi tiết hồ sơ',newApplicationNotice:'Có hồ sơ mới: {name} · {job}',applicationUpdate:'Hồ sơ {job}: {step}',candidateNames:['Nguyễn Thanh Tùng','Lê Quốc Bảo','Trần Minh Đức','Phạm Hải Anh'],field:'Ngành nghề / Chuyên môn',workLocation:'Địa điểm làm việc',educationReq:'Tiêu chuẩn bằng cấp',expired:'Hết hạn nộp',expiredBlocked:'Tin tuyển dụng này đã hết hạn tiếp nhận hồ sơ.',deptFilterAll:'Mọi phòng ban',exportAll:'Xuất Data',csvFile:'iLD_Tuyen-dung_2026-11-02.csv',exported:'Đã xuất dữ liệu tuyển dụng.',fitScoreTitle:'Đánh giá mức độ phù hợp (1–5)',fitField:'Ngành nghề',fitLocation:'Địa điểm',fitEducation:'Bằng cấp',fitAvg:'Điểm phù hợp TB',fitSaved:'Đã lưu đánh giá mức độ phù hợp.',talentPool:'Kho CV dự bị',talentPoolSub:'Lưu trữ hồ sơ ứng viên tiềm năng (1 SĐT = 1 CV · tối đa 1 tự ứng tuyển + 3 giới thiệu).',talentPoolNew:'Gửi CV dự bị',talentPoolSelf:'Hồ sơ cá nhân',talentPoolReferral:'Giới thiệu ngoài',talentPoolQuota:'Đã đạt giới hạn ({n}/{max}) cho nhóm hồ sơ này.',talentPoolPhoneDup:'Số điện thoại này đã tồn tại trong Kho CV dự bị.',talentPoolCreated:'Đã lưu CV vào Kho CV dự bị.',talentPoolUpdated:'Đã cập nhật hồ sơ trong Kho CV dự bị.',talentPoolDeleted:'Đã xóa hồ sơ khỏi Kho CV dự bị.',talentPoolDeleteConfirm:'Xóa hồ sơ này khỏi Kho CV dự bị?',talentPoolEmpty:'Chưa có hồ sơ trong Kho CV dự bị.'},
+    jobs:[
+      {title:'Vận hành máy sấy',department:'Sấy lạnh',schedule:'Tổ chuyền công nghệ',deadline:'30/11/2026',openings:2,field:'Kỹ thuật sản xuất & Sấy công nghiệp',workLocation:'KCN Protrade, Bến Cát',educationReq:'Trung cấp / Cao đẳng Kỹ thuật',description:'Vận hành thiết bị sấy thăng hoa, ghi nhận thông số và tuân thủ quy trình an toàn.'},
+      {title:'Kỹ sư bảo trì cơ điện',department:'Kỹ thuật',schedule:'Phân xưởng cơ điện',deadline:'15/12/2026',openings:1,field:'Cơ điện tử & Tự động hóa PLC',workLocation:'KCN Protrade, Bến Cát',educationReq:'Cao đẳng / Đại học Cơ điện',description:'Bảo trì hệ thống cơ điện, kiểm soát khóa-gắn thẻ và hỗ trợ vận hành thiết bị.'},
+      {title:'QA phòng lab',department:'QA lab',schedule:'Phòng kiểm nghiệm QA',deadline:'31/12/2026',openings:1,field:'Công nghệ thực phẩm & Kiểm nghiệm',workLocation:'KCN Protrade, Bến Cát',educationReq:'Cao đẳng / Đại học Công nghệ thực phẩm',description:'Kiểm tra chất lượng mẫu, lưu hồ sơ và theo dõi các chỉ tiêu trong quy trình sản xuất.'},
+      {title:'Kỹ thuật viên đóng gói thành phẩm',department:'Đóng gói',schedule:'Phân xưởng Đóng gói',deadline:'25/10/2026',openings:1,field:'Đóng gói thực phẩm & Vận hành dây chuyền',workLocation:'KCN Protrade, Bến Cát',educationReq:'THPT / Trung cấp Kỹ thuật',description:'Kiểm soát quy cách đóng gói thành phẩm và vận hành máy đóng gói tự động.'}
+    ],
     crema:{watermark:'Crema AI Assistant — iLD Coffee Vietnam',description:'Tra cứu quy định Nhân sự & An toàn lao động từ văn bản đã duyệt.',assistant:'Trợ lý quy định HR & HSE',intro:'Bạn cần tra cứu gì?',introBody:'Nhân sự, tiền lương, an toàn lao động/PPE và quy định nhà thầu.',input:'Nhập câu hỏi về quy định HR & HSE',send:'Gửi câu hỏi',disclaimer:'Crema tra cứu từ văn bản HR & HSE đã duyệt · Tình huống thực tế đối chiếu bản gốc hoặc liên hệ Phòng Nhân sự / Ban An toàn.',brewing:'Đang tra cứu quy định…',sources:'Văn bản đã duyệt',sourceCount:'{n} văn bản còn hiệu lực',hrTitle:'Tình huống cần HR',hrBody:'Lương, nghỉ phép, BHXH và sự vụ cá nhân được tiếp nhận qua phiếu HR.',toHR:'Chuyển sang HR',anonymous:'Gửi phiếu ẩn danh',backlog:'FAQ cần bổ sung',backlogDescription:'Câu hỏi chưa đủ dữ liệu để trả lời.',occurrences:'{n} lượt hỏi',resolve:'Đánh dấu đã xử lý',resolved:'Đã đánh dấu FAQ đã xử lý.',refusal:'Nội dung này liên quan đến hồ sơ cá nhân hoặc cần xác nhận trực tiếp từ Phòng Nhân sự. Bạn vui lòng tạo phiếu HR để được kiểm tra chính xác.',sensitive:'Mình ghi nhận nội dung bạn chia sẻ. Với sự việc cá nhân hoặc hành vi không phù hợp, bạn có thể gửi khiếu nại ẩn danh. Chỉ Trưởng phòng HR và Tổng Giám đốc được tiếp nhận.',unknown:'Mình chưa chắc về nội dung này vì chưa có điều khoản phù hợp trong dữ liệu đã duyệt. Câu hỏi đã được ghi vào FAQ cần bổ sung để HR kiểm tra.',notCurrent:'Văn bản trích dẫn đã hết hiệu lực. Vui lòng tra cứu lại.',sourceLabel:'{clause} · Trang {page}',mockPdf:'Văn bản ban hành nội bộ — Bộ phận An toàn Lao động & PCCC.',effectiveDates:'Hiệu lực: {from} · Hết hạn: {to}',archive:'Văn bản hết hạn không được dùng làm nguồn trả lời.',sampleQuestions:['Cần mang PPE gì tại phân xưởng?','Tăng ca ngày thường và lễ Tết tính bao nhiêu %?','Nhà thầu đăng ký ra vào thế nào?','Quy trình khóa và gắn thẻ LOTO khi bảo trì thiết bị?','Quy định cấp giấy phép làm việc nóng khi hàn cắt?'],sampleQuestionPills:[{short:'Trang bị PPE',icon:'shield'},{short:'Làm thêm giờ',icon:'chart'},{short:'Nhà thầu ra vào',icon:'briefcase'},{short:'Khóa thẻ LOTO',icon:'lock'},{short:'Làm việc nóng',icon:'tools'}],speechMic:'Nhập bằng giọng nói. Âm thanh có thể được trình duyệt gửi tới dịch vụ nhận dạng.',speechListening:'Đang nghe…',speechReviewNote:'Kiểm tra lại nội dung trước khi gửi.',speechNotAllowed:'Quyền truy cập micro đã bị từ chối.',speechNoSpeech:'Không nhận thấy âm thanh giọng nói.',speechNetwork:'Lỗi kết nối dịch vụ nhận dạng.',attachImage:'Đính kèm ảnh',uploadImage:'Tải ảnh lên',takePhoto:'Chụp ảnh',imageHint:'Crema chỉ mô tả ảnh để tra quy định, không đánh giá ảnh có đạt chuẩn hay không.',imageMaxError:'Chỉ được đính kèm tối đa 3 ảnh mỗi tin nhắn.',imageSizeError:'Dung lượng ảnh vượt quá 10MB trước khi xử lý.',imageFormatError:'Chỉ chấp nhận định dạng ảnh JPG, PNG, WebP.',imageUnreadableError:'Định dạng ảnh không được hỗ trợ. Vui lòng chuyển đổi sang JPG hoặc PNG.',attachedImagesNotice:'Đã đính kèm {n} ảnh (không lưu)',imageMockTag:'',imageProcessing:'Đang xử lý ảnh…',imageModalTitle:'Ảnh đính kèm',imageCloseModal:'Đóng xem ảnh',imageUnrelatedNotice:'Ảnh chưa thể hiện rõ các yếu tố an toàn hoặc không nằm trong phạm vi quy định HSE tại nhà máy. Bạn vui lòng chụp góc khác rõ hơn hoặc mô tả bằng chữ để Crema hỗ trợ tra cứu.'},
     documents:[
       {id:'ATLD-QD-01',name:'ATLD-QD-01_An-toan-lao-dong.pdf',title:'An toàn lao động',effective:'2026-01-01',expires:'2027-12-31',pages:12,clauses:[{id:'4.2',code:'Điều 4.2',title:'Trang bị PPE tại phân xưởng',page:7,text:'Tại phân xưởng, người lao động phải sử dụng đầy đủ mũ bảo hộ, giày bảo hộ, kính và trang phục phù hợp với biển báo tại vị trí làm việc. Kiểm tra tình trạng PPE trước giờ vận hành; không dùng trang bị hư hỏng.'},{id:'6.1',code:'Điều 6.1',title:'Khóa-gắn thẻ khi bảo trì',page:12,text:'Trước khi bảo trì, cô lập mọi nguồn năng lượng, khóa và gắn thẻ theo quy trình LOTO. Kiểm tra trạng thái không còn năng lượng trước khi thao tác. Chỉ người có trách nhiệm mới được tháo khóa của mình.'}]},
@@ -12631,7 +12733,7 @@ const STRINGS = {
       {id:'ATLD-QD-00',name:'ATLD-QD-00_An-toan-lao-dong-ban-cu.pdf',title:'An toàn lao động · bản cũ',effective:'2024-01-01',expires:'2025-12-31',pages:7,clauses:[{id:'4.2',code:'Điều 4.2',title:'Trang bị PPE · bản cũ',page:7,text:'Văn bản đã hết hạn, được lưu trữ để đối chiếu lịch sử. Không sử dụng làm hướng dẫn hiện hành.'}]}
     ],
     faqSeed:['Chu kỳ kiểm tra găng tay chống lạnh định kỳ?','Quy trình xử lý khi máy dò kim loại báo lỗi?','Vị trí lưu phiếu kiểm tra mặt nạ lọc khí?','Nhà thầu có được chụp ảnh thiết bị không?','Mức ồn cho phép tại khu trích ly là bao nhiêu?'],
-    news:{description:'Thông báo và chính sách đã được kiểm duyệt.',current:'Đang hiệu lực',pending:'Chờ duyệt',archive:'Kho lưu trữ',compose:'Soạn bản tin',title:'Tiêu đề bản tin',titlePlaceholder:'Nhập tiêu đề',body:'Nội dung bản tin',bodyPlaceholder:'Nhập nội dung cần công bố',audience:'Khối nhận tin',audiences:{HR:'HR',ALL:'ALL',PRODUCTION:'Sản xuất',SAFETY:'An toàn'},audienceNames:{HR:'Nhân sự',ALL:'Toàn nhà máy',PRODUCTION:'Sản xuất',SAFETY:'An toàn'},effective:'Ngày hiệu lực',expires:'Ngày hết hạn',invalidDates:'Ngày hết hạn phải sau hoặc bằng ngày hiệu lực.',emergency:'Thông báo khẩn',emergencyHelp:'Chỉ Tổng Giám đốc được ký. Tác giả không được tự duyệt.',submit:'Gửi kiểm duyệt',submitted:'Đã gửi bản tin chờ kiểm duyệt.',approve:'Duyệt & xuất bản',sign:'Ký & xuất bản',reject:'Từ chối bài',approved:'Đã duyệt và xuất bản.',rejected:'Đã từ chối bản tin.',selfApproval:'Tác giả không được duyệt bài của mình.',author:'Người soạn',approver:'Người duyệt',signed:'Tổng Giám đốc đã ký',validUntil:'Hiệu lực đến {date}',archiveNote:'Văn bản hết hạn được lưu trữ, không bị xóa.',pendingNote:'Chưa xuất bản. Chỉ tác giả và người có quyền kiểm duyệt được xem.',read:'Đã đọc',markRead:'Đánh dấu đã đọc',readSaved:'Đã ghi nhận đã đọc.',readCount:'{n} người đã đọc',reactions:['Hữu ích','Tự hào','Cần làm rõ','An toàn'],reactionNotice:'Đã cập nhật phản ứng.',approvalNotification:'Bản tin của bạn đã được duyệt: {title}',rejectedNotification:'Bản tin cần điều chỉnh: {title}',expiring:'Sắp hết hạn',rejectionReason:'Lý do từ chối',reasonPlaceholder:'Nêu nội dung cần điều chỉnh'},
+    news:{description:'Thông báo và chính sách đã được kiểm duyệt.',searchPlaceholder:'Tìm theo tiêu đề hoặc nội dung...',current:'Đang hiệu lực',pending:'Chờ duyệt',archive:'Kho lưu trữ',compose:'Soạn bản tin',title:'Tiêu đề bản tin',titlePlaceholder:'Nhập tiêu đề',body:'Nội dung bản tin',bodyPlaceholder:'Nhập nội dung cần công bố',audience:'Khối nhận tin',audiences:{HR:'HR',ALL:'ALL',PRODUCTION:'Sản xuất',SAFETY:'An toàn'},audienceNames:{HR:'Nhân sự',ALL:'Toàn nhà máy',PRODUCTION:'Sản xuất',SAFETY:'An toàn'},effective:'Ngày hiệu lực',expires:'Ngày hết hạn',invalidDates:'Ngày hết hạn phải sau hoặc bằng ngày hiệu lực.',emergency:'Thông báo khẩn',emergencyHelp:'Chỉ Tổng Giám đốc được ký. Tác giả không được tự duyệt.',submit:'Gửi kiểm duyệt',submitted:'Đã gửi bản tin chờ kiểm duyệt.',approve:'Duyệt & xuất bản',sign:'Ký & xuất bản',reject:'Từ chối bài',approved:'Đã duyệt và xuất bản.',rejected:'Đã từ chối bản tin.',selfApproval:'Tác giả không được duyệt bài của mình.',author:'Người soạn',approver:'Người duyệt',signed:'Tổng Giám đốc đã ký',validUntil:'Hiệu lực đến {date}',archiveNote:'Văn bản hết hạn được lưu trữ, không bị xóa.',pendingNote:'Chưa xuất bản. Chỉ tác giả và người có quyền kiểm duyệt được xem.',read:'Đã đọc',markRead:'Đánh dấu đã đọc',readSaved:'Đã ghi nhận đã đọc.',readCount:'{n} người đã đọc',reactions:['Hữu ích','Tự hào','Cần làm rõ','An toàn'],reactionNotice:'Đã cập nhật phản ứng.',approvalNotification:'Bản tin của bạn đã được duyệt: {title}',rejectedNotification:'Bản tin cần điều chỉnh: {title}',expiring:'Sắp hết hạn',rejectionReason:'Lý do từ chối',reasonPlaceholder:'Nêu nội dung cần điều chỉnh'},
     newsSeed: [
       {
             "id": "N1",
@@ -13039,7 +13141,17 @@ const STRINGS = {
     account:{description:'Thông tin và tùy chọn của tài khoản hiện tại.',kiosk:'Thiết bị xưởng dùng chung',kioskHelp:'Không lưu dữ liệu trên máy tính dùng chung. Tự đăng xuất sau 60 giây không thao tác.',kioskConfirm:'Kích hoạt chế độ thiết bị xưởng dùng chung?',kioskWarning:'Dữ liệu đã lưu trên trình duyệt máy tính này sẽ được xóa. Phiên làm việc chỉ hoạt động tạm thời trong bộ nhớ và không ghi nhớ đăng nhập.',enable:'Kích hoạt',disabled:'Đã tắt chế độ thiết bị dùng chung.',enabled:'Đã kích hoạt chế độ thiết bị dùng chung. Phiên tự kết thúc sau 60 giây không thao tác.',standby:'Chờ quét QR',standbyBody:'Phiên làm việc đã kết thúc. Không còn thông tin của người dùng trước.',manual:'Nhập tài khoản',qrHint:'Quét QR tài khoản để chọn tên đăng nhập. Mật khẩu vẫn được yêu cầu.',admin:'Quản lý tài khoản',provision:'Cấp tài khoản',resetFlag:'Đặt lại cờ đổi mật khẩu',fullName:'Họ tên',role:'Mã vai',department:'Phòng/bộ phận',newUsername:'Tên đăng nhập mới',chooseAccount:'Chọn tài khoản',duplicate:'Tên đăng nhập đã có hoặc không đúng định dạng.',created:'Đã cấp tài khoản. Mật khẩu mặc định: iLD@2026.',reset:'Đã đặt lại cờ. Tài khoản cần đổi mật khẩu mặc định ở lần đăng nhập tiếp theo.',noRemember:'Thiết bị dùng chung không ghi nhớ đăng nhập.'},
     help:{description:'',logic:'Kiểm tra logic',pass:'Đạt',fail:'Cần kiểm tra',result:'{passed} / {total} kiểm tra đạt',checks:['HR_HANDLER không thấy phiếu ẩn danh ở danh sách, tìm kiếm và số liệu','DEPT_MANAGER không truy cập phiếu ẩn danh, kể cả bằng mã','Phiếu ẩn danh chỉ được giao cho HR_MANAGER hoặc GENERAL_DIRECTOR','SLA chuẩn đóng băng trong thời gian chờ bổ sung','Trần 15 ngày vẫn chạy trong thời gian đóng băng','SLA loại thứ Bảy và Chủ nhật','Nguồn Crema loại văn bản đã hết hạn','Phiếu hoàn thành có CSAT, bị khóa và không mở lại','Bài viết không tự duyệt; referral cần HR xác nhận','Kiosk chặn lưu dữ liệu và không ghi nhớ đăng nhập','Bảo vệ sinh nhật bí mật: không rò rỉ danh tính, ngày sinh trước ngày kỷ niệm','Migrate cấu hình Settings mượt mà và Kiosk chặn lưu prefs','Thư viện phân loại Còn/Hết hiệu lực chuẩn xác và Crema loại văn bản cũ','Ghi chú nội bộ và mức ưu tiên (2 mức) ẩn với người gửi; HR lọc/sắp xếp ưu tiên & phân luồng phòng ban'],privacyTitle:'Quyền riêng tư',privacyBody:'Hệ thống cổng thông tin vận hành theo quy chế bảo mật thông tin nội bộ của iLD Coffee Việt Nam. Mọi thao tác truy cập và phân quyền được kiểm soát theo tài khoản đăng nhập.',privacyAnon:'Phiếu ẩn danh được bảo vệ tuyệt đối theo chính sách đạo đức nghề nghiệp. Chỉ Trưởng phòng Nhân sự và Tổng Giám đốc có thẩm quyền tiếp nhận.',privacyKiosk:'Hệ thống tự động giải phóng dữ liệu phiên làm việc trên thiết bị dùng chung tại xưởng sản xuất ngay khi kết thúc phiên.',guide:'Thông tin hệ thống'},
     qr:{title:'Quét QR',start:'Bật camera',fallback:'Camera hoặc BarcodeDetector không khả dụng. Bạn vẫn có thể nhập mã bên dưới.',scanning:'Đưa mã QR vào khung hình.',permission:'Không truy cập được camera. Kiểm tra quyền camera hoặc nhập mã thủ công.',invalid:'QR không chứa mã phù hợp.',accountPlaceholder:'ILD:anh.a',lookup:'Tra cứu',accountTitle:'Quét QR tài khoản'},
-    notifications:{sample1:'Đối chiếu bảng công tháng 10 đã được xuất bản.',sample2:'Kiểm tra PPE trước khi vào phân xưởng.',sampleTime:'02/11/2026',reply:'Phiếu {code} có phản hồi mới.',closure:'Phiếu {code} đang chờ bạn đánh giá CSAT.',ticket:'Có phiếu HR mới: {code}',allRead:'Đã đánh dấu thông báo đã xem.'}
+    notifications:{sample1:'Đối chiếu bảng công tháng 10 đã được xuất bản.',sample2:'Kiểm tra PPE trước khi vào phân xưởng.',sampleTime:'02/11/2026',reply:'Phiếu {code} có phản hồi mới.',closure:'Phiếu {code} đang chờ bạn đánh giá CSAT.',ticket:'Có phiếu HR mới: {code}',allRead:'Đã đánh dấu thông báo đã xem.'},
+    company:{
+      title:'Về iLD Coffee & Liên hệ HR',
+      name:'Công ty TNHH Cà phê iLD Việt Nam (iLD Coffee Vietnam Ltd.)',
+      address:'Đường 11B, KCN Quốc tế Protrade, An Tây, Bến Cát, Bình Dương',
+      scale:'Quy mô ~110 nhân sự · Nhà máy sản xuất cà phê sấy lạnh & sấy phun tự động hóa',
+      hrEmail:'hr-support@ildcoffee.vn',
+      hrPhone:'(0274) 380 8888 (Nhánh Nhân sự)',
+      hrHours:'Thứ 2 – Thứ 6 · 08:00 – 17:00',
+      note:'Hỗ trợ trực tiếp tại Phòng Nhân sự hoặc gửi phiếu trực tuyến qua cổng iLD Together.'
+    }
   };
   const S = STRINGS;
   document.title = S.app;
@@ -13048,7 +13160,7 @@ const STRINGS = {
 // === MODULE: 03_routes.js ===
 const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recognition'];
   const PSEUDO_ROUTES = [
-    'hr', 'birthday', 'job-new', 'job-detail',
+    'hr', 'birthday', 'job-new', 'job-detail', 'talent-pool-new',
     'ticket-new', 'application-new', 'news-compose', 'card-new', 'birthday-new', 'provision-new', 'recognition-report',
     'ticket', 'ticket-lookup', 'scan', 'application', 'news-article', 'doc', 'library', 'crema-admin', 'sla-report',
     'privacy', 'forgot', 'account', 'password', 'wish', 'more', 'settings', 'birthday-secret', 'plant-telemetry'
@@ -13067,6 +13179,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
     'sla-report': 'tickets',
     'application-new': 'recruitment',
     'application': 'recruitment',
+    'talent-pool-new': 'recruitment',
     'news-compose': 'news',
     'news-article': 'news',
     'card-new': 'recognition',
@@ -13097,6 +13210,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
     'sla-report': 'Báo cáo hiệu suất SLA',
     'application-new': 'Nộp hồ sơ tuyển dụng',
     'application': 'Chi tiết hồ sơ ứng viên',
+    'talent-pool-new': 'Gửi CV vào kho dự bị',
     'news-compose': 'Soạn bản tin',
     'news-article': 'Chi tiết bản tin',
     'card-new': 'Tạo thiệp cảm ơn',
@@ -13295,6 +13409,37 @@ const clone = value => JSON.parse(JSON.stringify(value));
   }
   function isTabletShell() {
     return getShellMode() === 'tablet';
+  }
+  function parseJobDeadlineIso(dl) {
+    const raw = String(dl || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    const m = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
+  }
+  function isJobExpired(job, refDate = ENV.businessDate) {
+    if (!job || job.status === 'closed') return true;
+    const iso = parseJobDeadlineIso(job.deadline);
+    return !!(iso && iso < refDate);
+  }
+  function normalizePhoneKey(raw) {
+    const clean = String(raw || '').replace(/[\s.\-()]/g, '');
+    if (/^0\d{9}$/.test(clean)) return clean;
+    if (/^\+84\d{9}$/.test(clean)) return '0' + clean.slice(3);
+    if (/^84\d{9}$/.test(clean)) return '0' + clean.slice(2);
+    return '';
+  }
+  function downloadCsvRows(filename, rows) {
+    const csv = rows.map(row => row.map(v => {
+      let str = String(v ?? '');
+      if (/^[=+@\-\t\r]/.test(str)) str = "'" + str;
+      return '"' + str.replace(/"/g, '""') + '"';
+    }).join(',')).join('\r\n');
+    downloadBlob(new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' }), filename);
+  }
+  function calcFitAverage(fit) {
+    if (!fit || typeof fit !== 'object') return null;
+    const vals = [Number(fit.field), Number(fit.location), Number(fit.education)].filter(n => n >= 1 && n <= 5);
+    return vals.length === 3 ? ((vals[0] + vals[1] + vals[2]) / 3).toFixed(1) : null;
   }
 
 
@@ -13584,6 +13729,38 @@ function addOverviewSamples(data) {
     const wishes=[['ILD-002','ILD-024',0],['ILD-001','ILD-014',1],['ILD-003','ILD-001',0],['ILD-006','ILD-019',2],['ILD-009','ILD-001',1]].map((x,i)=>({id:`W${i+1}`,sender:x[0],recipient:x[1],gift:x[2],message:S.birthday.seedWishes[i],date:ENV.businessDate}));
     const notifications=cards.filter(c=>c.visibility==='private').map(c=>({id:`NC${c.id}`,to:c.recipient,text:fmt(S.recognition.notification,{sender:people.find(p=>p.id===c.sender).name}),route:'recognition',target:c.id,type:'card',date:ENV.businessDate,read:false}));
     wishes.forEach(w=>notifications.push({id:`NW${w.id}`,to:w.recipient,text:fmt(S.birthday.notification,{sender:people.find(p=>p.id===w.sender).name,gift:S.birthday.gifts[w.gift].toLowerCase()}),route:'birthday',target:w.id,type:'wish',date:ENV.businessDate,read:false}));
+    const talentPool = [
+      {
+        id: 'TP1',
+        kind: 'self',
+        owner: 'ILD-001',
+        candidate: people[0].name,
+        phone: '0988111222',
+        phoneKey: '0988111222',
+        specialty: 'Vận hành hệ thống sấy lạnh & SCADA',
+        desiredDept: 'Sấy lạnh',
+        note: 'Sẵn sàng luân chuyển khi mở vị trí Kỹ sư trưởng tổ.',
+        consent: true,
+        cv: { generated: true, name: 'cv-nguyen-van-a-du-bi.pdf', type: 'application/pdf', size: 245760 },
+        createdAt: '2026-10-26',
+        updatedAt: '2026-10-26'
+      },
+      {
+        id: 'TP2',
+        kind: 'referral',
+        owner: 'ILD-001',
+        candidate: 'Lê Hoàng Nam',
+        phone: '0977333444',
+        phoneKey: '0977333444',
+        specialty: 'Kỹ sư điện công nghiệp & bảo trì chiller',
+        desiredDept: 'Kỹ thuật',
+        note: 'Ứng viên 4 năm kinh nghiệm nhà máy thực phẩm Bình Dương.',
+        consent: true,
+        cv: { generated: true, name: 'cv-le-hoang-nam.pdf', type: 'application/pdf', size: 312000 },
+        createdAt: '2026-10-29',
+        updatedAt: '2026-10-29'
+      }
+    ];
     const cremaSeed = makeCremaSeed();
     return addOverviewSamples({
       version:ENV.version,
@@ -13592,6 +13769,7 @@ function addOverviewSamples(data) {
       news,
       cards,
       applications,
+      talentPool,
       wishes,
       notifications,
       jobs: clone(S.jobs).map((j, idx) => ({ id: 'J' + (idx + 1), status: 'open', created: '2026-10-15', ...j })),
@@ -13607,7 +13785,7 @@ function addOverviewSamples(data) {
     const old=input.data&&typeof input.data==='object'?input.data:input;
     const seed=makeSeed();
     const data={...seed,...old,version:ENV.version,overviewSamplesAdded:old.overviewSamplesAdded};
-    ['people','tickets','news','cards','applications','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=seed[k];});
+    ['people','tickets','news','cards','applications','talentPool','wishes','notifications','documents','faqs','cremaConversations','cremaMessages'].forEach(k=>{if(!Array.isArray(data[k]))data[k]=seed[k];});
     data.cards = data.cards.map(c => c ? { ...c, status: c.status || 'approved' } : c);
     const hasTemplateAsset = data.cards.some(c => c?.design?.mode === 'template_asset' && c.design.dataUrl === './editor/templates/TY_4.png');
     if (hasTemplateAsset) {
@@ -13619,6 +13797,19 @@ function addOverviewSamples(data) {
       data.recognitionWallTemplateAssetAdded = true;
     }
     if (!Array.isArray(data.jobs) || !data.jobs.length) data.jobs = seed.jobs;
+    data.jobs = data.jobs.map((j, idx) => {
+      const sj = seed.jobs.find(x => x.id === j.id) || seed.jobs[idx] || {};
+      return {
+        field: sj.field || 'Vận hành & Kỹ thuật nhà máy',
+        workLocation: sj.workLocation || 'KCN Protrade, Bến Cát',
+        educationReq: sj.educationReq || 'Trung cấp / Cao đẳng trở lên',
+        ...j
+      };
+    });
+    if ((old.version || 0) < ENV.version && !data.jobs.some(j => j.id === 'J4')) {
+      const j4 = seed.jobs.find(j => j.id === 'J4');
+      if (j4) data.jobs.push(clone(j4));
+    }
     S.jobs = data.jobs;
     if (!data.cremaConversations || data.cremaConversations.length === 0) {
       const seed = makeCremaSeed();
@@ -13759,7 +13950,7 @@ function addOverviewSamples(data) {
     } catch { return 'list'; }
   };
   let db=migrateData(readStored(STORAGE.data));
-  let state={userId:null,route:'home',kiosk:false,standby:false,drawer:false,popover:false,modal:null,pendingUserId:null,rememberAfterChange:false,settingsTab:'appearance',searchOpen:false,profileMenuOpen:false,headerCondensed:false,dragShelfOpen:false,ticketFilter:'all',ticketTypeFilter:'all',ticketPriorityFilter:'all',ticketSort:'sla',ticketDetailTab:'public',deptCoordOpen:false,justCreatedTicket:null,recognitionSendMenuOpen:false,ticketMine:false,ticketToken:null,currentTicket:null,ticketFiles:[],sendingTicket:false,newsTab:'current',recognitionTab:'wall',chatBusy:false,calendarMonth:10,calendarYear:2026,calendarDay:null,draft:null,tests:null,formContext:null,cardMode:'template',cardTemplate:'t1',drawColor:'#5D4037',drawWidth:4,drawHistory:[],manualBg:'bg1',manualStickers:[],recruitFilter:{search:'',job:'all',type:'all',status:'all',sort:'date-desc'},selectedJob:0,jobDetailTab:'pipeline',jobStageFilter:'all',recruitViewMode:readRecruitView(),jobStatusFilter:'all',appDecisions:{},selectedApps:[],bulkActionMode:'advance',bulkTargetStatus:'next',bulkNotifyUnselected:false,jobSwitcherOpen:false,kanbanHideEmptyAux:false,advancingAppId:null};
+  let state={userId:null,route:'home',kiosk:false,standby:false,drawer:false,popover:false,modal:null,pendingUserId:null,rememberAfterChange:false,settingsTab:'appearance',searchOpen:false,profileMenuOpen:false,headerCondensed:false,dragShelfOpen:false,ticketFilter:'all',ticketTypeFilter:'all',ticketPriorityFilter:'all',ticketSort:'sla',ticketDetailTab:'public',deptCoordOpen:false,justCreatedTicket:null,recognitionSendMenuOpen:false,ticketMine:false,ticketToken:null,currentTicket:null,ticketFiles:[],sendingTicket:false,newsTab:'current',recognitionTab:'wall',chatBusy:false,calendarMonth:10,calendarYear:2026,calendarDay:null,draft:null,tests:null,formContext:null,cardMode:'template',cardTemplate:'t1',drawColor:'#5D4037',drawWidth:4,drawHistory:[],manualBg:'bg1',manualStickers:[],recruitFilter:{search:'',job:'all',type:'all',status:'all',sort:'date-desc'},recruitDeptFilter:'all',newsSearch:'',selectedJob:0,jobDetailTab:'pipeline',jobStageFilter:'all',recruitViewMode:readRecruitView(),jobStatusFilter:'all',appDecisions:{},selectedApps:[],bulkActionMode:'advance',bulkTargetStatus:'next',bulkNotifyUnselected:false,jobSwitcherOpen:false,kanbanHideEmptyAux:false,advancingAppId:null};
   let epoch=0, audioContext=null, kioskTimer=null, cameraStream=null, cameraTimer=null, particleFrame=null, modalFocus=null, brandTimer=null;
   const timers=new Set();
   const blobUrls=new Set();
@@ -14482,7 +14673,7 @@ function docStatus(d) {
 const ROUTE_SCROLL_POS = new Map();
 const MOBILE_HIDE_TABBAR_ROUTES = new Set([
   'ticket-new', 'news-compose', 'card-new', 'birthday-new', 'birthday-secret',
-  'application-new', 'job-new', 'provision-new'
+  'application-new', 'job-new', 'talent-pool-new', 'provision-new'
 ]);
 
 function currentScrollKey(route = state.route, param = state.routeParam) {
@@ -15146,7 +15337,7 @@ function parseRoute(hash = location.hash) {
 
   /* === SETTINGS MODULE === */
   const PREFS_DEFAULTS = {
-    theme: 'system', // 'light' | 'dark' | 'system'
+    theme: 'light', // 'light' | 'dark' | 'system'
     concept: 'espresso', // 'espresso' | 'herbal'
     fontScale: 2, // fixed large text default
     density: 'compact', // fixed compact density default
@@ -15223,6 +15414,7 @@ function renderPage(keepScroll=false) {
       'job-new': renderJobFormPage,
       'job-detail': renderJobDetailPage,
       'application-new': renderApplicationFormPage,
+      'talent-pool-new': renderTalentPoolFormPage,
       'news-compose': renderNewsComposePage,
       'card-new': renderCardFormPage,
       'birthday-new': renderBirthdayWishPage,
@@ -17073,6 +17265,7 @@ function statusBadge(t) {
         </nav>
         <div class="tickets-header-actions row gap8 items-center">
           ${confidential(u) ? btn(S.tickets.report, 'sla-report', 'chart') : ''}
+          ${hrStaff(u) ? btn(S.tickets.exportAll, 'export-all-tickets', 'download', 'ghost') : ''}
           ${btn('Tra cứu', 'lookup-ticket', 'search')}
           ${btn(S.tickets.create, 'new-ticket', 'plus', 'primary')}
         </div>
@@ -17302,6 +17495,7 @@ function statusBadge(t) {
       </div>
     `;
     const topActions = `
+      ${hrStaff(u) ? `<button type="button" class="m-icon-btn" data-action="export-all-tickets" aria-label="${esc(S.tickets.exportAll)}">${icon('download', 'sm')}</button>` : ''}
       ${confidential(u) ? `<button type="button" class="m-icon-btn" data-action="sla-report" aria-label="${esc(S.tickets.report)}">${icon('chart', 'sm')}</button>` : ''}
       <button type="button" class="m-icon-btn" data-action="lookup-ticket" aria-label="Tra cứu mã phiếu">${icon('qr', 'sm')}</button>
     `;
@@ -18667,7 +18861,40 @@ function renderTicketFormPage() {
     if(!confidential(currentUser()))return toast(S.common.denied,true);const m=reportMetrics(),rows=[['# iLD Coffee Vietnam - Bao cao SLA & CSAT'],[S.tickets.reportTitle,dateLabel(ENV.businessDate)],[S.tickets.inTime,m.percent===null?S.common.none:m.percent+'%'],[S.tickets.csat,m.average||S.common.none],[S.tickets.csatLabel,m.responses],[S.tickets.waitingRating,m.pending],[],[S.tickets.code,S.tickets.title,S.tickets.ticketType,S.tickets.serviceType,S.tickets.priority,S.tickets.creator,S.tickets.handler,S.common.status,S.tickets.secure,S.tickets.sla,S.tickets.csatLabel]];
     sortTickets(m.tickets).forEach(t=>rows.push([t.code,t.title,S.tickets.ticketTypes[t.ticketType||'request'],serviceTypeLabel(t),(t.ticketType||'request')==='request'?S.tickets.priorities[t.priority||'normal']:'Không áp dụng',t.anonymous?S.common.anonymous:personName(t.creator),personName(t.assignee),S.tickets.states[t.status],t.anonymous?S.common.yes:S.common.no,ticketSla(t).remaining,t.csat||(t.autoClosed?S.tickets.closureAutoBadge:'')]));
     rows.push([],[S.common.status,S.tickets.normal,S.tickets.secure,S.tickets.total]);Object.entries(S.tickets.states).forEach(([k,v])=>{const list=m.tickets.filter(t=>t.status===k);rows.push([v,list.filter(t=>!t.anonymous).length,list.filter(t=>t.anonymous).length,list.length]);});
-    const csv=rows.map(row=>row.map(v=>{let str=String(v);if(/^[=+@\-\t\r]/.test(str))str="'"+str;return '"'+str.replace(/"/g,'""')+'"';}).join(',')).join('\r\n');downloadBlob(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),S.tickets.csvFile);toast(S.tickets.exported);
+    downloadCsvRows(S.tickets.csvFile, rows);
+    toast(S.tickets.exported);
+  }
+  function exportAllTickets() {
+    const u = currentUser();
+    if (!u || !hrStaff(u)) return toast(S.common.denied, true);
+    const list = sortTickets(visibleTickets(u, db), state.ticketSort || 'sla', u);
+    const showPrio = canViewPriority(u);
+    const rows = [
+      [S.tickets.code, S.tickets.title, S.tickets.ticketType, S.tickets.serviceType, 'Đơn vị chủ trì', 'Phối hợp', ...(showPrio ? [S.tickets.priority] : []), S.tickets.creator, S.tickets.handler, S.common.status, S.tickets.secure, S.tickets.sla, S.tickets.created, S.tickets.csatLabel]
+    ];
+    list.forEach(t => {
+      const sla = ticketSla(t);
+      const prio = (t.ticketType || 'request') === 'request' ? (S.tickets.priorities[t.priority || 'normal'] || 'Thường') : 'Không áp dụng';
+      const sup = (t.supportingDepts || []).map(d => S.tickets.depts[d] || d).join('; ');
+      rows.push([
+        t.code,
+        t.title,
+        S.tickets.ticketTypes[t.ticketType || 'request'] || '',
+        serviceTypeLabel(t),
+        S.tickets.depts[t.primaryDept || 'HR'] || t.primaryDept || 'HR',
+        sup,
+        ...(showPrio ? [prio] : []),
+        t.anonymous ? S.common.anonymous : personName(t.creator),
+        personName(t.assignee),
+        S.tickets.states[t.status] || t.status,
+        t.anonymous ? S.common.yes : S.common.no,
+        t.status === 'done' ? S.tickets.completed : (sla.overdue ? `Quá ${Math.abs(sla.remaining)} ngày` : `Còn ${sla.remaining} ngày`),
+        t.created || '',
+        t.csat || (t.autoClosed ? S.tickets.closureAutoBadge : '')
+      ]);
+    });
+    downloadCsvRows(S.tickets.allCsvFile, rows);
+    toast(S.tickets.allExported);
   }
   function renderHR() {
     const u = currentUser();
@@ -18739,6 +18966,7 @@ function claimTicket(id) {
   function openApplicationForm(jobIndex,type) {
     const u=currentUser(),job=S.jobs[jobIndex];
     if(!u||!job||!['internal','external'].includes(type))return;
+    if(isJobExpired(job))return toast(S.recruitment.expiredBlocked,true);
     state.formContext={jobIndex,type};
     go('application-new');
   }
@@ -18837,6 +19065,10 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
       if (view === 'active' && filterKind !== 'ALL') {
         mobileList = mobileList.filter(n => (n.kind || 'news') === filterKind);
       }
+      const newsQ = normalize(state.newsSearch || '');
+      if (newsQ) {
+        mobileList = mobileList.filter(n => normalize(n.title + ' ' + (n.body || []).join(' ') + ' ' + (n.category || '')).includes(newsQ));
+      }
 
       const activeTabKey = view === 'pending' ? 'v_pending' : (view === 'archive' ? 'v_archive' : (filterKind === 'ALL' ? 'k_ALL' : 'k_' + filterKind));
       const chips = [
@@ -18875,6 +19107,13 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
               `;
             }).join('')}
           </div>
+          <div class="m-pad" style="background:var(--surface);border-bottom:1px solid var(--line)">
+            <div class="m-search-box" style="margin-bottom:0">
+              <span class="m-search-ico">${icon('search', 'sm')}</span>
+              <input id="news-search" type="search" inputmode="search" placeholder="${esc(S.news.searchPlaceholder)}" value="${esc(state.newsSearch || '')}" aria-label="Tìm bản tin nội bộ">
+              ${state.newsSearch ? `<button type="button" class="m-icon-btn" data-action="clear-news-search" aria-label="Xóa tìm kiếm">${icon('close', 'xs')}</button>` : ''}
+            </div>
+          </div>
           <div class="m-pad stack gap12">
             ${mobileList.length ? mobileList.map(n => storyHTML(n)).join('') : mEmptyState({ iconName: 'news', title: 'Chưa có bản tin trong mục này' })}
           </div>
@@ -18897,6 +19136,10 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
 
     if (filterKind !== 'ALL') {
       allNews = allNews.filter(n => (n.kind || getArticleKind(n)) === filterKind);
+    }
+    const newsQ = normalize(state.newsSearch || '');
+    if (newsQ) {
+      allNews = allNews.filter(n => normalize(n.title + ' ' + (n.body || []).join(' ') + ' ' + (n.category || '')).includes(newsQ));
     }
 
     // Find urgent announcement for emergency banner (only in active view)
@@ -18937,6 +19180,11 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
             `).join('')}
           </div>
           <div class="row gap8 items-center wrap">
+            <div class="news-search-wrap">
+              <span class="search-icon-prefix">${icon('search', 'sm')}</span>
+              <input id="news-search" type="search" placeholder="${esc(S.news.searchPlaceholder)}" value="${esc(state.newsSearch || '')}" aria-label="Tìm bản tin nội bộ">
+              ${state.newsSearch ? `<button type="button" class="icon-btn sm" data-action="clear-news-search" aria-label="Xóa tìm kiếm">${icon('close', 'xs')}</button>` : ''}
+            </div>
             ${view !== 'active' ? `<button type="button" class="btn small ghost" data-action="set-news-view" data-view="active">${icon('news','sm')} <span>Về bản tin hiện hành</span></button>` : ''}
             <button type="button" class="btn small text-link muted" data-action="toggle-news-archive" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 14px;font-size:12.5px;color:var(--muted);white-space:nowrap">
               ${icon(view === 'archive' ? 'news' : 'clock', 'sm')}
@@ -20005,6 +20253,223 @@ function rewardLabel(a) {
     return S.jobs || [];
   }
 
+  function getRecruitmentDepts(jobs = getJobs()) {
+    const base = ['Sấy lạnh', 'Kỹ thuật', 'QA lab', 'Đóng gói', 'Trích ly', 'Kho vận', 'Nhân sự'];
+    const set = new Set([...jobs.map(j => j.department).filter(Boolean), ...base]);
+    return Array.from(set);
+  }
+
+  function renderDeptFilterSelect(jobs, currentDept) {
+    const depts = Array.from(new Set(jobs.map(j => j.department).filter(Boolean)));
+    return `<select id="recruit-dept-filter" class="jb-filter-select" aria-label="Lọc theo phòng ban">
+      <option value="all" ${currentDept === 'all' ? 'selected' : ''}>${esc(S.recruitment.deptFilterAll)}</option>
+      ${depts.map(d => `<option value="${esc(d)}" ${currentDept === d ? 'selected' : ''}>${esc(d)}</option>`).join('')}
+    </select>`;
+  }
+
+  function renderJobCriteriaMeta(job) {
+    const parts = [job?.field, job?.workLocation, job?.educationReq].filter(Boolean);
+    if (!parts.length) return '';
+    return `<div class="job-criteria-chips">
+      ${job.field ? `<span class="job-criteria-chip">${icon('briefcase', 'xs')}<span>${esc(job.field)}</span></span>` : ''}
+      ${job.workLocation ? `<span class="job-criteria-chip">${icon('pin', 'xs')}<span>${esc(job.workLocation)}</span></span>` : ''}
+      ${job.educationReq ? `<span class="job-criteria-chip">${icon('book', 'xs')}<span>${esc(job.educationReq)}</span></span>` : ''}
+    </div>`;
+  }
+
+  function talentPoolQuotaStatus(userId, data = db) {
+    const own = (data?.talentPool || []).filter(tp => tp.owner === userId);
+    const selfCount = own.filter(tp => tp.kind === 'self').length;
+    const refCount = own.filter(tp => tp.kind === 'referral').length;
+    return { selfCount, refCount, canSelf: selfCount < 1, canRef: refCount < 3 };
+  }
+
+  function canDeleteTalentPool(tp, u = currentUser()) {
+    return !!(u && tp && (tp.owner === u.id || hrStaff(u)));
+  }
+
+  function downloadTalentPoolCv(id) {
+    const u = currentUser();
+    const tp = (db?.talentPool || []).find(x => x.id === id);
+    if (!tp || !u || (!hrStaff(u) && tp.owner !== u.id)) return toast(S.common.denied, true);
+    if (tp.cv?.data) return downloadDataFile(tp.cv);
+    const name = tp.cv?.name || fmt(S.files.cvName, { name: normalize(tp.candidate).replace(/ /g, '-') });
+    downloadBlob(makeTextPdf([{ title: S.recruitment.talentPool, lines: [tp.candidate, tp.phone, tp.desiredDept || '', tp.specialty || '', tp.note || ''] }]), name);
+  }
+
+  function deleteTalentPoolEntry(id) {
+    const u = currentUser();
+    const tp = (db?.talentPool || []).find(x => x.id === id);
+    if (!canDeleteTalentPool(tp, u)) return toast(S.common.denied, true);
+    confirmDialog({
+      title: 'Xóa CV dự bị',
+      message: `${S.recruitment.talentPoolDeleteConfirm} (${tp.candidate} · ${tp.phone})`,
+      confirmLabel: 'Xóa hồ sơ',
+      danger: true,
+      onConfirm: () => {
+        db.talentPool = (db.talentPool || []).filter(x => x.id !== id);
+        persist();
+        renderPage(true);
+        toast(S.recruitment.talentPoolDeleted);
+      }
+    });
+  }
+
+  function exportRecruitmentCsv() {
+    const u = currentUser();
+    if (!u || !hrStaff(u)) return toast(S.common.denied, true);
+    const jobs = getJobs();
+    const apps = visibleApplications();
+    const pool = db?.talentPool || [];
+    const rows = [
+      ['NHÓM', 'MÃ', 'VỊ TRÍ / PHÒNG BAN', 'NGÀNH NGHỀ', 'ĐỊA ĐIỂM', 'BẰNG CẤP', 'ỨNG VIÊN / CHỈ TIÊU', 'SĐT', 'LOẠI / NGƯỜI GỬI', 'TRẠNG THÁI / HẠN NỘP', 'ĐIỂM PHÙ HỢP (TB)', 'NGÀY']
+    ];
+    jobs.forEach((j, idx) => {
+      const exp = isJobExpired(j);
+      rows.push([
+        'TIN TUYỂN DỤNG',
+        j.id || `J${idx + 1}`,
+        `${j.title} (${j.department})`,
+        j.field || '',
+        j.workLocation || '',
+        j.educationReq || '',
+        `Chỉ tiêu: ${j.openings || 1}`,
+        '',
+        j.schedule || '',
+        `${j.status === 'closed' ? 'Đã đóng' : (exp ? S.recruitment.expired : 'Đang mở')} · Hạn ${j.deadline || ''}`,
+        '',
+        j.created || ''
+      ]);
+    });
+    apps.forEach(a => {
+      const job = jobs[a.job] || {};
+      const avg = calcFitAverage(a.fitScore);
+      rows.push([
+        'HỒ SƠ ỨNG TUYỂN',
+        a.id,
+        `${job.title || ''} (${job.department || ''})`,
+        job.field || '',
+        job.workLocation || '',
+        job.educationReq || '',
+        a.candidate,
+        a.phone || '',
+        `${a.type === 'internal' ? 'Nội bộ' : 'Giới thiệu ngoài'} · ${personName(a.owner)}`,
+        getRecruitStatus(a).label,
+        avg ? `${avg}/5` : '',
+        a.date || ''
+      ]);
+    });
+    pool.forEach(tp => {
+      rows.push([
+        'KHO CV DỰ BỊ',
+        tp.id,
+        tp.desiredDept || 'Tất cả',
+        tp.specialty || '',
+        '',
+        '',
+        tp.candidate,
+        tp.phone || '',
+        `${tp.kind === 'self' ? S.recruitment.talentPoolSelf : S.recruitment.talentPoolReferral} · ${personName(tp.owner)}`,
+        tp.cv?.name || 'CV đính kèm',
+        '',
+        tp.updatedAt || tp.createdAt || ''
+      ]);
+    });
+    downloadCsvRows(S.recruitment.csvFile, rows);
+    toast(S.recruitment.exported);
+  }
+
+  function renderTalentPoolSection(u, isMobile, deptFilter = 'all') {
+    const allPool = db?.talentPool || [];
+    const isHr = hrStaff(u);
+    let items = isHr ? allPool.slice() : allPool.filter(tp => tp.owner === u?.id);
+    if (isHr && deptFilter !== 'all') {
+      items = items.filter(tp => !tp.desiredDept || tp.desiredDept === deptFilter);
+    }
+    const quota = u ? talentPoolQuotaStatus(u.id) : { selfCount: 0, refCount: 0, canSelf: false, canRef: false };
+    const quotaText = `Cá nhân ${quota.selfCount}/1 · Giới thiệu ${quota.refCount}/3`;
+    const canAdd = !!(u && (quota.canSelf || quota.canRef));
+
+    if (isMobile) {
+      return `
+        <div class="m-section-gap"></div>
+        <div class="m-section-head">
+          <h3>${esc(S.recruitment.talentPool)} (${items.length})</h3>
+          ${canAdd ? `<button type="button" class="btn ghost sm" data-action="open-talent-pool-new">${icon('plus', 'xs')} Gửi CV</button>` : ''}
+        </div>
+        <div class="m-pad" style="padding-top:0;padding-bottom:8px">
+          <div class="caption muted">${isHr ? esc(S.recruitment.talentPoolSub) : `Định mức của bạn: ${esc(quotaText)} · 1 SĐT = 1 CV`}</div>
+        </div>
+        <div class="m-pad stack gap10">
+          ${items.length ? items.map(tp => `
+            <article class="panel panel-pad stack gap8">
+              <div class="between items-center gap8">
+                <strong style="font-size:15px">${esc(tp.candidate)}</strong>
+                <span class="badge ${tp.kind === 'self' ? 'st-blue' : 'st-violet'} nowrap">${tp.kind === 'self' ? esc(S.recruitment.talentPoolSelf) : esc(S.recruitment.talentPoolReferral)}</span>
+              </div>
+              <div class="small muted">${esc(tp.specialty || 'Ứng viên tiềm năng')}${tp.desiredDept ? ` · ${esc(tp.desiredDept)}` : ''}</div>
+              <div class="caption muted num">SĐT: ${esc(tp.phone)} · Người gửi: ${esc(personName(tp.owner))} · ${dateLabel(tp.updatedAt || tp.createdAt)}</div>
+              ${tp.note ? `<div class="caption muted">${esc(tp.note)}</div>` : ''}
+              <div class="row gap8 wrap mt4">
+                <button type="button" class="btn ghost sm" data-action="download-talent-pool-cv" data-id="${esc(tp.id)}">${icon('download', 'xs')} Tải CV</button>
+                <button type="button" class="btn ghost sm" data-action="copy-text" data-text="${esc(tp.phone)}">${icon('copy', 'xs')} Chép SĐT</button>
+                ${!isHr && tp.owner === u?.id ? `<button type="button" class="btn ghost sm" data-action="edit-talent-pool" data-id="${esc(tp.id)}">${icon('edit', 'xs')} Sửa</button>` : ''}
+                ${canDeleteTalentPool(tp, u) ? `<button type="button" class="btn danger ghost sm" data-action="delete-talent-pool" data-id="${esc(tp.id)}">${icon('close', 'xs')} Xóa</button>` : ''}
+              </div>
+            </article>
+          `).join('') : mEmptyState({ iconName: 'folder', title: S.recruitment.talentPoolEmpty })}
+        </div>
+      `;
+    }
+
+    return `
+      <section class="mt40 talent-pool-section" id="talent-pool-section">
+        <div class="section-heading between wrap gap12">
+          <div>
+            <h2>${esc(S.recruitment.talentPool)} <span class="badge st-slate num">${items.length}</span></h2>
+            <p class="small muted m0">${esc(S.recruitment.talentPoolSub)}${!isHr ? ` · Định mức của bạn: <strong>${esc(quotaText)}</strong>` : ''}</p>
+          </div>
+          ${canAdd ? btn(S.recruitment.talentPoolNew, 'open-talent-pool-new', 'plus', 'primary') : `<span class="badge st-slate">${esc(quotaText)}</span>`}
+        </div>
+        ${items.length ? `
+          <div class="jb-table-wrap">
+            <table class="jb-table">
+              <thead>
+                <tr>
+                  <th>Ứng viên</th>
+                  <th>Số điện thoại</th>
+                  <th>Bộ phận / Chuyên môn</th>
+                  <th>Loại / Người gửi</th>
+                  <th>Cập nhật</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map(tp => `
+                  <tr>
+                    <td data-label="Ứng viên"><strong>${esc(tp.candidate)}</strong>${tp.note ? `<div class="caption muted">${esc(tp.note)}</div>` : ''}</td>
+                    <td data-label="SĐT" class="num">${esc(tp.phone)}</td>
+                    <td data-label="Chuyên môn"><div>${esc(tp.desiredDept || 'Tất cả')}</div><div class="caption muted">${esc(tp.specialty || '')}</div></td>
+                    <td data-label="Loại"><span class="badge ${tp.kind === 'self' ? 'st-blue' : 'st-violet'}">${tp.kind === 'self' ? esc(S.recruitment.talentPoolSelf) : esc(S.recruitment.talentPoolReferral)}</span><div class="caption muted mt4">${esc(personName(tp.owner))}</div></td>
+                    <td data-label="Cập nhật" class="num small muted">${shortDate(tp.updatedAt || tp.createdAt)}</td>
+                    <td data-label="Thao tác">
+                      <div class="row gap8 wrap">
+                        <button type="button" class="btn ghost sm" data-action="download-talent-pool-cv" data-id="${esc(tp.id)}">${icon('download', 'xs')} CV</button>
+                        <button type="button" class="btn ghost sm" data-action="copy-text" data-text="${esc(tp.phone)}">${icon('copy', 'xs')} SĐT</button>
+                        ${!isHr && tp.owner === u?.id ? `<button type="button" class="btn ghost sm" data-action="edit-talent-pool" data-id="${esc(tp.id)}">${icon('edit', 'xs')} Sửa</button>` : ''}
+                        ${canDeleteTalentPool(tp, u) ? `<button type="button" class="btn danger ghost sm" data-action="delete-talent-pool" data-id="${esc(tp.id)}">${icon('close', 'xs')} Xóa</button>` : ''}
+                      </div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : empty(S.recruitment.talentPoolEmpty)}
+      </section>
+    `;
+  }
+
   const RECRUIT_NEXT_STAGE = { received: 'screening', waiting: 'screening', screening: 'interview', interview: 'probation', probation: 'hired', rejected: 'screening' };
 
   function getNextRecruitStageId(app) {
@@ -20069,12 +20534,16 @@ function rewardLabel(a) {
         </table>
       </div>` : empty('Bạn chưa nộp hoặc giới thiệu hồ sơ nào.');
 
-      const openJobs = jobs.map((j, i) => ({ j, i })).filter(({ j }) => j.status !== 'closed');
+      const deptFilter = state.recruitDeptFilter || 'all';
+      const openJobs = jobs.map((j, i) => ({ j, i })).filter(({ j }) => !isJobExpired(j) && (deptFilter === 'all' || j.department === deptFilter));
       if (typeof isMobileShell === 'function' && isMobileShell()) {
         return `
           <div class="m-page">
             ${mTopbar({ title: 'Tuyển dụng' })}
-            <div class="m-section-head"><h3>Vị trí đang tuyển (${openJobs.length})</h3></div>
+            <div class="m-pad" style="background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <strong style="font-size:13px">${openJobs.length} vị trí đang tuyển</strong>
+              ${renderDeptFilterSelect(jobs, deptFilter)}
+            </div>
             <div class="m-pad stack gap10">
               ${openJobs.length ? openJobs.map(({ j, i }) => `
                 <article class="panel panel-pad stack gap8">
@@ -20084,6 +20553,7 @@ function rewardLabel(a) {
                   </div>
                   <strong style="font-size:16px">${esc(j.title)}</strong>
                   <p class="small muted m0">${esc(j.description)}</p>
+                  ${renderJobCriteriaMeta(j)}
                   ${j.deadline ? `<span class="caption muted num">Hạn nộp: ${esc(j.deadline)}</span>` : ''}
                   <div class="row gap8 mt4">
                     <button type="button" class="btn primary grow" data-action="apply-job" data-index="${i}">Tự ứng tuyển</button>
@@ -20108,33 +20578,42 @@ function rewardLabel(a) {
                 });
               }).join('') : mEmptyState({ iconName: 'inbox', title: 'Bạn chưa nộp hoặc giới thiệu hồ sơ nào' })}
             </div>
+            ${renderTalentPoolSection(u, true, deptFilter)}
           </div>
         `;
       }
       return heading(S.nav.recruitment, S.recruitment.description) + `
-        <div class="between wrap gap12 mb16">
-          <span class="small muted">${openJobs.length} vị trí đang mở</span>
+        <div class="between wrap gap12 mb16 items-center">
+          <div class="row gap8 items-center">
+            <span class="small muted">${openJobs.length} vị trí đang mở</span>
+            ${renderDeptFilterSelect(jobs, deptFilter)}
+          </div>
+          ${btn(S.recruitment.talentPoolNew, 'open-talent-pool-new', 'plus', 'ghost')}
         </div>
-        <div class="job-list">${openJobs.map(({ j, i }) => `<article class="job"><div class="between"><span class="job-icon">${icon(['factory','tools','flask','coffee','clipboard'][i%5],'lg')}</span><span class="badge success">${icon('check','sm')}${j.openings ? j.openings + ' chỉ tiêu' : S.recruitment.openings}</span></div><span class="caption muted">${esc(j.department+S.common.dot+j.schedule)}</span><h3>${esc(j.title)}</h3><p>${esc(j.description)}</p>${j.deadline ? `<div class="caption muted mt8 inline-icon-text">${icon('clock','xs')}<span>Hạn nộp: <strong class="num">${esc(j.deadline)}</strong></span></div>` : ''}<div class="job-actions">${btn('Tự ứng tuyển','apply-job','user','primary',`data-index="${i}"`)}${btn('Giới thiệu đồng nghiệp','refer-job','users','btn-referral',`data-index="${i}"`)}</div></article>`).join('')}</div>
+        ${openJobs.length ? `<div class="job-list">${openJobs.map(({ j, i }) => `<article class="job"><div class="between"><span class="job-icon">${icon(['factory','tools','flask','coffee','clipboard'][i%5],'lg')}</span><span class="badge success">${icon('check','sm')}${j.openings ? j.openings + ' chỉ tiêu' : S.recruitment.openings}</span></div><span class="caption muted">${esc(j.department+S.common.dot+j.schedule)}</span><h3>${esc(j.title)}</h3><p>${esc(j.description)}</p>${renderJobCriteriaMeta(j)}${j.deadline ? `<div class="caption muted mt8 inline-icon-text">${icon('clock','xs')}<span>Hạn nộp: <strong class="num">${esc(j.deadline)}</strong></span></div>` : ''}<div class="job-actions">${btn('Tự ứng tuyển','apply-job','user','primary',`data-index="${i}"`)}${btn('Giới thiệu đồng nghiệp','refer-job','users','btn-referral',`data-index="${i}"`)}</div></article>`).join('')}</div>` : empty('Không có vị trí đang mở thuộc phòng ban đã chọn.')}
         <section class="mt48">
           <div class="section-heading"><h2>Hồ sơ đã nộp &amp; giới thiệu của tôi</h2><span class="caption muted">${myApps.length} hồ sơ</span></div>
           ${employeeTable}
-        </section>`;
+        </section>
+        ${renderTalentPoolSection(u, false, deptFilter)}`;
     }
 
     // 2. GÓC NHÌN HR / BAN GIÁM ĐỐC: Quản lý theo từng Job (Jobin-inspired)
-    const openCount = jobs.filter(j => j.status !== 'closed').length;
+    const openCount = jobs.filter(j => !isJobExpired(j)).length;
     const totalOpenings = jobs.reduce((s, j) => s + (Number(j.openings) || 1), 0);
     const totalHired = allApps.filter(a => getRecruitStatus(a).id === 'hired' || a.trialConfirmed).length;
     const activeInPipeline = allApps.filter(a => ['interview', 'probation'].includes(getRecruitStatus(a).id)).length;
     const fillPct = totalOpenings > 0 ? Math.min(100, Math.round((totalHired / totalOpenings) * 100)) : 0;
 
     const jobFilter = state.jobStatusFilter || 'all';
+    const deptFilter = state.recruitDeptFilter || 'all';
     const q = normalize(state.recruitFilter?.search || '');
     const filteredJobs = jobs.map((j, i) => ({ j, i })).filter(({ j }) => {
-      if (jobFilter === 'open' && j.status === 'closed') return false;
-      if (jobFilter === 'closed' && j.status !== 'closed') return false;
-      if (q && !normalize(j.title + ' ' + j.department).includes(q)) return false;
+      const exp = isJobExpired(j);
+      if (jobFilter === 'open' && exp) return false;
+      if (jobFilter === 'closed' && !exp) return false;
+      if (deptFilter !== 'all' && j.department !== deptFilter) return false;
+      if (q && !normalize(j.title + ' ' + j.department + ' ' + (j.field || '') + ' ' + (j.workLocation || '')).includes(q)) return false;
       return true;
     });
     if (typeof isMobileShell === 'function' && isMobileShell()) {
@@ -20142,13 +20621,13 @@ function rewardLabel(a) {
       const filterChips = [
         { key: 'all', label: 'Tất cả', count: jobs.length },
         { key: 'open', label: 'Đang mở', count: openCount },
-        { key: 'closed', label: 'Đã đóng', count: jobs.length - openCount }
+        { key: 'closed', label: 'Đã đóng / Hết hạn', count: jobs.length - openCount }
       ];
       return `
         <div class="m-page ${canPostJob ? 'm-has-fab' : ''}">
           ${mTopbar({
             title: 'Tuyển dụng',
-            actionsHtml: canPostJob ? `<button type="button" class="m-icon-btn" data-action="open-new-job" aria-label="Đăng tin tuyển dụng">${icon('plus', 'sm')}</button>` : ''
+            actionsHtml: `${hrStaff(u) ? `<button type="button" class="m-icon-btn" data-action="export-recruitment-csv" aria-label="${esc(S.recruitment.exportAll)}">${icon('download', 'sm')}</button>` : ''}${canPostJob ? `<button type="button" class="m-icon-btn" data-action="open-new-job" aria-label="Đăng tin tuyển dụng">${icon('plus', 'sm')}</button>` : ''}`
           })}
           <div class="m-kpi-strip">
             <div class="m-kpi-cell"><span class="m-kpi-val num is-success">${openCount}</span><span class="m-kpi-lbl">Vị trí mở</span></div>
@@ -20156,10 +20635,14 @@ function rewardLabel(a) {
             <div class="m-kpi-cell"><span class="m-kpi-val num">${totalHired}/${totalOpenings}</span><span class="m-kpi-lbl">Chỉ tiêu (${fillPct}%)</span></div>
           </div>
           ${mChipStrip(filterChips, jobFilter, 'set-job-status-filter', 'data-status')}
-          <div class="m-pad" style="background:var(--surface);border-bottom:1px solid var(--line)">
+          <div class="m-pad" style="background:var(--surface);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px">
             <div class="m-search-box" style="margin-bottom:0">
               <span class="m-search-ico">${icon('search', 'sm')}</span>
               <input id="recruit-search" type="search" inputmode="search" placeholder="Tìm vị trí hoặc phân xưởng..." value="${esc(state.recruitFilter?.search || '')}" aria-label="Tìm vị trí tuyển dụng">
+            </div>
+            <div class="row between items-center gap8 wrap">
+              <span class="caption muted">Phòng ban:</span>
+              ${renderDeptFilterSelect(jobs, deptFilter)}
             </div>
           </div>
           ${probationApps.length ? `
@@ -20181,11 +20664,12 @@ function rewardLabel(a) {
             ${filteredJobs.length ? filteredJobs.map(({ j, i }) => {
               const jApps = allApps.filter(a => a.job === i);
               const jHired = jApps.filter(a => getRecruitStatus(a).id === 'hired' || a.trialConfirmed).length;
-              const isClosed = j.status === 'closed';
+              const isClosed = isJobExpired(j);
+              const closedLbl = j.status === 'closed' ? 'Đã đóng' : S.recruitment.expired;
               return mFlatRow({
                 code: j.department,
                 title: j.title,
-                badgeHtml: `<span class="badge ${isClosed ? 'st-slate' : 'st-green'} nowrap">${isClosed ? 'Đã đóng' : 'Đang mở'}</span>`,
+                badgeHtml: `<span class="badge ${isClosed ? 'st-slate' : 'st-green'} nowrap">${isClosed ? closedLbl : 'Đang mở'}</span>`,
                 metaLeft: `Tuyển ${jHired}/${j.openings || 1} · Hạn ${j.deadline || '31/12/2026'}`,
                 metaRight: `${jApps.length} hồ sơ`,
                 action: 'open-job-detail',
@@ -20193,6 +20677,7 @@ function rewardLabel(a) {
               });
             }).join('') : mEmptyState({ iconName: 'briefcase', title: 'Không tìm thấy vị trí phù hợp' })}
           </div>
+          ${renderTalentPoolSection(u, true, deptFilter)}
           ${canPostJob ? mFab({ label: 'Đăng tin', iconName: 'plus', action: 'open-new-job' }) : ''}
         </div>
       `;
@@ -20209,7 +20694,12 @@ function rewardLabel(a) {
 
     return `
       <div class="tickets-page-container">
-        ${canPostJob ? `<div class="tickets-page-header mb20" style="justify-content:flex-end"><div class="row gap8 items-center">${btn('Đăng vị trí mới', 'open-new-job', 'plus', 'primary')}</div></div>` : ''}
+        <div class="tickets-page-header mb20" style="justify-content:flex-end">
+          <div class="row gap8 items-center">
+            ${hrStaff(u) ? btn(S.recruitment.exportAll, 'export-recruitment-csv', 'download', 'ghost') : ''}
+            ${canPostJob ? btn('Đăng vị trí mới', 'open-new-job', 'plus', 'primary') : ''}
+          </div>
+        </div>
 
         <div class="jobin-kpi-grid mb20">
           <div class="jobin-kpi-card">
@@ -20244,8 +20734,9 @@ function rewardLabel(a) {
               <span class="stage-dot" style="background:#16A34A"></span><span>Đang tuyển</span><span class="stage-count num">${openCount}</span>
             </button>
             <button type="button" class="stage-filter-pill ${jobFilter==='closed'?'active':''}" data-action="set-job-status-filter" data-status="closed">
-              <span class="stage-dot" style="background:#64748B"></span><span>Đã đóng</span><span class="stage-count num">${jobs.length - openCount}</span>
+              <span class="stage-dot" style="background:#64748B"></span><span>Đã đóng / Hết hạn</span><span class="stage-count num">${jobs.length - openCount}</span>
             </button>
+            ${renderDeptFilterSelect(jobs, deptFilter)}
           </div>
           <div class="recruit-search-wrap">
             <span class="search-icon-prefix">${icon('search','sm')}</span>
@@ -20258,7 +20749,8 @@ function rewardLabel(a) {
             const jobApps = allApps.filter(a => a.job === i);
             const hiredInJob = jobApps.filter(a => getRecruitStatus(a).id === 'hired' || a.trialConfirmed).length;
             const maxStageCount = Math.max(1, ...miniStages.map(st => jobApps.filter(a => getRecruitStatus(a).id === st.id).length));
-            const isClosed = j.status === 'closed';
+            const isClosed = isJobExpired(j);
+            const closedLbl = j.status === 'closed' ? 'Đã đóng' : S.recruitment.expired;
             return `
               <article class="jobin-card clickable" data-action="open-job-detail" data-index="${i}" tabindex="0">
                 <div class="jobin-card-left">
@@ -20266,9 +20758,10 @@ function rewardLabel(a) {
                   <div class="jobin-card-info">
                     <div class="jobin-title-row">
                       <h3 class="jobin-title" title="${esc(j.title)}">${esc(j.title)}</h3>
-                      <span class="badge ${isClosed ? 'st-slate' : 'st-green'} jobin-state-pill">${isClosed ? 'Đã đóng' : 'Đang tuyển'}</span>
+                      <span class="badge ${isClosed ? 'st-slate' : 'st-green'} jobin-state-pill">${isClosed ? closedLbl : 'Đang tuyển'}</span>
                     </div>
                     <div class="jobin-dept-line" title="${esc(j.department)} · ${esc(j.schedule)}">${esc(j.department)} · ${esc(j.schedule)}</div>
+                    ${renderJobCriteriaMeta(j)}
                     <div class="jobin-meta-bar">
                       <span class="jobin-meta-chip">${icon('clock','xs')}<span>Hạn: <strong class="num">${esc(j.deadline || '31/12/2026')}</strong></span></span>
                       <span class="jobin-meta-sep" aria-hidden="true">·</span>
@@ -20298,6 +20791,7 @@ function rewardLabel(a) {
             `;
           }).join('') : empty('Không tìm thấy vị trí tuyển dụng phù hợp.')}
         </div>
+        ${renderTalentPoolSection(u, false, deptFilter)}
       </div>
     `;
   }
@@ -20444,7 +20938,7 @@ function rewardLabel(a) {
           ${mSubpageHeader({
             title: job.title,
             fallback: 'recruitment',
-            rightHtml: recruiter(u) ? `<button type="button" class="m-icon-btn" data-action="refer-job" data-index="${idx}" aria-label="Thêm ứng viên">${icon('plus', 'sm')}</button>` : ''
+            rightHtml: (recruiter(u) && !isJobExpired(job)) ? `<button type="button" class="m-icon-btn" data-action="refer-job" data-index="${idx}" aria-label="Thêm ứng viên">${icon('plus', 'sm')}</button>` : ''
           })}
           <div class="m-seg-wrap" role="tablist">
             <button type="button" class="m-seg-btn ${tab === 'pipeline' ? 'is-active' : ''}" data-action="set-job-detail-tab" data-tab="pipeline">Hồ sơ (${allApps.length})</button>
@@ -20459,6 +20953,9 @@ function rewardLabel(a) {
               <dl class="m-kv-list" style="border-radius:12px;border:1px solid var(--line)">
                 <div class="m-kv-row"><dt>Phân xưởng</dt><dd>${esc(job.department)}</dd></div>
                 <div class="m-kv-row"><dt>Thời gian</dt><dd>${esc(job.schedule)}</dd></div>
+                <div class="m-kv-row"><dt>${esc(S.recruitment.field)}</dt><dd>${esc(job.field || 'Vận hành & Kỹ thuật nhà máy')}</dd></div>
+                <div class="m-kv-row"><dt>${esc(S.recruitment.workLocation)}</dt><dd>${esc(job.workLocation || 'KCN Protrade, Bến Cát')}</dd></div>
+                <div class="m-kv-row"><dt>${esc(S.recruitment.educationReq)}</dt><dd>${esc(job.educationReq || 'Trung cấp / Cao đẳng trở lên')}</dd></div>
                 <div class="m-kv-row"><dt>Hạn nộp</dt><dd class="num">${esc(job.deadline || '31/12/2026')}</dd></div>
                 <div class="m-kv-row"><dt>Chỉ tiêu</dt><dd class="num">Đã tuyển ${hiredCount}/${openings}</dd></div>
               </dl>
@@ -20904,13 +21401,13 @@ function rewardLabel(a) {
             <span class="jb-count-pill num" title="Tổng cộng ${allApps.length} hồ sơ ứng tuyển vào vị trí ${esc(job.title)}">${allApps.length} ứng viên</span>
             <span class="jb-status-tag ${job.status==='closed'?'is-closed':'is-open'}">
               <span class="jb-status-dot" aria-hidden="true"></span>
-              <span>${job.status==='closed'?'Đã đóng':'Đang tuyển'}</span>
+              <span>${job.status==='closed'?'Đã đóng':(isJobExpired(job)?S.recruitment.expired:'Đang tuyển')}</span>
             </span>
           </div>
           <div class="jb-header-right">
             <button type="button" class="jb-icon-btn ${tab==='info'?'is-active':''}" data-action="set-job-detail-tab" data-tab="${tab==='info'?'pipeline':'info'}" title="Thông tin chi tiết vị trí" aria-label="Thông tin chi tiết vị trí" aria-pressed="${tab==='info'?'true':'false'}">${icon('info','sm')}</button>
             ${isRec ? `<button type="button" class="jb-btn-secondary-quiet" data-action="toggle-job-status" data-index="${idx}" title="${job.status==='closed'?'Mở nhận hồ sơ trở lại':'Tạm đóng nhận hồ sơ mới'}">${job.status==='closed'?'Mở lại vị trí':'Đóng vị trí'}</button>` : ''}
-            ${isRec ? `<button type="button" class="jb-primary-btn" data-action="refer-job" data-index="${idx}">${icon('plus','xs')} <span>Thêm ứng viên</span></button>` : ''}
+            ${(isRec && !isJobExpired(job)) ? `<button type="button" class="jb-primary-btn" data-action="refer-job" data-index="${idx}">${icon('plus','xs')} <span>Thêm ứng viên</span></button>` : ''}
           </div>
         </header>
 
@@ -20924,6 +21421,9 @@ function rewardLabel(a) {
             <dl class="detail-facts mt20">
               <dt>Phân xưởng / Bộ phận</dt><dd>${esc(job.department)}</dd>
               <dt>Thời gian làm việc</dt><dd>${esc(job.schedule)}</dd>
+              <dt>${esc(S.recruitment.field)}</dt><dd>${esc(job.field || 'Vận hành & Kỹ thuật nhà máy')}</dd>
+              <dt>${esc(S.recruitment.workLocation)}</dt><dd>${esc(job.workLocation || 'KCN Protrade, Bến Cát')}</dd>
+              <dt>${esc(S.recruitment.educationReq)}</dt><dd>${esc(job.educationReq || 'Trung cấp / Cao đẳng trở lên')}</dd>
               <dt>Hạn nộp hồ sơ</dt><dd class="num">${esc(job.deadline || '31/12/2026')}</dd>
               <dt>Số lượng chỉ tiêu</dt><dd class="num">Đã tuyển ${hiredCount}/${openings}</dd>
             </dl>
@@ -21189,6 +21689,18 @@ function rewardLabel(a) {
                 <input name="openings" id="new-job-openings" type="number" inputmode="numeric" min="1" max="50" value="1">
               </div>
               <div class="field">
+                <label for="new-job-field">${esc(S.recruitment.field)}</label>
+                <input name="field" id="new-job-field" placeholder="VD: Kỹ thuật sấy & Vận hành tự động" maxlength="120" value="Vận hành & Kỹ thuật nhà máy">
+              </div>
+              <div class="field">
+                <label for="new-job-location">${esc(S.recruitment.workLocation)}</label>
+                <input name="workLocation" id="new-job-location" placeholder="VD: KCN Protrade, Bến Cát" maxlength="120" value="KCN Protrade, Bến Cát">
+              </div>
+              <div class="field">
+                <label for="new-job-edu">${esc(S.recruitment.educationReq)}</label>
+                <input name="educationReq" id="new-job-edu" placeholder="VD: Trung cấp / Cao đẳng Kỹ thuật" maxlength="120" value="Trung cấp / Cao đẳng trở lên">
+              </div>
+              <div class="field">
                 <label for="new-job-desc">Mô tả công việc *</label>
                 <textarea name="description" id="new-job-desc" rows="4" placeholder="Trách nhiệm, an toàn, yêu cầu kinh nghiệm..." maxlength="1000" required></textarea>
               </div>
@@ -21248,6 +21760,20 @@ function rewardLabel(a) {
                 <input name="openings" id="new-job-openings" type="number" min="1" max="50" value="1">
               </div>
             </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="new-job-field">${esc(S.recruitment.field)}</label>
+                <input name="field" id="new-job-field" placeholder="VD: Kỹ thuật sản xuất & Sấy công nghiệp" maxlength="120" value="Vận hành & Kỹ thuật nhà máy">
+              </div>
+              <div class="field">
+                <label for="new-job-location">${esc(S.recruitment.workLocation)}</label>
+                <input name="workLocation" id="new-job-location" placeholder="VD: KCN Protrade, Bến Cát" maxlength="120" value="KCN Protrade, Bến Cát">
+              </div>
+            </div>
+            <div class="field">
+              <label for="new-job-edu">${esc(S.recruitment.educationReq)}</label>
+              <input name="educationReq" id="new-job-edu" placeholder="VD: Trung cấp / Cao đẳng Kỹ thuật" maxlength="120" value="Trung cấp / Cao đẳng trở lên">
+            </div>
             <div class="field">
               <label for="new-job-desc">Mô tả công việc & Yêu cầu cơ bản <strong style="color:var(--st-red-fg)">*</strong></label>
               <textarea name="description" id="new-job-desc" rows="4" placeholder="Nêu trách nhiệm chính, kiểm soát an toàn, yêu cầu kinh nghiệm..." maxlength="1000" required></textarea>
@@ -21274,6 +21800,9 @@ function rewardLabel(a) {
     const schedule = String(fd.get('schedule') || '').trim();
     const deadline = String(fd.get('deadline') || '').trim();
     const openings = parseInt(fd.get('openings') || '1', 10);
+    const field = String(fd.get('field') || '').trim();
+    const workLocation = String(fd.get('workLocation') || '').trim();
+    const educationReq = String(fd.get('educationReq') || '').trim();
     const description = String(fd.get('description') || '').trim();
 
     if (!title || !description) return toast(S.common.required, true);
@@ -21287,6 +21816,9 @@ function rewardLabel(a) {
       schedule: schedule || 'Tổ chuyền công nghệ',
       deadline: deadline || '31/12/2026',
       openings: isNaN(openings) || openings < 1 ? 1 : openings,
+      field: field || 'Vận hành & Kỹ thuật nhà máy',
+      workLocation: workLocation || 'KCN Protrade, Bến Cát',
+      educationReq: educationReq || 'Trung cấp / Cao đẳng trở lên',
       description
     };
     if (!db.jobs) db.jobs = clone(S.jobs);
@@ -21301,6 +21833,12 @@ function rewardLabel(a) {
 function renderApplicationFormPage() {
     const u=currentUser(),ctx=state.formContext||{jobIndex:0,type:'internal'},job=S.jobs[ctx.jobIndex];
     if(!u||!job)return empty();
+    if(isJobExpired(job)) {
+      if (typeof isMobileShell === 'function' && isMobileShell()) {
+        return `<div class="m-page">${mSubpageHeader({ title: S.recruitment.expired, fallback: 'recruitment' })}<div class="m-sub-body">${mEmptyState({ iconName: 'clock', title: S.recruitment.expiredBlocked })}</div></div>`;
+      }
+      return `<div class="form-page-wrap"><div class="nav-back-row"><div><h1>${esc(job.title)}</h1></div>${btn(S.common.back,'back-to-recruitment','left')}</div>${empty(S.recruitment.expiredBlocked,btn(S.common.back,'back-to-recruitment','left','primary'))}</div>`;
+    }
     const type=ctx.type;
     if (typeof isMobileShell === 'function' && isMobileShell()) {
       return `
@@ -21315,7 +21853,7 @@ function renderApplicationFormPage() {
               <div class="field"><label for="candidate-name">${S.recruitment.name}</label><input name="name" id="candidate-name" maxlength="100" value="${type==='internal'?esc(u.name):''}" ${type==='internal'?'readonly':''}></div>
               ${type==='external'?`
                 <div class="field"><label for="candidate-phone">${S.recruitment.phone}</label><input name="phone" id="candidate-phone" type="tel" inputmode="tel" placeholder="${S.recruitment.phonePlaceholder}" maxlength="12"></div>
-                <div class="field"><label for="application-cv">${S.recruitment.cv}</label><input id="application-cv" name="cv" type="file" accept="application/pdf" class="sr-only"><button class="file-zone" type="button" data-action="choose-cv">${icon('upload')}<span><span id="application-cv-name">${S.recruitment.cv}</span><small class="muted" style="display:block">${S.recruitment.cvHelp}</small></span></button></div>
+                <div class="field"><label for="application-cv">${S.recruitment.cv}</label><input id="application-cv" name="cv" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" class="sr-only"><button class="file-zone" type="button" data-action="choose-cv">${icon('upload')}<span><span id="application-cv-name">${S.recruitment.cv}</span><small class="muted" style="display:block">${S.recruitment.cvHelp}</small></span></button></div>
                 <label class="check"><input name="consent" type="checkbox"><span>${S.recruitment.consent}</span></label>
               `:`
                 <div class="field"><label for="candidate-code">${S.login.employeeCode}</label><input id="candidate-code" value="${esc(u.id)}" readonly></div>
@@ -21341,7 +21879,7 @@ function renderApplicationFormPage() {
             <div class="field"><label for="candidate-name">${S.recruitment.name}</label><input name="name" id="candidate-name" maxlength="100" value="${type==='internal'?esc(u.name):''}" ${type==='internal'?'readonly':''}></div>
             ${type==='external'?`
               <div class="field"><label for="candidate-phone">${S.recruitment.phone}</label><input name="phone" id="candidate-phone" type="tel" inputmode="tel" placeholder="${S.recruitment.phonePlaceholder}" maxlength="12"></div>
-              <div class="field"><label for="application-cv">${S.recruitment.cv}</label><input id="application-cv" name="cv" type="file" accept="application/pdf" class="sr-only"><button class="file-zone" type="button" data-action="choose-cv">${icon('upload')}<span><span id="application-cv-name">${S.recruitment.cv}</span><small class="muted" style="display:block">${S.recruitment.cvHelp}</small></span></button></div>
+              <div class="field"><label for="application-cv">${S.recruitment.cv}</label><input id="application-cv" name="cv" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" class="sr-only"><button class="file-zone" type="button" data-action="choose-cv">${icon('upload')}<span><span id="application-cv-name">${S.recruitment.cv}</span><small class="muted" style="display:block">${S.recruitment.cvHelp}</small></span></button></div>
               <label class="check"><input name="consent" type="checkbox"><span>${S.recruitment.consent}</span></label>
             `:`
               <div class="field"><label for="candidate-code">${S.login.employeeCode}</label><input id="candidate-code" value="${esc(u.id)}" readonly></div>
@@ -21359,9 +21897,11 @@ function renderApplicationFormPage() {
 
 async function submitApplication(form) {
     const u=currentUser(),fd=new FormData(form),job=Number(form.dataset.job),type=form.dataset.type;clearError(form);if(!u||!S.jobs[job]||!['internal','external'].includes(type))return toast(S.common.denied,true);
+    if(isJobExpired(S.jobs[job]))return formError(form,S.recruitment.expiredBlocked);
     const name=type==='internal'?u.name:String(fd.get('name')||'').trim(),phone=String(fd.get('phone')||'').trim(),file=$('#application-cv')?.files[0];if(!validText(name,2,100))return formError(form,S.common.required);
-    if(type==='external'&&!/^(0\d{9}|\+84\d{9})$/.test(phone))return formError(form,S.recruitment.phoneInvalid);
-    if(type==='external'&&(!fd.has('consent')||!file||file.type!=='application/pdf'||file.size>1.5*1024*1024))return formError(form,S.recruitment.consentRequired);
+    if(type==='external'&&!normalizePhoneKey(phone))return formError(form,S.recruitment.phoneInvalid);
+    const validFile = file && (file.type==='application/pdf' || /^image\/(jpeg|png|webp)$/.test(file.type)) && file.size<=1.5*1024*1024;
+    if(type==='external'&&(!fd.has('consent')||!validFile))return formError(form,S.recruitment.consentRequired);
     const guard=epoch;const submit=$('[type="submit"]',form);submit.disabled=true;
     try{
       const cv=type==='external'?await readFile(file):null;
@@ -21757,6 +22297,7 @@ async function submitApplication(form) {
               ${a.type==='external' ? `<div class="m-kv-row"><dt>CV PDF</dt><dd>${a.cv?`<button type="button" class="btn ghost sm" data-action="download-cv" data-id="${a.id}">${icon('download','xs')} Tải CV</button>`:'<span class="badge st-red">Chưa có</span>'}</dd></div>` : ''}
             </dl>
             ${renderStageInfoCard(a, st)}
+            ${renderFitScoreSection(a, getJobs()[a.job], hrStaff(u))}
             ${isRec ? `
               <div class="m-section-head" style="padding:12px 0 6px;background:transparent"><h3>Lịch sử xử lý</h3></div>
               <div class="m-flat-list" style="border-radius:12px;border:1px solid var(--line);overflow:hidden">
@@ -21827,6 +22368,7 @@ async function submitApplication(form) {
           </dl>
 
           ${renderStageInfoCard(a, st)}
+          ${renderFitScoreSection(a, getJobs()[a.job], hrStaff(u))}
 
           ${isRec ? `
             <div class="section-heading">
@@ -21927,6 +22469,241 @@ async function submitApplication(form) {
         </div>
       </div>
     `;
+  }
+
+  function renderFitScoreSection(a, job, canRate) {
+    const fit = a?.fitScore || {};
+    const avg = calcFitAverage(fit);
+    const scoreOpts = (sel) => [1, 2, 3, 4, 5].map(n => `<option value="${n}" ${Number(sel) === n ? 'selected' : ''}>${n} điểm</option>`).join('');
+    if (!canRate && !avg) return '';
+    return `
+      <section class="panel panel-pad mb16 fit-score-card">
+        <div class="between wrap gap8 items-center mb12">
+          <div>
+            <strong style="font-size:14px">${esc(S.recruitment.fitScoreTitle)}</strong>
+            ${job ? `<div class="caption muted mt4">${esc([job.field, job.workLocation, job.educationReq].filter(Boolean).join(' · '))}</div>` : ''}
+          </div>
+          ${avg ? `<span class="badge st-green num">${esc(S.recruitment.fitAvg)}: ${avg}/5</span>` : `<span class="badge st-slate">Chưa chấm</span>`}
+        </div>
+        ${canRate ? `
+          <form id="app-fit-score-form" data-id="${esc(a.id)}" class="fit-score-grid" novalidate>
+            <div class="field">
+              <label for="fit-field">${esc(S.recruitment.fitField)}</label>
+              <select name="fitField" id="fit-field" class="jb-filter-select">${scoreOpts(fit.field || 4)}</select>
+            </div>
+            <div class="field">
+              <label for="fit-location">${esc(S.recruitment.fitLocation)}</label>
+              <select name="fitLocation" id="fit-location" class="jb-filter-select">${scoreOpts(fit.location || 4)}</select>
+            </div>
+            <div class="field">
+              <label for="fit-edu">${esc(S.recruitment.fitEducation)}</label>
+              <select name="fitEducation" id="fit-edu" class="jb-filter-select">${scoreOpts(fit.education || 4)}</select>
+            </div>
+            <div class="fit-score-submit">
+              <button type="submit" class="btn primary sm">${icon('check', 'xs')} Lưu điểm</button>
+            </div>
+          </form>
+        ` : `
+          <div class="row gap12 wrap small">
+            <span>${esc(S.recruitment.fitField)}: <strong class="num">${fit.field || '—'}/5</strong></span>
+            <span>${esc(S.recruitment.fitLocation)}: <strong class="num">${fit.location || '—'}/5</strong></span>
+            <span>${esc(S.recruitment.fitEducation)}: <strong class="num">${fit.education || '—'}/5</strong></span>
+          </div>
+        `}
+      </section>
+    `;
+  }
+
+  function submitFitScore(form) {
+    const u = currentUser();
+    if (!u || !hrStaff(u)) return toast(S.common.denied, true);
+    const id = form.dataset.id;
+    const a = (db?.applications || []).find(x => x.id === id);
+    if (!a) return toast(S.common.notFound, true);
+    const fd = new FormData(form);
+    const f = Math.min(5, Math.max(1, Number(fd.get('fitField') || 4)));
+    const l = Math.min(5, Math.max(1, Number(fd.get('fitLocation') || 4)));
+    const e = Math.min(5, Math.max(1, Number(fd.get('fitEducation') || 4)));
+    a.fitScore = { field: f, location: l, education: e, ratedBy: u.id, ratedAt: ENV.businessDate };
+    persist();
+    renderPage(true);
+    toast(S.recruitment.fitSaved);
+  }
+
+  function renderTalentPoolFormPage(editId) {
+    const u = currentUser();
+    if (!u) return empty();
+    const pool = db?.talentPool || [];
+    const existing = editId ? pool.find(x => x.id === editId) : null;
+    if (editId && (!existing || existing.owner !== u.id)) {
+      return empty(S.common.denied, btn(S.common.back, 'back-to-recruitment', 'left'));
+    }
+    const quota = talentPoolQuotaStatus(u.id);
+    const defaultKind = existing ? existing.kind : (quota.canSelf ? 'self' : 'referral');
+    const depts = getRecruitmentDepts();
+    const isMob = typeof isMobileShell === 'function' && isMobileShell();
+    const fieldsHtml = `
+      <form id="talent-pool-form" data-id="${esc(existing?.id || '')}" class="stack gap14" novalidate>
+        ${!existing ? `
+          <div class="field">
+            <label for="tp-kind">Loại hồ sơ gửi vào kho</label>
+            <select name="kind" id="tp-kind">
+              ${quota.canSelf ? `<option value="self" ${defaultKind==='self'?'selected':''}>${esc(S.recruitment.talentPoolSelf)} (${quota.selfCount}/1)</option>` : ''}
+              ${quota.canRef ? `<option value="referral" ${defaultKind==='referral'?'selected':''}>${esc(S.recruitment.talentPoolReferral)} (${quota.refCount}/3)</option>` : ''}
+            </select>
+          </div>
+        ` : `<input type="hidden" name="kind" value="${esc(existing.kind)}">`}
+        <div class="field">
+          <label for="tp-name">${esc(S.recruitment.name)} *</label>
+          <input name="candidate" id="tp-name" maxlength="100" value="${esc(existing ? existing.candidate : (defaultKind === 'self' ? u.name : ''))}" placeholder="Nhập họ tên ứng viên" required>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="tp-phone">${esc(S.recruitment.phone)} * (1 SĐT = 1 CV)</label>
+            <input name="phone" id="tp-phone" type="tel" inputmode="tel" maxlength="14" value="${esc(existing?.phone || '')}" placeholder="${esc(S.recruitment.phonePlaceholder)}" required>
+          </div>
+          <div class="field">
+            <label for="tp-dept">Bộ phận quan tâm</label>
+            <select name="desiredDept" id="tp-dept">
+              ${depts.map(d => `<option value="${esc(d)}" ${existing?.desiredDept===d?'selected':''}>${esc(d)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="tp-specialty">Chuyên môn / Kinh nghiệm chính *</label>
+          <input name="specialty" id="tp-specialty" maxlength="140" value="${esc(existing?.specialty || '')}" placeholder="VD: 3 năm vận hành sấy công nghiệp / bảo trì PLC" required>
+        </div>
+        <div class="field">
+          <label for="tp-note">Ghi chú thêm</label>
+          <textarea name="note" id="tp-note" rows="3" maxlength="400" placeholder="Thời gian có thể nhận việc hoặc thông tin bổ sung...">${esc(existing?.note || '')}</textarea>
+        </div>
+        <div class="field">
+          <label for="talent-pool-cv">${esc(S.recruitment.cv)} ${existing ? '(để trống nếu giữ nguyên tệp cũ)' : '*'}</label>
+          <input id="talent-pool-cv" name="cv" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" class="sr-only">
+          <button class="file-zone" type="button" data-action="choose-talent-cv">${icon('upload')}<span><span id="talent-pool-cv-name">${esc(existing?.cv?.name || S.recruitment.cv)}</span><small class="muted" style="display:block">${esc(S.recruitment.cvHelp)}</small></span></button>
+        </div>
+        <label class="check"><input name="consent" type="checkbox" ${existing || defaultKind === 'self' ? 'checked' : ''}><span>${esc(S.recruitment.consent)}</span></label>
+      </form>
+    `;
+    if (isMob) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: existing ? 'Cập nhật CV dự bị' : S.recruitment.talentPoolNew, fallback: 'recruitment' })}
+          <div class="m-sub-body">
+            <p class="small muted m0 mb12">${esc(S.recruitment.talentPoolSub)}</p>
+            ${fieldsHtml}
+          </div>
+          ${mStickyFooter(`
+            <button type="button" class="btn ghost" data-action="back-to-recruitment">${esc(S.common.cancel)}</button>
+            <button type="submit" form="talent-pool-form" class="btn primary grow">${icon('check', 'sm')} ${existing ? esc(S.common.save) : esc(S.recruitment.send)}</button>
+          `)}
+        </div>
+      `;
+    }
+    return `
+      <div class="form-page-wrap">
+        <div class="nav-back-row">
+          <div>
+            <h1>${esc(existing ? 'Cập nhật CV dự bị' : S.recruitment.talentPoolNew)}</h1>
+            <p class="small muted">${esc(S.recruitment.talentPoolSub)}</p>
+          </div>
+          ${btn(S.common.back, 'back-to-recruitment', 'left')}
+        </div>
+        <div class="form-page-panel">
+          ${fieldsHtml}
+          <div class="row gap12 mt24" style="justify-content:flex-end">
+            ${btn(S.common.cancel, 'back-to-recruitment')}
+            <button type="submit" form="talent-pool-form" class="btn primary">${icon('check', 'sm')} ${existing ? esc(S.common.save) : esc(S.recruitment.send)}</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  async function submitTalentPool(form) {
+    const u = currentUser();
+    if (!u) return toast(S.common.denied, true);
+    clearError(form);
+    const editId = form.dataset.id || '';
+    const pool = db.talentPool = db.talentPool || [];
+    const existing = editId ? pool.find(x => x.id === editId) : null;
+    if (editId && (!existing || existing.owner !== u.id)) return toast(S.common.denied, true);
+
+    const fd = new FormData(form);
+    const kind = String(fd.get('kind') || existing?.kind || 'referral') === 'self' ? 'self' : 'referral';
+    const candidate = String(fd.get('candidate') || '').trim();
+    const phoneRaw = String(fd.get('phone') || '').trim();
+    const phoneKey = normalizePhoneKey(phoneRaw);
+    const desiredDept = String(fd.get('desiredDept') || '').trim();
+    const specialty = String(fd.get('specialty') || '').trim();
+    const note = String(fd.get('note') || '').trim();
+    const file = $('#talent-pool-cv')?.files[0];
+
+    if (!validText(candidate, 2, 100) || !validText(specialty, 2, 140)) return formError(form, S.common.required);
+    if (!phoneKey) return formError(form, S.recruitment.phoneInvalid);
+    if (pool.some(x => x.phoneKey === phoneKey && x.id !== editId)) return formError(form, S.recruitment.talentPoolPhoneDup);
+
+    if (!existing) {
+      const q = talentPoolQuotaStatus(u.id);
+      if (kind === 'self' && !q.canSelf) return formError(form, fmt(S.recruitment.talentPoolQuota, { n: q.selfCount, max: 1 }));
+      if (kind === 'referral' && !q.canRef) return formError(form, fmt(S.recruitment.talentPoolQuota, { n: q.refCount, max: 3 }));
+    }
+
+    if (kind === 'referral' && !fd.has('consent')) return formError(form, S.recruitment.consentRequired);
+    if (file) {
+      const okType = file.type === 'application/pdf' || /^image\/(jpeg|png|webp)$/.test(file.type);
+      if (!okType || file.size > 1.5 * 1024 * 1024) return formError(form, S.recruitment.cvHelp);
+    } else if (!existing?.cv) {
+      return formError(form, S.recruitment.consentRequired);
+    }
+
+    const guard = epoch;
+    const submit = $('[type="submit"][form="talent-pool-form"]') || $('[type="submit"]', form);
+    if (submit) submit.disabled = true;
+    try {
+      const cv = file ? await readFile(file) : existing.cv;
+      if (guard !== epoch) return;
+      const now = ENV.businessDate;
+      if (existing) {
+        existing.candidate = candidate;
+        existing.phone = phoneKey;
+        existing.phoneKey = phoneKey;
+        existing.desiredDept = desiredDept;
+        existing.specialty = specialty;
+        existing.note = note;
+        existing.cv = cv;
+        existing.consent = true;
+        existing.updatedAt = now;
+        if (!persist()) return formError(form, S.common.notStored);
+        toast(S.recruitment.talentPoolUpdated);
+      } else {
+        pool.unshift({
+          id: uid('TP'),
+          kind,
+          owner: u.id,
+          candidate,
+          phone: phoneKey,
+          phoneKey,
+          desiredDept,
+          specialty,
+          note,
+          consent: true,
+          cv,
+          createdAt: now,
+          updatedAt: now
+        });
+        if (!persist()) {
+          pool.shift();
+          return formError(form, S.common.notStored);
+        }
+        toast(S.recruitment.talentPoolCreated);
+      }
+      go('recruitment');
+    } catch {
+      formError(form, S.common.fileError);
+    } finally {
+      if (submit) submit.disabled = false;
+    }
   }
 
   /* === NEWS DETAIL PAGE WITH INLINE REJECT FORM === */
@@ -26172,7 +26949,12 @@ function openAccount() { go("account"); return;
     go('provision-new');
   }
   function renderProvisionPage() {
-    if(!hasRole(currentUser(),'SUPER_ADMIN'))return heading(S.account.provision)+empty();
+    if (!hasRole(currentUser(), 'SUPER_ADMIN')) {
+      if (typeof isMobileShell === 'function' && isMobileShell()) {
+        return `<div class="m-page">${mSubpageHeader({ title: S.account.provision, fallback: 'home' })}<div class="m-sub-body">${mEmptyState({ iconName: 'lock', title: 'Bạn không có quyền truy cập trang này', actionHtml: `<button type="button" class="btn primary" data-action="go-home">${icon('home', 'xs')} Về Trang chủ</button>` })}</div></div>`;
+      }
+      return heading(S.account.provision) + empty('Bạn không có quyền truy cập trang này.', btn('Về Trang chủ', 'go-home', 'home', 'primary'));
+    }
     return `<div class="form-page-wrap">
       <div class="nav-back-row">
         <div><h1>${S.account.provision}</h1></div>
@@ -26767,6 +27549,16 @@ function renderSettingsPage(tabParam) {
               ${btn('Dữ liệu trên máy', 'settings', 'database', 'mobile-more-action', 'data-tab="demo-data"')}
               ${btn('Thông tin về hệ thống', 'settings', 'info', 'mobile-more-action', 'data-tab="about"')}
             </div>
+            <div class="mobile-more-group">
+              <div class="panel panel-pad stack gap6" style="margin:8px 12px">
+                <strong style="font-size:14px">${esc(S.company.title)}</strong>
+                <div class="small"><strong>${esc(S.company.name)}</strong></div>
+                <div class="caption muted">${esc(S.company.address)}</div>
+                <div class="caption muted">${esc(S.company.scale)}</div>
+                <div class="caption">HR: <span class="num">${esc(S.company.hrPhone)}</span> · ${esc(S.company.hrEmail)}</div>
+                <div class="caption muted">${esc(S.company.hrHours)}</div>
+              </div>
+            </div>
             <div class="mobile-more-group mobile-more-logout">
               ${btn(S.common.logout, 'logout', 'door', 'mobile-more-action')}
             </div>
@@ -26840,6 +27632,18 @@ function renderSettingsPage(tabParam) {
             <p class="small muted">Giao diện, âm thanh, thông báo và dữ liệu.</p>
           </div>
         </div>
+        <section class="panel panel-pad mt24 company-hr-card">
+          <div class="between wrap gap12 items-start">
+            <div class="stack gap4">
+              <h3 style="margin:0;font-size:16px">${esc(S.company.title)}</h3>
+              <strong>${esc(S.company.name)}</strong>
+              <p class="small muted m0">${esc(S.company.address)} · ${esc(S.company.scale)}</p>
+              <p class="small m0">Liên hệ Nhân sự: <strong class="num">${esc(S.company.hrPhone)}</strong> · ${esc(S.company.hrEmail)} (${esc(S.company.hrHours)})</p>
+              <p class="caption muted m0">${esc(S.company.note)}</p>
+            </div>
+            ${btn('Gửi phiếu Nhân sự', 'navigate', 'send', 'ghost', 'data-route="hr"')}
+          </div>
+        </section>
         </div>
       </div>
     `;
@@ -27685,6 +28489,7 @@ function resetKioskTimer() {
       case 'forgot':go('forgot');break;
       case 'show-password':{const field=$('#'+control.dataset.target);if(!field)break;const visible=field.type==='password';field.type=visible?'text':'password';control.innerHTML=icon(visible?'eyeOff':'eye');control.setAttribute('aria-label',visible?S.login.hidePassword:S.login.showPassword);control.title=visible?S.login.hidePassword:S.login.showPassword;break;}
       case 'close-modal':closeModal();break;
+      case 'go-home':go('home');break;
       case 'navigate':go(control.dataset.route);break;
       case 'drawer':state.drawer=true;$('#sidebar')?.classList.add('drawer-open');$('.drawer-scrim')?.classList.add('open');break;
       case 'drawer-close':state.drawer=false;$('#sidebar')?.classList.remove('drawer-open');$('.drawer-scrim')?.classList.remove('open');break;
@@ -27852,7 +28657,14 @@ function resetKioskTimer() {
         break;
       }
       case 'export-sla':exportSla();break;
+      case 'export-all-tickets':exportAllTickets();break;
+      case 'export-recruitment-csv':exportRecruitmentCsv();break;
       case 'open-new-job':go('job-new');break;
+      case 'open-talent-pool-new':go('talent-pool-new');break;
+      case 'edit-talent-pool':go('talent-pool-new', id);break;
+      case 'delete-talent-pool':deleteTalentPoolEntry(id);break;
+      case 'download-talent-pool-cv':downloadTalentPoolCv(id);break;
+      case 'choose-talent-cv':$('#talent-pool-cv')?.click();break;
       
       case 'set-ticket-stage': {
         state.ticketFilter = control.dataset.stage || 'all';
@@ -28400,6 +29212,11 @@ function resetKioskTimer() {
         showBrew('Đang lọc thể loại', '1013 → 0,5 mbar');
         setTimeout(() => { hideBrew(); renderPage(); }, 180);
         break;
+      case 'clear-news-search':
+        state.newsSearch = '';
+        renderPage(true);
+        later(() => $('#news-search')?.focus({ preventScroll: true }), 20);
+        break;
       case 'm-news-kind': {
         state.newsView = 'active';
         state.newsKind = control.dataset.kind || 'ALL';
@@ -28533,7 +29350,7 @@ function resetKioskTimer() {
     }
   }
   document.addEventListener('click',handleClick);
-  document.addEventListener('submit',event=>{const form=event.target;if(!(form instanceof HTMLFormElement))return;event.preventDefault();if(DEMO_LOCK&&DEMO_BLOCKED_FORMS.has(form.id)){closeModal();toast(S.common.denied);return;}const handlers={'login-form':authenticate,'compose-news-form':submitNews,'password-form':submitPassword,'provision-form':submitProvision,'ticket-form':submitTicket,'ticket-reply-form':submitReply,'internal-note-form':submitInternalNote,'assign-dept-form':f=>submitAssignDept(f,f.dataset.id),'rating-form':submitRating,'application-form':submitApplication,'birthday-secret-form':submitBirthdaySecretWish,'recruit-change-status-form':submitRecruitChangeStatus,'recruit-req-info-form':submitRecruitRequestInfo,'recruit-reject-form':submitRecruitReject,'bulk-recruit-form':submitBulkRecruit,'news-form':submitNews,'reject-news-form':submitRejectNews,'birthday-form':submitBirthdayWish,'new-job-form':submitNewJob,'card-form':submitCard,'crema-ingest-form':submitCremaIngest};if(handlers[form.id])handlers[form.id](form);else if(form.id==='lookup-form')lookupTicket(new FormData(form).get('code'),form);else if(form.id==='qr-form')useQrValue(new FormData(form).get('code'),form.dataset.scope,form);else if(form.id==='crema-form')askCrema(new FormData(form).get('question'));});
+  document.addEventListener('submit',event=>{const form=event.target;if(!(form instanceof HTMLFormElement))return;event.preventDefault();if(DEMO_LOCK&&DEMO_BLOCKED_FORMS.has(form.id)){closeModal();toast(S.common.denied);return;}const handlers={'login-form':authenticate,'compose-news-form':submitNews,'password-form':submitPassword,'provision-form':submitProvision,'ticket-form':submitTicket,'ticket-reply-form':submitReply,'internal-note-form':submitInternalNote,'assign-dept-form':f=>submitAssignDept(f,f.dataset.id),'rating-form':submitRating,'application-form':submitApplication,'talent-pool-form':submitTalentPool,'app-fit-score-form':submitFitScore,'birthday-secret-form':submitBirthdaySecretWish,'recruit-change-status-form':submitRecruitChangeStatus,'recruit-req-info-form':submitRecruitRequestInfo,'recruit-reject-form':submitRecruitReject,'bulk-recruit-form':submitBulkRecruit,'news-form':submitNews,'reject-news-form':submitRejectNews,'birthday-form':submitBirthdayWish,'new-job-form':submitNewJob,'card-form':submitCard,'crema-ingest-form':submitCremaIngest};if(handlers[form.id])handlers[form.id](form);else if(form.id==='lookup-form')lookupTicket(new FormData(form).get('code'),form);else if(form.id==='qr-form')useQrValue(new FormData(form).get('code'),form.dataset.scope,form);else if(form.id==='crema-form')askCrema(new FormData(form).get('question'));});
   document.addEventListener('input',event=>{
     const id=event.target.id;
     if(id==='global-search')updateSearch(event.target.value);
@@ -28542,6 +29359,16 @@ function resetKioskTimer() {
       state.recruitFilter.search=event.target.value;
       renderPage(true);
       const inp = $('#recruit-search');
+      if (inp) {
+        inp.focus({ preventScroll: true });
+        if (typeof pos === 'number') { try { inp.setSelectionRange(pos, pos); } catch {} }
+      }
+    }
+    if(id==='news-search'){
+      const pos = event.target.selectionStart;
+      state.newsSearch = event.target.value;
+      renderPage(true);
+      const inp = $('#news-search');
       if (inp) {
         inp.focus({ preventScroll: true });
         if (typeof pos === 'number') { try { inp.setSelectionRange(pos, pos); } catch {} }
@@ -28646,6 +29473,9 @@ function resetKioskTimer() {
     if(el.id==='ticket-mine'){state.ticketMine=el.checked;renderPage(true);}
     if(el.id==='ticket-files')addTicketFiles(el);
     if(el.id==='application-cv'){const label=$('#application-cv-name');if(label)label.textContent=el.files[0]?.name||S.recruitment.cv;}
+    if(el.id==='talent-pool-cv'){const label=$('#talent-pool-cv-name');if(label)label.textContent=el.files[0]?.name||S.recruitment.cv;}
+    if(el.id==='tp-kind'){const nameInp=$('#tp-name');const cur=currentUser();if(nameInp&&cur&&el.value==='self'&&!nameInp.value.trim())nameInp.value=cur.name;}
+    if(el.id==='recruit-dept-filter'){state.recruitDeptFilter=el.value;renderPage(true);}
     if(el.id==='recruit-filter-job'){state.recruitFilter.job=el.value;renderPage(true);}
     if(el.id==='recruit-filter-type'){state.recruitFilter.type=el.value;renderPage(true);}
     if(el.id==='recruit-filter-status'){state.recruitFilter.status=el.value;renderPage(true);}
@@ -29146,7 +29976,29 @@ function runLogicTests(data = db) {
         const overdueHard = data.tickets.find(t => t.id === 'T1');
         const escHard = ticketEscalationInfo(overdueHard, ENV.businessDate);
         return !!escHard && escHard.level === 3 && !hrStaff(factoryEmp) && hrStaff(hr) && hrStaff(hm) && hrStaff(director);
-      }
+      },
+      // 19. Tin tuyển dụng hết hạn tự khóa nộp đơn & vẫn giữ trong kho lưu trữ
+      () => {
+        const j1 = data.jobs.find(j => j.id === 'J1');
+        const j4 = data.jobs.find(j => j.id === 'J4');
+        return !!j1 && !isJobExpired(j1) && !!j4 && isJobExpired(j4) && parseJobDeadlineIso('25/10/2026') === '2026-10-25';
+      },
+      // 20. Kho CV dự bị: chuẩn hóa SĐT (1 SĐT = 1 CV), định mức 1 cá nhân + 3 giới thiệu & quyền HR READ-DELETE
+      () => {
+        const normOk = normalizePhoneKey('+84 988.111.222') === '0988111222' && normalizePhoneKey('0977333444') === '0977333444' && normalizePhoneKey('12345') === '';
+        const qEmp = talentPoolQuotaStatus('ILD-001', data);
+        const tp1 = (data.talentPool || [])[0];
+        const delPermOk = !!tp1 && canDeleteTalentPool(tp1, hr) && canDeleteTalentPool(tp1, hm) && !canDeleteTalentPool(tp1, dept);
+        return normOk && qEmp.selfCount === 1 && !qEmp.canSelf && qEmp.refCount === 1 && qEmp.canRef && delPermOk;
+      },
+      // 21. Tiêu chuẩn phù hợp (3 trường) & bảng điểm Fit Scorecard (1-5)
+      () => {
+        const allJobsHaveCriteria = data.jobs.every(j => j.field && j.workLocation && j.educationReq);
+        const avgOk = calcFitAverage({ field: 5, location: 4, education: 4 }) === '4.3' && calcFitAverage({ field: 4 }) === null;
+        return allJobsHaveCriteria && avgOk;
+      },
+      // 22. Giao diện sáng mặc định & chuẩn dữ liệu xuất CSV bảo mật
+      () => PREFS_DEFAULTS.theme === 'light' && !visibleTickets(hr, data).some(t => t.anonymous)
     ];
 
     const checkLabels = [
@@ -29167,7 +30019,11 @@ function runLogicTests(data = db) {
       'Thời hạn đóng phiếu 3 ngày: tính đếm ngược và tự động đóng, khóa phiếu khi quá hạn',
       'Thiệp tri ân công khai chờ duyệt ẩn với người ngoài cho tới khi Quản lý phê duyệt',
       'Tùy chọn thông báo đồng bộ theo từng tài khoản và không tắt được thông báo khẩn cấp',
-      'Chuyển cấp quá hạn SLA 3 tầng (Cấp 2/Cấp 3) và bảo vệ quyền Quản trị tri thức Crema AI'
+      'Chuyển cấp quá hạn SLA 3 tầng (Cấp 2/Cấp 3) và bảo vệ quyền Quản trị tri thức Crema AI',
+      'Tin tuyển dụng quá hạn tự động khóa ứng tuyển & giới thiệu ngoài',
+      'Kho CV dự bị chuẩn hóa 1 SĐT = 1 CV, định mức 1+3 và HR READ-DELETE',
+      'Tiêu chí tuyển dụng (3 trường) và tính điểm Fit Scorecard (1–5)',
+      'Giao diện sáng mặc định và xuất dữ liệu tôn trọng bảo mật phiếu ẩn danh'
     ];
 
     return checks.map((check, i) => {

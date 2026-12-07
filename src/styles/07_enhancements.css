@@ -7356,3 +7356,100 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
+
+  /* === PHẦN A: TUYỂN DỤNG CRITERIA, KHO CV DỰ BỊ, FIT SCORECARD & TÌM KIẾM BẢN TIN === */
+  select.jb-filter-select {
+    height: auto;
+    min-height: 0;
+    width: auto;
+    flex: 0 1 auto;
+    max-width: 100%;
+    padding: 7px 10px;
+    border-radius: var(--jb-r-ctrl, 8px);
+    border: 1px solid var(--line);
+    background-color: var(--surface);
+    background-image: none;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    cursor: pointer;
+  }
+  .job-criteria-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 4px;
+  }
+  .job-criteria-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .fit-score-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    gap: 10px;
+    align-items: end;
+  }
+  .fit-score-grid .field select.jb-filter-select {
+    width: 100%;
+    padding: 9px 12px;
+  }
+  .fit-score-submit {
+    display: flex;
+    align-items: flex-end;
+  }
+  .news-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 220px;
+    max-width: 300px;
+  }
+  .news-search-wrap .search-icon-prefix {
+    position: absolute;
+    left: 11px;
+    color: var(--muted);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+  }
+  .news-search-wrap input[type="search"] {
+    width: 100%;
+    height: 36px;
+    min-height: 36px;
+    padding: 6px 30px 6px 34px;
+    font-size: 13px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .news-search-wrap input[type="search"]::-webkit-search-cancel-button,
+  .m-search-box input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .news-search-wrap .icon-btn.sm {
+    position: absolute;
+    right: 4px;
+    width: 28px;
+    height: 28px;
+  }
+  @media (max-width: 768px) {
+    .fit-score-grid {
+      grid-template-columns: 1fr;
+    }
+    .news-search-wrap {
+      width: 100%;
+      max-width: 100%;
+    }
+  }

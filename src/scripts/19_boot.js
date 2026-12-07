@@ -131,7 +131,29 @@ function runLogicTests(data = db) {
         const overdueHard = data.tickets.find(t => t.id === 'T1');
         const escHard = ticketEscalationInfo(overdueHard, ENV.businessDate);
         return !!escHard && escHard.level === 3 && !hrStaff(factoryEmp) && hrStaff(hr) && hrStaff(hm) && hrStaff(director);
-      }
+      },
+      // 19. Tin tuyển dụng hết hạn tự khóa nộp đơn & vẫn giữ trong kho lưu trữ
+      () => {
+        const j1 = data.jobs.find(j => j.id === 'J1');
+        const j4 = data.jobs.find(j => j.id === 'J4');
+        return !!j1 && !isJobExpired(j1) && !!j4 && isJobExpired(j4) && parseJobDeadlineIso('25/10/2026') === '2026-10-25';
+      },
+      // 20. Kho CV dự bị: chuẩn hóa SĐT (1 SĐT = 1 CV), định mức 1 cá nhân + 3 giới thiệu & quyền HR READ-DELETE
+      () => {
+        const normOk = normalizePhoneKey('+84 988.111.222') === '0988111222' && normalizePhoneKey('0977333444') === '0977333444' && normalizePhoneKey('12345') === '';
+        const qEmp = talentPoolQuotaStatus('ILD-001', data);
+        const tp1 = (data.talentPool || [])[0];
+        const delPermOk = !!tp1 && canDeleteTalentPool(tp1, hr) && canDeleteTalentPool(tp1, hm) && !canDeleteTalentPool(tp1, dept);
+        return normOk && qEmp.selfCount === 1 && !qEmp.canSelf && qEmp.refCount === 1 && qEmp.canRef && delPermOk;
+      },
+      // 21. Tiêu chuẩn phù hợp (3 trường) & bảng điểm Fit Scorecard (1-5)
+      () => {
+        const allJobsHaveCriteria = data.jobs.every(j => j.field && j.workLocation && j.educationReq);
+        const avgOk = calcFitAverage({ field: 5, location: 4, education: 4 }) === '4.3' && calcFitAverage({ field: 4 }) === null;
+        return allJobsHaveCriteria && avgOk;
+      },
+      // 22. Giao diện sáng mặc định & chuẩn dữ liệu xuất CSV bảo mật
+      () => PREFS_DEFAULTS.theme === 'light' && !visibleTickets(hr, data).some(t => t.anonymous)
     ];
 
     const checkLabels = [
@@ -152,7 +174,11 @@ function runLogicTests(data = db) {
       'Thời hạn đóng phiếu 3 ngày: tính đếm ngược và tự động đóng, khóa phiếu khi quá hạn',
       'Thiệp tri ân công khai chờ duyệt ẩn với người ngoài cho tới khi Quản lý phê duyệt',
       'Tùy chọn thông báo đồng bộ theo từng tài khoản và không tắt được thông báo khẩn cấp',
-      'Chuyển cấp quá hạn SLA 3 tầng (Cấp 2/Cấp 3) và bảo vệ quyền Quản trị tri thức Crema AI'
+      'Chuyển cấp quá hạn SLA 3 tầng (Cấp 2/Cấp 3) và bảo vệ quyền Quản trị tri thức Crema AI',
+      'Tin tuyển dụng quá hạn tự động khóa ứng tuyển & giới thiệu ngoài',
+      'Kho CV dự bị chuẩn hóa 1 SĐT = 1 CV, định mức 1+3 và HR READ-DELETE',
+      'Tiêu chí tuyển dụng (3 trường) và tính điểm Fit Scorecard (1–5)',
+      'Giao diện sáng mặc định và xuất dữ liệu tôn trọng bảo mật phiếu ẩn danh'
     ];
 
     return checks.map((check, i) => {

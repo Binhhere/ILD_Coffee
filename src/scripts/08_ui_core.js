@@ -4,19 +4,19 @@ function searchData(query,u=currentUser(),data=db) {
     const q=normalize(query);
     const matches=x=>!q||normalize(x).includes(q);
     const quickActions = [
-      { kind: 'action', id: 'create-ticket', title: 'Tạo phiếu khiếu nại / thắc mắc HR', subtitle: 'Gửi yêu cầu bảo mật có tên hoặc ẩn danh', icon: 'plus' },
-      { kind: 'action', id: 'lookup-anon', title: 'Tra cứu tiến độ sự vụ ẩn danh', subtitle: 'Nhập mã phiếu (VD: #HR-0010) để theo dõi', icon: 'search' },
-      { kind: 'action', id: 'send-kudo', title: 'Gửi thiệp tri ân đồng nghiệp', subtitle: 'Ghi nhận đóng góp, an toàn & sáng kiến Kaizen', icon: 'heartHand' },
-      { kind: 'action', id: 'ask-crema', title: 'Hỏi trợ lý HSE Crema AI', subtitle: 'Tra cứu quy định PPE, PCCC, LOTO 24/7', icon: 'bot' }
+      { kind: 'action', id: 'create-ticket', title: tr('Tạo phiếu khiếu nại / thắc mắc HR', 'Submit HR inquiry or complaint'), subtitle: tr('Gửi yêu cầu bảo mật có tên hoặc ẩn danh', 'Submit a named or confidential request'), icon: 'plus' },
+      { kind: 'action', id: 'lookup-anon', title: tr('Tra cứu tiến độ sự vụ ẩn danh', 'Track anonymous case status'), subtitle: tr('Nhập mã phiếu (VD: #HR-0010) để theo dõi', 'Enter Case ID (e.g. HR-0412) to track'), icon: 'search' },
+      { kind: 'action', id: 'send-kudo', title: tr('Gửi thiệp tri ân đồng nghiệp', 'Send colleague appreciation card'), subtitle: tr('Ghi nhận đóng góp, an toàn & sáng kiến Kaizen', 'Recognize teamwork, safety & Kaizen ideas'), icon: 'heartHand' },
+      { kind: 'action', id: 'ask-crema', title: tr('Hỏi trợ lý HSE Crema AI', 'Ask Crema AI Safety Assistant'), subtitle: tr('Tra cứu quy định PPE, PCCC, LOTO 24/7', 'Look up PPE, fire safety & LOTO rules 24/7'), icon: 'bot' }
     ].filter(a => matches(a.title + ' ' + a.subtitle));
 
-    const docs = (data?.documents || S.documents || []).filter(d => matches(d.title + ' ' + d.id + ' ' + (d.clauses?.map(c=>c.title).join(' ')||''))).map(d => {
+    const docs = (data?.documents || S.documents || []).filter(d => matches(d.title + ' ' + tx(d.title) + ' ' + d.id + ' ' + (d.clauses?.map(c=>c.title+' '+tx(c.title)).join(' ')||''))).map(d => {
       const isExp = docStatus(d) === 'expired';
       return {
         kind: 'doc',
         id: d.id,
-        title: `${d.id} · ${d.title}`,
-        subtitle: isExp ? 'Đã hết hiệu lực · Kho lưu trữ lịch sử (ngưng trích dẫn)' : `${d.clauses?.length || 0} điều khoản quy chế an toàn còn hiệu lực`,
+        title: `${d.id} · ${tx(d.title)}`,
+        subtitle: isExp ? tr('Đã hết hiệu lực · Kho lưu trữ lịch sử (ngưng trích dẫn)', 'Expired · Historical archive (excluded from citations)') : tr(`${d.clauses?.length || 0} điều khoản quy chế an toàn còn hiệu lực`, `${d.clauses?.length || 0} active safety clauses`),
         icon: 'file'
       };
     });
@@ -25,29 +25,29 @@ function searchData(query,u=currentUser(),data=db) {
       kind:'module',
       id:r,
       title:S.nav[r],
-      subtitle:'Module hệ thống',
+      subtitle:tr('Module hệ thống', 'Portal module'),
       icon:NAV_ICONS[r] || 'grid'
     }));
 
-    const tickets = visibleTickets(u,data).filter(t=>matches(t.title+' '+t.code)).map(t=>({
+    const tickets = visibleTickets(u,data).filter(t=>matches(t.title+' '+tx(t.title)+' '+t.code)).map(t=>({
       kind:'ticket',
       id:t.id,
-      title:t.title,
+      title:tx(t.title),
       subtitle:`${t.code} · ${S.tickets.states[t.status] || t.status}`,
       icon:t.anonymous?'lock':'ticket'
     }));
 
-    const news = visibleNews(u,data).filter(n=>matches(n.title)).map(n=>({
+    const news = visibleNews(u,data).filter(n=>matches(n.title+' '+tx(n.title))).map(n=>({
       kind:'news',
       id:n.id,
-      title:n.title,
-      subtitle:`Bản tin ${S.news.audienceNames[n.audience] || 'nội bộ'}`,
+      title:tx(n.title),
+      subtitle:tr(`Bản tin ${S.news.audienceNames[n.audience] || 'nội bộ'}`, `${S.news.audienceNames[n.audience] || 'Internal'} news`),
       icon:'news'
     }));
 
     return [...quickActions, ...modules, ...tickets, ...docs, ...news].slice(0,32);
   }
-  function avatar(id,cls='') {const p=person(id);if(!p)return `<span class="avatar ${cls}">${icon('user')}</span>`;return `<span class="avatar ${cls}" title="${esc(p.name)}" aria-label="${esc(p.name)}">${esc(initials(p.name))}</span>`;}
+  function avatar(id,cls='') {const p=person(id);if(!p)return `<span class="avatar ${cls}">${icon('user')}</span>`;const pn=tx(p.name);return `<span class="avatar ${cls}" title="${esc(pn)}" aria-label="${esc(pn)}">${esc(initials(p.name))}</span>`;}
   function timeAgo(dateInput) {
     if(!dateInput) return '';
     try {
@@ -55,10 +55,10 @@ function searchData(query,u=currentUser(),data=db) {
       const target = new Date(dateInput);
       const diffMs = now.getTime() - target.getTime();
       const diffDays = Math.floor(diffMs / 86400000);
-      if(diffDays <= 0) return 'Hôm nay';
-      if(diffDays === 1) return 'Hôm qua';
-      if(diffDays < 7) return `${diffDays} ngày trước`;
-      if(diffDays < 30) return `${Math.floor(diffDays / 7)} tuần trước`;
+      if(diffDays <= 0) return tr('Hôm nay', 'Today');
+      if(diffDays === 1) return tr('Hôm qua', 'Yesterday');
+      if(diffDays < 7) return tr(`${diffDays} ngày trước`, `${diffDays}d ago`);
+      if(diffDays < 30) return tr(`${Math.floor(diffDays / 7)} tuần trước`, `${Math.floor(diffDays / 7)}w ago`);
       return shortDate(dateInput);
     } catch(e) {
       return String(dateInput);
@@ -75,7 +75,7 @@ function searchData(query,u=currentUser(),data=db) {
         ${icon(error ? 'alert' : 'checkCircle', 'sm')}
         <span style="flex:1;font-size:13px;font-weight:500">${esc(text)}</span>
         ${actionText ? `<button type="button" class="toast-action-btn" style="background:rgba(255,255,255,0.2);border:0;color:#fff;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:4px;cursor:pointer;margin-left:4px">${esc(actionText)}</button>` : ''}
-        <button type="button" class="toast-close-btn" aria-label="Đóng" style="background:none;border:0;color:currentColor;opacity:0.75;cursor:pointer;padding:2px;display:flex;align-items:center">${icon('close', 'xs')}</button>
+        <button type="button" class="toast-close-btn" aria-label="${esc(S.common.close)}" style="background:none;border:0;color:currentColor;opacity:0.75;cursor:pointer;padding:2px;display:flex;align-items:center">${icon('close', 'xs')}</button>
       </div>
       <div class="toast-progress-bar"></div>
     `;
@@ -188,7 +188,7 @@ function searchData(query,u=currentUser(),data=db) {
   const applyTheme = () => Settings.applyTheme();
 
   /* Sole Modal Mechanism: confirmDialog */
-  function confirmDialog({ title = 'Xác nhận', message = 'Bạn có chắc chắn muốn thực hiện?', confirmText = 'Xác nhận', cancelText = 'Hủy', danger = false } = {}) {
+  function confirmDialog({ title = S.common.confirm, message = tr('Bạn có chắc chắn muốn thực hiện?', 'Are you sure you want to proceed?'), confirmText = S.common.confirm, cancelText = S.common.cancel, danger = false } = {}) {
     return new Promise((resolve) => {
       const root = document.getElementById('modal-root') || document.body;
       const prevActive = document.activeElement;
@@ -200,7 +200,7 @@ function searchData(query,u=currentUser(),data=db) {
         <section class="modal confirm-modal" style="max-width:440px">
           <header class="modal-header">
             <h2 id="modal-title">${esc(title)}</h2>
-            <button type="button" class="icon-btn dialog-close-btn" aria-label="Đóng">${icon('close')}</button>
+            <button type="button" class="icon-btn dialog-close-btn" aria-label="${esc(S.common.close)}">${icon('close')}</button>
           </header>
           <div class="modal-body">
             <p class="modal-description">${esc(message)}</p>

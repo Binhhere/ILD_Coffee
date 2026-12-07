@@ -88,7 +88,8 @@ function runLogicTests(data = db) {
         const anonVisibleToHm = visibleInternalNotes(anonWithNotes, hm).length > 0;
         const prioValid = data.tickets.every(t => t.ticketType === 'request' ? ['normal', 'high'].includes(t.priority) : t.priority === null);
         const prioVisibilityOk = !canViewPriority(factoryEmp) && !canViewPriority(dept) && canViewPriority(hr) && canViewPriority(hm) && canViewPriority(director);
-        const prioBadgeHidden = priorityBadge(tWithNotes, factoryEmp) === '' && priorityBadge(tWithNotes, hr).includes('Ưu tiên');
+        const prioBadge = priorityBadge(tWithNotes, hr);
+        const prioBadgeHidden = priorityBadge(tWithNotes, factoryEmp) === '' && (prioBadge.includes('Ưu tiên') || prioBadge.includes('Priority'));
         const openReqs = data.tickets.filter(t => t.ticketType === 'request' && t.status !== 'done');
         const sortedAsc = sortTickets(openReqs, 'priority-asc', hr);
         const firstHighIdx = sortedAsc.findIndex(t => t.priority === 'high');
@@ -153,38 +154,56 @@ function runLogicTests(data = db) {
         return allJobsHaveCriteria && avgOk;
       },
       // 22. Giao diện sáng mặc định & chuẩn dữ liệu xuất CSV bảo mật
-      () => PREFS_DEFAULTS.theme === 'light' && !visibleTickets(hr, data).some(t => t.anonymous)
+      () => PREFS_DEFAULTS.theme === 'light' && !visibleTickets(hr, data).some(t => t.anonymous),
+      // 23. Song ngữ Anh-Việt: đầy đủ khóa từ điển & chuyển đổi trực tiếp giữ tham chiếu S.jobs
+      () => {
+        if (typeof checkI18nCompleteness !== 'function' || typeof applyLocale !== 'function') return false;
+        const missing = checkI18nCompleteness();
+        const prevLang = typeof getLang === 'function' ? getLang() : 'vi';
+        let okSwitch = false;
+        try {
+          applyLocale('en');
+          const jobsRefOk = S.jobs === db.jobs;
+          const navChanged = S.nav.home !== I18N.vi.nav.home;
+          applyLocale('vi');
+          okSwitch = jobsRefOk && navChanged && S.jobs === db.jobs && S.nav.home === I18N.vi.nav.home;
+        } finally {
+          applyLocale(prevLang);
+        }
+        return missing.length === 0 && okSwitch;
+      }
     ];
 
     const checkLabels = [
-      'HR_HANDLER không thấy phiếu ẩn danh ở danh sách, tìm kiếm và số liệu',
-      'DEPT_MANAGER không truy cập phiếu ẩn danh, kể cả bằng mã',
-      'Phiếu ẩn danh chỉ được giao cho HR_MANAGER hoặc GENERAL_DIRECTOR',
-      'SLA chuẩn đóng băng trong thời gian chờ bổ sung',
-      'Trần 15 ngày vẫn chạy trong thời gian đóng băng',
-      'SLA loại thứ Bảy và Chủ nhật',
-      'Nguồn Crema loại văn bản đã hết hạn',
-      'Phiếu hoàn thành có CSAT, bị khóa và không mở lại',
-      'Bài viết không tự duyệt; kết quả thử việc cần HR xác nhận',
-      'Kiosk chặn lưu dữ liệu và không ghi nhớ đăng nhập',
-      'Bảo vệ sinh nhật bí mật: không rò rỉ danh tính, ngày sinh trước ngày kỷ niệm',
-      'Migrate cấu hình Settings mượt mà và Kiosk chặn lưu prefs',
-      'Thư viện phân loại Còn/Hết hiệu lực chuẩn xác và Crema loại văn bản cũ',
-      'Ghi chú nội bộ và mức ưu tiên (2 mức) ẩn với người gửi; HR lọc/sắp xếp ưu tiên & phân luồng phòng ban',
-      'Thời hạn đóng phiếu 3 ngày: tính đếm ngược và tự động đóng, khóa phiếu khi quá hạn',
-      'Thiệp tri ân công khai chờ duyệt ẩn với người ngoài cho tới khi Quản lý phê duyệt',
-      'Tùy chọn thông báo đồng bộ theo từng tài khoản và không tắt được thông báo khẩn cấp',
-      'Chuyển cấp quá hạn SLA 3 tầng (Cấp 2/Cấp 3) và bảo vệ quyền Quản trị tri thức Crema AI',
-      'Tin tuyển dụng quá hạn tự động khóa ứng tuyển & giới thiệu ngoài',
-      'Kho hồ sơ chuẩn hóa 1 SĐT = 1 CV, định mức 1+3 và HR READ-DELETE',
-      'Tiêu chí tuyển dụng (3 trường) và tính điểm Fit Scorecard (1–5)',
-      'Giao diện sáng mặc định và xuất dữ liệu tôn trọng bảo mật phiếu ẩn danh'
+      tr('HR_HANDLER không thấy phiếu ẩn danh ở danh sách, tìm kiếm và số liệu', 'HR_HANDLER cannot see anonymous tickets in lists, search, or metrics'),
+      tr('DEPT_MANAGER không truy cập phiếu ẩn danh, kể cả bằng mã', 'DEPT_MANAGER cannot access anonymous tickets, even by code'),
+      tr('Phiếu ẩn danh chỉ được giao cho HR_MANAGER hoặc GENERAL_DIRECTOR', 'Anonymous tickets can only be assigned to HR_MANAGER or GENERAL_DIRECTOR'),
+      tr('SLA chuẩn đóng băng trong thời gian chờ bổ sung', 'Standard SLA freezes while awaiting follow-up'),
+      tr('Trần 15 ngày vẫn chạy trong thời gian đóng băng', '15-day cap keeps running during freeze period'),
+      tr('SLA loại thứ Bảy và Chủ nhật', 'SLA excludes Saturday and Sunday'),
+      tr('Nguồn Crema loại văn bản đã hết hạn', 'Crema sources exclude expired documents'),
+      tr('Phiếu hoàn thành có CSAT, bị khóa và không mở lại', 'Completed tickets include CSAT, stay locked, and cannot reopen'),
+      tr('Bài viết không tự duyệt; kết quả thử việc cần HR xác nhận', 'News does not auto-approve; probation review requires HR confirmation'),
+      tr('Thiết bị dùng chung chặn lưu dữ liệu và không ghi nhớ đăng nhập', 'Shared-device mode blocks persistence and login memory'),
+      tr('Bảo vệ sinh nhật bí mật: không rò rỉ danh tính, ngày sinh trước ngày kỷ niệm', 'Secret birthday guard prevents identity or date leak prior to milestone'),
+      tr('Migrate cấu hình Settings mượt mà và thiết bị dùng chung chặn lưu prefs', 'Settings migration runs cleanly and shared-device mode blocks saving prefs'),
+      tr('Thư viện phân loại Còn/Hết hiệu lực chuẩn xác và Crema loại văn bản cũ', 'Library accurately classifies active vs. expired docs and Crema excludes outdated ones'),
+      tr('Ghi chú nội bộ và mức ưu tiên (2 mức) ẩn với người gửi; HR lọc/sắp xếp ưu tiên & phân luồng phòng ban', 'Internal notes and 2-tier priority stay hidden from requester; HR filters/sorts priority & routes by department'),
+      tr('Thời hạn đóng phiếu 3 ngày: tính đếm ngược và tự động đóng, khóa phiếu khi quá hạn', '3-day closure window counts down and auto-closes/locks overdue tickets'),
+      tr('Thiệp tri ân công khai chờ duyệt ẩn với người ngoài cho tới khi Quản lý phê duyệt', 'Pending public recognition cards stay hidden from outsiders until Manager approval'),
+      tr('Tùy chọn thông báo đồng bộ theo từng tài khoản và không tắt được thông báo khẩn cấp', 'Notification preferences sync per account and cannot mute urgent notices'),
+      tr('Chuyển cấp quá hạn SLA 3 tầng (Cấp 2/Cấp 3) và bảo vệ quyền Quản trị tri thức Crema AI', '3-tier SLA escalation (Tier 2/Tier 3) and Crema AI Knowledge Admin access protection'),
+      tr('Tin tuyển dụng quá hạn tự động khóa ứng tuyển & giới thiệu ngoài', 'Expired job postings automatically lock new applications and referrals'),
+      tr('Kho hồ sơ chuẩn hóa 1 SĐT = 1 CV, định mức 1+3 và HR READ-DELETE', 'Talent pool normalizes 1 phone = 1 CV, enforces 1+3 quota, and HR READ-DELETE permissions'),
+      tr('Tiêu chí tuyển dụng (3 trường) và tính điểm Fit Scorecard (1–5)', 'Recruitment criteria (3 fields) and Fit Scorecard rating calculation (1–5)'),
+      tr('Giao diện sáng mặc định và xuất dữ liệu tôn trọng bảo mật phiếu ẩn danh', 'Default light theme and CSV exports respect anonymous ticket privacy'),
+      tr('Song ngữ Anh-Việt (i18n): đầy đủ khóa từ điển và chuyển đổi trực tiếp', 'Bilingual VI/EN (i18n): complete dictionary parity and live locale switching')
     ];
 
     return checks.map((check, i) => {
       let passed = false;
       try { passed = !!check(); } catch (e) { console.error('Test ' + (i+1) + ' error:', e); }
-      return { name: checkLabels[i] || ('Kiểm tra logic ' + (i+1)), passed };
+      return { name: checkLabels[i] || (tr('Kiểm tra logic ', 'Logic check ') + (i+1)), passed };
     });
   }
 
@@ -195,7 +214,7 @@ function runLogicTests(data = db) {
     const total = state.tests.length;
     root.innerHTML = `
       <div class="notice ${passed===total?'success':'warning'}" role="status">
-        <strong>${passed===total?'Đạt hoàn toàn':'Cần kiểm tra'}</strong>${S.common.dot}${passed} / ${total} kiểm tra đạt
+        <strong>${passed===total?tr('Đạt hoàn toàn','All passed'):tr('Cần kiểm tra','Needs review')}</strong>${S.common.dot}${passed} / ${total} ${tr('kiểm tra đạt','checks passed')}
       </div>
       <div class="mt16 stack gap6">
         ${state.tests.map((t, i) => `
@@ -203,7 +222,7 @@ function runLogicTests(data = db) {
             <span>${i+1}. ${esc(t.name)}</span>
             <span class="row gap8 items-center ${t.passed?'success':'danger'}">
               ${icon(t.passed?'checkCircle':'alert','sm')}
-              <strong>${t.passed?'Đạt':'Không đạt'}</strong>
+              <strong>${t.passed?tr('Đạt','Passed'):tr('Không đạt','Failed')}</strong>
             </span>
           </div>
         `).join('')}

@@ -17,19 +17,19 @@ const clone = value => JSON.parse(JSON.stringify(value));
   const dateObj = value => new Date(String(value).slice(0,10)+'T00:00:00Z');
   const isoDate = value => value.toISOString().slice(0,10);
   const calendarDays = (from,to) => Math.max(0,Math.floor((dateObj(to)-dateObj(from))/DAY));
-  const dateLabel = value => { if (!value) return '—'; const d = dateObj(value); return isNaN(d.getTime()) ? String(value) : new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(d); };
-  const shortDate = value => { if (!value) return '—'; const d = dateObj(value); return isNaN(d.getTime()) ? String(value) : new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',timeZone:'UTC'}).format(d); };
+  const dateLabel = value => { if (!value) return '—'; const d = dateObj(value); return isNaN(d.getTime()) ? String(value) : new Intl.DateTimeFormat(typeof isEn==='function'&&isEn()?'en-GB':'vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(d); };
+  const shortDate = value => { if (!value) return '—'; const d = dateObj(value); return isNaN(d.getTime()) ? String(value) : new Intl.DateTimeFormat(typeof isEn==='function'&&isEn()?'en-GB':'vi-VN',{day:'2-digit',month:'2-digit',timeZone:'UTC'}).format(d); };
   const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim().replace(/\s+/g,' ');
   function workDays(from,to) { let n=0; for(let d=dateObj(from).getTime()+DAY;d<=dateObj(to).getTime();d+=DAY) { const day=new Date(d).getUTCDay(); if(day!==0&&day!==6)n++; } return n; }
   // Cấu hình Pipeline Tuyển dụng linh hoạt (Flexible Pipeline)
   const RECRUIT_STATUSES = [
-    { id: 'received',  label: 'Tiếp nhận',    type: 'start',   hue: 'blue',   icon: 'inbox',     cls: 'st-blue' },
-    { id: 'screening', label: 'Thẩm định',    type: 'active',  hue: 'violet', icon: 'filter',    cls: 'st-violet' },
-    { id: 'waiting',   label: 'Chờ bổ sung',  type: 'waiting', hue: 'slate',  icon: 'clock',     cls: 'st-slate' },
-    { id: 'interview', label: 'Hẹn phỏng vấn',type: 'active',  hue: 'amber',  icon: 'users',     cls: 'st-amber' },
-    { id: 'probation', label: 'Thử việc',     type: 'active',  hue: 'amber',  icon: 'briefcase', cls: 'st-amber' },
-    { id: 'hired',     label: 'Đã tuyển',     type: 'success', hue: 'green',  icon: 'check',     cls: 'st-green' },
-    { id: 'rejected',  label: 'Từ chối',      type: 'fail',    hue: 'red',    icon: 'close',     cls: 'st-red' }
+    { id: 'received',  labelVi: 'Tiếp nhận',     labelEn: 'Received',     get label() { return typeof tr==='function' ? tr(this.labelVi, this.labelEn) : this.labelVi; }, type: 'start',   hue: 'blue',   icon: 'inbox',     cls: 'st-blue' },
+    { id: 'screening', labelVi: 'Thẩm định',     labelEn: 'Screening',    get label() { return typeof tr==='function' ? tr(this.labelVi, this.labelEn) : this.labelVi; }, type: 'active',  hue: 'violet', icon: 'filter',    cls: 'st-violet' },
+    { id: 'waiting',   labelVi: 'Chờ bổ sung',   labelEn: 'Awaiting CV',  get label() { return typeof tr==='function' ? tr(this.labelVi, this.labelEn) : this.labelVi; }, type: 'waiting', hue: 'slate',  icon: 'clock',     cls: 'st-slate' },
+    { id: 'interview', labelVi: 'Hẹn phỏng vấn', labelEn: 'Interview',    get label() { return typeof tr==='function' ? tr(this.labelVi, this.labelEn) : this.labelVi; }, type: 'active',  hue: 'amber',  icon: 'users',     cls: 'st-amber' },
+    { id: 'probation', labelVi: 'Thử việc',      labelEn: 'Probation',    get label() { return typeof tr==='function' ? tr(this.labelVi, this.labelEn) : this.labelVi; }, type: 'active',  hue: 'amber',  icon: 'briefcase', cls: 'st-amber' },
+    { id: 'hired',     labelVi: 'Đã tuyển',      labelEn: 'Hired',        get label() { return typeof tr==='function' ? tr(this.labelVi, this.labelEn) : this.labelVi; }, type: 'success', hue: 'green',  icon: 'check',     cls: 'st-green' },
+    { id: 'rejected',  labelVi: 'Từ chối',       labelEn: 'Rejected',     get label() { return typeof tr==='function' ? tr(this.labelVi, this.labelEn) : this.labelVi; }, type: 'fail',    hue: 'red',    icon: 'close',     cls: 'st-red' }
   ];
 
   function getRecruitStatus(key) {
@@ -47,29 +47,31 @@ const clone = value => JSON.parse(JSON.stringify(value));
   }
 
   function actionLabel(act) {
+    const en = typeof isEn === 'function' && isEn();
     const map = {
-      create: 'Nộp hồ sơ',
-      change_status: 'Chuyển trạng thái',
-      request_info: 'Yêu cầu bổ sung',
-      reject: 'Từ chối hồ sơ',
-      confirm_success: 'Xác nhận đạt thử việc / Hoàn tất'
+      create: en ? 'Application submitted' : 'Nộp hồ sơ',
+      change_status: en ? 'Status changed' : 'Chuyển trạng thái',
+      request_info: en ? 'Requested info' : 'Yêu cầu bổ sung',
+      reject: en ? 'Application rejected' : 'Từ chối hồ sơ',
+      confirm_success: en ? 'Probation confirmed / Completed' : 'Xác nhận đạt thử việc / Hoàn tất'
     };
-    return map[act] || act || 'Cập nhật';
+    return map[act] || act || (en ? 'Updated' : 'Cập nhật');
   }
 
   function generalRoleTitle(personOrRole) {
     const role = typeof personOrRole === 'string' ? personOrRole : personOrRole?.role;
+    const en = typeof isEn === 'function' && isEn();
     const map = {
-      EMPLOYEE_FACTORY: 'Kỹ sư nhà máy',
-      ENGINEER: 'Kỹ sư nhà máy',
-      HR_HANDLER: 'Chuyên viên Nhân sự',
-      HR_MANAGER: 'Quản lý Nhân sự',
-      GENERAL_DIRECTOR: 'Ban Giám đốc',
-      DEPT_MANAGER: 'Quản lý bộ phận',
-      DIGITAL_ADMIN: 'Truyền thông nội bộ',
-      SUPER_ADMIN: 'Quản trị hệ thống'
+      EMPLOYEE_FACTORY: en ? 'Plant Engineer' : 'Kỹ sư nhà máy',
+      ENGINEER: en ? 'Plant Engineer' : 'Kỹ sư nhà máy',
+      HR_HANDLER: en ? 'HR Specialist' : 'Chuyên viên Nhân sự',
+      HR_MANAGER: en ? 'HR Manager' : 'Quản lý Nhân sự',
+      GENERAL_DIRECTOR: en ? 'Executive Board' : 'Ban Giám đốc',
+      DEPT_MANAGER: en ? 'Department Manager' : 'Quản lý bộ phận',
+      DIGITAL_ADMIN: en ? 'Internal Comms' : 'Truyền thông nội bộ',
+      SUPER_ADMIN: en ? 'System Admin' : 'Quản trị hệ thống'
     };
-    return map[role] || 'Nhân sự iLD Coffee';
+    return map[role] || (en ? 'iLD Coffee Staff' : 'Nhân sự iLD Coffee');
   }
   function isCompactOrTouch() {
     return typeof window !== 'undefined' && typeof window.innerWidth === 'number' && (window.innerWidth <= 768 || (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches));

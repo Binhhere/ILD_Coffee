@@ -5491,6 +5491,11 @@
     cursor: pointer;
   }
   .jobin-k-title:hover { color: var(--primary); text-decoration: underline; }
+  @media (max-width: 1120px) and (min-width: 1021px) {
+    .jobin-card { grid-template-columns: minmax(230px, 265px) minmax(0, 1fr) 144px; gap: 12px; padding: 16px; }
+    .jobin-mini-bars { gap: 4px; padding: 4px 8px; }
+    .jobin-bar-lbl { font-size: 11px; }
+  }
   @media (max-width: 1020px) {
     .jobin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .jobin-card { grid-template-columns: 1fr; gap: 12px; padding: 14px 16px; }

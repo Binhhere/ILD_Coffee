@@ -92,6 +92,7 @@ function parseRoute(hash = location.hash) {
   /* === SETTINGS MODULE === */
   const PREFS_DEFAULTS = {
     theme: 'light', // 'light' | 'dark' | 'system'
+    lang: 'vi', // 'vi' | 'en'
     concept: 'espresso', // 'espresso' | 'herbal'
     fontScale: 2, // fixed large text default
     density: 'compact', // fixed compact density default

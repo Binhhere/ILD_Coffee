@@ -155,7 +155,7 @@ function resetKioskTimer() {
       curtain.id = 'rest-lock-curtain';
       curtain.setAttribute('role', 'dialog');
       curtain.setAttribute('aria-modal', 'true');
-      curtain.setAttribute('aria-label', 'Màn hình nghỉ ngơi');
+      curtain.setAttribute('aria-label', tr('Màn hình nghỉ ngơi', 'Rest screen'));
       const container = $('#device') || document.body;
       container.appendChild(curtain);
     }
@@ -178,12 +178,12 @@ function resetKioskTimer() {
     curtain.className = 'rest-lock-curtain';
     curtain.innerHTML = `
       <div class="rest-lock-blackout"></div>
-      <div class="rest-lock-switcher" id="rest-lock-switcher" role="toolbar" aria-label="Chuyển chế độ hình nền Sáng/Chiều">
-        <button type="button" class="rest-lock-switch-btn ${currentTheme === 'white' ? 'active' : ''}" data-theme="white" title="Hình nền phiên bản Trắng (Sáng)">
-          ☀️ Sáng
+      <div class="rest-lock-switcher" id="rest-lock-switcher" role="toolbar" aria-label="${esc(tr('Chuyển chế độ hình nền Sáng/Chiều', 'Switch Morning/Evening lock backdrop'))}">
+        <button type="button" class="rest-lock-switch-btn ${currentTheme === 'white' ? 'active' : ''}" data-theme="white" title="${esc(tr('Hình nền phiên bản Trắng (Sáng)', 'Morning light theme'))}">
+          ${tr('☀️ Sáng', '☀️ Morning')}
         </button>
-        <button type="button" class="rest-lock-switch-btn ${currentTheme === 'yellow' ? 'active' : ''}" data-theme="yellow" title="Hình nền phiên bản Vàng (Chiều/Tối)">
-          🌙 Chiều
+        <button type="button" class="rest-lock-switch-btn ${currentTheme === 'yellow' ? 'active' : ''}" data-theme="yellow" title="${esc(tr('Hình nền phiên bản Vàng (Chiều/Tối)', 'Evening warm theme'))}">
+          ${tr('🌙 Chiều', '🌙 Evening')}
         </button>
       </div>
       <div class="rest-lock-stage">
@@ -453,6 +453,11 @@ function resetKioskTimer() {
         let val = control.dataset.val;
         if (key === 'fontScale') val = Number(val);
         Settings.set(key, val);
+        if (key === 'lang' && typeof applyLocale === 'function') {
+          applyLocale(val);
+          renderShell();
+          break;
+        }
         renderPage(true);
         break;
       }
@@ -493,7 +498,7 @@ function resetKioskTimer() {
           persist();
           renderHeader();
           renderPage(true);
-          toast('Đã cập nhật tùy chọn thông báo');
+          toast(tr('Đã cập nhật tùy chọn thông báo', 'Notification preferences updated'));
         }
         break;
       }
@@ -506,29 +511,29 @@ function resetKioskTimer() {
           u.settings.birthdayVisibility = vis;
           persist();
           renderPage(true);
-          toast('Đã lưu tùy chọn hiển thị ngày sinh');
+          toast(tr('Đã lưu tùy chọn hiển thị ngày sinh', 'Birthday visibility updated'));
         }
         break;
       }
       case 'clear-drafts': {
         localStorage.removeItem(STORAGE.draft);
         state.draft = null;
-        toast('Đã xóa bản nháp');
+        toast(tr('Đã xóa bản nháp', 'Drafts cleared'));
         break;
       }
       case 'reset-demo-data': {
         const ok = await confirmDialog({
-          title: 'Khôi phục dữ liệu mặc định',
-          message: 'Thao tác này sẽ xóa sạch thay đổi và khôi phục dữ liệu mặc định. Bạn có chắc chắn không?',
-          confirmText: 'Xóa & Khôi phục',
-          cancelText: 'Hủy',
+          title: tr('Khôi phục dữ liệu mặc định', 'Reset default demo data'),
+          message: tr('Thao tác này sẽ xóa sạch thay đổi và khôi phục dữ liệu mặc định. Bạn có chắc chắn không?', 'This will erase local changes and restore the default demo dataset. Continue?'),
+          confirmText: tr('Xóa & Khôi phục', 'Reset data'),
+          cancelText: S.common.cancel,
           danger: true
         });
         if (ok) {
           localStorage.removeItem(STORAGE.data);
           db = makeSeed();
           persist();
-          toast('Đã khôi phục dữ liệu mặc định');
+          toast(tr('Đã khôi phục dữ liệu mặc định', 'Default data restored'));
           go('home');
         }
         break;
@@ -537,32 +542,32 @@ function resetKioskTimer() {
         const target = person(id);
         if (!target) return;
         const ok = await confirmDialog({
-          title: 'Đặt lại mật khẩu',
-          message: `Bạn có chắc muốn đặt lại mật khẩu mặc định (iLD@2026) cho ${target.name} (${target.id})? Người dùng sẽ phải đổi mật khẩu ở lần đăng nhập tới.`,
-          confirmText: 'Đặt lại mật khẩu',
-          cancelText: 'Hủy'
+          title: tr('Đặt lại mật khẩu', 'Reset password'),
+          message: tr(`Bạn có chắc muốn đặt lại mật khẩu mặc định (iLD@2026) cho ${target.name} (${target.id})? Người dùng sẽ phải đổi mật khẩu ở lần đăng nhập tới.`, `Reset default password (iLD@2026) for ${tx(target.name)} (${target.id})? They will be prompted to change it on next sign-in.`),
+          confirmText: tr('Đặt lại mật khẩu', 'Reset password'),
+          cancelText: S.common.cancel
         });
         if (ok) {
           target.mustChange = true;
           persist();
           renderPage(true);
-          toast(`Đã đặt lại mật khẩu cho ${target.name}`);
+          toast(tr(`Đã đặt lại mật khẩu cho ${target.name}`, `Password reset for ${tx(target.name)}`));
         }
         break;
       }
       case 'reset-password-flag': {
         const ok = await confirmDialog({
-          title: 'Yêu cầu đổi mật khẩu toàn bộ',
-          message: 'Thao tác này sẽ yêu cầu TẤT CẢ nhân viên phải đổi mật khẩu trong lần đăng nhập kế tiếp. Bạn có chắc chắn không?',
-          confirmText: 'Xác nhận toàn bộ',
-          cancelText: 'Hủy',
+          title: tr('Yêu cầu đổi mật khẩu toàn bộ', 'Force password reset for all'),
+          message: tr('Thao tác này sẽ yêu cầu TẤT CẢ nhân viên phải đổi mật khẩu trong lần đăng nhập kế tiếp. Bạn có chắc chắn không?', 'All personnel will be required to change their password on next sign-in. Continue?'),
+          confirmText: tr('Xác nhận toàn bộ', 'Confirm all'),
+          cancelText: S.common.cancel,
           danger: true
         });
         if (ok) {
           db.people.forEach(p => { if (p.username) p.mustChange = true; });
           persist();
           renderPage(true);
-          toast('Đã bật cờ yêu cầu đổi mật khẩu cho toàn bộ tài khoản');
+          toast(tr('Đã bật cờ yêu cầu đổi mật khẩu cho toàn bộ tài khoản', 'Password-change flag enabled for all accounts'));
         }
         break;
       }
@@ -642,10 +647,10 @@ function resetKioskTimer() {
           <div style="background:#1F385C;color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #C29B38;">
             <div style="display:flex;align-items:center;gap:12px;">
               <span style="background:#FFD700;color:#1F385C;font-weight:800;font-size:12px;padding:3px 10px;border-radius:4px;letter-spacing:0.5px;">iLD Studio</span>
-              <span style="font-size:15px;font-weight:700;color:#fff;">Chế độ thiết kế toàn màn hình (Chuẩn Canva)</span>
+              <span style="font-size:15px;font-weight:700;color:#fff;">${tr('Chế độ thiết kế toàn màn hình (Chuẩn Canva)', 'Fullscreen Card Designer')}</span>
             </div>
             <button type="button" class="btn ghost sm" style="color:#FFD700;border-color:rgba(255,215,0,0.4);" onclick="document.getElementById('ild-canva-fullscreen-modal').remove()">
-              ✕ Thu nhỏ lại
+              ${tr('✕ Thu nhỏ lại', '✕ Exit fullscreen')}
             </button>
           </div>
           <iframe src="${src}" style="flex:1;width:100%;height:100%;border:none;" allow="clipboard-write"></iframe>
@@ -660,25 +665,25 @@ function resetKioskTimer() {
           iframe.contentWindow.postMessage({
             action: 'ILD_SET_CARD_DATA',
             kind: kind,
-            recipient: cardDesignState.recipientName || 'Đồng nghiệp',
-            department: 'Phân xưởng sản xuất',
+            recipient: cardDesignState.recipientName || tr('Đồng nghiệp', 'Colleague'),
+            department: tr('Phân xưởng sản xuất', 'Production Workshop'),
             message: cardDesignState.wishMessage || ''
           }, '*');
-          toast('Đã nạp lại mẫu thiết kế chuẩn iLD Coffee');
+          toast(tr('Đã nạp lại mẫu thiết kế chuẩn iLD Coffee', 'Reloaded iLD Coffee template'));
         }
         break;
       }
       case 'sync-wish-recipient-select': {
         const p = person(control.value);
         if (p) {
-          cardDesignState.recipientName = p.name;
+          cardDesignState.recipientName = tx(p.name);
           const iframe = $('#ild-canva-iframe');
           if (iframe && iframe.contentWindow) {
             iframe.contentWindow.postMessage({
               action: 'ILD_SET_CARD_DATA',
               kind: cardDesignState.currentKind || 'thanks',
-              recipient: p.name,
-              department: p.department || 'Phân xưởng sản xuất',
+              recipient: tx(p.name),
+              department: tx(p.department) || tr('Phân xưởng sản xuất', 'Production Workshop'),
               message: cardDesignState.wishMessage || ''
             }, '*');
           }
@@ -735,7 +740,7 @@ function resetKioskTimer() {
         $$('.color-swatch-btn').forEach(b => b.classList.toggle('active', b.dataset.color === '#FFFFFF'));
         const eraserBtn = $('button[data-action="canvas-eraser"]');
         if (eraserBtn) eraserBtn.classList.add('active');
-        toast('Đã chọn tẩy');
+        toast(tr('Đã chọn tẩy', 'Eraser selected'));
         break;
       }
       case 'canvas-undo': {
@@ -772,7 +777,7 @@ function resetKioskTimer() {
       }
       case 'add-paint-text': {
         cardDesignState.texts = cardDesignState.texts || [];
-        const defaultTxt = (cardDesignState.currentKind === 'thanks') ? 'Trân trọng cảm ơn bạn!' : 'Chúc mừng sinh nhật!';
+        const defaultTxt = (cardDesignState.currentKind === 'thanks') ? tr('Trân trọng cảm ơn bạn!', 'Thank you so much!') : tr('Chúc mừng sinh nhật!', 'Happy Birthday!');
         cardDesignState.texts.push({
           id: uid('TX'),
           text: defaultTxt,
@@ -902,7 +907,7 @@ function resetKioskTimer() {
         const dyn = $('#ticket-form-dynamic', form);
         if (dyn) dyn.innerHTML = renderTicketFormDynamicSection({ ticketType: nextType, anonymous });
         const submitLbl = $('#ticket-submit-label', form);
-        if (submitLbl) submitLbl.textContent = nextType === 'report' ? 'Gửi báo cáo' : nextType === 'complaint' ? 'Gửi khiếu nại' : 'Gửi yêu cầu';
+        if (submitLbl) submitLbl.textContent = nextType === 'report' ? tr('Gửi báo cáo', 'Submit report') : nextType === 'complaint' ? tr('Gửi khiếu nại', 'Submit complaint') : tr('Gửi yêu cầu', 'Submit request');
         syncRequesterStrip(anonymous);
         saveTicketDraft();
         break;
@@ -920,7 +925,7 @@ function resetKioskTimer() {
           date: ENV.businessDate,
           event: 'eventDeptReceived',
           actor: u.id,
-          note: `${S.tickets.depts[t.primaryDept] || t.primaryDept} tiếp nhận xử lý (${u.name})`
+          note: tr(`${S.tickets.depts[t.primaryDept] || t.primaryDept} tiếp nhận xử lý (${u.name})`, `${S.tickets.depts[t.primaryDept] || t.primaryDept} acknowledged case (${tx(u.name)})`)
         });
         persist();
         toast(S.tickets.deptReceivedToast);
@@ -981,7 +986,7 @@ function resetKioskTimer() {
       case 'set-faq-filter':state.faqBacklogFilter=control.dataset.filter||'pending';renderPage(true);break;
       case 'refresh-faq-backlog':
         if (typeof loadCremaAdminData === 'function') { loadCremaAdminData(true); }
-        else { toast('Đã làm mới danh sách FAQ Backlog (đã khử PII)'); renderPage(true); }
+        else { toast(tr('Đã làm mới danh sách FAQ Backlog (đã khử PII)', 'FAQ Backlog refreshed (PII scrubbed)')); renderPage(true); }
         break;
       case 'ingest-preset-doc':if(typeof ingestPresetDoc==='function')ingestPresetDoc();break;
       case 'toggle-crema-citation': {
@@ -1045,12 +1050,12 @@ function resetKioskTimer() {
           date: ENV.businessDate,
           event: 'eventReceived',
           actor: u.id,
-          note: `${u.name} tiếp nhận & phân loại: Chủ trì [${S.tickets.depts[chosenDept] || chosenDept}], Phụ trách [${personName(chosenAssignee)}]`
+          note: tr(`${u.name} tiếp nhận & phân loại: Chủ trì [${S.tickets.depts[chosenDept] || chosenDept}], Phụ trách [${personName(chosenAssignee)}]`, `${tx(u.name)} triaged & assigned: Lead [${S.tickets.depts[chosenDept] || chosenDept}], Assignee [${tx(personName(chosenAssignee))}]`)
         });
-        if (t.creator) notify(t.creator, `Phiếu ${t.code} đã được tiếp nhận và phân loại xử lý.`, 'tickets', t.id, 'ticket');
+        if (t.creator) notify(t.creator, tr(`Phiếu ${t.code} đã được tiếp nhận và phân loại xử lý.`, `Case ${t.code} has been acknowledged and assigned.`), 'tickets', t.id, 'ticket');
         persist();
         renderHeader();
-        toast(`Đã tiếp nhận & phân loại phiếu ${t.code}`);
+        toast(tr(`Đã tiếp nhận & phân loại phiếu ${t.code}`, `Acknowledged & triaged case ${t.code}`));
         go('ticket', t.id);
         break;
       }
@@ -1070,10 +1075,10 @@ function resetKioskTimer() {
           date: ENV.businessDate,
           event: 'eventReceived',
           actor: u.id,
-          note: `Đơn vị tiếp nhận bởi ${u.name}`
+          note: tr(`Đơn vị tiếp nhận bởi ${u.name}`, `Unit intake recorded by ${tx(u.name)}`)
         });
         persist();
-        toast('Đã tiếp nhận xử lý phiếu.');
+        toast(tr('Đã tiếp nhận xử lý phiếu.', 'Case acknowledged.'));
         go('ticket', t.id);
         break;
       }
@@ -1102,17 +1107,17 @@ function resetKioskTimer() {
           date: ENV.businessDate,
           event: 'eventWaiting',
           actor: u.id,
-          note: 'Tạm dừng SLA chờ kỹ sư bổ sung thông tin'
+          note: tr('Tạm dừng SLA chờ kỹ sư bổ sung thông tin', 'SLA paused awaiting engineer details')
         });
         t.messages = t.messages || [];
         t.messages.push({
           id: `M${Date.now()}`,
           sender: u.id,
-          text: '[Thông báo từ ban xử lý] Yêu cầu kỹ sư cung cấp thêm thông tin chứng từ. Đồng hồ SLA tạm dừng cho đến khi nhận được phản hồi.',
+          text: tr('[Thông báo từ ban xử lý] Yêu cầu kỹ sư cung cấp thêm thông tin chứng từ. Đồng hồ SLA tạm dừng cho đến khi nhận được phản hồi.', '[Handler Notice] Please provide additional details or documents. Standard SLA clock is paused until reply.'),
           date: ENV.businessDate
         });
         persist();
-        toast('Đã tạm dừng SLA.');
+        toast(tr('Đã tạm dừng SLA.', 'SLA paused.'));
         go('ticket', t.id);
         break;
       }
@@ -1130,10 +1135,10 @@ function resetKioskTimer() {
           date: ENV.businessDate,
           event: 'eventProgress',
           actor: u.id,
-          note: 'Tiếp tục xử lý sau khi nhận đủ thông tin, kích hoạt lại đồng hồ SLA'
+          note: tr('Tiếp tục xử lý sau khi nhận đủ thông tin, kích hoạt lại đồng hồ SLA', 'Resumed processing after receiving info; SLA clock restarted')
         });
         persist();
-        toast('Đã kích hoạt lại đồng hồ SLA.');
+        toast(tr('Đã kích hoạt lại đồng hồ SLA.', 'SLA clock resumed.'));
         go('ticket', t.id);
         break;
       }
@@ -1320,7 +1325,7 @@ function resetKioskTimer() {
         if (!Object.keys(state.appDecisions).length) {
           const jobApps = visibleApplications().filter(a => a.job === index && !['hired','rejected'].includes(getRecruitStatus(a).id));
           if (!jobApps.length) {
-            toast('Không có ứng viên đang xử lý để gửi phản hồi.', true);
+            toast(tr('Không có ứng viên đang xử lý để gửi phản hồi.', 'No active candidates available for feedback.'), true);
             break;
           }
           jobApps.forEach(a => { state.appDecisions[a.id] = 'advance'; });
@@ -1340,7 +1345,7 @@ function resetKioskTimer() {
         j.status = j.status === 'closed' ? 'open' : 'closed';
         persist();
         renderPage(true);
-        toast(j.status === 'closed' ? `Đã đóng vị trí "${j.title}"` : `Đã mở lại vị trí "${j.title}"`);
+        toast(j.status === 'closed' ? tr(`Đã đóng vị trí "${j.title}"`, `Closed position "${tx(j.title)}"`) : tr(`Đã mở lại vị trí "${j.title}"`, `Reopened position "${tx(j.title)}"`));
         break;
       }
       case 'toggle-app-select': {
@@ -1521,11 +1526,11 @@ function resetKioskTimer() {
         event.stopPropagation();
         const convId = control.dataset.id;
         state.openConvMenuId = null;
-        setModal('Xóa cuộc trò chuyện này?', `
-          <p class="muted mb20">Không thể hoàn tác.</p>
+        setModal(tr('Xóa cuộc trò chuyện này?', 'Delete this conversation?'), `
+          <p class="muted mb20">${esc(tr('Không thể hoàn tác.', 'This action cannot be undone.'))}</p>
           <div class="modal-actions between">
-            <button type="button" class="btn ghost" data-action="close-modal">Hủy</button>
-            <button type="button" class="btn danger" data-action="do-delete-crema-conv" data-id="${convId}">Xóa</button>
+            <button type="button" class="btn ghost" data-action="close-modal">${esc(S.common.cancel)}</button>
+            <button type="button" class="btn danger" data-action="do-delete-crema-conv" data-id="${convId}">${esc(tr('Xóa', 'Delete'))}</button>
           </div>
         `, { type: 'delete-conv' });
         break;
@@ -1540,7 +1545,7 @@ function resetKioskTimer() {
         } else {
           renderPage(true);
         }
-        toast('Đã xóa cuộc trò chuyện');
+        toast(tr('Đã xóa cuộc trò chuyện', 'Conversation deleted'));
         break;
       }
       case 'crema-suggestion':askCrema(S.crema.sampleQuestions[index]);break;
@@ -1550,12 +1555,12 @@ function resetKioskTimer() {
       case 'download-document':downloadDocument(id);break;
       case 'news-filter-dept':
         state.newsDept = control.dataset.dept || 'ALL';
-        showBrew('Đang lọc bản tin', '1013 → 0,5 mbar');
+        showBrew(tr('Đang lọc bản tin', 'Filtering news'), '1013 → 0,5 mbar');
         setTimeout(() => { hideBrew(); renderPage(); }, 180);
         break;
       case 'news-filter-kind':
         state.newsKind = control.dataset.kind || 'ALL';
-        showBrew('Đang lọc thể loại', '1013 → 0,5 mbar');
+        showBrew(tr('Đang lọc thể loại', 'Filtering category'), '1013 → 0,5 mbar');
         setTimeout(() => { hideBrew(); renderPage(); }, 180);
         break;
       case 'clear-news-search':
@@ -1575,7 +1580,7 @@ function resetKioskTimer() {
         break;
       case 'toggle-news-archive':
         state.newsView = (state.newsView === 'archive' ? 'active' : 'archive');
-        showBrew('Đang chuyển chế độ lưu trữ', '1013 → 0,5 mbar');
+        showBrew(tr('Đang chuyển chế độ lưu trữ', 'Switching archive view'), '1013 → 0,5 mbar');
         setTimeout(() => { hideBrew(); renderPage(); }, 180);
         break;
       case 'news-tab':if(['current','pending','archive'].includes(control.dataset.tab)){state.newsTab=control.dataset.tab;renderPage();}break;
@@ -1751,8 +1756,8 @@ function resetKioskTimer() {
     if(id==='card-message'||id==='wish-message'){
       const text=event.target.value||'';
       const liveBody=$('#live-card-body'), liveMan=$('#live-manual-body');
-      if(liveBody) liveBody.textContent = text || 'Cảm ơn bạn đã luôn tận tâm và hỗ trợ đồng đội!';
-      if(liveMan) liveMan.textContent = text || 'Cảm ơn bạn đã luôn đồng hành và hỗ trợ đồng nghiệp!';
+      if(liveBody) liveBody.textContent = text || tr('Cảm ơn bạn đã luôn tận tâm và hỗ trợ đồng đội!', 'Thank you for your dedication and support!');
+      if(liveMan) liveMan.textContent = text || tr('Cảm ơn bạn đã luôn đồng hành và hỗ trợ đồng nghiệp!', 'Thank you for always supporting the team!');
     }
     if(id==='template-wish-input'){
       const text = event.target.value || '';
@@ -1769,22 +1774,22 @@ function resetKioskTimer() {
           previewRec.textContent = text;
           previewRec.classList.remove('is-placeholder');
         } else {
-          previewRec.textContent = 'Tên người nhận';
+          previewRec.textContent = tr('Tên người nhận', 'Recipient name');
           previewRec.classList.add('is-placeholder');
         }
       }
     }
     if(id==='ticket-body'){
       const c=$('#ticket-body-count');
-      if(c) c.textContent=`(${(event.target.value||'').length} / 4000 ký tự)`;
+      if(c) c.textContent=`(${(event.target.value||'').length} / 4000 ${tr('ký tự', 'chars')})`;
     }
     if(id==='ticket-reply'){
       const c=$('#ticket-reply-count');
-      if(c) c.textContent=`(${(event.target.value||'').length} / 4000 ký tự)`;
+      if(c) c.textContent=`(${(event.target.value||'').length} / 4000 ${tr('ký tự', 'chars')})`;
     }
     if(id==='internal-note-input'){
       const c=$('#internal-note-count');
-      if(c) c.textContent=`(${(event.target.value||'').length} / 4000 ký tự)`;
+      if(c) c.textContent=`(${(event.target.value||'').length} / 4000 ${tr('ký tự', 'chars')})`;
     }
     if(event.target.closest('#ticket-form')&&event.target.type!=='file')saveTicketDraft();
   });
@@ -1792,9 +1797,9 @@ function resetKioskTimer() {
     const u = currentUser();
     if (!u) return;
     const nEl = $('#req-info-name'), cEl = $('#req-info-code'), dEl = $('#req-info-dept');
-    if (nEl) nEl.textContent = isAnon ? S.tickets.anonymousSender : u.name;
-    if (cEl) cEl.textContent = isAnon ? 'Đã ẩn' : u.id;
-    if (dEl) dEl.textContent = isAnon ? 'Bảo mật danh tính' : (u.department || 'iLD Coffee');
+    if (nEl) nEl.textContent = isAnon ? S.tickets.anonymousSender : tx(u.name);
+    if (cEl) cEl.textContent = isAnon ? tr('Đã ẩn', 'Hidden') : u.id;
+    if (dEl) dEl.textContent = isAnon ? tr('Bảo mật danh tính', 'Identity protected') : (tx(u.department) || 'iLD Coffee');
   }
   document.addEventListener('change',event=>{
     const el=event.target;
@@ -1820,7 +1825,7 @@ function resetKioskTimer() {
     if(el.id==='ticket-files')addTicketFiles(el);
     if(el.id==='application-cv'){const label=$('#application-cv-name');if(label)label.textContent=el.files[0]?.name||S.recruitment.cv;}
     if(el.id==='talent-pool-cv'){const label=$('#talent-pool-cv-name');if(label)label.textContent=el.files[0]?.name||S.recruitment.cv;}
-    if(el.id==='tp-kind'){const nameInp=$('#tp-name');const cur=currentUser();if(nameInp&&cur&&el.value==='self'&&!nameInp.value.trim())nameInp.value=cur.name;}
+    if(el.id==='tp-kind'){const nameInp=$('#tp-name');const cur=currentUser();if(nameInp&&cur&&el.value==='self'&&!nameInp.value.trim())nameInp.value=tx(cur.name);}
     if(el.id==='recruit-dept-filter'){state.recruitDeptFilter=el.value;renderPage(true);}
     if(el.id==='recruit-filter-job'){state.recruitFilter.job=el.value;renderPage(true);}
     if(el.id==='recruit-filter-type'){state.recruitFilter.type=el.value;renderPage(true);}
@@ -1856,12 +1861,12 @@ function resetKioskTimer() {
           previewRec.textContent = recName;
           previewRec.classList.remove('is-placeholder');
         } else {
-          previewRec.textContent = 'Tên người nhận';
+          previewRec.textContent = tr('Tên người nhận', 'Recipient name');
           previewRec.classList.add('is-placeholder');
         }
       }
       const recEl=$('#live-card-recipient');
-      if(recEl) recEl.textContent = recName || 'Đồng nghiệp';
+      if(recEl) recEl.textContent = recName || tr('Đồng nghiệp', 'Colleague');
     }
     if(el.closest('#ticket-form')&&el.type!=='file')saveTicketDraft();
   });
@@ -1996,11 +2001,11 @@ function resetKioskTimer() {
           event.preventDefault();
           const cid = state.openConvMenuId;
           state.openConvMenuId = null;
-          setModal('Xóa cuộc trò chuyện này?', `
-            <p class="muted mb20">Không thể hoàn tác.</p>
+          setModal(tr('Xóa cuộc trò chuyện này?', 'Delete this conversation?'), `
+            <p class="muted mb20">${esc(tr('Không thể hoàn tác.', 'This action cannot be undone.'))}</p>
             <div class="modal-actions between">
-              <button type="button" class="btn ghost" data-action="close-modal">Hủy</button>
-              <button type="button" class="btn danger" data-action="do-delete-crema-conv" data-id="${cid}">Xóa</button>
+              <button type="button" class="btn ghost" data-action="close-modal">${esc(S.common.cancel)}</button>
+              <button type="button" class="btn danger" data-action="do-delete-crema-conv" data-id="${cid}">${esc(tr('Xóa', 'Delete'))}</button>
             </div>
           `, { type: 'delete-conv' });
           return;
@@ -2130,7 +2135,7 @@ function resetKioskTimer() {
         const readAll = await Promise.all(valid.map(readFile));
         state.ticketFiles = [...(state.ticketFiles || []), ...readAll].slice(0, 3);
         openTicketForm();
-        toast(`Đã đính kèm ${readAll.length} tệp vào biểu mẫu Phiếu liên hệ`);
+        toast(tr(`Đã đính kèm ${readAll.length} tệp vào biểu mẫu Phiếu liên hệ`, `Attached ${readAll.length} file(s) to the HR case form`));
       } catch {
         toast(S.common.fileError, true);
       }

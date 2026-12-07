@@ -24,6 +24,7 @@ const Settings = {
       this.data.density = 'compact';
       this.data.motion = 'full';
       this.save();
+      if (typeof applyLocale === 'function') applyLocale(this.get('lang'));
       this.applyTheme();
       if (window.matchMedia) {
         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -51,9 +52,16 @@ const Settings = {
         this.data[key] = val;
       }
       this.save();
+      if (typeof applyLocale === 'function') applyLocale(this.get('lang'));
       this.applyTheme();
       clearTimeout(window.__settingsDebounce);
-      window.__settingsDebounce = setTimeout(() => { toast('Đã lưu cài đặt'); }, 800);
+      if (key === 'lang') {
+        const toastRoot = typeof $ === 'function' ? $('#toast-root') : null;
+        if (toastRoot) toastRoot.innerHTML = '';
+        toast(tr('Đã lưu cài đặt', 'Settings saved'));
+        return;
+      }
+      window.__settingsDebounce = setTimeout(() => { toast(tr('Đã lưu cài đặt', 'Settings saved')); }, 800);
     },
     save() {
       if (state.kiosk) return;
@@ -77,8 +85,9 @@ const Settings = {
         this.data = { ...PREFS_DEFAULTS };
       }
       this.save();
+      if (typeof applyLocale === 'function') applyLocale(this.get('lang'));
       this.applyTheme();
-      toast('Đã khôi phục cài đặt mặc định');
+      toast(tr('Đã khôi phục cài đặt mặc định', 'Default settings restored'));
     },
     isDark() {
       if (this.data.theme === 'dark') return true;
@@ -187,15 +196,15 @@ function switchDemo(id) {
       <div class="spotlight-palette">
         <div class="spotlight-header">
           <span class="spotlight-icon">${icon('search', 'sm')}</span>
-          <input id="global-search" type="search" placeholder="Tìm phiếu, quy chế HSE, bản tin..." aria-label="${S.header.search}" autocomplete="off" autofocus>
+          <input id="global-search" type="search" placeholder="${esc(tr('Tìm phiếu, quy chế HSE, bản tin...', 'Search cases, HSE rules, news...'))}" aria-label="${S.header.search}" autocomplete="off" autofocus>
           ${compact ? '' : '<div class="spotlight-kbd-hints"><span class="spotlight-kbd">ESC</span></div>'}
         </div>
         <div id="search-results" class="spotlight-results"></div>
         ${compact ? '' : `
           <div class="spotlight-footer">
-            <div class="row gap8 items-center"><span class="spotlight-kbd">↑</span><span class="spotlight-kbd">↓</span> <span>Di chuyển</span></div>
-            <div class="row gap8 items-center"><span class="spotlight-kbd">↵</span> <span>Chọn</span></div>
-            <div class="row gap8 items-center"><span class="spotlight-kbd">ESC</span> <span>Thoát</span></div>
+            <div class="row gap8 items-center"><span class="spotlight-kbd">↑</span><span class="spotlight-kbd">↓</span> <span>${esc(tr('Di chuyển', 'Navigate'))}</span></div>
+            <div class="row gap8 items-center"><span class="spotlight-kbd">↵</span> <span>${esc(tr('Chọn', 'Select'))}</span></div>
+            <div class="row gap8 items-center"><span class="spotlight-kbd">ESC</span> <span>${esc(tr('Thoát', 'Close'))}</span></div>
           </div>
         `}
       </div>
@@ -238,16 +247,16 @@ function switchDemo(id) {
     if(!root) return;
     const results = searchData(query);
     if (!results.length) {
-      root.innerHTML = `<div class="empty-state" style="padding:28px 16px;text-align:center"><div class="muted" style="margin-bottom:6px">${icon('search', 'lg')}</div><p class="muted small">Không tìm thấy kết quả phù hợp với "<strong>${esc(query)}</strong>"</p></div>`;
+      root.innerHTML = `<div class="empty-state" style="padding:28px 16px;text-align:center"><div class="muted" style="margin-bottom:6px">${icon('search', 'lg')}</div><p class="muted small">${tr('Không tìm thấy kết quả phù hợp với', 'No matching results for')} "<strong>${esc(query)}</strong>"</p></div>`;
       return;
     }
 
     const kindLabels = {
-      action: '⚡ Thao tác nhanh',
-      module: '🧭 Module hệ thống',
-      ticket: '🎫 Phiếu sự vụ & Đơn từ',
-      doc: '📑 Văn bản quy chế HSE',
-      news: '📰 Bản tin & Thông báo'
+      action: tr('⚡ Thao tác nhanh', '⚡ Quick Actions'),
+      module: tr('🧭 Module hệ thống', '🧭 Portal Modules'),
+      ticket: tr('🎫 Phiếu sự vụ & Đơn từ', '🎫 HR Cases'),
+      doc: tr('📑 Văn bản quy chế HSE', '📑 HSE Policy Documents'),
+      news: tr('📰 Bản tin & Thông báo', '📰 News & Announcements')
     };
 
     const groups = {};
@@ -435,18 +444,18 @@ function switchDemo(id) {
 
   // Card Design Templates & Backgrounds
   const CARD_TEMPLATES = [
-    { id:'t1', name:'Espresso Di Sản', bg:'linear-gradient(135deg, #2B1B13 0%, #5D4037 100%)', border:'#C9AF8D', accent:'bean', textColor:'#FFFFFF', subtitle:'Bản sắc iLD · Đậm đà bản lĩnh' },
-    { id:'t2', name:'Kaizen Vàng Kim', bg:'linear-gradient(135deg, #5D4037 0%, #C5A059 100%)', border:'#E8D3A2', accent:'award', textColor:'#FFFFFF', subtitle:'Cải tiến liên tục · Tối ưu hiệu quả' },
-    { id:'t3', name:'Thảo Mộc Xanh', bg:'linear-gradient(135deg, #12281F 0%, #1E3A2F 50%, #2E7D32 100%)', border:'#B4BFAE', accent:'sprout', textColor:'#FFFFFF', subtitle:'An toàn số 1 · Phát triển bền vững' },
-    { id:'t4', name:'Nhiệt Huyết Đỏ', bg:'linear-gradient(135deg, #6B0F1A 0%, #C62828 50%, #E05548 100%)', border:'#FFD1D1', accent:'star', textColor:'#FFFFFF', subtitle:'Tận tâm tương trợ · Đồng lòng kề vai' },
-    { id:'t5', name:'Latte Ấm Áp', bg:'linear-gradient(135deg, #F4EDE5 0%, #E6E4DC 100%)', border:'#5D4037', accent:'coffee', textColor:'#1E293B', subtitle:'Ấm áp sẻ chia · Tình nghĩa đồng đội' }
+    { id:'t1', get name(){ return tr('Espresso Di Sản','Heritage Espresso'); }, bg:'linear-gradient(135deg, #2B1B13 0%, #5D4037 100%)', border:'#C9AF8D', accent:'bean', textColor:'#FFFFFF', get subtitle(){ return tr('Bản sắc iLD · Đậm đà bản lĩnh','iLD Spirit · Bold Craft'); } },
+    { id:'t2', get name(){ return tr('Kaizen Vàng Kim','Kaizen Gold'); }, bg:'linear-gradient(135deg, #5D4037 0%, #C5A059 100%)', border:'#E8D3A2', accent:'award', textColor:'#FFFFFF', get subtitle(){ return tr('Cải tiến liên tục · Tối ưu hiệu quả','Continuous Improvement · Kaizen'); } },
+    { id:'t3', get name(){ return tr('Thảo Mộc Xanh','Emerald Herbal'); }, bg:'linear-gradient(135deg, #12281F 0%, #1E3A2F 50%, #2E7D32 100%)', border:'#B4BFAE', accent:'sprout', textColor:'#FFFFFF', get subtitle(){ return tr('An toàn số 1 · Phát triển bền vững','Safety First · Sustainability'); } },
+    { id:'t4', get name(){ return tr('Nhiệt Huyết Đỏ','Passion Crimson'); }, bg:'linear-gradient(135deg, #6B0F1A 0%, #C62828 50%, #E05548 100%)', border:'#FFD1D1', accent:'star', textColor:'#FFFFFF', get subtitle(){ return tr('Tận tâm tương trợ · Đồng lòng kề vai','Dedicated Support · One Team'); } },
+    { id:'t5', get name(){ return tr('Latte Ấm Áp','Warm Latte'); }, bg:'linear-gradient(135deg, #F4EDE5 0%, #E6E4DC 100%)', border:'#5D4037', accent:'coffee', textColor:'#1E293B', get subtitle(){ return tr('Ấm áp sẻ chia · Tình nghĩa đồng đội','Warmth · Team Appreciation'); } }
   ];
 
   const MANUAL_BACKGROUNDS = [
-    { id:'bg1', name:'Mocha Đậm', css:'linear-gradient(135deg, #2B1B13 0%, #4A3525 100%)', textColor:'#FFFFFF' },
-    { id:'bg2', name:'Ánh Kim', css:'linear-gradient(135deg, #C5A059 0%, #5D4037 100%)', textColor:'#FFFFFF' },
-    { id:'bg3', name:'Rừng Xanh', css:'linear-gradient(135deg, #1E3A2F 0%, #2E7D32 100%)', textColor:'#FFFFFF' },
-    { id:'bg4', name:'Sữa Kem', css:'linear-gradient(135deg, #FCFBF7 0%, #EFE8DE 100%)', textColor:'#1E293B' }
+    { id:'bg1', get name(){ return tr('Mocha Đậm','Deep Mocha'); }, css:'linear-gradient(135deg, #2B1B13 0%, #4A3525 100%)', textColor:'#FFFFFF' },
+    { id:'bg2', get name(){ return tr('Ánh Kim','Golden Roast'); }, css:'linear-gradient(135deg, #C5A059 0%, #5D4037 100%)', textColor:'#FFFFFF' },
+    { id:'bg3', get name(){ return tr('Rừng Xanh','Forest Green'); }, css:'linear-gradient(135deg, #1E3A2F 0%, #2E7D32 100%)', textColor:'#FFFFFF' },
+    { id:'bg4', get name(){ return tr('Sữa Kem','Crema Ivory'); }, css:'linear-gradient(135deg, #FCFBF7 0%, #EFE8DE 100%)', textColor:'#1E293B' }
   ];
 
 function openAccount() { go("account"); return; 
@@ -473,9 +482,9 @@ function openAccount() { go("account"); return;
   function renderProvisionPage() {
     if (!hasRole(currentUser(), 'SUPER_ADMIN')) {
       if (typeof isMobileShell === 'function' && isMobileShell()) {
-        return `<div class="m-page">${mSubpageHeader({ title: S.account.provision, fallback: 'home' })}<div class="m-sub-body">${mEmptyState({ iconName: 'lock', title: 'Bạn không có quyền truy cập trang này', actionHtml: `<button type="button" class="btn primary" data-action="go-home">${icon('home', 'xs')} Về Trang chủ</button>` })}</div></div>`;
+        return `<div class="m-page">${mSubpageHeader({ title: S.account.provision, fallback: 'home' })}<div class="m-sub-body">${mEmptyState({ iconName: 'lock', title: S.common.denied, actionHtml: `<button type="button" class="btn primary" data-action="go-home">${icon('home', 'xs')} ${esc(S.nav.home)}</button>` })}</div></div>`;
       }
-      return heading(S.account.provision) + empty('Bạn không có quyền truy cập trang này.', btn('Về Trang chủ', 'go-home', 'home', 'primary'));
+      return heading(S.account.provision) + empty(S.common.denied, btn(S.nav.home, 'go-home', 'home', 'primary'));
     }
     return `<div class="form-page-wrap">
       <div class="nav-back-row">
@@ -485,10 +494,10 @@ function openAccount() { go("account"); return;
       <div class="form-page-panel">
         <form id="provision-form" novalidate>
           <div class="form-grid">
-            <div class="field"><label for="provision-name">${S.account.fullName}</label><input id="provision-name" name="name" maxlength="100" placeholder="Nguyễn Văn A" required></div>
+            <div class="field"><label for="provision-name">${S.account.fullName}</label><input id="provision-name" name="name" maxlength="100" placeholder="${esc(tr('Nguyễn Văn A', 'Nguyen Van A'))}" required></div>
             <div class="field"><label for="provision-user">${S.account.newUsername}</label><input id="provision-user" name="username" maxlength="50" autocomplete="off" placeholder="a.nv" required></div>
             <div class="field"><label for="provision-role">${S.account.role}</label><select id="provision-role" name="role">${S.people.slice(0,8).map(p=>`<option value="${p.role}">${p.role}</option>`).join('')}</select></div>
-            <div class="field"><label for="provision-department">${S.account.department}</label><input id="provision-department" name="department" maxlength="60" placeholder="Sấy lạnh" required></div>
+            <div class="field"><label for="provision-department">${S.account.department}</label><input id="provision-department" name="department" maxlength="60" placeholder="${esc(tr('Sấy lạnh', 'Freeze Drying'))}" required></div>
           </div>
           <p class="notice mt24">${S.login.newHint}${S.common.dot}${S.login.passwordRule}</p>
           <div class="row gap12 mt24" style="justify-content:flex-end">
@@ -519,13 +528,13 @@ function renderSettingsPage(tabParam) {
     state.settingsTab = tab;
 
     const navItems = [
-      { id:'account-set', label:'Tài khoản và bảo mật', icon:'user', guest:false },
-      { id:'privacy-set', label:'Quyền riêng tư', icon:'lock', guest:false },
-      { id:'sound', label:'Thông báo', icon:'bell', guest:true },
+      { id:'account-set', label:tr('Tài khoản và bảo mật','Account & Security'), icon:'user', guest:false },
+      { id:'privacy-set', label:tr('Quyền riêng tư','Privacy'), icon:'lock', guest:false },
+      { id:'sound', label:tr('Thông báo','Sound & Notifications'), icon:'bell', guest:true },
       { id:'rbac', label:'RBAC', icon:'shield', guest:false },
-      { id:'demo-data', label:'Dữ liệu trên máy', icon:'database', guest:true },
-      ...(hasRole(u, 'SUPER_ADMIN') ? [{ id:'admin', label:'Quản trị hệ thống', icon:'tools', guest:false }] : []),
-      { id:'about', label:'Thông tin về hệ thống', icon:'info', guest:true }
+      { id:'demo-data', label:tr('Dữ liệu trên máy','Local Data'), icon:'database', guest:true },
+      ...(hasRole(u, 'SUPER_ADMIN') ? [{ id:'admin', label:tr('Quản trị hệ thống','System Admin'), icon:'tools', guest:false }] : []),
+      { id:'about', label:tr('Thông tin về hệ thống','System Information'), icon:'info', guest:true }
     ];
 
     const currentTabObj = navItems.find(n => n.id === tab) || navItems[0];
@@ -541,13 +550,13 @@ function renderSettingsPage(tabParam) {
 
           return `
             <div class="settings-group">
-              <div class="settings-group-title">${icon('volume','sm')}<span>Hiệu ứng Âm thanh</span></div>
-              <p class="settings-group-desc">Âm thanh phản hồi xúc giác khi tương tác gửi phiếu, nhận thông báo và mở thiệp.</p>
+              <div class="settings-group-title">${icon('volume','sm')}<span>${tr('Hiệu ứng Âm thanh','Audio Feedback')}</span></div>
+              <p class="settings-group-desc">${tr('Âm thanh phản hồi xúc giác khi tương tác gửi phiếu, nhận thông báo và mở thiệp.','Subtle audio cues when submitting cases, receiving alerts, or opening cards.')}</p>
 
               <div class="setting-row">
                 <div>
-                  <div class="setting-label">Bật âm thanh hệ thống</div>
-                  <div class="setting-desc">Phát âm thanh web audio khi có sự kiện (lưu bền vào trình duyệt).</div>
+                  <div class="setting-label">${tr('Bật âm thanh hệ thống','Enable system sounds')}</div>
+                  <div class="setting-desc">${tr('Phát âm thanh web audio khi có sự kiện (lưu bền vào trình duyệt).','Play lightweight Web Audio cues on portal events.')}</div>
                 </div>
                 <div class="setting-control">
                   <button type="button" class="setting-switch ${enabled?'active':''}" role="switch" aria-checked="${enabled}" data-action="toggle-sound-master">
@@ -558,8 +567,8 @@ function renderSettingsPage(tabParam) {
 
               <div class="setting-row">
                 <div>
-                  <div class="setting-label">Âm lượng (${vol}%)</div>
-                  <div class="setting-desc">Độ lớn âm thanh phát ra.</div>
+                  <div class="setting-label">${tr('Âm lượng','Volume')} (${vol}%)</div>
+                  <div class="setting-desc">${tr('Độ lớn âm thanh phát ra.','Playback volume level.')}</div>
                 </div>
                 <div class="setting-control" style="width:200px">
                   <input type="range" min="0" max="100" value="${vol}" data-action="set-sound-vol" class="w100" ${!enabled?'disabled':''}>
@@ -568,8 +577,8 @@ function renderSettingsPage(tabParam) {
 
               <div class="setting-row">
                 <div>
-                  <div class="setting-label">Thông báo mới</div>
-                  <div class="setting-desc">Phát tiếng khi có thông báo mới.</div>
+                  <div class="setting-label">${tr('Thông báo mới','New notifications')}</div>
+                  <div class="setting-desc">${tr('Phát tiếng khi có thông báo mới.','Chime when a new notification arrives.')}</div>
                 </div>
                 <div class="setting-control">
                   <label class="check"><input type="checkbox" ${ev.notify?'checked':''} ${!enabled?'disabled':''} data-action="set-sound-ev" data-event="notify"></label>
@@ -578,8 +587,8 @@ function renderSettingsPage(tabParam) {
 
               <div class="setting-row">
                 <div>
-                  <div class="setting-label">Thao tác thành công</div>
-                  <div class="setting-desc">Phát tiếng khi gửi phiếu HR, nộp hồ sơ, gửi thiệp thành công.</div>
+                  <div class="setting-label">${tr('Thao tác thành công','Action completed')}</div>
+                  <div class="setting-desc">${tr('Phát tiếng khi gửi phiếu HR, nộp hồ sơ, gửi thiệp thành công.','Chime upon submitting HR cases, applications, or cards.')}</div>
                 </div>
                 <div class="setting-control">
                   <label class="check"><input type="checkbox" ${ev.success?'checked':''} ${!enabled?'disabled':''} data-action="set-sound-ev" data-event="success"></label>
@@ -588,8 +597,8 @@ function renderSettingsPage(tabParam) {
 
               <div class="setting-row">
                 <div>
-                  <div class="setting-label">Mở thiệp cảm ơn</div>
-                  <div class="setting-desc">Phát tiếng cọ xát/mở quà khi giải phóng lớp phủ thiệp tri ân.</div>
+                  <div class="setting-label">${tr('Mở thiệp cảm ơn','Open appreciation card')}</div>
+                  <div class="setting-desc">${tr('Phát tiếng cọ xát/mở quà khi giải phóng lớp phủ thiệp tri ân.','Play reveal cue when unsealing a frosted appreciation card.')}</div>
                 </div>
                 <div class="setting-control">
                   <label class="check"><input type="checkbox" ${ev.reveal?'checked':''} ${!enabled?'disabled':''} data-action="set-sound-ev" data-event="reveal"></label>
@@ -597,8 +606,8 @@ function renderSettingsPage(tabParam) {
               </div>
 
               <div class="row gap12 wrap mt24">
-                <button type="button" class="btn primary" data-action="test-sound">${icon('play','sm')}<span>Nghe thử âm thanh</span></button>
-                <button type="button" class="btn ghost danger" data-action="reset-settings-group" data-group="sound">${icon('close','sm')}<span>Khôi phục âm thanh mặc định</span></button>
+                <button type="button" class="btn primary" data-action="test-sound">${icon('play','sm')}<span>${tr('Nghe thử âm thanh','Test sound')}</span></button>
+                <button type="button" class="btn ghost danger" data-action="reset-settings-group" data-group="sound">${icon('close','sm')}<span>${tr('Khôi phục âm thanh mặc định','Reset audio defaults')}</span></button>
               </div>
             </div>
           `;
@@ -608,13 +617,13 @@ function renderSettingsPage(tabParam) {
           const userSet = u?.settings?.notify || { ticket:true, news:true, social:true, recruit:true, approval:true };
           return `
             <div class="settings-group">
-              <div class="settings-group-title">${icon('bell','sm')}<span>Cấu hình Thông báo</span></div>
-              <p class="settings-group-desc">Chọn lọc các danh mục thông báo bạn muốn nhận tại chuông điều hướng.</p>
+              <div class="settings-group-title">${icon('bell','sm')}<span>${tr('Cấu hình Thông báo','Notification Preferences')}</span></div>
+              <p class="settings-group-desc">${tr('Chọn lọc các danh mục thông báo bạn muốn nhận tại chuông điều hướng.','Choose which categories appear in your notification inbox.')}</p>
 
               <div class="setting-row">
                 <div>
-                  <div class="setting-label">Phiếu HR & Khiếu nại cá nhân</div>
-                  <div class="setting-desc">Thông báo khi phiếu được tiếp nhận, phân công hoặc có phản hồi mới.</div>
+                  <div class="setting-label">${tr('Phiếu HR & Khiếu nại cá nhân','HR Cases & Personal Requests')}</div>
+                  <div class="setting-desc">${tr('Thông báo khi phiếu được tiếp nhận, phân công hoặc có phản hồi mới.','Alerts when a case is acknowledged, assigned, or updated.')}</div>
                 </div>
                 <div class="setting-control">
                   <label class="check"><input type="checkbox" ${userSet.ticket?'checked':''} data-action="toggle-notify-pref" data-type="ticket"></label>
@@ -623,8 +632,8 @@ function renderSettingsPage(tabParam) {
 
               <div class="setting-row">
                 <div>
-                  <div class="setting-label">Bản tin nội bộ & An toàn lao động</div>
-                  <div class="setting-desc">Tin tức công ty, quyết định và hướng dẫn mới từ ban giám đốc.</div>
+                  <div class="setting-label">${tr('Bản tin nội bộ & An toàn lao động','Internal News & Workplace Safety')}</div>
+                  <div class="setting-desc">${tr('Tin tức công ty, quyết định và hướng dẫn mới từ ban giám đốc.','Company announcements, policies, and directives.')}</div>
                 </div>
                 <div class="setting-control">
                   <label class="check"><input type="checkbox" ${userSet.news?'checked':''} data-action="toggle-notify-pref" data-type="news"></label>
@@ -632,13 +641,13 @@ function renderSettingsPage(tabParam) {
               </div>
 
               <div class="notice mb16">
-                <strong>Lưu ý:</strong> Thông báo khẩn cấp từ Tổng Giám đốc luôn luôn được chuyển phát trực tiếp tới toàn bộ nhân sự và không thể tắt.
+                <strong>${tr('Lưu ý:','Note:')}</strong> ${tr('Thông báo khẩn cấp từ Tổng Giám đốc luôn luôn được chuyển phát trực tiếp tới toàn bộ nhân sự và không thể tắt.','Urgent safety notices signed by the General Director are always delivered plant-wide and cannot be muted.')}
               </div>
 
               <div class="setting-row">
                 <div>
-                  <div class="setting-label">Thiệp cảm ơn & Lời chúc sinh nhật</div>
-                  <div class="setting-desc">Nhận thông báo khi có đồng nghiệp gửi thiệp tri ân hoặc lời chúc.</div>
+                  <div class="setting-label">${tr('Thiệp cảm ơn & Lời chúc sinh nhật','Appreciation Cards & Birthday Wishes')}</div>
+                  <div class="setting-desc">${tr('Nhận thông báo khi có đồng nghiệp gửi thiệp tri ân hoặc lời chúc.','Get alerted when colleagues send cards or wishes.')}</div>
                 </div>
                 <div class="setting-control">
                   <label class="check"><input type="checkbox" ${userSet.social?'checked':''} data-action="toggle-notify-pref" data-type="social"></label>
@@ -647,8 +656,8 @@ function renderSettingsPage(tabParam) {
 
               <div class="setting-row">
                 <div>
-                  <div class="setting-label">Hồ sơ tuyển dụng giới thiệu</div>
-                  <div class="setting-desc">Cập nhật tiến độ hồ sơ ứng tuyển nội bộ và ứng viên bạn đã giới thiệu.</div>
+                  <div class="setting-label">${tr('Hồ sơ tuyển dụng giới thiệu','Recruitment & Referrals')}</div>
+                  <div class="setting-desc">${tr('Cập nhật tiến độ hồ sơ ứng tuyển nội bộ và ứng viên bạn đã giới thiệu.','Status updates on your internal applications and referred candidates.')}</div>
                 </div>
                 <div class="setting-control">
                   <label class="check"><input type="checkbox" ${userSet.recruit?'checked':''} data-action="toggle-notify-pref" data-type="recruit"></label>
@@ -702,32 +711,40 @@ function renderSettingsPage(tabParam) {
         }
 
         case 'account-set': {
-          if (!u) return '<p class="muted">Vui lòng đăng nhập để xem thông tin tài khoản.</p>';
+          if (!u) return `<p class="muted">${esc(tr('Vui lòng đăng nhập để xem thông tin tài khoản.', 'Please sign in to view account details.'))}</p>`;
           return `
             <div class="settings-group">
-              <div class="settings-group-title">${icon('user','sm')}<span>Tài khoản và bảo mật</span></div>
-              <p class="settings-group-desc">Thông tin định danh và quản lý phiên làm việc hiện tại.</p>
+              <div class="settings-group-title">${icon('user','sm')}<span>${tr('Tài khoản và bảo mật', 'Account & Security')}</span></div>
+              <p class="settings-group-desc">${tr('Thông tin định danh và quản lý phiên làm việc hiện tại.', 'Identity profile and active session controls.')}</p>
 
               <section class="settings-subsection">
-                <div class="setting-label">Chế độ hiển thị</div>
+                <div class="setting-label">${tr('Chế độ hiển thị', 'Appearance')}</div>
                 <div class="mode-segmented">
-                  <button type="button" class="mode-tab ${Settings.get('theme')==='light'?'active':''}" data-action="set-pref" data-key="theme" data-val="light">Sáng</button>
-                  <button type="button" class="mode-tab ${Settings.get('theme')==='dark'?'active':''}" data-action="set-pref" data-key="theme" data-val="dark">Tối</button>
-                  <button type="button" class="mode-tab ${Settings.get('theme')==='system'?'active':''}" data-action="set-pref" data-key="theme" data-val="system">Hệ thống</button>
+                  <button type="button" class="mode-tab ${Settings.get('theme')==='light'?'active':''}" data-action="set-pref" data-key="theme" data-val="light">${tr('Sáng', 'Light')}</button>
+                  <button type="button" class="mode-tab ${Settings.get('theme')==='dark'?'active':''}" data-action="set-pref" data-key="theme" data-val="dark">${tr('Tối', 'Dark')}</button>
+                  <button type="button" class="mode-tab ${Settings.get('theme')==='system'?'active':''}" data-action="set-pref" data-key="theme" data-val="system">${tr('Hệ thống', 'System')}</button>
+                </div>
+              </section>
+
+              <section class="settings-subsection">
+                <div class="setting-label">${tr('Ngôn ngữ / Language', 'Language / Ngôn ngữ')}</div>
+                <div class="mode-segmented">
+                  <button type="button" class="mode-tab ${Settings.get('lang')!=='en'?'active':''}" data-action="set-pref" data-key="lang" data-val="vi">Tiếng Việt</button>
+                  <button type="button" class="mode-tab ${Settings.get('lang')==='en'?'active':''}" data-action="set-pref" data-key="lang" data-val="en">English</button>
                 </div>
               </section>
 
               <dl class="detail-facts mb24">
-                <dt>Họ và tên</dt><dd><strong>${esc(u.name)}</strong></dd>
-                <dt>Mã nhân viên</dt><dd class="num">${esc(u.id)}</dd>
-                <dt>Chức danh</dt><dd>${esc(generalRoleTitle(u))}</dd>
-                ${isMob ? '' : `<dt>Phân quyền</dt><dd><span class="badge st-blue">${esc(u.role)}</span></dd>`}
-                <dt>Phiên đăng nhập</dt><dd class="small muted">${dateLabel(ENV.businessDate)}</dd>
+                <dt>${tr('Họ và tên', 'Full name')}</dt><dd><strong>${esc(tx(u.name))}</strong></dd>
+                <dt>${tr('Mã nhân viên', 'Employee ID')}</dt><dd class="num">${esc(u.id)}</dd>
+                <dt>${tr('Chức danh', 'Role title')}</dt><dd>${esc(generalRoleTitle(u))}</dd>
+                ${isMob ? '' : `<dt>${tr('Phân quyền', 'Access role')}</dt><dd><span class="badge st-blue">${esc(u.role)}</span></dd>`}
+                <dt>${tr('Phiên đăng nhập', 'Session date')}</dt><dd class="small muted">${dateLabel(ENV.businessDate)}</dd>
               </dl>
 
               <div class="row gap12 wrap">
-                <button type="button" class="btn primary" data-action="change-password">${icon('lock','sm')}<span>Đổi mật khẩu</span></button>
-                <button type="button" class="btn ghost danger" data-action="logout">${icon('door','sm')}<span>Đăng xuất tài khoản</span></button>
+                <button type="button" class="btn primary" data-action="change-password">${icon('lock','sm')}<span>${tr('Đổi mật khẩu', 'Change password')}</span></button>
+                <button type="button" class="btn ghost danger" data-action="logout">${icon('door','sm')}<span>${tr('Đăng xuất tài khoản', 'Sign out')}</span></button>
               </div>
             </div>
           `;
@@ -735,8 +752,16 @@ function renderSettingsPage(tabParam) {
 
 
         case 'rbac': {
-          if (!u) return '<p class="muted">Vui lòng đăng nhập để xem ma trận phân quyền.</p>';
-          const roleRows = [
+          if (!u) return `<p class="muted">${esc(tr('Vui lòng đăng nhập để xem ma trận phân quyền.', 'Please sign in to inspect role permissions.'))}</p>`;
+          const roleRows = isEn() ? [
+            { role: 'EMPLOYEE_FACTORY / ENGINEER', label: 'Plant Engineer / Maintenance Engineer', tickets: 'Create & view own cases', anon: 'Submit & track via #HR-XXXX', news: 'Read published news', recruit: 'Apply & refer', crema: 'Q&A & view Library', social: 'Send cards & wishes' },
+            { role: 'HR_HANDLER', label: 'HR Specialist', tickets: 'Process, triage & route', anon: 'Strictly isolated / blocked', news: 'Draft (await approval)', recruit: 'Manage all applications', crema: 'Upload docs & FAQ Backlog', social: 'Send cards & wishes' },
+            { role: 'HR_MANAGER', label: 'HR Manager', tickets: 'Full access & SLA Reports', anon: 'Handle & confidential audit', news: 'Draft + Approve HR/All news', recruit: 'Manage & post openings', crema: 'Upload docs & FAQ Backlog', social: 'Moderate Recognition Wall' },
+            { role: 'GENERAL_DIRECTOR', label: 'General Director', tickets: 'Oversight & SLA Reports', anon: 'Oversight & handle reports', news: 'Approve all + Sign urgent', recruit: 'View overview & stats', crema: 'Upload docs & FAQ Backlog', social: 'Moderate & Reports' },
+            { role: 'DEPT_MANAGER', label: 'Dept Manager (Prod / HSE / Eng / QA)', tickets: 'View & receive routed dept cases', anon: 'Strictly isolated / blocked', news: 'Draft + Approve dept news', recruit: 'View referred candidates', crema: 'Q&A & view Library', social: 'Moderate & Dept reports' },
+            { role: 'DIGITAL_ADMIN', label: 'Digital Admin (Comms)', tickets: 'Create & view own cases', anon: 'Submit & track via #HR-XXXX', news: 'Draft only (no self-approval)', recruit: 'Apply & refer', crema: 'Q&A & view Library', social: 'Send cards & wishes' },
+            { role: 'SUPER_ADMIN', label: 'IT System Administrator', tickets: 'Create & view own cases', anon: 'Strictly isolated / blocked', news: 'Read published news', recruit: 'Apply & refer', crema: 'Q&A & view Library', social: 'Provision accounts & Reset flags' }
+          ] : [
             { role: 'EMPLOYEE_FACTORY / ENGINEER', label: 'Kỹ sư nhà máy / Kỹ sư bảo trì', tickets: 'Tạo & xem phiếu của mình', anon: 'Chỉ gửi & tra mã #HR-XXXX', news: 'Xem tin đã xuất bản', recruit: 'Ứng tuyển & giới thiệu', crema: 'Hỏi đáp & xem Thư viện', social: 'Gửi thiệp & chúc sinh nhật' },
             { role: 'HR_HANDLER', label: 'Chuyên viên HR', tickets: 'Thụ lý, phân loại & điều phối', anon: 'Bị chặn cô lập hoàn toàn', news: 'Soạn thảo (chờ duyệt)', recruit: 'Quản lý toàn bộ hồ sơ', crema: 'Nạp tài liệu & FAQ Backlog', social: 'Gửi thiệp & chúc sinh nhật' },
             { role: 'HR_MANAGER', label: 'Trưởng phòng HR', tickets: 'Toàn quyền & Báo cáo SLA', anon: 'Thụ lý & Báo cáo bảo mật', news: 'Soạn + Duyệt tin HR / Toàn NM', recruit: 'Quản lý & mở vị trí tuyển', crema: 'Nạp tài liệu & FAQ Backlog', social: 'Kiểm duyệt Tường tri ân' },
@@ -746,30 +771,30 @@ function renderSettingsPage(tabParam) {
             { role: 'SUPER_ADMIN', label: 'Quản trị hệ thống IT', tickets: 'Tạo & xem phiếu của mình', anon: 'Bị chặn cô lập bảo mật', news: 'Xem tin đã xuất bản', recruit: 'Ứng tuyển & giới thiệu', crema: 'Hỏi đáp & xem Thư viện', social: 'Cấp tài khoản & Reset cờ MK' }
           ];
           const badgeTone = (txt) => {
-            if (txt.includes('chặn cô lập')) return 'st-red';
-            if (txt.includes('Toàn quyền') || txt.includes('Duyệt') || txt.includes('Kiểm duyệt') || txt.includes('Nạp tài liệu') || txt.includes('Giám sát')) return 'st-green';
-            if (txt.includes('Thụ lý') || txt.includes('Soạn') || txt.includes('điều phối') || txt.includes('Quản lý')) return 'st-blue';
+            if (txt.includes('chặn cô lập') || txt.includes('blocked')) return 'st-red';
+            if (txt.includes('Toàn quyền') || txt.includes('Duyệt') || txt.includes('Kiểm duyệt') || txt.includes('Nạp tài liệu') || txt.includes('Giám sát') || txt.includes('Full access') || txt.includes('Approve') || txt.includes('Moderate') || txt.includes('Upload') || txt.includes('Oversight')) return 'st-green';
+            if (txt.includes('Thụ lý') || txt.includes('Soạn') || txt.includes('điều phối') || txt.includes('Quản lý') || txt.includes('Process') || txt.includes('Draft') || txt.includes('routed') || txt.includes('Manage')) return 'st-blue';
             return 'neutral';
           };
           return `
             <div class="settings-group">
-              <div class="settings-group-title">${icon('shield','sm')}<span>Ma trận Phân quyền Vai trò (RBAC)</span></div>
-              <p class="settings-group-desc">Vai trò hiện tại của bạn: <span class="badge st-blue">${esc(u.role)}</span> · ${esc(generalRoleTitle(u))}</p>
+              <div class="settings-group-title">${icon('shield','sm')}<span>${tr('Ma trận Phân quyền Vai trò (RBAC)', 'Role-Based Access Control (RBAC) Matrix')}</span></div>
+              <p class="settings-group-desc">${tr('Vai trò hiện tại của bạn:', 'Your active role:')} <span class="badge st-blue">${esc(u.role)}</span> · ${esc(generalRoleTitle(u))}</p>
 
               <div class="notice mb20" style="background:var(--st-red-bg);border-color:var(--st-red-bd);color:var(--st-red-fg)">
-                <strong>Cô lập bảo mật cấp cao:</strong> Phiếu sự vụ ẩn danh &amp; tố cáo đạo đức được cô lập hoàn toàn khỏi Chuyên viên HR (HR Handler), Trưởng bộ phận và Quản trị IT. Chỉ Trưởng phòng HR và Tổng Giám đốc được quyền giải mã tiếp nhận và xử lý.
+                <strong>${tr('Cô lập bảo mật cấp cao:', 'Strict Whistleblower Isolation:')}</strong> ${tr('Phiếu sự vụ ẩn danh & tố cáo đạo đức được cô lập hoàn toàn khỏi Chuyên viên HR (HR Handler), Trưởng bộ phận và Quản trị IT. Chỉ Trưởng phòng HR và Tổng Giám đốc được quyền giải mã tiếp nhận và xử lý.', 'Anonymous cases & ethics reports are strictly isolated from HR Specialists, Department Managers, and IT Admins. Only the HR Manager and General Director can access and handle them.')}
               </div>
 
               <div class="rbac-role-list stack gap12">
                 ${roleRows.map(r => {
                   const isCur = r.role.split(' / ').includes(u.role);
                   const modules = [
-                    { name: 'Phiếu HR định danh', val: r.tickets },
-                    { name: 'Phiếu Ẩn danh', val: r.anon },
-                    { name: 'Bản tin & Quy chế', val: r.news },
-                    { name: 'Tuyển dụng nội bộ', val: r.recruit },
-                    { name: 'Crema AI & Tri thức', val: r.crema },
-                    { name: 'Gắn kết & Thiệp', val: r.social }
+                    { name: tr('Phiếu HR định danh','Named HR Cases'), val: r.tickets },
+                    { name: tr('Phiếu Ẩn danh','Anonymous Cases'), val: r.anon },
+                    { name: tr('Bản tin & Quy chế','News & Policies'), val: r.news },
+                    { name: tr('Tuyển dụng nội bộ','Internal Recruitment'), val: r.recruit },
+                    { name: tr('Crema AI & Tri thức','Crema AI & Knowledge'), val: r.crema },
+                    { name: tr('Gắn kết & Thiệp','Recognition & Cards'), val: r.social }
                   ];
                   return `
                     <article class="rbac-role-card ${isCur ? 'is-current-role' : ''}">
@@ -778,7 +803,7 @@ function renderSettingsPage(tabParam) {
                           <strong style="font-size:14.5px;color:var(--ink)">${esc(r.label)}</strong>
                           <div class="caption muted num">${esc(r.role)}</div>
                         </div>
-                        ${isCur ? '<span class="badge st-amber">Vai trò hiện tại (Bạn)</span>' : ''}
+                        ${isCur ? `<span class="badge st-amber">${tr('Vai trò hiện tại (Bạn)','Current role (You)')}</span>` : ''}
                       </div>
                       <div class="rbac-perm-grid">
                         ${modules.map(m => `
@@ -799,44 +824,44 @@ function renderSettingsPage(tabParam) {
         case 'demo-data': {
           return `
             <div class="settings-group">
-              <div class="settings-group-title">${icon('database','sm')}<span>Dữ liệu trên máy</span></div>
-              <p class="settings-group-desc">Quản lý bộ nhớ đệm và phiên bản dữ liệu hệ thống.</p>
+              <div class="settings-group-title">${icon('database','sm')}<span>${tr('Dữ liệu trên máy','Local Storage Data')}</span></div>
+              <p class="settings-group-desc">${tr('Quản lý bộ nhớ đệm và phiên bản dữ liệu hệ thống.','Manage browser cache and demo dataset schema version.')}</p>
 
               <dl class="detail-facts mb24">
-                <dt>Phiên bản dữ liệu (Schema)</dt><dd class="num">v${ENV.version}</dd>
-                <dt>Ngày nghiệp vụ hệ thống</dt><dd class="num">${ENV.businessDate}</dd>
-                <dt>Ước tính dung lượng lưu trữ</dt><dd class="num">${(JSON.stringify(db||{}).length / 1024).toFixed(1)} KB / 5 MB</dd>
+                <dt>${tr('Phiên bản dữ liệu (Schema)','Schema version')}</dt><dd class="num">v${ENV.version}</dd>
+                <dt>${tr('Ngày nghiệp vụ hệ thống','Business date')}</dt><dd class="num">${ENV.businessDate}</dd>
+                <dt>${tr('Ước tính dung lượng lưu trữ','Estimated storage size')}</dt><dd class="num">${(JSON.stringify(db||{}).length / 1024).toFixed(1)} KB / 5 MB</dd>
               </dl>
 
               <div class="row gap12 wrap">
-                <button type="button" class="btn ghost" data-action="clear-drafts">${icon('close','sm')}<span>Xóa bản nháp phiếu sự vụ</span></button>
-                <button type="button" class="btn danger" data-action="reset-demo-data">${icon('alert','sm')}<span>Khôi phục dữ liệu mặc định</span></button>
+                <button type="button" class="btn ghost" data-action="clear-drafts">${icon('close','sm')}<span>${tr('Xóa bản nháp phiếu sự vụ','Clear saved case drafts')}</span></button>
+                <button type="button" class="btn danger" data-action="reset-demo-data">${icon('alert','sm')}<span>${tr('Khôi phục dữ liệu mặc định','Reset default demo data')}</span></button>
               </div>
             </div>
           `;
         }
 
         case 'admin': {
-          if (!hasRole(u, 'SUPER_ADMIN')) return '<p class="muted">Chỉ Quản trị viên cấp cao mới có quyền truy cập.</p>';
+          if (!hasRole(u, 'SUPER_ADMIN')) return `<p class="muted">${esc(S.common.denied)}</p>`;
           const needsChange = db.people.filter(p => p.mustChange);
           return `
             <div class="settings-group">
-              <div class="settings-group-title">${icon('tools','sm')}<span>Quản trị Hệ thống (Super Admin)</span></div>
-              <p class="settings-group-desc">Cấp phát tài khoản, thiết lập lại cờ bảo mật và kiểm tra logic nghiệp vụ.</p>
+              <div class="settings-group-title">${icon('tools','sm')}<span>${tr('Quản trị Hệ thống (Super Admin)','System Administration (Super Admin)')}</span></div>
+              <p class="settings-group-desc">${tr('Cấp phát tài khoản, thiết lập lại cờ bảo mật và kiểm tra logic nghiệp vụ.','Provision user accounts, reset password flags, and monitor portal access.')}</p>
 
               <div class="row gap12 wrap mb20">
-                <button type="button" class="btn primary" data-action="provision">${icon('plus','sm')}<span>Cấp tài khoản mới</span></button>
-                <button type="button" class="btn ghost" data-action="reset-password-flag">${icon('lock','sm')}<span>Yêu cầu tất cả đổi mật khẩu</span></button>
+                <button type="button" class="btn primary" data-action="provision">${icon('plus','sm')}<span>${tr('Cấp tài khoản mới','Provision new account')}</span></button>
+                <button type="button" class="btn ghost" data-action="reset-password-flag">${icon('lock','sm')}<span>${tr('Yêu cầu tất cả đổi mật khẩu','Require password change for all')}</span></button>
               </div>
 
               <div class="section-heading mt24">
-                <h4>Tài khoản cần đổi mật khẩu (${needsChange.length})</h4>
+                <h4>${tr('Tài khoản cần đổi mật khẩu','Accounts requiring password update')} (${needsChange.length})</h4>
               </div>
               <div class="table-wrap">
                 <table class="data-table senior-table">
-                  <thead><tr><th>Họ tên</th><th>Mã NV</th><th>Vai trò</th><th>Phòng ban</th></tr></thead>
+                  <thead><tr><th>${tr('Họ tên','Full name')}</th><th>${tr('Mã NV','Emp ID')}</th><th>${tr('Vai trò','Role')}</th><th>${tr('Phòng ban','Department')}</th></tr></thead>
                   <tbody>
-                    ${needsChange.map(p => `<tr><td data-label="Họ tên"><strong>${esc(p.name)}</strong></td><td data-label="Mã NV" class="num">${esc(p.id)}</td><td data-label="Vai trò">${esc(p.role)}</td><td data-label="Phòng ban">${esc(p.department)}</td></tr>`).join('')}
+                    ${needsChange.map(p => `<tr><td data-label="${tr('Họ tên','Full name')}"><strong>${esc(tx(p.name))}</strong></td><td data-label="${tr('Mã NV','Emp ID')}" class="num">${esc(p.id)}</td><td data-label="${tr('Vai trò','Role')}">${esc(p.role)}</td><td data-label="${tr('Phòng ban','Department')}">${esc(tx(p.department))}</td></tr>`).join('')}
                   </tbody>
                 </table>
               </div>
@@ -847,23 +872,23 @@ function renderSettingsPage(tabParam) {
         case 'about': {
           return `
             <div class="settings-group">
-              <div class="settings-group-title">${icon('info','sm')}<span>Thông tin hệ thống</span></div>
-              <p class="settings-group-desc">Cổng thông tin nội bộ iLD Together — Công ty TNHH iLD Coffee Việt Nam.</p>
+              <div class="settings-group-title">${icon('info','sm')}<span>${tr('Thông tin hệ thống','System Information')}</span></div>
+              <p class="settings-group-desc">${tr('Cổng thông tin nội bộ iLD Together — Công ty TNHH iLD Coffee Việt Nam.','iLD Together Internal Employee Portal — iLD Coffee Vietnam Ltd.')}</p>
 
               <div class="stack gap12 mb20">
-                <p><strong>Đơn vị vận hành:</strong> Nhà máy Chế biến Cà phê Hòa tan iLD Coffee Việt Nam · KCN Quốc tế Protrade, An Tây, Bến Cát, Bình Dương.</p>
-                <p><strong>Phiên bản hệ thống:</strong> 1.0</p>
+                <p><strong>${tr('Đơn vị vận hành:','Operating unit:')}</strong> ${tr('Nhà máy Chế biến Cà phê Hòa tan iLD Coffee Việt Nam · KCN Quốc tế Protrade, An Tây, Bến Cát, Bình Dương.','iLD Coffee Vietnam Freeze-Dried Coffee Plant · Protrade International IP, An Tay, Ben Cat, Binh Duong.')}</p>
+                <p><strong>${tr('Phiên bản hệ thống:','Version:')}</strong> 1.0</p>
               </div>
 
               <div class="row gap12 wrap">
-                <button type="button" class="btn ghost" data-action="privacy">${icon('shield','sm')}<span>Chính sách quyền riêng tư</span></button>
-                <button type="button" class="btn ghost" data-action="forgot">${icon('phone','sm')}<span>Liên hệ IT Helpdesk</span></button>
+                <button type="button" class="btn ghost" data-action="privacy">${icon('shield','sm')}<span>${tr('Chính sách quyền riêng tư','Privacy Policy')}</span></button>
+                <button type="button" class="btn ghost" data-action="forgot">${icon('phone','sm')}<span>${tr('Liên hệ IT Helpdesk','Contact IT Helpdesk')}</span></button>
               </div>
             </div>
           `;
         }
 
-        default: return '<p>Mục cài đặt không tồn tại.</p>';
+        default: return `<p>${esc(tr('Mục cài đặt không tồn tại.','Settings section not found.'))}</p>`;
       }
     };
 
@@ -879,9 +904,9 @@ function renderSettingsPage(tabParam) {
     }
     return `
       <div class="subpage-container">
-        ${backRow('Cài đặt hệ thống', 'home')}
+        ${backRow(tr('Cài đặt hệ thống', 'System Settings'), 'home')}
         <div class="settings-layout">
-          <nav class="settings-nav" aria-label="Nhóm cài đặt">
+          <nav class="settings-nav" aria-label="${esc(tr('Nhóm cài đặt', 'Settings categories'))}">
             ${navItems.filter(n => !isGuest || n.guest).map(n => `
               <button type="button" class="settings-nav-item ${tab===n.id?'active':''}" data-action="switch-settings-tab" data-tab="${n.id}">
                 ${icon(n.icon,'sm')}<span>${n.label}</span>
@@ -903,7 +928,7 @@ function renderSettingsPage(tabParam) {
       return `
         <div class="m-page">
           ${mSubpageHeader({ title: S.help.privacyTitle, fallback: 'more' })}
-          <div class="m-sub-body"><div class="panel panel-pad stack gap14"><p>${S.help.privacyBody}</p><div class="notice"><strong>Bảo vệ ẩn danh:</strong> ${S.help.privacyAnon}</div><p class="m0">${S.help.privacyKiosk}</p></div></div>
+          <div class="m-sub-body"><div class="panel panel-pad stack gap14"><p>${S.help.privacyBody}</p><div class="notice"><strong>${tr('Bảo vệ ẩn danh:','Whistleblower protection:')}</strong> ${S.help.privacyAnon}</div><p class="m0">${S.help.privacyKiosk}</p></div></div>
         </div>
       `;
     }
@@ -913,7 +938,7 @@ function renderSettingsPage(tabParam) {
         <div class="panel panel-pad stack gap16">
           <p>${S.help.privacyBody}</p>
           <div class="notice">
-            <strong>Bảo vệ ẩn danh tuyệt đối:</strong> ${S.help.privacyAnon}
+            <strong>${tr('Bảo vệ ẩn danh tuyệt đối:','Strict anonymity safeguard:')}</strong> ${S.help.privacyAnon}
           </div>
           <p>${S.help.privacyKiosk}</p>
         </div>
@@ -927,7 +952,7 @@ function renderSettingsPage(tabParam) {
       return `
         <div class="m-page">
           ${mSubpageHeader({ title: S.login.forgotTitle, fallback: 'home' })}
-          <div class="m-sub-body"><div class="panel panel-pad stack gap14"><p>${S.login.forgotBody}</p><div class="notice"><strong>IT &amp; An ninh Thông tin:</strong> Tòa nhà văn phòng iLD Coffee Việt Nam, KCN VSIP II-A, Bình Dương.</div></div></div>
+          <div class="m-sub-body"><div class="panel panel-pad stack gap14"><p>${S.login.forgotBody}</p><div class="notice"><strong>${tr('IT & An ninh Thông tin:','IT & InfoSec Office:')}</strong> ${tr('Tòa nhà văn phòng iLD Coffee Việt Nam, KCN VSIP II-A, Bình Dương.','iLD Coffee Vietnam Office Building, VSIP II-A IP, Binh Duong.')}</div></div></div>
         </div>
       `;
     }
@@ -937,7 +962,7 @@ function renderSettingsPage(tabParam) {
         <div class="panel panel-pad stack gap16">
           <p>${S.login.forgotBody}</p>
           <div class="notice">
-            <strong>Bộ phận IT & An ninh Thông tin:</strong> Tòa nhà văn phòng iLD Coffee Việt Nam, Đường số 6, KCN VSIP II-A, Bình Dương.
+            <strong>${tr('Bộ phận IT & An ninh Thông tin:','IT & InfoSec Department:')}</strong> ${tr('Tòa nhà văn phòng iLD Coffee Việt Nam, Đường số 6, KCN VSIP II-A, Bình Dương.','iLD Coffee Vietnam Office Building, Road 6, VSIP II-A IP, Binh Duong.')}
           </div>
         </div>
       </div>
@@ -956,19 +981,19 @@ function renderSettingsPage(tabParam) {
             <div class="panel panel-pad row gap14 items-center">
               ${avatar(u.id, 'lg')}
               <div>
-                <strong style="font-size:17px;display:block">${esc(u.name)}</strong>
+                <strong style="font-size:17px;display:block">${esc(tx(u.name))}</strong>
                 <span class="small muted">${esc(generalRoleTitle(u))}</span>
               </div>
             </div>
             <dl class="m-kv-list" style="border-radius:12px;border:1px solid var(--line)">
-              <div class="m-kv-row"><dt>Mã nhân viên</dt><dd class="num">${esc(u.id)}</dd></div>
-              <div class="m-kv-row"><dt>Tài khoản</dt><dd class="num">${esc(u.username)}</dd></div>
-              <div class="m-kv-row"><dt>Ngày sinh</dt><dd><span class="badge ${u.birthdayVisibility==='secret'?'st-amber':(u.birthdayVisibility==='hidden'?'st-slate':'st-green')}">${u.birthdayVisibility==='secret'?'Bí mật':(u.birthdayVisibility==='hidden'?'Ẩn hoàn toàn':'Công khai')}</span></dd></div>
-              <div class="m-kv-row"><dt>Mật khẩu</dt><dd>${u.mustChange?'<span class="badge st-red">Cần đổi MK</span>':'<span class="badge st-green">An toàn</span>'}</dd></div>
+              <div class="m-kv-row"><dt>${tr('Mã nhân viên','Employee ID')}</dt><dd class="num">${esc(u.id)}</dd></div>
+              <div class="m-kv-row"><dt>${tr('Tài khoản','Username')}</dt><dd class="num">${esc(u.username)}</dd></div>
+              <div class="m-kv-row"><dt>${tr('Ngày sinh','Birthday')}</dt><dd><span class="badge ${u.birthdayVisibility==='secret'?'st-amber':(u.birthdayVisibility==='hidden'?'st-slate':'st-green')}">${u.birthdayVisibility==='secret'?tr('Bí mật','Secret'):(u.birthdayVisibility==='hidden'?tr('Ẩn hoàn toàn','Hidden'):tr('Công khai','Public'))}</span></dd></div>
+              <div class="m-kv-row"><dt>${tr('Mật khẩu','Password')}</dt><dd>${u.mustChange?`<span class="badge st-red">${tr('Cần đổi MK','Reset due')}</span>`:`<span class="badge st-green">${tr('An toàn','Secured')}</span>`}</dd></div>
             </dl>
             <div class="stack gap10">
-              <button type="button" class="btn primary" data-action="change-password">${icon('lock','sm')} Đổi mật khẩu</button>
-              <button type="button" class="btn ghost" data-action="settings" data-tab="privacy-set">${icon('settings','sm')} Cài đặt quyền riêng tư</button>
+              <button type="button" class="btn primary" data-action="change-password">${icon('lock','sm')} ${S.login.change}</button>
+              <button type="button" class="btn ghost" data-action="settings" data-tab="privacy-set">${icon('settings','sm')} ${tr('Cài đặt quyền riêng tư','Privacy settings')}</button>
               <button type="button" class="btn ghost danger" data-action="logout">${icon('door','sm')} ${S.common.logout}</button>
             </div>
           </div>
@@ -982,21 +1007,21 @@ function renderSettingsPage(tabParam) {
           <div class="row gap24 wrap mb24">
             ${avatar(u.id, 'lg')}
             <div>
-              <h2 style="margin:0 0 6px 0">${esc(u.name)}</h2>
+              <h2 style="margin:0 0 6px 0">${esc(tx(u.name))}</h2>
               <p class="small muted">${esc(generalRoleTitle(u))}</p>
               <div class="mt8"><span class="badge st-blue">${esc(u.role)}</span></div>
             </div>
           </div>
           <dl class="detail-facts mb24">
-            <dt>Mã nhân viên</dt><dd class="num">${esc(u.id)}</dd>
-            <dt>Tên tài khoản</dt><dd class="num">${esc(u.username)}</dd>
-            <dt>Chế độ ngày sinh</dt><dd><span class="badge ${u.birthdayVisibility==='secret'?'st-amber':(u.birthdayVisibility==='hidden'?'st-slate':'st-green')}">${u.birthdayVisibility==='secret'?'Bí mật':(u.birthdayVisibility==='hidden'?'Ẩn hoàn toàn':'Công khai')}</span></dd>
-            <dt>Mật khẩu</dt><dd>${u.mustChange?'<span class="badge st-red">Cần đổi mật khẩu mặc định</span>':'<span class="badge st-green">Đã cập nhật an toàn</span>'}</dd>
+            <dt>${tr('Mã nhân viên','Employee ID')}</dt><dd class="num">${esc(u.id)}</dd>
+            <dt>${tr('Tên tài khoản','Username')}</dt><dd class="num">${esc(u.username)}</dd>
+            <dt>${tr('Chế độ ngày sinh','Birthday visibility')}</dt><dd><span class="badge ${u.birthdayVisibility==='secret'?'st-amber':(u.birthdayVisibility==='hidden'?'st-slate':'st-green')}">${u.birthdayVisibility==='secret'?tr('Bí mật','Secret'):(u.birthdayVisibility==='hidden'?tr('Ẩn hoàn toàn','Hidden'):tr('Công khai','Public'))}</span></dd>
+            <dt>${tr('Mật khẩu','Password')}</dt><dd>${u.mustChange?`<span class="badge st-red">${tr('Cần đổi mật khẩu mặc định','Default reset required')}</span>`:`<span class="badge st-green">${tr('Đã cập nhật an toàn','Updated securely')}</span>`}</dd>
           </dl>
           <div class="row gap12 wrap">
-            <button type="button" class="btn primary" data-action="change-password">${icon('lock','sm')}<span>Đổi mật khẩu</span></button>
-            <button type="button" class="btn ghost" data-action="settings" data-tab="privacy-set">${icon('settings','sm')}<span>Cài đặt quyền riêng tư</span></button>
-            <button type="button" class="btn ghost" data-action="settings" data-tab="rbac">${icon('shield','sm')}<span>Ma trận phân quyền RBAC</span></button>
+            <button type="button" class="btn primary" data-action="change-password">${icon('lock','sm')}<span>${S.login.change}</span></button>
+            <button type="button" class="btn ghost" data-action="settings" data-tab="privacy-set">${icon('settings','sm')}<span>${tr('Cài đặt quyền riêng tư','Privacy settings')}</span></button>
+            <button type="button" class="btn ghost" data-action="settings" data-tab="rbac">${icon('shield','sm')}<span>${tr('Ma trận phân quyền RBAC','RBAC Matrix')}</span></button>
             <button type="button" class="btn ghost danger" data-action="logout">${icon('door','sm')}<span>${S.common.logout}</span></button>
           </div>
         </div>
@@ -1050,26 +1075,26 @@ function renderSettingsPage(tabParam) {
               ${u ? `
                 ${avatar(u.id, 'lg')}
                 <div class="m-more-identity">
-                  <strong class="mobile-profile-name">${esc(u.name)}</strong>
+                  <strong class="mobile-profile-name">${esc(tx(u.name))}</strong>
                   <span class="m-more-role">${esc(generalRoleTitle(u))} · ${esc(u.id)}</span>
                 </div>
               ` : `<strong class="mobile-profile-name">${S.mobile.more}</strong>`}
             </header>
             <div class="mobile-more-group">
               ${btn(S.nav.birthday, 'navigate', 'cake', 'mobile-more-action', 'data-route="birthday"')}
-              ${btn('Gắn kết', 'navigate', 'heart', 'mobile-more-action', 'data-route="recognition"')}
-              ${btn('Tuyển dụng', 'navigate', 'users', 'mobile-more-action', 'data-route="recruitment"')}
-              ${btn('Thư viện quy chế', 'navigate', 'file', 'mobile-more-action', 'data-route="library"')}
+              ${btn(S.nav.recognition, 'navigate', 'heart', 'mobile-more-action', 'data-route="recognition"')}
+              ${btn(S.nav.recruitment, 'navigate', 'users', 'mobile-more-action', 'data-route="recruitment"')}
+              ${btn(tr('Thư viện quy chế','Policy Library'), 'navigate', 'file', 'mobile-more-action', 'data-route="library"')}
             </div>
             <div class="mobile-more-group">
-              ${btn('Tài khoản và bảo mật', 'settings', 'user', 'mobile-more-action', 'data-tab="account-set"')}
-              ${btn('Quyền riêng tư', 'settings', 'lock', 'mobile-more-action', 'data-tab="privacy-set"')}
-              ${btn('Thông báo', 'settings', 'bell', 'mobile-more-action', 'data-tab="sound"')}
+              ${btn(tr('Tài khoản và bảo mật','Account & Security'), 'settings', 'user', 'mobile-more-action', 'data-tab="account-set"')}
+              ${btn(tr('Quyền riêng tư','Privacy'), 'settings', 'lock', 'mobile-more-action', 'data-tab="privacy-set"')}
+              ${btn(tr('Thông báo','Sound & Notifications'), 'settings', 'bell', 'mobile-more-action', 'data-tab="sound"')}
             </div>
             <div class="mobile-more-group">
-              ${btn('Phân quyền', 'settings', 'shield', 'mobile-more-action', 'data-tab="rbac"')}
-              ${btn('Dữ liệu trên máy', 'settings', 'database', 'mobile-more-action', 'data-tab="demo-data"')}
-              ${btn('Thông tin về hệ thống', 'settings', 'info', 'mobile-more-action', 'data-tab="about"')}
+              ${btn(tr('Phân quyền','RBAC Permissions'), 'settings', 'shield', 'mobile-more-action', 'data-tab="rbac"')}
+              ${btn(tr('Dữ liệu trên máy','Local Data'), 'settings', 'database', 'mobile-more-action', 'data-tab="demo-data"')}
+              ${btn(tr('Thông tin về hệ thống','System Information'), 'settings', 'info', 'mobile-more-action', 'data-tab="about"')}
             </div>
             <div class="mobile-more-group">
               <div class="panel panel-pad stack gap6" style="margin:8px 12px">
@@ -1094,64 +1119,64 @@ function renderSettingsPage(tabParam) {
           <header class="mobile-profile-hero" id="mobile-more-title" ${u ? 'data-action="account"' : ''}>
             <img class="mobile-profile-cover" src="ild.png" alt="" onerror="this.onerror=null;this.src='04_Assets/images/ild.png';">
             <div class="mobile-profile-shade"></div>
-            ${u ? `${avatar(u.id,'lg')}<strong class="mobile-profile-name">${esc(u.name)}</strong>` : `<strong class="mobile-profile-name">${S.mobile.more}</strong>`}
+            ${u ? `${avatar(u.id,'lg')}<strong class="mobile-profile-name">${esc(tx(u.name))}</strong>` : `<strong class="mobile-profile-name">${S.mobile.more}</strong>`}
           </header>
           <div class="mobile-more-group">
             ${btn(S.nav.birthday, 'navigate', 'cake', 'mobile-more-action', 'data-route="birthday"')}
-            ${btn('Gắn kết', 'navigate', 'heart', 'mobile-more-action', 'data-route="recognition"')}
-            ${btn('Tuyển dụng', 'navigate', 'users', 'mobile-more-action', 'data-route="recruitment"')}
-            ${btn('Thư viện quy chế', 'navigate', 'file', 'mobile-more-action', 'data-route="library"')}
+            ${btn(S.nav.recognition, 'navigate', 'heart', 'mobile-more-action', 'data-route="recognition"')}
+            ${btn(S.nav.recruitment, 'navigate', 'users', 'mobile-more-action', 'data-route="recruitment"')}
+            ${btn(tr('Thư viện quy chế','Policy Library'), 'navigate', 'file', 'mobile-more-action', 'data-route="library"')}
           </div>
           <div class="mobile-more-group">
-            ${btn('Tài khoản và bảo mật', 'settings', 'user', 'mobile-more-action', 'data-tab="account-set"')}
-            ${btn('Quyền riêng tư', 'settings', 'lock', 'mobile-more-action', 'data-tab="privacy-set"')}
-            ${btn('Thông báo', 'settings', 'bell', 'mobile-more-action', 'data-tab="sound"')}
+            ${btn(tr('Tài khoản và bảo mật','Account & Security'), 'settings', 'user', 'mobile-more-action', 'data-tab="account-set"')}
+            ${btn(tr('Quyền riêng tư','Privacy'), 'settings', 'lock', 'mobile-more-action', 'data-tab="privacy-set"')}
+            ${btn(tr('Thông báo','Sound & Notifications'), 'settings', 'bell', 'mobile-more-action', 'data-tab="sound"')}
           </div>
           <div class="mobile-more-group">
             ${btn('RBAC', 'settings', 'shield', 'mobile-more-action', 'data-tab="rbac"')}
-            ${btn('Dữ liệu trên máy', 'settings', 'database', 'mobile-more-action', 'data-tab="demo-data"')}
-            ${btn('Thông tin về hệ thống', 'settings', 'info', 'mobile-more-action', 'data-tab="about"')}
+            ${btn(tr('Dữ liệu trên máy','Local Data'), 'settings', 'database', 'mobile-more-action', 'data-tab="demo-data"')}
+            ${btn(tr('Thông tin về hệ thống','System Information'), 'settings', 'info', 'mobile-more-action', 'data-tab="about"')}
           </div>
           <div class="mobile-more-group mobile-more-logout">
             ${btn(S.common.logout, 'logout', 'door', 'mobile-more-action')}
           </div>
         </section>
         <div class="desktop-more">
-        ${backRow('Khám phá & Tiện ích', 'home')}
+        ${backRow(tr('Khám phá & Tiện ích','Utilities & Modules'), 'home')}
         ${u ? `
           <div class="panel panel-pad mb20 row gap16 items-center" style="cursor:pointer" data-action="account">
             ${avatar(u.id,'lg')}
             <div class="grow">
-              <h3 style="margin:0 0 4px 0">${esc(u.name)}</h3>
+              <h3 style="margin:0 0 4px 0">${esc(tx(u.name))}</h3>
               <p class="small muted">${esc(generalRoleTitle(u))}</p>
             </div>
           </div>
         ` : ''}
         <div class="doc-library-grid">
           <div class="doc-card" data-action="navigate" data-route="recruitment">
-            <div class="row between items-center"><span class="badge st-violet">${icon('users','sm')} Tuyển dụng</span></div>
-            <h4 class="doc-card-title">Cơ hội việc làm & Giới thiệu</h4>
-            <p class="small muted">Xem các vị trí đang tuyển dụng, tự ứng tuyển hoặc giới thiệu ứng viên.</p>
+            <div class="row between items-center"><span class="badge st-violet">${icon('users','sm')} ${S.nav.recruitment}</span></div>
+            <h4 class="doc-card-title">${tr('Cơ hội việc làm & Giới thiệu','Careers & Candidate Pool')}</h4>
+            <p class="small muted">${tr('Xem các vị trí đang tuyển dụng, tự ứng tuyển hoặc giới thiệu ứng viên.','Browse open roles, apply internally, or submit candidates to the pool.')}</p>
           </div>
           <div class="doc-card" data-action="navigate" data-route="birthday">
-            <div class="row between items-center"><span class="badge st-amber">${icon('cake','sm')} Sinh nhật</span></div>
-            <h4 class="doc-card-title">Lịch sinh nhật đồng nghiệp</h4>
-            <p class="small muted">Gửi lời chúc ấm áp và chúc mừng sinh nhật bí mật trong ngày.</p>
+            <div class="row between items-center"><span class="badge st-amber">${icon('cake','sm')} ${S.nav.birthday}</span></div>
+            <h4 class="doc-card-title">${tr('Lịch sinh nhật đồng nghiệp','Colleague Birthdays')}</h4>
+            <p class="small muted">${tr('Gửi lời chúc ấm áp và chúc mừng sinh nhật bí mật trong ngày.','Send birthday wishes and celebrate private colleague milestones.')}</p>
           </div>
           <div class="doc-card" data-action="navigate" data-route="recognition">
-            <div class="row between items-center"><span class="badge st-green">${icon('award','sm')} Ghi nhận</span></div>
-            <h4 class="doc-card-title">Tường tri ân & Gửi thiệp cảm ơn</h4>
-            <p class="small muted">Vinh danh hành vi đóng góp, Kaizen, hỗ trợ an toàn đồng đội.</p>
+            <div class="row between items-center"><span class="badge st-green">${icon('award','sm')} ${S.nav.recognition}</span></div>
+            <h4 class="doc-card-title">${tr('Tường tri ân & Gửi thiệp cảm ơn','Appreciation Wall & Kudos Cards')}</h4>
+            <p class="small muted">${tr('Vinh danh hành vi đóng góp, Kaizen, hỗ trợ an toàn đồng đội.','Recognize safety leadership, Kaizen improvements, and teamwork.')}</p>
           </div>
           <div class="doc-card" data-action="navigate" data-route="library">
-            <div class="row between items-center"><span class="badge st-blue">${icon('book','sm')} Thư viện</span></div>
-            <h4 class="doc-card-title">Thư viện quy chế & chính sách</h4>
-            <p class="small muted">Tra cứu nội quy, an toàn lao động, văn bản quy chuẩn đang hiệu lực.</p>
+            <div class="row between items-center"><span class="badge st-blue">${icon('book','sm')} ${tr('Thư viện','Library')}</span></div>
+            <h4 class="doc-card-title">${tr('Thư viện quy chế & chính sách','Policy & HSE Library')}</h4>
+            <p class="small muted">${tr('Tra cứu nội quy, an toàn lao động, văn bản quy chuẩn đang hiệu lực.','Look up effective plant policies and occupational safety procedures.')}</p>
           </div>
           <div class="doc-card" data-action="settings">
-            <div class="row between items-center"><span class="badge st-slate">${icon('settings','sm')} Cài đặt</span></div>
-            <h4 class="doc-card-title">Cài đặt hệ thống</h4>
-            <p class="small muted">Giao diện, âm thanh, thông báo và dữ liệu.</p>
+            <div class="row between items-center"><span class="badge st-slate">${icon('settings','sm')} ${tr('Cài đặt','Settings')}</span></div>
+            <h4 class="doc-card-title">${tr('Cài đặt hệ thống','System Settings')}</h4>
+            <p class="small muted">${tr('Giao diện, ngôn ngữ, âm thanh, thông báo và dữ liệu.','Theme, language, sound, notifications, and local storage.')}</p>
           </div>
         </div>
         <section class="panel panel-pad mt24 company-hr-card">
@@ -1160,10 +1185,10 @@ function renderSettingsPage(tabParam) {
               <h3 style="margin:0;font-size:16px">${esc(S.company.title)}</h3>
               <strong>${esc(S.company.name)}</strong>
               <p class="small muted m0">${esc(S.company.address)} · ${esc(S.company.scale)}</p>
-              <p class="small m0">Liên hệ Nhân sự: <strong class="num">${esc(S.company.hrPhone)}</strong> · ${esc(S.company.hrEmail)} (${esc(S.company.hrHours)})</p>
+              <p class="small m0">${tr('Liên hệ Nhân sự:','HR Contact:')} <strong class="num">${esc(S.company.hrPhone)}</strong> · ${esc(S.company.hrEmail)} (${esc(S.company.hrHours)})</p>
               <p class="caption muted m0">${esc(S.company.note)}</p>
             </div>
-            ${btn('Gửi phiếu Nhân sự', 'navigate', 'send', 'ghost', 'data-route="hr"')}
+            ${btn(tr('Gửi phiếu Nhân sự','Submit HR Case'), 'navigate', 'send', 'ghost', 'data-route="hr"')}
           </div>
         </section>
         </div>

@@ -69,3 +69,34 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
     'privacy': 'Chính sách quyền riêng tư',
     'forgot': 'Hỗ trợ đăng nhập IT'
   };
+  const ROUTE_TITLES_EN = {
+    'plant-telemetry': 'Workshop Telemetry & Safety Milestone',
+    'job-new': 'Post New Position',
+    'job-detail': 'Manage Job Position',
+    'ticket-new': 'Submit HR Case',
+    'ticket': 'Case Details',
+    'ticket-lookup': 'Track Case by ID',
+    'scan': 'Scan QR Code',
+    'sla-report': 'SLA & CSAT Report',
+    'application-new': 'Submit Application',
+    'application': 'Application Details',
+    'talent-pool-new': 'Submit to Candidate Pool',
+    'news-compose': 'Compose Announcement',
+    'news-article': 'Announcement Details',
+    'card-new': 'Send Appreciation Card',
+    'birthday-new': 'Send Birthday Wishes',
+    'birthday-secret': 'Secret Birthday Celebration',
+    'wish': 'Birthday Wish Details',
+    'library': 'Policy Library',
+    'doc': 'Internal Policy Document',
+    'crema-admin': 'Crema AI Knowledge & Document Manager',
+    'provision-new': 'Provision Account',
+    'recognition-report': 'Recognition Report',
+    'account': 'Account Profile',
+    'password': 'Change Password',
+    'settings': 'System Settings',
+    'more': 'More & Utilities',
+    'privacy': 'Privacy Policy',
+    'forgot': 'IT Sign-in Support'
+  };
+  const getRouteTitle = route => (typeof isEn === 'function' && isEn() ? ROUTE_TITLES_EN[route] : ROUTE_TITLES[route]) || (S.nav && S.nav[route]) || S.app;

@@ -30,12 +30,12 @@ function mTopbar({ title = '', actionsHtml = '', showSearch = true, showBell = t
         <div class="m-topbar-actions">
           ${actionsHtml}
           ${showSearch ? `
-            <button type="button" class="m-icon-btn" data-action="open-mobile-search" aria-label="Tìm kiếm toàn hệ thống">
+            <button type="button" class="m-icon-btn" data-action="open-mobile-search" aria-label="${esc(S.header.search)}">
               ${icon('search', 'sm')}
             </button>
           ` : ''}
           ${showBell && u ? `
-            <button type="button" class="m-icon-btn" data-action="open-mobile-notifications" aria-label="Thông báo${unreadNotifs ? ` (${unreadNotifs} chưa đọc)` : ''}">
+            <button type="button" class="m-icon-btn" data-action="open-mobile-notifications" aria-label="${esc(S.header.notifications)}${unreadNotifs ? ` (${unreadNotifs} ${tr('chưa đọc', 'unread')})` : ''}">
               ${icon('bell', 'sm')}
               ${unreadNotifs > 0 ? `<span class="m-bell-badge num">${unreadNotifs > 99 ? '99+' : unreadNotifs}</span>` : ''}
             </button>
@@ -50,7 +50,7 @@ function mTopbar({ title = '', actionsHtml = '', showSearch = true, showBell = t
 function mSubpageHeader({ title = '', fallback = 'home', rightHtml = '' } = {}) {
   return `
     <header class="m-sub-header" id="m-topbar">
-      <button type="button" class="m-back-btn" data-action="go-back" data-fallback="${esc(fallback)}" aria-label="Quay lại">
+      <button type="button" class="m-back-btn" data-action="go-back" data-fallback="${esc(fallback)}" aria-label="${esc(S.common.back)}">
         ${icon('left', 'sm')}
       </button>
       <h1 class="m-sub-title">${esc(title)}</h1>
@@ -152,7 +152,7 @@ function openBottomSheet({ id = 'sheet', title = '', bodyHtml = '', footerHtml =
         <div class="m-sheet-handle-row"><span class="m-sheet-handle" aria-hidden="true"></span></div>
         <header class="m-sheet-head">
           <h2 id="m-sheet-title" class="m-sheet-title">${esc(title)}</h2>
-          <button type="button" class="m-icon-btn" data-action="close-bottom-sheet" aria-label="Đóng">
+          <button type="button" class="m-icon-btn" data-action="close-bottom-sheet" aria-label="${esc(S.common.close)}">
             ${icon('close', 'sm')}
           </button>
         </header>
@@ -202,7 +202,7 @@ function openMobileSearch() {
     bodyHtml: `
       <div class="m-search-box">
         <span class="m-search-ico">${icon('search', 'sm')}</span>
-        <input id="global-search" type="search" inputmode="search" enterkeyhint="search" placeholder="Tìm phiếu, quy chế, bản tin..." aria-label="${esc(S.header.search)}" autocomplete="off">
+        <input id="global-search" type="search" inputmode="search" enterkeyhint="search" placeholder="${esc(tr('Tìm phiếu, quy chế, bản tin...', 'Search cases, policies, news...'))}" aria-label="${esc(S.header.search)}" autocomplete="off">
       </div>
       <div id="search-results" class="m-search-results"></div>
     `
@@ -231,10 +231,10 @@ function openMobileNotifications() {
     <button type="button" class="m-notif-row ${!n.read ? 'is-unread' : ''}" data-action="open-notification" data-id="${esc(n.id)}">
       <span class="m-notif-ico">${icon(n.type === 'card' ? 'heart' : n.type === 'wish' ? 'cake' : n.type === 'news' ? 'news' : 'bell', 'sm')}</span>
       <span class="m-notif-copy">
-        <strong>${esc(n.text)}</strong>
+        <strong>${esc(tx(n.text))}</strong>
         <small>${dateLabel(n.date)}</small>
       </span>
-      ${!n.read ? '<span class="m-unread-dot" aria-label="Chưa đọc"></span>' : ''}
+      ${!n.read ? `<span class="m-unread-dot" aria-label="${esc(tr('Chưa đọc', 'Unread'))}"></span>` : ''}
     </button>
   `).join('');
 
@@ -243,7 +243,7 @@ function openMobileNotifications() {
     title: S.header.notifications + (unreadCount ? ` (${unreadCount})` : ''),
     bodyHtml: (itemsHtml || sampleHtml)
       ? `<div class="m-notif-list">${itemsHtml}${sampleHtml}</div>`
-      : mEmptyState({ iconName: 'bell', title: 'Chưa có thông báo mới', subtitle: 'Mọi cập nhật phiếu và bản tin khẩn sẽ hiện tại đây.' }),
+      : mEmptyState({ iconName: 'bell', title: tr('Chưa có thông báo mới', 'No new notifications'), subtitle: tr('Mọi cập nhật phiếu và bản tin khẩn sẽ hiện tại đây.', 'Case updates and urgent announcements appear here.') }),
     footerHtml: items.length ? `<button type="button" class="btn ghost w100" data-action="notifications-read">${icon('check', 'sm')}<span>${esc(S.header.markRead)}</span></button>` : ''
   });
 }

@@ -98,7 +98,6 @@ function mFlatRow({ code = '', title = '', metaLeft = '', metaRight = '', badgeH
           </span>
         ` : ''}
       </span>
-      <span class="m-flat-chev" aria-hidden="true">${icon('right', 'xs')}</span>
     </button>
   `;
 }
@@ -132,10 +131,12 @@ function isSheetOpen() {
   return !!(state.bottomSheet && $('#m-sheet-backdrop'));
 }
 
+let _sheetCloseTimer = null;
 function openBottomSheet({ id = 'sheet', title = '', bodyHtml = '', footerHtml = '', fullHeight = false } = {}) {
   const root = $('#modal-root');
   if (!root) return;
-  closeModal(true);
+  if (_sheetCloseTimer) { clearTimeout(_sheetCloseTimer); _sheetCloseTimer = null; }
+  closeModal(true, true, false, true);
   state.bottomSheet = { id, title };
   if (typeof history !== 'undefined' && history.pushState && (!history.state || !history.state.__mSheet)) {
     try { history.pushState({ ...(history.state || {}), __mSheet: id }, ''); } catch (e) {}
@@ -169,7 +170,19 @@ function closeBottomSheet(fromHistory = false) {
   const sc = $('#content-scroll');
   if (sc) sc.classList.remove('is-scroll-locked');
   const bd = $('#m-sheet-backdrop');
-  if (bd) bd.remove();
+  if (bd) {
+    const reduce = typeof isReducedMotion === 'function' && isReducedMotion();
+    if (!fromHistory && !reduce && !bd.classList.contains('is-closing')) {
+      bd.classList.add('is-closing');
+      if (_sheetCloseTimer) clearTimeout(_sheetCloseTimer);
+      _sheetCloseTimer = setTimeout(() => {
+        _sheetCloseTimer = null;
+        if (bd.parentNode) bd.remove();
+      }, 220);
+    } else {
+      bd.remove();
+    }
+  }
   if (!fromHistory && hadSheet && typeof history !== 'undefined' && history.state && history.state.__mSheet) {
     try { history.back(); } catch (e) {}
   }

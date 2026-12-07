@@ -35,10 +35,119 @@ function coffeeBeanInlineOrbit() {
   `;
 }
 
+function renderCremaComposerForm({ isMobile = false, isDock = false } = {}) {
+  const formCls = `${isDock ? 'crema-dock-form' : 'crema-hero-form'} ${isMobile ? 'm-crema-pill-form' : ''} ${cremaPendingAttachments.length ? 'has-attachments' : ''} ${cremaJustUsedVoice && !cremaVoiceEdited ? 'has-voice-review' : ''}`;
+  const innerCls = isDock ? 'crema-dock-input-inner' : 'crema-hero-input-inner';
+  const plusId = isDock ? 'crema-dock-plus-btn' : 'crema-plus-btn';
+  const micId = isDock ? 'crema-dock-mic-btn' : 'crema-mic-btn';
+  const attachOpen = !!state.cremaAttachMenuOpen;
+
+  if (isMobile) {
+    return `
+      <form id="crema-form" class="${formCls}" novalidate>
+        <input type="file" id="crema-file-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
+        <input type="file" id="crema-camera-input" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none">
+        <div id="crema-input-attachments" class="crema-input-attachments ${cremaPendingAttachments.length ? 'has-attachments' : ''}">
+          ${renderCremaPendingAttachmentsHtml()}
+        </div>
+        <div class="m-crema-composer-row">
+          <div class="crema-attach-wrap">
+            <button
+              type="button"
+              class="btn icon-btn chat-plus-btn"
+              id="${plusId}"
+              data-action="toggle-crema-attach-menu"
+              aria-label="${esc(S.crema.attachImage)}"
+              title="${esc(S.crema.attachImage)}"
+              aria-haspopup="true"
+              aria-expanded="${attachOpen ? 'true' : 'false'}"
+            >
+              ${icon('plus', 'sm')}
+            </button>
+            ${renderCremaAttachPopover(attachOpen)}
+          </div>
+          <textarea
+            name="question"
+            id="crema-input"
+            class="m-crema-input"
+            rows="1"
+            maxlength="500"
+            enterkeyhint="send"
+            placeholder="Hỏi Crema…"
+            aria-label="${S.crema.input}"
+            autocomplete="off"
+            ${state.chatBusy ? 'disabled' : ''}
+          ></textarea>
+          <button type="button" class="btn icon-btn chat-mic-btn" id="${micId}" data-action="toggle-crema-speech" aria-label="${esc(S.crema.speechMic)}" title="${esc(S.crema.speechMic)}" aria-pressed="false">
+            ${icon('mic', 'sm')}
+          </button>
+          <button type="submit" class="btn primary chat-send-btn" aria-label="${S.crema.send}" ${state.chatBusy ? 'disabled' : ''}>
+            ${icon('send', 'sm')}
+          </button>
+        </div>
+      </form>
+    `;
+  }
+
+  return `
+    <form id="crema-form" class="${formCls}" novalidate>
+      <div class="${innerCls}">
+        <input type="file" id="crema-file-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
+        <input type="file" id="crema-camera-input" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none">
+        <div id="crema-input-attachments" class="crema-input-attachments ${cremaPendingAttachments.length ? 'has-attachments' : ''}">
+          ${renderCremaPendingAttachmentsHtml()}
+        </div>
+        <input
+          type="text"
+          name="question"
+          id="crema-input"
+          maxlength="500"
+          placeholder="${S.crema.input}"
+          aria-label="${S.crema.input}"
+          autocomplete="off"
+          ${state.chatBusy ? 'disabled' : ''}
+          ${!isDock ? 'autofocus' : ''}
+        >
+        <div class="${isDock ? 'crema-dock-form-bar' : 'crema-hero-form-bar'} between items-center">
+          <div class="crema-form-bar-left row gap8 items-center">
+            <div class="crema-attach-wrap">
+              <button
+                type="button"
+                class="btn icon-btn chat-plus-btn"
+                id="${plusId}"
+                data-action="toggle-crema-attach-menu"
+                aria-label="${esc(S.crema.attachImage)}"
+                title="${esc(S.crema.attachImage)}"
+                aria-haspopup="true"
+                aria-expanded="${attachOpen ? 'true' : 'false'}"
+              >
+                ${icon('plus', 'sm')}
+              </button>
+              ${renderCremaAttachPopover(attachOpen)}
+            </div>
+            <span class="crema-input-hint-slot" id="crema-hint-slot" aria-live="polite">
+              ${getCremaCurrentHintText()}
+            </span>
+          </div>
+          <div class="crema-form-bar-right row gap8 items-center">
+            <button type="button" class="btn icon-btn chat-mic-btn" id="${micId}" data-action="toggle-crema-speech" aria-label="${esc(S.crema.speechMic)}" title="${esc(S.crema.speechMic)}" aria-pressed="false">
+              ${icon('mic', 'sm')}
+            </button>
+            <button type="submit" class="btn primary chat-send-btn" aria-label="${S.crema.send}" ${state.chatBusy ? 'disabled' : ''}>
+              ${icon('send')}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  `;
+}
+
 function renderCrema(convIdParam) {
   const u = currentUser();
   if (!u) return '';
   const userName = u.short || 'bạn';
+  const mobile = typeof isMobileShell === 'function' && isMobileShell();
 
   // 1. Resolve Active Conversation with strict privacy
   const userConvs = getUserCremaConversations(u.id);
@@ -70,33 +179,32 @@ function renderCrema(convIdParam) {
   const recentConvs = userConvs.filter(c => !c.isPinned);
 
   // P2: Calculate number of active published rule documents in news/regulations
-  const newRulesCount = (db.news || []).filter(n => 
-    (n.kind === 'rule' || (typeof getArticleKind === 'function' && getArticleKind(n) === 'rule')) && 
-    n.status === 'published' && 
+  const newRulesCount = (db.news || []).filter(n =>
+    (n.kind === 'rule' || (typeof getArticleKind === 'function' && getArticleKind(n) === 'rule')) &&
+    n.status === 'published' &&
     (!n.expires || n.expires >= ENV.businessDate)
   ).length;
   const unresolvedFaqCount = (db.faqs || []).filter(f => !f.resolved).length;
 
   return `
     <div class="crema-workspace ${isSidebarCollapsed ? 'sidebar-collapsed' : ''} ${hasMessages ? 'has-conversation' : 'is-empty-state'}">
-      ${!isSidebarCollapsed ? '<div class="crema-sidebar-scrim" data-action="close-crema-sidebar" aria-hidden="true"></div>' : ''}
-      <!-- 1. LEFT SIDEBAR: CONVERSATION HISTORY & NAVIGATION (FLAT LIST) -->
-      <aside id="crema-sidebar" class="crema-left-sidebar" aria-label="Thanh lịch sử hội thoại">
-        ${isMobileShell() ? `
+      <div class="crema-sidebar-scrim" data-action="close-crema-sidebar" aria-hidden="${isSidebarCollapsed ? 'true' : 'false'}"></div>
+      <!-- 1. LEFT SIDEBAR: CONVERSATION HISTORY & NAVIGATION -->
+      <aside id="crema-sidebar" class="crema-left-sidebar" aria-label="Thanh lịch sử hội thoại" aria-hidden="${isSidebarCollapsed && isNarrow ? 'true' : 'false'}">
+        ${mobile ? `
           <div class="m-crema-sidebar-head">
-            <strong class="m-crema-sidebar-title">Crema AI</strong>
+            <strong class="m-crema-sidebar-title">Crema</strong>
             <button type="button" class="m-icon-btn" data-action="close-crema-sidebar" aria-label="Đóng thanh lịch sử">${icon('close', 'sm')}</button>
           </div>
         ` : ''}
-        <!-- Top 3 Flat Nav Items (icon + text, left-aligned) -->
         <div class="crema-sidebar-top-nav">
-          <!-- Item 1: Cuộc trò chuyện mới -->
-          <button type="button" class="crema-nav-btn new-chat-btn ${!activeConv ? 'active' : ''}" data-action="new-crema-chat" title="Bắt đầu cuộc trò chuyện mới">
-            <span class="nav-btn-icon text-crema" aria-hidden="true">${icon('plus', 'sm')}</span>
-            <span class="nav-btn-text">Cuộc trò chuyện mới</span>
-          </button>
+          ${!mobile ? `
+            <button type="button" class="crema-nav-btn new-chat-btn ${!activeConv ? 'active' : ''}" data-action="new-crema-chat" title="Bắt đầu cuộc trò chuyện mới">
+              <span class="nav-btn-icon text-crema" aria-hidden="true">${icon('plus', 'sm')}</span>
+              <span class="nav-btn-text">Cuộc trò chuyện mới</span>
+            </button>
+          ` : ''}
 
-          <!-- Item 2: Văn bản mới (P2: count badge) -->
           <button type="button" class="crema-nav-btn" data-action="nav-crema-docs" title="Xem danh mục văn bản quy chế mới tại Bản tin">
             <span class="nav-btn-icon text-muted" aria-hidden="true">${icon('file', 'sm')}</span>
             <span class="nav-btn-text grow text-left">Văn bản mới</span>
@@ -105,14 +213,12 @@ function renderCrema(convIdParam) {
             ` : ''}
           </button>
 
-          <!-- Item 3: Liên hệ HR (with tooltip) -->
           <button type="button" class="crema-nav-btn" data-action="new-named-ticket" title="Lương, công, bảo hiểm và sự vụ cá nhân được tiếp nhận qua phiếu HR.">
             <span class="nav-btn-icon text-muted" aria-hidden="true">${icon('ticket', 'sm')}</span>
             <span class="nav-btn-text">Liên hệ HR</span>
           </button>
 
           ${isCremaAdmin(u) ? `
-            <!-- Item 4: Quản trị tri thức & FAQ (Chỉ Role C · Trưởng phòng HR) -->
             <button type="button" class="crema-nav-btn" data-action="open-crema-admin" title="Nạp tài liệu chính sách mới cho Crema AI và xử lý FAQ Backlog">
               <span class="nav-btn-icon text-muted" aria-hidden="true">${icon('database', 'sm')}</span>
               <span class="nav-btn-text grow text-left">Quản trị tri thức &amp; FAQ</span>
@@ -123,7 +229,7 @@ function renderCrema(convIdParam) {
 
         <div class="crema-sidebar-nav-divider"></div>
 
-        <!-- Scrollable Conversation List (Flat List) -->
+        <!-- Scrollable Conversation List -->
         <div class="crema-conv-scrollport" role="list" aria-label="Danh sách hội thoại">
           ${userConvs.length === 0 ? `
             <div class="crema-conv-empty muted">Chưa có hội thoại nào</div>
@@ -144,11 +250,23 @@ function renderCrema(convIdParam) {
             ` : ''}
           `}
         </div>
+
+        ${mobile ? `
+          <div class="m-crema-sidebar-foot">
+            <div class="m-crema-user-chip">
+              ${avatar(u.id, 'sm')}
+              <span class="text-truncate">${esc(userName)}</span>
+            </div>
+            <button type="button" class="m-crema-new-pill" data-action="new-crema-chat">
+              ${icon('plus', 'xs')}
+              <span>Cuộc trò chuyện mới</span>
+            </button>
+          </div>
+        ` : ''}
       </aside>
 
       <!-- 2. RIGHT CANVAS: CHAT EXPERIENCE (EMPTY OR CONVERSATION) -->
       <main class="crema-canvas" aria-label="Khung hội thoại trợ lý Crema">
-        <!-- Canvas Topbar (Single Toggle Button Controls Sidebar!) -->
         <header class="crema-canvas-topbar between items-center">
           <div class="row gap12 items-center">
             <button type="button" class="icon-btn sm canvas-sidebar-toggle" data-action="toggle-crema-sidebar" title="Mở / Đóng thanh bên lịch sử" aria-label="Thanh bên lịch sử">
@@ -159,97 +277,63 @@ function renderCrema(convIdParam) {
               <strong class="canvas-app-name">${S.nav.chatbot}</strong>
             </div>
           </div>
+          <button type="button" class="icon-btn sm canvas-new-chat-btn" data-action="new-crema-chat" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">
+            ${icon('compose', 'sm')}
+          </button>
         </header>
 
-        ${!hasMessages ? `
-          <!-- A. EMPTY STATE (CLAUDE-INSPIRED HERO CENTERED LANDING) -->
-          <div class="crema-canvas-body empty-canvas-state">
-            <div class="crema-hero-stage">
-              <!-- 1. Focal Brand Stack: Orbit Icon ABOVE Greeting, Vertically Centered -->
+        ${!hasMessages ? (mobile ? `
+          <!-- A1. MOBILE EMPTY STATE (CLAUDE-FIRST CLEAN + LAZY GEMINI HINTS) -->
+          <div class="crema-canvas-body empty-canvas-state m-crema-empty">
+            <div class="crema-hero-stage m-crema-hero-claude">
               <div class="crema-hero-brand-stack">
                 <div class="crema-hero-orbit-box">
                   ${coffeeBeanInlineOrbit()}
                 </div>
                 <div class="crema-hero-greeting-copy text-center">
-                  <h1 class="crema-greeting-main">Chào ${userName}</h1>
+                  <h1 class="crema-greeting-main">Chào ${esc(userName)}</h1>
+                </div>
+              </div>
+            </div>
+
+            <div class="crema-empty-bottom">
+              <div id="crema-idle-hints" class="crema-idle-hints" aria-hidden="true">
+                ${(S.crema.sampleQuestionPills || []).slice(0, 3).map((pill, i) => {
+                  const fullQuery = S.crema.sampleQuestions[i] || pill.short;
+                  return `
+                    <button type="button" class="crema-idle-hint-row" data-action="crema-suggestion" data-index="${i}" style="--hint-delay:${i * 75}ms" title="${esc(fullQuery)}" aria-label="${esc(fullQuery)}">
+                      <span class="pill-icon" aria-hidden="true">${icon(pill.icon || 'shield', 'xs')}</span>
+                      <span class="pill-text">${esc(pill.short)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="crema-bottom-dock m-crema-dock-clean">
+                <div class="crema-dock-inner">
+                  ${renderCremaComposerForm({ isMobile: true, isDock: true })}
+                </div>
+              </div>
+            </div>
+          </div>
+        ` : `
+          <!-- A2. DESKTOP EMPTY STATE -->
+          <div class="crema-canvas-body empty-canvas-state">
+            <div class="crema-hero-stage">
+              <div class="crema-hero-brand-stack">
+                <div class="crema-hero-orbit-box">
+                  ${coffeeBeanInlineOrbit()}
+                </div>
+                <div class="crema-hero-greeting-copy text-center">
+                  <h1 class="crema-greeting-main">Chào ${esc(userName)}</h1>
                   <p class="crema-greeting-sub">Bạn cần tra cứu quy định gì?</p>
                 </div>
               </div>
 
-              <!-- 2. Central Hero Input Box with Voice Mic, Attach Button & Hint Slot -->
               <div class="crema-hero-input-wrap">
-                <form id="crema-form" class="crema-hero-form ${cremaPendingAttachments.length ? 'has-attachments' : ''} ${cremaJustUsedVoice && !cremaVoiceEdited ? 'has-voice-review' : ''}" novalidate>
-                  <div class="crema-hero-input-inner">
-                    <!-- Hidden file inputs for attachment -->
-                    <input type="file" id="crema-file-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
-                    <input type="file" id="crema-camera-input" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none">
-
-                    <!-- Pending Attachments Thumbnail Preview Row -->
-                    <div id="crema-input-attachments" class="crema-input-attachments ${cremaPendingAttachments.length ? 'has-attachments' : ''}">
-                      ${renderCremaPendingAttachmentsHtml()}
-                    </div>
-
-                    ${isMobileShell() ? `
-                      <textarea
-                        name="question"
-                        id="crema-input"
-                        class="m-crema-input"
-                        rows="1"
-                        maxlength="500"
-                        enterkeyhint="send"
-                        placeholder="Hỏi quy định, ATLĐ..."
-                        aria-label="${S.crema.input}"
-                        autocomplete="off"
-                        ${state.chatBusy ? 'disabled' : ''}
-                      ></textarea>
-                    ` : `
-                      <input 
-                        type="text" 
-                        name="question" 
-                        id="crema-input" 
-                        maxlength="500" 
-                        placeholder="${S.crema.input}" 
-                        aria-label="${S.crema.input}" 
-                        autocomplete="off" 
-                        ${state.chatBusy ? 'disabled' : ''}
-                        autofocus
-                      >
-                    `}
-                    <div class="crema-hero-form-bar between items-center">
-                      <div class="crema-form-bar-left row gap8 items-center">
-                        <div class="crema-attach-wrap">
-                          <button 
-                            type="button" 
-                            class="btn icon-btn chat-plus-btn" 
-                            id="crema-plus-btn" 
-                            data-action="toggle-crema-attach-menu" 
-                            aria-label="${esc(S.crema.attachImage)}" 
-                            title="${esc(S.crema.attachImage)}" 
-                            aria-haspopup="true" 
-                            aria-expanded="${state.cremaAttachMenuOpen ? 'true' : 'false'}"
-                          >
-                            ${icon('plus', 'sm')}
-                          </button>
-                          ${state.cremaAttachMenuOpen ? renderCremaAttachPopover() : ''}
-                        </div>
-                        <span class="crema-input-hint-slot" id="crema-hint-slot" aria-live="polite">
-                          ${getCremaCurrentHintText()}
-                        </span>
-                      </div>
-                      <div class="crema-form-bar-right row gap8 items-center">
-                        <button type="button" class="btn icon-btn chat-mic-btn" id="crema-mic-btn" data-action="toggle-crema-speech" aria-label="${esc(S.crema.speechMic)}" title="${esc(S.crema.speechMic)}" aria-pressed="false">
-                          ${icon('mic', 'sm')}
-                        </button>
-                        <button type="submit" class="btn primary chat-send-btn" aria-label="${S.crema.send}" ${state.chatBusy ? 'disabled' : ''}>
-                          ${icon('send')}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </form>
+                ${renderCremaComposerForm({ isMobile: false, isDock: false })}
               </div>
 
-              <!-- 3. Suggestion Pills Row (Short 1-3 words, light gray background, no border, 1 row on >=1024px) -->
               <div class="crema-suggestion-pills">
                 ${(S.crema.sampleQuestionPills || []).map((pill, i) => {
                   const fullQuery = S.crema.sampleQuestions[i] || pill.short;
@@ -262,9 +346,8 @@ function renderCrema(convIdParam) {
                 }).join('')}
               </div>
             </div>
-
           </div>
-        ` : `
+        `) : `
           <!-- B. CONVERSATION STATE: SCROLLABLE CHAT MESSAGES + DOCKED INPUT -->
           <div class="crema-canvas-body conversation-canvas-state">
             <div id="chat-messages" class="crema-messages-scrollport" aria-live="polite">
@@ -287,77 +370,9 @@ function renderCrema(convIdParam) {
               </div>
             </div>
 
-            <!-- Bottom Docked Input Box -->
-            <div class="crema-bottom-dock">
+            <div class="crema-bottom-dock ${mobile ? 'm-crema-dock-clean' : ''}">
               <div class="crema-dock-inner">
-                <form id="crema-form" class="crema-dock-form ${cremaPendingAttachments.length ? 'has-attachments' : ''} ${cremaJustUsedVoice && !cremaVoiceEdited ? 'has-voice-review' : ''}" novalidate>
-                  <div class="crema-dock-input-inner">
-                    <!-- Hidden file inputs for attachment -->
-                    <input type="file" id="crema-file-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
-                    <input type="file" id="crema-camera-input" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none">
-
-                    <!-- Pending Attachments Thumbnail Preview Row -->
-                    <div id="crema-input-attachments" class="crema-input-attachments ${cremaPendingAttachments.length ? 'has-attachments' : ''}">
-                      ${renderCremaPendingAttachmentsHtml()}
-                    </div>
-
-                    ${isMobileShell() ? `
-                      <textarea
-                        name="question"
-                        id="crema-input"
-                        class="m-crema-input"
-                        rows="1"
-                        maxlength="500"
-                        enterkeyhint="send"
-                        placeholder="Hỏi quy định, ATLĐ..."
-                        aria-label="${S.crema.input}"
-                        autocomplete="off"
-                        ${state.chatBusy ? 'disabled' : ''}
-                      ></textarea>
-                    ` : `
-                      <input 
-                        type="text" 
-                        name="question" 
-                        id="crema-input" 
-                        maxlength="500" 
-                        placeholder="${S.crema.input}" 
-                        aria-label="${S.crema.input}" 
-                        autocomplete="off" 
-                        ${state.chatBusy ? 'disabled' : ''}
-                      >
-                    `}
-                    <div class="crema-dock-form-bar between items-center">
-                      <div class="crema-form-bar-left row gap8 items-center">
-                        <div class="crema-attach-wrap">
-                          <button 
-                            type="button" 
-                            class="btn icon-btn chat-plus-btn" 
-                            id="crema-dock-plus-btn" 
-                            data-action="toggle-crema-attach-menu" 
-                            aria-label="${esc(S.crema.attachImage)}" 
-                            title="${esc(S.crema.attachImage)}" 
-                            aria-haspopup="true" 
-                            aria-expanded="${state.cremaAttachMenuOpen ? 'true' : 'false'}"
-                          >
-                            ${icon('plus', 'sm')}
-                          </button>
-                          ${state.cremaAttachMenuOpen ? renderCremaAttachPopover() : ''}
-                        </div>
-                        <span class="crema-input-hint-slot" id="crema-hint-slot" aria-live="polite">
-                          ${getCremaCurrentHintText()}
-                        </span>
-                      </div>
-                      <div class="crema-form-bar-right row gap8 items-center">
-                        <button type="button" class="btn icon-btn chat-mic-btn" id="crema-dock-mic-btn" data-action="toggle-crema-speech" aria-label="${esc(S.crema.speechMic)}" title="${esc(S.crema.speechMic)}" aria-pressed="false">
-                          ${icon('mic', 'sm')}
-                        </button>
-                        <button type="submit" class="btn primary chat-send-btn" aria-label="${S.crema.send}" ${state.chatBusy ? 'disabled' : ''}>
-                          ${icon('send')}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </form>
+                ${renderCremaComposerForm({ isMobile: mobile, isDock: true })}
               </div>
             </div>
           </div>
@@ -605,7 +620,6 @@ function citationMarkup(d, c, isDocExpired = false) {
         </div>
         <button type="button" class="citation-clause-link text-link" data-action="read-document" data-id="${d.id}" data-clause="${c.id}">
           <span>${esc(c.title)}</span>
-          ${icon('right', 'xs')}
         </button>
       </div>
       <div class="citation-download">
@@ -647,10 +661,87 @@ function citationMarkup(d, c, isDocExpired = false) {
     return 'Nhấn Enter để gửi';
   }
 
-  function renderCremaAttachPopover() {
+  let _cremaIdleTimer = null;
+  function cancelCremaIdleHints() {
+    if (_cremaIdleTimer) {
+      clearTimeout(_cremaIdleTimer);
+      _cremaIdleTimer = null;
+    }
+  }
+
+  function hideCremaIdleHints() {
+    cancelCremaIdleHints();
+    const el = $('#crema-idle-hints');
+    if (el) {
+      el.classList.remove('is-visible');
+      el.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function scheduleCremaIdleHints(delayMs = 2400) {
+    cancelCremaIdleHints();
+    const el = $('#crema-idle-hints');
+    if (!el || state.route !== 'chatbot') return;
+    const inp = $('#crema-input');
+    const ws = $('.crema-workspace');
+    const hasText = !!(inp && (inp.value || '').trim().length > 0);
+    const drawerOpen = !!(ws && !ws.classList.contains('sidebar-collapsed'));
+    if (hasText || cremaPendingAttachments.length > 0 || state.cremaAttachMenuOpen || drawerOpen || state.chatBusy) {
+      hideCremaIdleHints();
+      return;
+    }
+    _cremaIdleTimer = setTimeout(() => {
+      _cremaIdleTimer = null;
+      const target = $('#crema-idle-hints');
+      const curInp = $('#crema-input');
+      const curWs = $('.crema-workspace');
+      const curHasText = !!(curInp && (curInp.value || '').trim().length > 0);
+      const curDrawerOpen = !!(curWs && !curWs.classList.contains('sidebar-collapsed'));
+      if (!target || state.route !== 'chatbot' || curHasText || cremaPendingAttachments.length > 0 || state.cremaAttachMenuOpen || curDrawerOpen || state.chatBusy) return;
+      target.classList.add('is-visible');
+      target.setAttribute('aria-hidden', 'false');
+    }, delayMs);
+  }
+
+  function toggleCremaSidebarInPlace(forceCollapsed = null) {
+    const isNarrow = typeof window !== 'undefined' && window.innerWidth <= 1024;
+    const cur = state.cremaSidebarCollapsed == null ? isNarrow : !!state.cremaSidebarCollapsed;
+    const next = forceCollapsed == null ? !cur : !!forceCollapsed;
+    state.cremaSidebarCollapsed = next;
+    const ws = $('.crema-workspace');
+    if (!ws) {
+      renderPage(true);
+      return;
+    }
+    ws.classList.toggle('sidebar-collapsed', next);
+    const scrim = $('.crema-sidebar-scrim', ws);
+    const aside = $('#crema-sidebar', ws);
+    if (scrim) scrim.setAttribute('aria-hidden', next ? 'true' : 'false');
+    if (aside) aside.setAttribute('aria-hidden', (next && isNarrow) ? 'true' : 'false');
+    if (!next) hideCremaIdleHints();
+    else scheduleCremaIdleHints();
+  }
+
+  function toggleCremaAttachInPlace(forceOpen = null) {
+    const next = forceOpen == null ? !state.cremaAttachMenuOpen : !!forceOpen;
+    state.cremaAttachMenuOpen = next;
+    const pop = $('.crema-attach-popover');
+    const btn = $('#crema-plus-btn') || $('#crema-dock-plus-btn');
+    if (!pop) {
+      renderPage(true);
+      return;
+    }
+    pop.classList.toggle('is-open', next);
+    pop.setAttribute('aria-hidden', next ? 'false' : 'true');
+    if (btn) btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+    if (next) hideCremaIdleHints();
+    else scheduleCremaIdleHints();
+  }
+
+  function renderCremaAttachPopover(isOpen = false) {
     const isTouch = isMobileOrTouch();
     return `
-      <div class="crema-attach-popover" role="menu" aria-label="${esc(S.crema.attachImage)}">
+      <div class="crema-attach-popover ${isOpen ? 'is-open' : ''}" role="menu" aria-label="${esc(S.crema.attachImage)}" aria-hidden="${isOpen ? 'false' : 'true'}">
         <button type="button" class="crema-attach-menu-item" role="menuitem" data-action="crema-trigger-upload" title="${esc(S.crema.uploadImage)}">
           <span class="attach-item-icon text-muted" aria-hidden="true">${icon('upload', 'sm')}</span>
           <span class="attach-item-text">${esc(S.crema.uploadImage)}</span>
@@ -696,6 +787,8 @@ function citationMarkup(d, c, isDocExpired = false) {
     forms.forEach(f => {
       f.classList.toggle('has-attachments', cremaPendingAttachments.length > 0);
     });
+    if (cremaPendingAttachments.length > 0) hideCremaIdleHints();
+    else scheduleCremaIdleHints(2400);
   }
 
   function updateCremaHintSlot() {
@@ -822,13 +915,24 @@ function citationMarkup(d, c, isDocExpired = false) {
   function removeCremaPendingAttachment(id) {
     const idx = cremaPendingAttachments.findIndex(a => a.id === id);
     if (idx !== -1) {
-      const item = cremaPendingAttachments[idx];
-      if (item.previewUrl) {
-        try { URL.revokeObjectURL(item.previewUrl); } catch (e) {}
+      const thumbEl = $(`.crema-thumb-item[data-id="${id}"]`);
+      const finishRemove = () => {
+        const curIdx = cremaPendingAttachments.findIndex(a => a.id === id);
+        if (curIdx === -1) return;
+        const item = cremaPendingAttachments[curIdx];
+        if (item.previewUrl) {
+          try { URL.revokeObjectURL(item.previewUrl); } catch (e) {}
+        }
+        cremaPendingAttachments.splice(curIdx, 1);
+        updateCremaAttachmentsUi();
+        updateCremaHintSlot();
+      };
+      if (thumbEl && !isReducedMotion()) {
+        thumbEl.classList.add('is-leaving');
+        setTimeout(finishRemove, 150);
+      } else {
+        finishRemove();
       }
-      cremaPendingAttachments.splice(idx, 1);
-      updateCremaAttachmentsUi();
-      updateCremaHintSlot();
     }
   }
 

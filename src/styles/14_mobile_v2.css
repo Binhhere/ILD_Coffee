@@ -25,6 +25,7 @@ html[data-mobile="true"] .shell.no-sidebar .workspace,
 html[data-mobile="true"] .shell.no-sidebar #content-scroll {
   flex: 1 1 auto;
   min-height: 0;
+  padding-top: 0;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -80,6 +81,10 @@ html[data-mobile="true"] .shell.no-sidebar .tabbar > .tab-item {
   color: inherit;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
+  transition: color 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-mobile="true"] .shell.no-sidebar .tabbar > .tab-item:active {
+  transform: scale(0.95);
 }
 html[data-mobile="true"] .shell.no-sidebar .tabbar > .tab-item > span:not(.tab-badge) {
   display: none;
@@ -294,6 +299,13 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 .m-seg-btn.is-active {
   background: var(--surface);
@@ -332,6 +344,13 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 .m-chip.is-active {
   background: var(--primary);
@@ -382,6 +401,13 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 .m-filter-pill.is-on {
   background: var(--st-blue-bg);
@@ -446,9 +472,11 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .m-flat-row:active {
   background: var(--soft);
+  transform: scale(0.992);
 }
 .m-flat-row.is-urgent {
   border-left: 3px solid var(--danger);
@@ -536,6 +564,13 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
   color: var(--st-red-fg);
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 .m-emergency-strip strong {
   flex: 1 1 auto;
@@ -635,6 +670,13 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
   font-weight: 700;
   box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24);
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 html[data-shell="mobile-landscape"] .m-fab {
   bottom: 16px;
@@ -662,7 +704,7 @@ html[data-mobile="true"] .m-has-fab {
   min-height: 46px;
 }
 
-/* Bottom Sheet */
+/* Bottom Sheet (Smooth In & Out) */
 .m-sheet-backdrop {
   position: fixed;
   inset: 0;
@@ -671,6 +713,11 @@ html[data-mobile="true"] .m-has-fab {
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  animation: m-backdrop-in 220ms ease-out both;
+}
+.m-sheet-backdrop.is-closing {
+  pointer-events: none;
+  animation: m-backdrop-out 220ms ease-out both;
 }
 .m-sheet {
   width: 100%;
@@ -683,14 +730,30 @@ html[data-mobile="true"] .m-has-fab {
   border-radius: 18px 18px 0 0;
   box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.22);
   overflow: hidden;
-  animation: m-sheet-up 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+  animation: m-sheet-up 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.m-sheet-backdrop.is-closing .m-sheet {
+  animation: m-sheet-down 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 .m-sheet.is-full {
   height: 92dvh;
 }
+@keyframes m-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes m-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
 @keyframes m-sheet-up {
-  from { transform: translateY(32px); opacity: 0.7; }
+  from { transform: translateY(100%); opacity: 0.85; }
   to { transform: translateY(0); opacity: 1; }
+}
+@keyframes m-sheet-down {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(100%); opacity: 0.7; }
 }
 .m-sheet-handle-row {
   display: flex;
@@ -783,6 +846,13 @@ html[data-mobile="true"] #device .m-search-box input {
   color: var(--ink);
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 .m-notif-row.is-unread {
   background: var(--soft);
@@ -846,6 +916,13 @@ html[data-mobile="true"] #device .m-search-box input {
   font-weight: 500;
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 .m-option-btn.is-active {
   border-color: var(--primary);
@@ -934,7 +1011,14 @@ html[data-mobile="true"] .m-has-fab ~ .scroll-top-btn {
   white-space: nowrap;
   flex-shrink: 0;
 }
+html[data-mobile="true"] #page[data-route="chatbot"] {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
 html[data-mobile="true"] .crema-workspace {
+  width: 100%;
   height: 100%;
   min-height: 0;
   margin: 0;
@@ -945,32 +1029,254 @@ html[data-mobile="true"] .crema-workspace {
 html[data-mobile="true"] .crema-canvas {
   border-radius: 0;
   border: 0;
+  background: var(--surface);
 }
 html[data-mobile="true"] .crema-canvas-topbar {
   min-height: 52px;
-  padding: 6px 12px;
+  height: 52px;
+  padding: 4px 8px 4px 10px;
+  border-bottom: 0;
+  background: var(--surface);
 }
-html[data-mobile="true"] .crema-hero-input-inner textarea.m-crema-input,
-html[data-mobile="true"] .crema-dock-input-inner textarea.m-crema-input {
+html[data-mobile="true"] .canvas-new-chat-btn {
+  color: var(--muted);
+  border-radius: 10px;
+}
+html[data-mobile="true"] .canvas-new-chat-btn:active {
+  color: var(--ink);
+  background: var(--soft);
+}
+html[data-mobile="true"] .m-crema-empty {
+  padding: 0;
+  justify-content: space-between;
+  overflow: hidden;
+}
+html[data-mobile="true"] .m-crema-hero-claude {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 24px 12px;
+  margin: 0;
+  width: 100%;
+  min-height: 0;
+}
+html[data-mobile="true"] .m-crema-hero-claude .crema-hero-brand-stack {
+  margin-bottom: 0;
+  gap: 14px;
+}
+html[data-mobile="true"] .m-crema-hero-claude .crema-inline-orbit-hero {
+  width: 80px;
+  height: 80px;
+}
+html[data-mobile="true"] .m-crema-hero-claude .inline-orbit-system {
+  width: 76px;
+  height: 76px;
+}
+html[data-mobile="true"] .m-crema-hero-claude .crema-greeting-main {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+html[data-mobile="true"] .crema-empty-bottom {
+  flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+/* Lazy / Idle Gemini-style hints (hidden initially, glide in when idle, glide out when typing) */
+html[data-mobile="true"] .crema-idle-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 16px;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1), max-height 320ms cubic-bezier(0.22, 1, 0.36, 1), padding 280ms ease;
+}
+html[data-mobile="true"] .crema-idle-hints.is-visible {
+  max-height: 180px;
+  padding: 4px 16px 6px;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+html[data-mobile="true"] .crema-idle-hint-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
   min-height: 44px;
-  max-height: 128px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1) var(--hint-delay, 0ms), transform 280ms cubic-bezier(0.22, 1, 0.36, 1) var(--hint-delay, 0ms), background-color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-mobile="true"] .crema-idle-hints.is-visible .crema-idle-hint-row {
+  opacity: 1;
+  transform: translateY(0);
+}
+html[data-mobile="true"] .crema-idle-hint-row:active {
+  background: var(--soft);
+  transform: scale(0.985);
+}
+html[data-mobile="true"] .crema-idle-hint-row .pill-icon {
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+/* Claude-style 1-row pill composer anchored at bottom */
+html[data-mobile="true"] .m-crema-dock-clean {
+  border-top: 0;
+  background: var(--surface);
+  padding: 6px 12px 10px;
+}
+html[data-mobile="true"] #device .m-crema-pill-form {
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--surface);
+  padding: 4px 6px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+html[data-mobile="true"] #device .m-crema-pill-form:focus-within {
+  border-color: var(--crema-500);
+  box-shadow: 0 4px 16px rgba(217, 119, 6, 0.12), 0 0 0 2px var(--crema-100);
+}
+html[data-night="true"][data-mobile="true"] #device .m-crema-pill-form {
+  background: var(--soft);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+}
+html[data-mobile="true"] .m-crema-composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 100%;
+}
+html[data-mobile="true"] #device .m-crema-pill-form textarea.m-crema-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  min-height: 44px;
+  max-height: 120px;
   border: 0;
   background: transparent;
   color: var(--ink);
   font-size: 16px;
-  line-height: 1.45;
-  padding: 8px 2px;
+  line-height: 1.4;
+  padding: 10px 4px;
   resize: none;
+  overflow-y: hidden;
   outline: none;
 }
-html[data-mobile="true"] #device .chat-send-btn,
+html[data-shell="mobile-landscape"] .m-crema-empty {
+  overflow-y: auto;
+}
+html[data-shell="mobile-landscape"] .m-crema-hero-claude {
+  padding: 8px 16px 4px;
+}
+html[data-shell="mobile-landscape"] .m-crema-hero-claude .crema-inline-orbit-hero {
+  width: 56px;
+  height: 56px;
+}
+html[data-shell="mobile-landscape"] .m-crema-hero-claude .inline-orbit-system {
+  width: 52px;
+  height: 52px;
+}
+html[data-shell="mobile-landscape"] .m-crema-hero-claude .crema-greeting-main {
+  font-size: 20px;
+}
+html[data-shell="mobile-landscape"] .crema-idle-hints.is-visible {
+  max-height: 136px;
+  padding: 2px 12px 4px;
+}
+html[data-shell="mobile-landscape"] .crema-idle-hint-row {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 13.5px;
+}
+html[data-mobile="true"] #device .m-crema-pill-form .crema-input-attachments.has-attachments {
+  padding: 6px 8px 8px;
+  margin-bottom: 2px;
+}
 html[data-mobile="true"] #device .chat-plus-btn,
 html[data-mobile="true"] #device .chat-mic-btn {
   width: 44px;
   height: 44px;
   min-width: 44px;
   min-height: 44px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+html[data-mobile="true"] #device .chat-send-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+/* Claude-style Drawer sticky bottom footer */
+html[data-mobile="true"] .m-crema-sidebar-foot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 4px 2px;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+html[data-mobile="true"] .m-crema-user-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+html[data-mobile="true"] .m-crema-new-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+html[data-mobile="true"] .m-crema-new-pill:active {
+  transform: scale(0.96);
+}
+.crema-thumb-item {
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.crema-thumb-item.is-leaving {
+  opacity: 0;
+  transform: scale(0.86);
 }
 html[data-mobile="true"] .crema-nav-btn,
 html[data-mobile="true"] .conv-row-btn {
@@ -978,6 +1284,17 @@ html[data-mobile="true"] .conv-row-btn {
 }
 html[data-mobile="true"] .crema-pill {
   min-height: 44px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-sheet-backdrop,
+  .m-sheet,
+  html[data-mobile="true"] .crema-idle-hints,
+  html[data-mobile="true"] .crema-idle-hint-row,
+  .crema-thumb-item {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
 }
 
 /* Batch 3 Mobile Views (Home, News, Recruitment, Social, More/Settings) */
@@ -1011,9 +1328,11 @@ html[data-mobile="true"] .crema-pill {
   background: transparent;
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .m-kpi-btn:active {
   background: var(--soft);
+  transform: scale(0.985);
 }
 .m-pill-check {
   display: inline-flex;
@@ -1027,6 +1346,7 @@ html[data-mobile="true"] .crema-pill {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .m-pill-check:has(input:checked) {
   border-color: var(--primary);
@@ -1140,6 +1460,9 @@ dl.m-kv-list,
 /* Tablet Shell (768x1024): Clean 2-col layout + compact topnav, NO stretched phone tabbar */
 html[data-shell="tablet"] .shell.no-sidebar > #topnav {
   display: flex;
+}
+html[data-shell="tablet"] .shell.no-sidebar #content-scroll {
+  padding-top: 58px;
 }
 html[data-shell="tablet"] .shell.no-sidebar > .tabbar {
   display: none;

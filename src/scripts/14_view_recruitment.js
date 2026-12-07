@@ -165,7 +165,6 @@ function rewardLabel(a) {
                       <div class="small muted">${a.type === 'internal' ? S.recruitment.internal : S.recruitment.external}${a.type === 'external' && !a.cv ? ` · <strong style="color:var(--st-red-fg)">${S.recruitment.missingDoc}</strong>` : ''}</div>
                     </div>
                   </div>
-                  ${icon('right', 'sm employee-application-arrow')}
                 </td>
                 <td data-label="${S.recruitment.position}">${esc(jobs[a.job]?.title || '')}</td>
                 <td data-label="${S.common.date}" class="num small muted">${shortDate(a.date)}</td>
@@ -400,7 +399,7 @@ function rewardLabel(a) {
                 </div>
                 <div class="jobin-card-right">
                   <button type="button" class="btn ${jobApps.length ? 'primary' : 'ghost'}" data-action="open-job-detail" data-index="${i}">
-                    <span>Quản lý ${jobApps.length} hồ sơ</span>${icon('right','sm')}
+                    <span>Quản lý ${jobApps.length} hồ sơ</span>
                   </button>
                 </div>
               </article>
@@ -823,9 +822,7 @@ function rewardLabel(a) {
                     ${canConfirmTrial(a) ? `<button type="button" class="jb-trial-btn" data-action="confirm-trial" data-id="${a.id}">${icon('check','xs')} Qua thử việc</button>` : ''}
                   </div>
                 </td>
-                <td class="jb-td-arrow" aria-hidden="true">
-                  <span class="jb-arrow-icon">${icon('right','sm')}</span>
-                </td>
+                <td class="jb-td-arrow" aria-hidden="true"></td>
               </tr>
             `;
           }).join('')}

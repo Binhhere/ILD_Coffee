@@ -3223,49 +3223,90 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
      Eliminating the "Cá Bụp" Abrupt Flash
      ========================================================================== */
 
-  /* 1. Page Transition (Cross-Fade & Spring Elevation) */
+  /* 1. Page & Overlay Transitions (Smooth Natural In & Out) */
+  .workspace {
+    position: relative;
+  }
   .page {
     position: relative;
     transition: opacity 0.22s ease;
   }
   .page.entering {
-    animation: pageEnter 0.16s cubic-bezier(0.2, 0, 0, 1) both;
+    animation: pageEnterFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .page.exiting {
-    animation: pageExit 0.1s ease both;
+  .page.entering.dir-forward {
+    animation: pageEnterForward 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .page.entering.dir-back {
+    animation: pageEnterBack 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .page.entering.dir-next {
+    animation: pageEnterNext 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .page.entering.dir-prev {
+    animation: pageEnterPrev 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .route-exit-ghost {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    overflow: hidden;
     pointer-events: none;
+    background: var(--page);
+    will-change: transform, opacity;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease-out;
+  }
+  .route-exit-inner {
+    height: 100%;
+    overflow: hidden;
+  }
+  .route-exit-ghost.is-leaving {
+    opacity: 0;
+  }
+  .route-exit-ghost.dir-forward.is-leaving {
+    transform: translateX(-16px);
+  }
+  .route-exit-ghost.dir-back.is-leaving {
+    transform: translateX(24px);
+  }
+  .route-exit-ghost.dir-next.is-leaving {
+    transform: translateX(-18px);
+  }
+  .route-exit-ghost.dir-prev.is-leaving {
+    transform: translateX(18px);
   }
 
-  @keyframes pageEnter {
-    0% {
-      opacity: 0.88;
-      transform: translateY(4px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  @keyframes pageEnterFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pageEnterForward {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes pageEnterBack {
+    from { opacity: 0; transform: translateX(-16px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes pageEnterNext {
+    from { opacity: 0; transform: translateX(18px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes pageEnterPrev {
+    from { opacity: 0; transform: translateX(-18px); }
+    to { opacity: 1; transform: translateX(0); }
   }
 
-  @keyframes pageExit {
-    0% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      filter: blur(0px);
-    }
-    100% {
-      opacity: 0;
-      transform: translateY(-8px) scale(0.99);
-      filter: blur(2px);
-    }
-  }
-
-  /* 3. Modal Layer Glass Backdrop & Spring Pop */
+  /* 3. Modal Layer Glass Backdrop & Smooth In / Out */
   .modal-layer {
     background: rgba(15, 23, 42, 0.48) !important;
     backdrop-filter: blur(18px) !important;
     -webkit-backdrop-filter: blur(18px) !important;
     animation: modalScrimIn 0.22s ease-out both !important;
+  }
+  .modal-layer.is-closing {
+    pointer-events: none !important;
+    animation: modalScrimOut 0.19s ease-out both !important;
   }
   .modal {
     background: var(--surface) !important;
@@ -3277,8 +3318,11 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
       0 28px 64px -12px rgba(15, 23, 42, 0.24),
       0 10px 24px -4px rgba(15, 23, 42, 0.12),
       inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 1) !important;
-    animation: modalPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    animation: modalPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important;
     will-change: transform, opacity;
+  }
+  .modal-layer.is-closing .modal {
+    animation: modalPopOut 0.19s cubic-bezier(0.22, 1, 0.36, 1) both !important;
   }
   [data-night="true"] .modal {
     box-shadow: 
@@ -3290,18 +3334,32 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     from { opacity: 0; }
     to { opacity: 1; }
   }
+  @keyframes modalScrimOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
   @keyframes modalPopIn {
     0% {
       opacity: 0;
-      transform: scale(0.95) translateY(14px);
+      transform: scale(0.95) translateY(10px);
     }
     100% {
       opacity: 1;
       transform: scale(1) translateY(0);
     }
   }
+  @keyframes modalPopOut {
+    0% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.96) translateY(8px);
+    }
+  }
 
-  /* 4. Glass Toast Notifications (as in Settigation Video 2) */
+  /* 4. Glass Toast Notifications (Smooth In & Out) */
   .toast {
     background: rgba(15, 23, 42, 0.94) !important;
     color: #FFFFFF !important;
@@ -3310,25 +3368,41 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     border: 1px solid rgba(255, 255, 255, 0.18) !important;
     border-radius: 14px !important;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-    animation: toastGlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    animation: toastGlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  .toast.is-leaving {
+    pointer-events: none !important;
+    animation: toastGlideOut 0.2s cubic-bezier(0.22, 1, 0.36, 1) both !important;
   }
   .toast-content, .toast-close-btn { color: #FFFFFF !important; }
   @keyframes toastGlideIn {
     0% {
       opacity: 0;
-      transform: translateY(-16px) scale(0.96);
+      transform: translateY(-12px) scale(0.96);
     }
     100% {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
   }
+  @keyframes toastGlideOut {
+    0% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+    }
+  }
 
   /* 5. Reduced Motion Standards Compliance */
   [data-motion="reduce"] .page.entering,
   [data-motion="reduce"] .page.exiting,
+  [data-motion="reduce"] .route-exit-ghost,
   [data-motion="reduce"] .dashboard-grid-v2 > *,
   [data-motion="reduce"] .modal,
+  [data-motion="reduce"] .modal-layer,
   [data-motion="reduce"] .toast {
     animation: none !important;
     transition: none !important;
@@ -4102,11 +4176,13 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     display: flex !important;
     flex-direction: column !important;
     height: 100% !important;
+    padding-bottom: 0 !important;
     overflow-y: hidden !important;
   }
   #page[data-route="chatbot"],
   body[data-route="chatbot"] .page {
     flex: 1 1 0% !important;
+    width: 100% !important;
     height: 100% !important;
     min-height: 0 !important;
     max-height: 100% !important;
@@ -4210,7 +4286,28 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     #page[data-route="chatbot"],
     body[data-route="chatbot"] .page {
       padding: 6px 10px 8px 10px !important;
+      margin: 0 !important;
+      max-width: 100% !important;
+      width: 100% !important;
     }
+  }
+  html[data-mobile="true"] #page[data-route="chatbot"],
+  html[data-mobile="true"] body[data-route="chatbot"] .page {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  html[data-mobile="true"] .crema-workspace {
+    height: 100% !important;
+    min-height: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  html[data-mobile="true"] .crema-bottom-dock {
+    padding: 6px 12px 8px !important;
+    border-top: none !important;
   }
 
   .crema-workspace {
@@ -4825,26 +4922,34 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     outline-offset: 1px !important;
   }
 
-  /* Popover Menu above Plus Button */
+  /* Popover Menu above Plus Button (Smooth In & Out) */
   .crema-attach-popover {
     position: absolute !important;
     bottom: calc(100% + 8px) !important;
     left: 0 !important;
-    min-width: 160px !important;
+    min-width: 168px !important;
     background: var(--surface) !important;
     border: 1px solid var(--line) !important;
-    border-radius: 10px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14) !important;
     padding: 4px !important;
     z-index: 100 !important;
     display: flex !important;
     flex-direction: column !important;
     gap: 2px !important;
-    animation: attachMenuIn 0.15s ease-out !important;
+    transform-origin: bottom left !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateY(6px) scale(0.95) !important;
+    transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 0.18s !important;
   }
-  @keyframes attachMenuIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
+  .crema-attach-popover.is-open {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateY(0) scale(1) !important;
+    transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms !important;
   }
   .crema-attach-menu-item {
     display: flex !important;
@@ -5498,27 +5603,33 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     background: var(--surface) !important;
     padding: 12px 20px 10px !important;
   }
+  @media (max-width: 768px) {
+    .crema-bottom-dock {
+      padding: 8px 12px 10px !important;
+      border-top: none !important;
+    }
+  }
   .crema-dock-inner {
     max-width: 760px !important;
     margin: 0 auto !important;
     width: 100% !important;
   }
   .crema-dock-form {
-    border: 1px solid var(--line) !important;
-    border-radius: 12px !important;
-    background: var(--page) !important;
-    padding: 8px 14px 6px !important;
-    transition: all 0.15s ease !important;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--page);
+    padding: 8px 14px 6px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .crema-dock-form:focus-within {
-    background: var(--surface) !important;
-    border-color: var(--crema-500) !important;
-    box-shadow: 0 0 0 3px var(--crema-100) !important;
+    background: var(--surface);
+    border-color: var(--crema-500);
+    box-shadow: 0 0 0 3px var(--crema-100);
   }
   .crema-dock-input-inner {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 4px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
   .crema-dock-input-inner input {
     width: 100% !important;
@@ -5553,14 +5664,33 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
       top: 0 !important;
       bottom: 0 !important;
       left: 0 !important;
-      z-index: 50 !important;
-      width: 280px !important;
-      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15) !important;
+      z-index: 60 !important;
+      width: min(84vw, 316px) !important;
+      min-width: 0 !important;
+      max-width: 86vw !important;
+      padding: 12px 10px !important;
+      box-shadow: 8px 0 32px rgba(15, 23, 42, 0.18) !important;
       transform: translateX(-100%) !important;
       opacity: 1 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0ms linear 0.28s !important;
+    }
+    .crema-workspace.sidebar-collapsed .crema-left-sidebar {
+      width: min(84vw, 316px) !important;
+      min-width: 0 !important;
+      padding: 12px 10px !important;
+      border-right: 1px solid var(--line) !important;
+      transform: translateX(-100%) !important;
+      opacity: 1 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
     .crema-workspace:not(.sidebar-collapsed) .crema-left-sidebar {
       transform: translateX(0) !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+      transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0ms !important;
     }
   }
 
@@ -8482,7 +8612,17 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
       position: absolute;
       inset: 0;
       background: rgba(15, 23, 42, 0.36);
-      z-index: 40;
+      z-index: 45;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.26s ease, visibility 0ms linear 0.26s;
+    }
+    .crema-workspace:not(.sidebar-collapsed) .crema-sidebar-scrim {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.26s ease, visibility 0ms;
     }
     .crema-admin-grid {
       grid-template-columns: 1fr;
@@ -8553,8 +8693,11 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
       width: 100%;
     }
     .crema-workspace {
-      height: calc(100dvh - 58px - 72px - 16px) !important;
-      min-height: 420px !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
     }
     .zone-stat {
       flex-wrap: wrap;
@@ -10884,6 +11027,7 @@ html[data-mobile="true"] .shell.no-sidebar .workspace,
 html[data-mobile="true"] .shell.no-sidebar #content-scroll {
   flex: 1 1 auto;
   min-height: 0;
+  padding-top: 0;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -10939,6 +11083,10 @@ html[data-mobile="true"] .shell.no-sidebar .tabbar > .tab-item {
   color: inherit;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
+  transition: color 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-mobile="true"] .shell.no-sidebar .tabbar > .tab-item:active {
+  transform: scale(0.95);
 }
 html[data-mobile="true"] .shell.no-sidebar .tabbar > .tab-item > span:not(.tab-badge) {
   display: none;
@@ -11153,6 +11301,13 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 .m-seg-btn.is-active {
   background: var(--surface);
@@ -11191,6 +11346,13 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 .m-chip.is-active {
   background: var(--primary);
@@ -11241,6 +11403,13 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 .m-filter-pill.is-on {
   background: var(--st-blue-bg);
@@ -11305,9 +11474,11 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .m-flat-row:active {
   background: var(--soft);
+  transform: scale(0.992);
 }
 .m-flat-row.is-urgent {
   border-left: 3px solid var(--danger);
@@ -11395,6 +11566,13 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
   color: var(--st-red-fg);
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 .m-emergency-strip strong {
   flex: 1 1 auto;
@@ -11494,6 +11672,13 @@ html[data-shell="mobile-landscape"] .login-form-wrap {
   font-weight: 700;
   box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24);
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 html[data-shell="mobile-landscape"] .m-fab {
   bottom: 16px;
@@ -11521,7 +11706,7 @@ html[data-mobile="true"] .m-has-fab {
   min-height: 46px;
 }
 
-/* Bottom Sheet */
+/* Bottom Sheet (Smooth In & Out) */
 .m-sheet-backdrop {
   position: fixed;
   inset: 0;
@@ -11530,6 +11715,11 @@ html[data-mobile="true"] .m-has-fab {
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  animation: m-backdrop-in 220ms ease-out both;
+}
+.m-sheet-backdrop.is-closing {
+  pointer-events: none;
+  animation: m-backdrop-out 220ms ease-out both;
 }
 .m-sheet {
   width: 100%;
@@ -11542,14 +11732,30 @@ html[data-mobile="true"] .m-has-fab {
   border-radius: 18px 18px 0 0;
   box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.22);
   overflow: hidden;
-  animation: m-sheet-up 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+  animation: m-sheet-up 260ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.m-sheet-backdrop.is-closing .m-sheet {
+  animation: m-sheet-down 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 .m-sheet.is-full {
   height: 92dvh;
 }
+@keyframes m-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes m-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
 @keyframes m-sheet-up {
-  from { transform: translateY(32px); opacity: 0.7; }
+  from { transform: translateY(100%); opacity: 0.85; }
   to { transform: translateY(0); opacity: 1; }
+}
+@keyframes m-sheet-down {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(100%); opacity: 0.7; }
 }
 .m-sheet-handle-row {
   display: flex;
@@ -11642,6 +11848,13 @@ html[data-mobile="true"] #device .m-search-box input {
   color: var(--ink);
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 .m-notif-row.is-unread {
   background: var(--soft);
@@ -11705,6 +11918,13 @@ html[data-mobile="true"] #device .m-search-box input {
   font-weight: 500;
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.m-chip:active,
+.m-seg-btn:active,
+.m-filter-pill:active,
+.m-pill-check:active {
+  transform: scale(0.96);
 }
 .m-option-btn.is-active {
   border-color: var(--primary);
@@ -11793,7 +12013,14 @@ html[data-mobile="true"] .m-has-fab ~ .scroll-top-btn {
   white-space: nowrap;
   flex-shrink: 0;
 }
+html[data-mobile="true"] #page[data-route="chatbot"] {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
 html[data-mobile="true"] .crema-workspace {
+  width: 100%;
   height: 100%;
   min-height: 0;
   margin: 0;
@@ -11804,32 +12031,254 @@ html[data-mobile="true"] .crema-workspace {
 html[data-mobile="true"] .crema-canvas {
   border-radius: 0;
   border: 0;
+  background: var(--surface);
 }
 html[data-mobile="true"] .crema-canvas-topbar {
   min-height: 52px;
-  padding: 6px 12px;
+  height: 52px;
+  padding: 4px 8px 4px 10px;
+  border-bottom: 0;
+  background: var(--surface);
 }
-html[data-mobile="true"] .crema-hero-input-inner textarea.m-crema-input,
-html[data-mobile="true"] .crema-dock-input-inner textarea.m-crema-input {
+html[data-mobile="true"] .canvas-new-chat-btn {
+  color: var(--muted);
+  border-radius: 10px;
+}
+html[data-mobile="true"] .canvas-new-chat-btn:active {
+  color: var(--ink);
+  background: var(--soft);
+}
+html[data-mobile="true"] .m-crema-empty {
+  padding: 0;
+  justify-content: space-between;
+  overflow: hidden;
+}
+html[data-mobile="true"] .m-crema-hero-claude {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 24px 12px;
+  margin: 0;
+  width: 100%;
+  min-height: 0;
+}
+html[data-mobile="true"] .m-crema-hero-claude .crema-hero-brand-stack {
+  margin-bottom: 0;
+  gap: 14px;
+}
+html[data-mobile="true"] .m-crema-hero-claude .crema-inline-orbit-hero {
+  width: 80px;
+  height: 80px;
+}
+html[data-mobile="true"] .m-crema-hero-claude .inline-orbit-system {
+  width: 76px;
+  height: 76px;
+}
+html[data-mobile="true"] .m-crema-hero-claude .crema-greeting-main {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+html[data-mobile="true"] .crema-empty-bottom {
+  flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+/* Lazy / Idle Gemini-style hints (hidden initially, glide in when idle, glide out when typing) */
+html[data-mobile="true"] .crema-idle-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 16px;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1), max-height 320ms cubic-bezier(0.22, 1, 0.36, 1), padding 280ms ease;
+}
+html[data-mobile="true"] .crema-idle-hints.is-visible {
+  max-height: 180px;
+  padding: 4px 16px 6px;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+html[data-mobile="true"] .crema-idle-hint-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
   min-height: 44px;
-  max-height: 128px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1) var(--hint-delay, 0ms), transform 280ms cubic-bezier(0.22, 1, 0.36, 1) var(--hint-delay, 0ms), background-color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-mobile="true"] .crema-idle-hints.is-visible .crema-idle-hint-row {
+  opacity: 1;
+  transform: translateY(0);
+}
+html[data-mobile="true"] .crema-idle-hint-row:active {
+  background: var(--soft);
+  transform: scale(0.985);
+}
+html[data-mobile="true"] .crema-idle-hint-row .pill-icon {
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+/* Claude-style 1-row pill composer anchored at bottom */
+html[data-mobile="true"] .m-crema-dock-clean {
+  border-top: 0;
+  background: var(--surface);
+  padding: 6px 12px 10px;
+}
+html[data-mobile="true"] #device .m-crema-pill-form {
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--surface);
+  padding: 4px 6px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+html[data-mobile="true"] #device .m-crema-pill-form:focus-within {
+  border-color: var(--crema-500);
+  box-shadow: 0 4px 16px rgba(217, 119, 6, 0.12), 0 0 0 2px var(--crema-100);
+}
+html[data-night="true"][data-mobile="true"] #device .m-crema-pill-form {
+  background: var(--soft);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+}
+html[data-mobile="true"] .m-crema-composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 100%;
+}
+html[data-mobile="true"] #device .m-crema-pill-form textarea.m-crema-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  min-height: 44px;
+  max-height: 120px;
   border: 0;
   background: transparent;
   color: var(--ink);
   font-size: 16px;
-  line-height: 1.45;
-  padding: 8px 2px;
+  line-height: 1.4;
+  padding: 10px 4px;
   resize: none;
+  overflow-y: hidden;
   outline: none;
 }
-html[data-mobile="true"] #device .chat-send-btn,
+html[data-shell="mobile-landscape"] .m-crema-empty {
+  overflow-y: auto;
+}
+html[data-shell="mobile-landscape"] .m-crema-hero-claude {
+  padding: 8px 16px 4px;
+}
+html[data-shell="mobile-landscape"] .m-crema-hero-claude .crema-inline-orbit-hero {
+  width: 56px;
+  height: 56px;
+}
+html[data-shell="mobile-landscape"] .m-crema-hero-claude .inline-orbit-system {
+  width: 52px;
+  height: 52px;
+}
+html[data-shell="mobile-landscape"] .m-crema-hero-claude .crema-greeting-main {
+  font-size: 20px;
+}
+html[data-shell="mobile-landscape"] .crema-idle-hints.is-visible {
+  max-height: 136px;
+  padding: 2px 12px 4px;
+}
+html[data-shell="mobile-landscape"] .crema-idle-hint-row {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 13.5px;
+}
+html[data-mobile="true"] #device .m-crema-pill-form .crema-input-attachments.has-attachments {
+  padding: 6px 8px 8px;
+  margin-bottom: 2px;
+}
 html[data-mobile="true"] #device .chat-plus-btn,
 html[data-mobile="true"] #device .chat-mic-btn {
   width: 44px;
   height: 44px;
   min-width: 44px;
   min-height: 44px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+html[data-mobile="true"] #device .chat-send-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+/* Claude-style Drawer sticky bottom footer */
+html[data-mobile="true"] .m-crema-sidebar-foot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 4px 2px;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+html[data-mobile="true"] .m-crema-user-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+html[data-mobile="true"] .m-crema-new-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+html[data-mobile="true"] .m-crema-new-pill:active {
+  transform: scale(0.96);
+}
+.crema-thumb-item {
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.crema-thumb-item.is-leaving {
+  opacity: 0;
+  transform: scale(0.86);
 }
 html[data-mobile="true"] .crema-nav-btn,
 html[data-mobile="true"] .conv-row-btn {
@@ -11837,6 +12286,17 @@ html[data-mobile="true"] .conv-row-btn {
 }
 html[data-mobile="true"] .crema-pill {
   min-height: 44px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-sheet-backdrop,
+  .m-sheet,
+  html[data-mobile="true"] .crema-idle-hints,
+  html[data-mobile="true"] .crema-idle-hint-row,
+  .crema-thumb-item {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
 }
 
 /* Batch 3 Mobile Views (Home, News, Recruitment, Social, More/Settings) */
@@ -11870,9 +12330,11 @@ html[data-mobile="true"] .crema-pill {
   background: transparent;
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .m-kpi-btn:active {
   background: var(--soft);
+  transform: scale(0.985);
 }
 .m-pill-check {
   display: inline-flex;
@@ -11886,6 +12348,7 @@ html[data-mobile="true"] .crema-pill {
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .m-pill-check:has(input:checked) {
   border-color: var(--primary);
@@ -11999,6 +12462,9 @@ dl.m-kv-list,
 /* Tablet Shell (768x1024): Clean 2-col layout + compact topnav, NO stretched phone tabbar */
 html[data-shell="tablet"] .shell.no-sidebar > #topnav {
   display: flex;
+}
+html[data-shell="tablet"] .shell.no-sidebar #content-scroll {
+  padding-top: 58px;
 }
 html[data-shell="tablet"] .shell.no-sidebar > .tabbar {
   display: none;
@@ -12157,7 +12623,7 @@ const STRINGS = {
       anonymous:'Báo cáo ẩn danh',confidential:'Chỉ Trưởng phòng HR & TGD',anonBody:'Theo dõi qua mã tra cứu.',named:'Phiếu có tên',standard:'Quy trình HR',namedBody:'Phản hồi trực tiếp trong phiếu.',createAnon:'Gửi báo cáo ẩn danh',createNamed:'Gửi phiếu có tên',warning:''},
     recruitment:{description:'Vị trí đang tuyển và tiến độ hồ sơ ứng tuyển.',jobs:'Vị trí đang tuyển',apply:'Ứng tuyển nội bộ',refer:'Giới thiệu ngoài',applications:'Hồ sơ theo dõi',internal:'Ứng tuyển nội bộ',external:'Giới thiệu ngoài',name:'Tên ứng viên',phone:'Số điện thoại',phonePlaceholder:'10 số hoặc +84',phoneInvalid:'Số điện thoại cần có 10 chữ số hoặc +84 kèm 9 chữ số.',cv:'CV định dạng PDF',cvHelp:'Tệp PDF tối đa 1,5 MB.',consent:'Ứng viên đã đồng ý cho iLD tiếp nhận và xử lý thông tin tuyển dụng.',consentRequired:'Cần có sự đồng ý của ứng viên và CV PDF hợp lệ.',send:'Gửi hồ sơ',sent:'Đã gửi hồ sơ tuyển dụng.',steps:['Tiếp nhận','Thẩm định','Hẹn phỏng vấn','Đã tuyển'],rejected:'Từ chối',missingDoc:'Thiếu hồ sơ',candidate:'Ứng viên',position:'Vị trí',referrer:'Người giới thiệu',reward:'Trạng thái thử việc',notApplicable:'Nội bộ',notYet:'Đang xử lý',trial:'Đang thử việc',eligible:'Đạt thử việc',confirmTrial:'Xác nhận qua thử việc',confirmed:'Đã xác nhận hoàn thành thử việc.',next:'Cập nhật trạng thái',updated:'Đã cập nhật tiến độ hồ sơ.',rewardNote:'',autofill:'Thông tin được điền từ tài khoản hiện tại.',jobCount:'{n} vị trí',openings:'Đang tuyển',factory:'Nhà máy Protrade, Bình Dương',applicationTitle:'Chi tiết hồ sơ',newApplicationNotice:'Có hồ sơ mới: {name} · {job}',applicationUpdate:'Hồ sơ {job}: {step}',candidateNames:['Nguyễn Thanh Tùng','Lê Quốc Bảo','Trần Minh Đức','Phạm Hải Anh']},
     jobs:[{title:'Vận hành máy sấy',department:'Sấy lạnh',schedule:'Tổ chuyền công nghệ',deadline:'30/11/2026',openings:2,description:'Vận hành thiết bị sấy thăng hoa, ghi nhận thông số và tuân thủ quy trình an toàn.'},{title:'Kỹ sư bảo trì cơ điện',department:'Kỹ thuật',schedule:'Phân xưởng cơ điện',deadline:'15/12/2026',openings:1,description:'Bảo trì hệ thống cơ điện, kiểm soát khóa-gắn thẻ và hỗ trợ vận hành thiết bị.'},{title:'QA phòng lab',department:'QA lab',schedule:'Phòng kiểm nghiệm QA',deadline:'31/12/2026',openings:1,description:'Kiểm tra chất lượng mẫu, lưu hồ sơ và theo dõi các chỉ tiêu trong quy trình sản xuất.'}],
-    crema:{watermark:'Crema AI Assistant — iLD Coffee Vietnam',description:'Tra cứu quy định Nhân sự & An toàn lao động từ văn bản đã duyệt.',assistant:'Trợ lý quy định HR & HSE',intro:'Bạn cần tra cứu gì?',introBody:'Nhân sự, tiền lương, an toàn lao động/PPE và quy định nhà thầu.',input:'Nhập câu hỏi về quy định HR & HSE',send:'Gửi câu hỏi',disclaimer:'Crema tra cứu từ văn bản HR & HSE đã duyệt · Tình huống thực tế đối chiếu bản gốc hoặc liên hệ Phòng Nhân sự / Ban An toàn.',brewing:'Đang tra cứu quy định…',sources:'Văn bản đã duyệt',sourceCount:'{n} văn bản còn hiệu lực',hrTitle:'Tình huống cần HR',hrBody:'Lương, nghỉ phép, BHXH và sự vụ cá nhân được tiếp nhận qua phiếu HR.',toHR:'Chuyển sang HR',anonymous:'Gửi phiếu ẩn danh',backlog:'FAQ cần bổ sung',backlogDescription:'Câu hỏi chưa đủ dữ liệu để trả lời.',occurrences:'{n} lượt hỏi',resolve:'Đánh dấu đã xử lý',resolved:'Đã đánh dấu FAQ đã xử lý.',refusal:'Nội dung này liên quan đến hồ sơ cá nhân hoặc cần xác nhận trực tiếp từ Phòng Nhân sự. Bạn vui lòng tạo phiếu HR để được kiểm tra chính xác.',sensitive:'Mình ghi nhận nội dung bạn chia sẻ. Với sự việc cá nhân hoặc hành vi không phù hợp, bạn có thể gửi khiếu nại ẩn danh. Chỉ Trưởng phòng HR và Tổng Giám đốc được tiếp nhận.',unknown:'Mình chưa chắc về nội dung này vì chưa có điều khoản phù hợp trong dữ liệu đã duyệt. Câu hỏi đã được ghi vào FAQ cần bổ sung để HR kiểm tra.',notCurrent:'Văn bản trích dẫn đã hết hiệu lực. Vui lòng tra cứu lại.',sourceLabel:'{clause} · Trang {page}',mockPdf:'Văn bản ban hành nội bộ — Bộ phận An toàn Lao động & PCCC.',effectiveDates:'Hiệu lực: {from} · Hết hạn: {to}',archive:'Văn bản hết hạn không được dùng làm nguồn trả lời.',sampleQuestions:['Cần mang PPE gì tại phân xưởng?','Tăng ca ngày thường và lễ Tết tính bao nhiêu %?','Nhà thầu đăng ký ra vào thế nào?','Quy trình khóa và gắn thẻ LOTO khi bảo trì thiết bị?','Quy định cấp giấy phép làm việc nóng khi hàn cắt?'],sampleQuestionPills:[{short:'Trang bị PPE',icon:'shield'},{short:'Lương tăng ca',icon:'chart'},{short:'Nhà thầu ra vào',icon:'briefcase'},{short:'Khóa thẻ LOTO',icon:'lock'},{short:'Làm việc nóng',icon:'tools'}],speechMic:'Nhập bằng giọng nói. Âm thanh có thể được trình duyệt gửi tới dịch vụ nhận dạng.',speechListening:'Đang nghe…',speechReviewNote:'Kiểm tra lại nội dung trước khi gửi.',speechNotAllowed:'Quyền truy cập micro đã bị từ chối.',speechNoSpeech:'Không nhận thấy âm thanh giọng nói.',speechNetwork:'Lỗi kết nối dịch vụ nhận dạng.',attachImage:'Đính kèm ảnh',uploadImage:'Tải ảnh lên',takePhoto:'Chụp ảnh',imageHint:'Crema chỉ mô tả ảnh để tra quy định, không đánh giá ảnh có đạt chuẩn hay không.',imageMaxError:'Chỉ được đính kèm tối đa 3 ảnh mỗi tin nhắn.',imageSizeError:'Dung lượng ảnh vượt quá 10MB trước khi xử lý.',imageFormatError:'Chỉ chấp nhận định dạng ảnh JPG, PNG, WebP.',imageUnreadableError:'Định dạng ảnh không được hỗ trợ. Vui lòng chuyển đổi sang JPG hoặc PNG.',attachedImagesNotice:'Đã đính kèm {n} ảnh (không lưu)',imageMockTag:'',imageProcessing:'Đang xử lý ảnh…',imageModalTitle:'Ảnh đính kèm',imageCloseModal:'Đóng xem ảnh',imageUnrelatedNotice:'Ảnh chưa thể hiện rõ các yếu tố an toàn hoặc không nằm trong phạm vi quy định HSE tại nhà máy. Bạn vui lòng chụp góc khác rõ hơn hoặc mô tả bằng chữ để Crema hỗ trợ tra cứu.'},
+    crema:{watermark:'Crema AI Assistant — iLD Coffee Vietnam',description:'Tra cứu quy định Nhân sự & An toàn lao động từ văn bản đã duyệt.',assistant:'Trợ lý quy định HR & HSE',intro:'Bạn cần tra cứu gì?',introBody:'Nhân sự, tiền lương, an toàn lao động/PPE và quy định nhà thầu.',input:'Nhập câu hỏi về quy định HR & HSE',send:'Gửi câu hỏi',disclaimer:'Crema tra cứu từ văn bản HR & HSE đã duyệt · Tình huống thực tế đối chiếu bản gốc hoặc liên hệ Phòng Nhân sự / Ban An toàn.',brewing:'Đang tra cứu quy định…',sources:'Văn bản đã duyệt',sourceCount:'{n} văn bản còn hiệu lực',hrTitle:'Tình huống cần HR',hrBody:'Lương, nghỉ phép, BHXH và sự vụ cá nhân được tiếp nhận qua phiếu HR.',toHR:'Chuyển sang HR',anonymous:'Gửi phiếu ẩn danh',backlog:'FAQ cần bổ sung',backlogDescription:'Câu hỏi chưa đủ dữ liệu để trả lời.',occurrences:'{n} lượt hỏi',resolve:'Đánh dấu đã xử lý',resolved:'Đã đánh dấu FAQ đã xử lý.',refusal:'Nội dung này liên quan đến hồ sơ cá nhân hoặc cần xác nhận trực tiếp từ Phòng Nhân sự. Bạn vui lòng tạo phiếu HR để được kiểm tra chính xác.',sensitive:'Mình ghi nhận nội dung bạn chia sẻ. Với sự việc cá nhân hoặc hành vi không phù hợp, bạn có thể gửi khiếu nại ẩn danh. Chỉ Trưởng phòng HR và Tổng Giám đốc được tiếp nhận.',unknown:'Mình chưa chắc về nội dung này vì chưa có điều khoản phù hợp trong dữ liệu đã duyệt. Câu hỏi đã được ghi vào FAQ cần bổ sung để HR kiểm tra.',notCurrent:'Văn bản trích dẫn đã hết hiệu lực. Vui lòng tra cứu lại.',sourceLabel:'{clause} · Trang {page}',mockPdf:'Văn bản ban hành nội bộ — Bộ phận An toàn Lao động & PCCC.',effectiveDates:'Hiệu lực: {from} · Hết hạn: {to}',archive:'Văn bản hết hạn không được dùng làm nguồn trả lời.',sampleQuestions:['Cần mang PPE gì tại phân xưởng?','Tăng ca ngày thường và lễ Tết tính bao nhiêu %?','Nhà thầu đăng ký ra vào thế nào?','Quy trình khóa và gắn thẻ LOTO khi bảo trì thiết bị?','Quy định cấp giấy phép làm việc nóng khi hàn cắt?'],sampleQuestionPills:[{short:'Trang bị PPE',icon:'shield'},{short:'Làm thêm giờ',icon:'chart'},{short:'Nhà thầu ra vào',icon:'briefcase'},{short:'Khóa thẻ LOTO',icon:'lock'},{short:'Làm việc nóng',icon:'tools'}],speechMic:'Nhập bằng giọng nói. Âm thanh có thể được trình duyệt gửi tới dịch vụ nhận dạng.',speechListening:'Đang nghe…',speechReviewNote:'Kiểm tra lại nội dung trước khi gửi.',speechNotAllowed:'Quyền truy cập micro đã bị từ chối.',speechNoSpeech:'Không nhận thấy âm thanh giọng nói.',speechNetwork:'Lỗi kết nối dịch vụ nhận dạng.',attachImage:'Đính kèm ảnh',uploadImage:'Tải ảnh lên',takePhoto:'Chụp ảnh',imageHint:'Crema chỉ mô tả ảnh để tra quy định, không đánh giá ảnh có đạt chuẩn hay không.',imageMaxError:'Chỉ được đính kèm tối đa 3 ảnh mỗi tin nhắn.',imageSizeError:'Dung lượng ảnh vượt quá 10MB trước khi xử lý.',imageFormatError:'Chỉ chấp nhận định dạng ảnh JPG, PNG, WebP.',imageUnreadableError:'Định dạng ảnh không được hỗ trợ. Vui lòng chuyển đổi sang JPG hoặc PNG.',attachedImagesNotice:'Đã đính kèm {n} ảnh (không lưu)',imageMockTag:'',imageProcessing:'Đang xử lý ảnh…',imageModalTitle:'Ảnh đính kèm',imageCloseModal:'Đóng xem ảnh',imageUnrelatedNotice:'Ảnh chưa thể hiện rõ các yếu tố an toàn hoặc không nằm trong phạm vi quy định HSE tại nhà máy. Bạn vui lòng chụp góc khác rõ hơn hoặc mô tả bằng chữ để Crema hỗ trợ tra cứu.'},
     documents:[
       {id:'ATLD-QD-01',name:'ATLD-QD-01_An-toan-lao-dong.pdf',title:'An toàn lao động',effective:'2026-01-01',expires:'2027-12-31',pages:12,clauses:[{id:'4.2',code:'Điều 4.2',title:'Trang bị PPE tại phân xưởng',page:7,text:'Tại phân xưởng, người lao động phải sử dụng đầy đủ mũ bảo hộ, giày bảo hộ, kính và trang phục phù hợp với biển báo tại vị trí làm việc. Kiểm tra tình trạng PPE trước giờ vận hành; không dùng trang bị hư hỏng.'},{id:'6.1',code:'Điều 6.1',title:'Khóa-gắn thẻ khi bảo trì',page:12,text:'Trước khi bảo trì, cô lập mọi nguồn năng lượng, khóa và gắn thẻ theo quy trình LOTO. Kiểm tra trạng thái không còn năng lượng trước khi thao tác. Chỉ người có trách nhiệm mới được tháo khóa của mình.'}]},
       {id:'PCCC-QD-02',name:'PCCC-QD-02_Phong-chay-chua-chay.pdf',title:'Phòng cháy chữa cháy',effective:'2026-02-01',expires:'2027-12-31',pages:9,clauses:[{id:'3.1',code:'Điều 3.1',title:'Lối thoát hiểm & điểm tập trung',page:5,text:'Giữ thông thoáng lối thoát hiểm và cửa thoát nạn. Khi có báo động, dừng công việc an toàn, đi theo chỉ dẫn thoát hiểm đến điểm tập trung được niêm yết trên sơ đồ tại khu vực. Báo cáo quản lý phân xưởng để điểm danh; không tự ý quay lại.'},{id:'5.3',code:'Điều 5.3',title:'Khu lò hơi và kho lạnh',page:9,text:'Tại khu lò hơi và kho lạnh, kiểm tra lối thoát, tín hiệu cảnh báo và phương tiện chữa cháy theo phân công công việc. Không che khuất thiết bị PCCC. Khi phát hiện bất thường, báo giám sát phân xưởng và đội an toàn HSE; không tự xử lý ngoài phạm vi được đào tạo.'}]},
@@ -12727,7 +13193,8 @@ const ICONS = {
     door:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M8 10v4M16 10v4"/>',
     play:'<path d="m8 5 12 7-12 7Z"/>',
     inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
-    filter:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>'
+    filter:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+    compose:'<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>'
   };
   const NAV_ICONS = {home:'home',tickets:'ticket',hr:'heartHand',recruitment:'briefcase',chatbot:'bean',news:'news',birthday:'cake',recognition:'award'};
   const $ = (q,root=document) => root?.querySelector(q)||null;
@@ -13738,11 +14205,17 @@ function searchData(query,u=currentUser(),data=db) {
       <div class="toast-progress-bar"></div>
     `;
     if (actionText && onAction) {
-      el.querySelector('.toast-action-btn')?.addEventListener('click', () => { onAction(); el.remove(); });
+      el.querySelector('.toast-action-btn')?.addEventListener('click', () => { onAction(); dismissToast(); });
     }
-    el.querySelector('.toast-close-btn')?.addEventListener('click', () => el.remove());
+    function dismissToast() {
+      if (!el.parentNode || el.classList.contains('is-leaving')) return;
+      if (isReducedMotion()) { el.remove(); return; }
+      el.classList.add('is-leaving');
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 200);
+    }
+    el.querySelector('.toast-close-btn')?.addEventListener('click', dismissToast);
     root.append(el);
-    later(() => { if (el.parentNode) el.remove(); }, 3500);
+    later(dismissToast, 3500);
   }
   function isNotificationAllowed(type,route,userObj,isEmergency=false) {
     if(isEmergency) return true;
@@ -13866,10 +14339,20 @@ function searchData(query,u=currentUser(),data=db) {
       root.appendChild(overlay);
 
       function cleanup(val) {
+        if (overlay.classList.contains('is-closing')) return;
         document.removeEventListener('keydown', handleKey);
-        overlay.remove();
-        prevActive?.focus?.();
-        resolve(val);
+        if (isReducedMotion()) {
+          overlay.remove();
+          prevActive?.focus?.();
+          resolve(val);
+          return;
+        }
+        overlay.classList.add('is-closing');
+        setTimeout(() => {
+          overlay.remove();
+          prevActive?.focus?.();
+          resolve(val);
+        }, 190);
       }
 
       function handleKey(e) {
@@ -13892,8 +14375,10 @@ function searchData(query,u=currentUser(),data=db) {
   }
 
 // === MODALS & FORM UTILITIES ===
+let _modalCloseTimer = null;
 function setModal(title,body,{wide=false,type='generic',id=null,locked=false}={}) {
     stopCamera();
+    if (_modalCloseTimer) { clearTimeout(_modalCloseTimer); _modalCloseTimer = null; }
     if (typeof closeBottomSheet === 'function' && state.bottomSheet) closeBottomSheet(true);
     modalFocus=document.activeElement;state.modal={type,id,locked};
     if (!locked && typeof history !== 'undefined' && history.pushState && (!history.state || !history.state.__mModal)) {
@@ -13903,17 +14388,30 @@ function setModal(title,body,{wide=false,type='generic',id=null,locked=false}={}
     $('#modal-root').innerHTML=`<div class="modal-layer" data-action="modal-scrim"><section class="modal ${wide?'wide':''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><h2 id="modal-title">${esc(title)}</h2>${!locked?ibtn(S.common.close,'close-modal','close'):''}</header><div class="modal-body">${body}</div></section></div>`;
     later(()=>{const focus=$('[autofocus]', $('#modal-root'))||$('input:not([type="hidden"]),textarea,select,button', $('.modal-body'))||$('.modal-header button');focus?.focus({preventScroll:true});},40);
   }
-  function closeModal(force=false,preserveDraft=true,fromHistory=false) {
+  function closeModal(force=false,preserveDraft=true,fromHistory=false,instant=false) {
     if(state.modal?.locked&&!force)return;
     const hadModal = !!state.modal;
     if(preserveDraft&&state.modal?.type==='ticket-form')saveTicketDraft();
     stopCamera();state.modal=null;
     const sc = $('#content-scroll'); if (sc && !state.bottomSheet) sc.classList.remove('is-scroll-locked');
-    if (!state.bottomSheet) $('#modal-root').innerHTML='';
     state.ticketToken=null;
     const previous=modalFocus;modalFocus=null;previous?.focus?.({preventScroll:true});
     if (!fromHistory && hadModal && typeof history !== 'undefined' && history.state && history.state.__mModal) {
       try { history.back(); } catch (e) {}
+    }
+    if (!state.bottomSheet) {
+      const root = $('#modal-root');
+      const layer = root ? $('.modal-layer:not(.active-confirm-dialog)', root) : null;
+      if (layer && !instant && !fromHistory && !isReducedMotion()) {
+        layer.classList.add('is-closing');
+        if (_modalCloseTimer) clearTimeout(_modalCloseTimer);
+        _modalCloseTimer = setTimeout(() => {
+          _modalCloseTimer = null;
+          if (!state.modal && !state.bottomSheet && root) root.innerHTML = '';
+        }, 190);
+      } else if (root && !$('.active-confirm-dialog', root)) {
+        root.innerHTML = '';
+      }
     }
   }
   function formError(form,text) {let p=$('.form-error',form);if(!p){p=document.createElement('p');p.className='form-error mt16';p.setAttribute('role','alert');form.append(p);}p.textContent=text;}
@@ -14080,7 +14578,6 @@ function mFlatRow({ code = '', title = '', metaLeft = '', metaRight = '', badgeH
           </span>
         ` : ''}
       </span>
-      <span class="m-flat-chev" aria-hidden="true">${icon('right', 'xs')}</span>
     </button>
   `;
 }
@@ -14114,10 +14611,12 @@ function isSheetOpen() {
   return !!(state.bottomSheet && $('#m-sheet-backdrop'));
 }
 
+let _sheetCloseTimer = null;
 function openBottomSheet({ id = 'sheet', title = '', bodyHtml = '', footerHtml = '', fullHeight = false } = {}) {
   const root = $('#modal-root');
   if (!root) return;
-  closeModal(true);
+  if (_sheetCloseTimer) { clearTimeout(_sheetCloseTimer); _sheetCloseTimer = null; }
+  closeModal(true, true, false, true);
   state.bottomSheet = { id, title };
   if (typeof history !== 'undefined' && history.pushState && (!history.state || !history.state.__mSheet)) {
     try { history.pushState({ ...(history.state || {}), __mSheet: id }, ''); } catch (e) {}
@@ -14151,7 +14650,19 @@ function closeBottomSheet(fromHistory = false) {
   const sc = $('#content-scroll');
   if (sc) sc.classList.remove('is-scroll-locked');
   const bd = $('#m-sheet-backdrop');
-  if (bd) bd.remove();
+  if (bd) {
+    const reduce = typeof isReducedMotion === 'function' && isReducedMotion();
+    if (!fromHistory && !reduce && !bd.classList.contains('is-closing')) {
+      bd.classList.add('is-closing');
+      if (_sheetCloseTimer) clearTimeout(_sheetCloseTimer);
+      _sheetCloseTimer = setTimeout(() => {
+        _sheetCloseTimer = null;
+        if (bd.parentNode) bd.remove();
+      }, 220);
+    } else {
+      bd.remove();
+    }
+  }
   if (!fromHistory && hadSheet && typeof history !== 'undefined' && history.state && history.state.__mSheet) {
     try { history.back(); } catch (e) {}
   }
@@ -14557,13 +15068,45 @@ function parseRoute(hash = location.hash) {
     return { route, id: param, param, query };
   }
 
-  function go(route, param = null, replace = false) {
+  const TAB_TRANSITION_ORDER = ['tickets', 'news', 'home', 'chatbot', 'more'];
+  function resolveNavDirection(prevRoute, nextRoute, dirHint = null) {
+    if (dirHint) return dirHint;
+    if (!prevRoute || prevRoute === nextRoute) return 'fade';
+    const pi = TAB_TRANSITION_ORDER.indexOf(prevRoute);
+    const ni = TAB_TRANSITION_ORDER.indexOf(nextRoute);
+    if (pi !== -1 && ni !== -1) {
+      return ni > pi ? 'next' : 'prev';
+    }
+    if (typeof ROUTE_PARENTS !== 'undefined' && ROUTE_PARENTS[prevRoute] === nextRoute) {
+      return 'back';
+    }
+    return 'forward';
+  }
+
+  function captureLeavingRouteSnapshot(prevRoute = state.route, dirHint = state._navDir) {
+    if (typeof document === 'undefined' || !prevRoute || isReducedMotion()) return;
+    const root = $('#page');
+    const scroll = $('#content-scroll');
+    if (!root || !root.innerHTML.trim()) return;
+    state._leavingRouteSnapshot = {
+      prevRoute,
+      navDir: dirHint || resolveNavDirection(prevRoute, state.route),
+      html: root.innerHTML,
+      scrollTop: scroll ? (scroll.scrollTop || 0) : 0,
+      padTop: scroll ? getComputedStyle(scroll).paddingTop : '0px',
+    };
+  }
+
+  function go(route, param = null, replace = false, dirHint = null) {
     if (typeof stopCremaSpeech === 'function') stopCremaSpeech();
     if (!ALL_ROUTES.includes(route)) route = 'home';
     if (typeof saveCurrentRouteScroll === 'function') saveCurrentRouteScroll();
+    const prevRoute = state.route;
+    const navDir = resolveNavDirection(prevRoute, route, dirHint);
+    state._navDir = navDir;
     const hash = param ? `#${route}/${param}` : `#${route}`;
     if (typeof closeBottomSheet === 'function' && state.bottomSheet) closeBottomSheet(true);
-    closeModal(true, true, true);
+    closeModal(true, true, true, true);
     state.drawer = false;
     state.popover = false;
     state.searchOpen = false;
@@ -14573,6 +15116,7 @@ function parseRoute(hash = location.hash) {
       if (NAV_HISTORY.length > 50) NAV_HISTORY.shift();
     }
     if (location.hash === hash) {
+      if (prevRoute !== route) captureLeavingRouteSnapshot(prevRoute, navDir);
       state.route = route;
       state.routeParam = param;
       renderShell();
@@ -14592,12 +15136,12 @@ function parseRoute(hash = location.hash) {
     if (NAV_HISTORY.length > 0) {
       const prev = NAV_HISTORY.pop();
       if (prev && prev.route) {
-        go(prev.route, prev.param, true);
+        go(prev.route, prev.param, true, 'back');
         return;
       }
     }
     const defFallback = fallback || ROUTE_PARENTS[state.route] || 'home';
-    go(defFallback, null, true);
+    go(defFallback, null, true, 'back');
   }
 
   /* === SETTINGS MODULE === */
@@ -14703,14 +15247,59 @@ function renderPage(keepScroll=false) {
       'birthday-secret': renderBirthdaySecretPage,
       'plant-telemetry': renderPlantTelemetryPage
     };
-    const routeChanged = !keepScroll && state.lastRenderedRoute !== state.route;
+    const prevRoute = state.lastRenderedRoute;
+    const snap = state._leavingRouteSnapshot;
+    state._leavingRouteSnapshot = null;
+    const routeChanged = !keepScroll && prevRoute !== state.route;
     state.lastRenderedRoute = state.route;
-    root.classList.remove('entering');
+    if (window._routeGhostTimer) { clearTimeout(window._routeGhostTimer); window._routeGhostTimer = null; }
+    $$('.route-exit-ghost').forEach(el => el.remove());
+
+    const workspace = $('.workspace');
+    const liveHtml = root.innerHTML.trim();
+    const prevHtml = liveHtml ? root.innerHTML : (snap ? snap.html : '');
+    const prevScrollTop = liveHtml ? (scroll ? (scroll.scrollTop || 0) : 0) : (snap ? snap.scrollTop : 0);
+    const prevPadTop = liveHtml ? (scroll ? getComputedStyle(scroll).paddingTop : '0px') : (snap ? snap.padTop : '0px');
+    const ghostPrevRoute = snap?.prevRoute || prevRoute;
+    const navDir = state._navDir || snap?.navDir || (routeChanged ? resolveNavDirection(prevRoute, state.route) : 'fade');
+    state._navDir = null;
+    const shouldAnimateRoute = routeChanged && !!prevRoute && !isReducedMotion() && prevHtml.trim().length > 0;
+
+    if (shouldAnimateRoute && workspace && scroll) {
+      const ghost = document.createElement('div');
+      ghost.className = `route-exit-ghost dir-${navDir}`;
+      ghost.setAttribute('aria-hidden', 'true');
+      const inner = document.createElement('div');
+      inner.className = 'route-exit-inner';
+      inner.style.paddingTop = prevPadTop;
+      const clonePage = document.createElement('div');
+      clonePage.className = root.className.replace(/\b(entering|dir-\S+)\b/g, '').trim() || 'page';
+      if (ghostPrevRoute) clonePage.dataset.route = ghostPrevRoute;
+      clonePage.innerHTML = prevHtml;
+      clonePage.style.transform = prevScrollTop ? `translateY(-${prevScrollTop}px)` : '';
+      inner.appendChild(clonePage);
+      ghost.appendChild(inner);
+      workspace.appendChild(ghost);
+      requestAnimationFrame(() => requestAnimationFrame(() => ghost.classList.add('is-leaving')));
+      window._routeGhostTimer = setTimeout(() => {
+        window._routeGhostTimer = null;
+        $$('.route-exit-ghost').forEach(el => el.remove());
+        root.classList.remove('entering', 'dir-next', 'dir-prev', 'dir-forward', 'dir-back', 'dir-fade');
+      }, 300);
+    }
+
+    root.classList.remove('entering', 'dir-next', 'dir-prev', 'dir-forward', 'dir-back', 'dir-fade');
     const fn = renderers[state.route] || renderHome;
     root.innerHTML = fn(state.routeParam);
     if (routeChanged) {
       void root.offsetWidth;
-      root.classList.add('entering');
+      root.classList.add('entering', `dir-${navDir}`);
+      if (!shouldAnimateRoute) {
+        window._routeGhostTimer = setTimeout(() => {
+          window._routeGhostTimer = null;
+          root.classList.remove('entering', 'dir-next', 'dir-prev', 'dir-forward', 'dir-back', 'dir-fade');
+        }, 300);
+      }
     }
     scroll.scrollTop = top;
     if (top > 0 && typeof requestAnimationFrame === 'function') {
@@ -14730,7 +15319,12 @@ function renderPage(keepScroll=false) {
       $('#topnav')?.classList.remove('is-condensed');
     }
     $$('.thank-card.frosted .frost-content',root).forEach(el=>el.inert=true);
-    if(state.route==='chatbot')scrollChat();
+    if(state.route==='chatbot'){
+      scrollChat();
+      if (typeof scheduleCremaIdleHints === 'function') scheduleCremaIdleHints(2400);
+    } else if (typeof cancelCremaIdleHints === 'function') {
+      cancelCremaIdleHints();
+    }
     if(state.route==='ticket-new')renderTicketFiles();
     if(state.route==='card-new'||state.route==='birthday-new'||state.route==='birthday-secret'){
       if(cardDesignState.mode==='paint'||cardDesignState.mode==='freestyle'||cardDesignState.mode==='manual'){
@@ -15795,7 +16389,6 @@ function renderHome() {
         <button type="button" class="m-emg-strip" data-action="open-news" data-id="${esc(emgItem.id)}">
           <span class="badge st-red nowrap">KHẨN</span>
           <span class="m-emg-title">${esc(emgItem.title)}</span>
-          <span class="m-flat-chev" aria-hidden="true">${icon('right', 'xs')}</span>
         </button>
       ` : '';
 
@@ -16526,7 +17119,6 @@ function statusBadge(t) {
               ${ticketStatusCellBadge(t)}
               <time class="num" datetime="${esc(t.created)}">${dateLabel(t.created)}</time>
             </span>
-            ${icon('right', 'sm')}
           </button>
         </li>`).join('')}
       </ul>` : empty(source.length ? 'Không có phiếu ở trạng thái này.' : 'Bạn chưa gửi phiếu nào.')}
@@ -16945,7 +17537,6 @@ function openTicketTimelineSheet(id) {
             <strong class="m-flat-title">Tiến trình: Bước ${stepIdx}/4 · ${esc(stepLabel)}</strong>
             <span class="m-flat-meta"><span>${esc(slaInlineMarkup(t, s).replace(/<[^>]+>/g, ''))}</span><span>Xem lịch sử</span></span>
           </span>
-          <span class="m-flat-chev">${icon('right', 'xs')}</span>
         </button>
 
         ${escInfo && escInfo.level >= 2 ? `<div class="m-pad" style="background:var(--st-red-bg);color:var(--st-red-fg);border-bottom:1px solid var(--st-red-bd)"><strong>${esc(escInfo.label)}:</strong> ${esc(escInfo.detail)}</div>` : ''}
@@ -18267,7 +18858,6 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
             <button type="button" class="m-emg-strip" data-action="open-news" data-id="${esc(emgItem.id)}">
               <span class="badge st-red nowrap">KHẨN</span>
               <span class="m-emg-title">${esc(emgItem.title)}</span>
-              <span class="m-flat-chev" aria-hidden="true">${icon('right', 'xs')}</span>
             </button>
           ` : ''}
           <div class="m-chip-strip" role="tablist">
@@ -19467,7 +20057,6 @@ function rewardLabel(a) {
                       <div class="small muted">${a.type === 'internal' ? S.recruitment.internal : S.recruitment.external}${a.type === 'external' && !a.cv ? ` · <strong style="color:var(--st-red-fg)">${S.recruitment.missingDoc}</strong>` : ''}</div>
                     </div>
                   </div>
-                  ${icon('right', 'sm employee-application-arrow')}
                 </td>
                 <td data-label="${S.recruitment.position}">${esc(jobs[a.job]?.title || '')}</td>
                 <td data-label="${S.common.date}" class="num small muted">${shortDate(a.date)}</td>
@@ -19702,7 +20291,7 @@ function rewardLabel(a) {
                 </div>
                 <div class="jobin-card-right">
                   <button type="button" class="btn ${jobApps.length ? 'primary' : 'ghost'}" data-action="open-job-detail" data-index="${i}">
-                    <span>Quản lý ${jobApps.length} hồ sơ</span>${icon('right','sm')}
+                    <span>Quản lý ${jobApps.length} hồ sơ</span>
                   </button>
                 </div>
               </article>
@@ -20125,9 +20714,7 @@ function rewardLabel(a) {
                     ${canConfirmTrial(a) ? `<button type="button" class="jb-trial-btn" data-action="confirm-trial" data-id="${a.id}">${icon('check','xs')} Qua thử việc</button>` : ''}
                   </div>
                 </td>
-                <td class="jb-td-arrow" aria-hidden="true">
-                  <span class="jb-arrow-icon">${icon('right','sm')}</span>
-                </td>
+                <td class="jb-td-arrow" aria-hidden="true"></td>
               </tr>
             `;
           }).join('')}
@@ -21383,10 +21970,119 @@ function coffeeBeanInlineOrbit() {
   `;
 }
 
+function renderCremaComposerForm({ isMobile = false, isDock = false } = {}) {
+  const formCls = `${isDock ? 'crema-dock-form' : 'crema-hero-form'} ${isMobile ? 'm-crema-pill-form' : ''} ${cremaPendingAttachments.length ? 'has-attachments' : ''} ${cremaJustUsedVoice && !cremaVoiceEdited ? 'has-voice-review' : ''}`;
+  const innerCls = isDock ? 'crema-dock-input-inner' : 'crema-hero-input-inner';
+  const plusId = isDock ? 'crema-dock-plus-btn' : 'crema-plus-btn';
+  const micId = isDock ? 'crema-dock-mic-btn' : 'crema-mic-btn';
+  const attachOpen = !!state.cremaAttachMenuOpen;
+
+  if (isMobile) {
+    return `
+      <form id="crema-form" class="${formCls}" novalidate>
+        <input type="file" id="crema-file-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
+        <input type="file" id="crema-camera-input" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none">
+        <div id="crema-input-attachments" class="crema-input-attachments ${cremaPendingAttachments.length ? 'has-attachments' : ''}">
+          ${renderCremaPendingAttachmentsHtml()}
+        </div>
+        <div class="m-crema-composer-row">
+          <div class="crema-attach-wrap">
+            <button
+              type="button"
+              class="btn icon-btn chat-plus-btn"
+              id="${plusId}"
+              data-action="toggle-crema-attach-menu"
+              aria-label="${esc(S.crema.attachImage)}"
+              title="${esc(S.crema.attachImage)}"
+              aria-haspopup="true"
+              aria-expanded="${attachOpen ? 'true' : 'false'}"
+            >
+              ${icon('plus', 'sm')}
+            </button>
+            ${renderCremaAttachPopover(attachOpen)}
+          </div>
+          <textarea
+            name="question"
+            id="crema-input"
+            class="m-crema-input"
+            rows="1"
+            maxlength="500"
+            enterkeyhint="send"
+            placeholder="Hỏi Crema…"
+            aria-label="${S.crema.input}"
+            autocomplete="off"
+            ${state.chatBusy ? 'disabled' : ''}
+          ></textarea>
+          <button type="button" class="btn icon-btn chat-mic-btn" id="${micId}" data-action="toggle-crema-speech" aria-label="${esc(S.crema.speechMic)}" title="${esc(S.crema.speechMic)}" aria-pressed="false">
+            ${icon('mic', 'sm')}
+          </button>
+          <button type="submit" class="btn primary chat-send-btn" aria-label="${S.crema.send}" ${state.chatBusy ? 'disabled' : ''}>
+            ${icon('send', 'sm')}
+          </button>
+        </div>
+      </form>
+    `;
+  }
+
+  return `
+    <form id="crema-form" class="${formCls}" novalidate>
+      <div class="${innerCls}">
+        <input type="file" id="crema-file-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
+        <input type="file" id="crema-camera-input" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none">
+        <div id="crema-input-attachments" class="crema-input-attachments ${cremaPendingAttachments.length ? 'has-attachments' : ''}">
+          ${renderCremaPendingAttachmentsHtml()}
+        </div>
+        <input
+          type="text"
+          name="question"
+          id="crema-input"
+          maxlength="500"
+          placeholder="${S.crema.input}"
+          aria-label="${S.crema.input}"
+          autocomplete="off"
+          ${state.chatBusy ? 'disabled' : ''}
+          ${!isDock ? 'autofocus' : ''}
+        >
+        <div class="${isDock ? 'crema-dock-form-bar' : 'crema-hero-form-bar'} between items-center">
+          <div class="crema-form-bar-left row gap8 items-center">
+            <div class="crema-attach-wrap">
+              <button
+                type="button"
+                class="btn icon-btn chat-plus-btn"
+                id="${plusId}"
+                data-action="toggle-crema-attach-menu"
+                aria-label="${esc(S.crema.attachImage)}"
+                title="${esc(S.crema.attachImage)}"
+                aria-haspopup="true"
+                aria-expanded="${attachOpen ? 'true' : 'false'}"
+              >
+                ${icon('plus', 'sm')}
+              </button>
+              ${renderCremaAttachPopover(attachOpen)}
+            </div>
+            <span class="crema-input-hint-slot" id="crema-hint-slot" aria-live="polite">
+              ${getCremaCurrentHintText()}
+            </span>
+          </div>
+          <div class="crema-form-bar-right row gap8 items-center">
+            <button type="button" class="btn icon-btn chat-mic-btn" id="${micId}" data-action="toggle-crema-speech" aria-label="${esc(S.crema.speechMic)}" title="${esc(S.crema.speechMic)}" aria-pressed="false">
+              ${icon('mic', 'sm')}
+            </button>
+            <button type="submit" class="btn primary chat-send-btn" aria-label="${S.crema.send}" ${state.chatBusy ? 'disabled' : ''}>
+              ${icon('send')}
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  `;
+}
+
 function renderCrema(convIdParam) {
   const u = currentUser();
   if (!u) return '';
   const userName = u.short || 'bạn';
+  const mobile = typeof isMobileShell === 'function' && isMobileShell();
 
   // 1. Resolve Active Conversation with strict privacy
   const userConvs = getUserCremaConversations(u.id);
@@ -21418,33 +22114,32 @@ function renderCrema(convIdParam) {
   const recentConvs = userConvs.filter(c => !c.isPinned);
 
   // P2: Calculate number of active published rule documents in news/regulations
-  const newRulesCount = (db.news || []).filter(n => 
-    (n.kind === 'rule' || (typeof getArticleKind === 'function' && getArticleKind(n) === 'rule')) && 
-    n.status === 'published' && 
+  const newRulesCount = (db.news || []).filter(n =>
+    (n.kind === 'rule' || (typeof getArticleKind === 'function' && getArticleKind(n) === 'rule')) &&
+    n.status === 'published' &&
     (!n.expires || n.expires >= ENV.businessDate)
   ).length;
   const unresolvedFaqCount = (db.faqs || []).filter(f => !f.resolved).length;
 
   return `
     <div class="crema-workspace ${isSidebarCollapsed ? 'sidebar-collapsed' : ''} ${hasMessages ? 'has-conversation' : 'is-empty-state'}">
-      ${!isSidebarCollapsed ? '<div class="crema-sidebar-scrim" data-action="close-crema-sidebar" aria-hidden="true"></div>' : ''}
-      <!-- 1. LEFT SIDEBAR: CONVERSATION HISTORY & NAVIGATION (FLAT LIST) -->
-      <aside id="crema-sidebar" class="crema-left-sidebar" aria-label="Thanh lịch sử hội thoại">
-        ${isMobileShell() ? `
+      <div class="crema-sidebar-scrim" data-action="close-crema-sidebar" aria-hidden="${isSidebarCollapsed ? 'true' : 'false'}"></div>
+      <!-- 1. LEFT SIDEBAR: CONVERSATION HISTORY & NAVIGATION -->
+      <aside id="crema-sidebar" class="crema-left-sidebar" aria-label="Thanh lịch sử hội thoại" aria-hidden="${isSidebarCollapsed && isNarrow ? 'true' : 'false'}">
+        ${mobile ? `
           <div class="m-crema-sidebar-head">
-            <strong class="m-crema-sidebar-title">Crema AI</strong>
+            <strong class="m-crema-sidebar-title">Crema</strong>
             <button type="button" class="m-icon-btn" data-action="close-crema-sidebar" aria-label="Đóng thanh lịch sử">${icon('close', 'sm')}</button>
           </div>
         ` : ''}
-        <!-- Top 3 Flat Nav Items (icon + text, left-aligned) -->
         <div class="crema-sidebar-top-nav">
-          <!-- Item 1: Cuộc trò chuyện mới -->
-          <button type="button" class="crema-nav-btn new-chat-btn ${!activeConv ? 'active' : ''}" data-action="new-crema-chat" title="Bắt đầu cuộc trò chuyện mới">
-            <span class="nav-btn-icon text-crema" aria-hidden="true">${icon('plus', 'sm')}</span>
-            <span class="nav-btn-text">Cuộc trò chuyện mới</span>
-          </button>
+          ${!mobile ? `
+            <button type="button" class="crema-nav-btn new-chat-btn ${!activeConv ? 'active' : ''}" data-action="new-crema-chat" title="Bắt đầu cuộc trò chuyện mới">
+              <span class="nav-btn-icon text-crema" aria-hidden="true">${icon('plus', 'sm')}</span>
+              <span class="nav-btn-text">Cuộc trò chuyện mới</span>
+            </button>
+          ` : ''}
 
-          <!-- Item 2: Văn bản mới (P2: count badge) -->
           <button type="button" class="crema-nav-btn" data-action="nav-crema-docs" title="Xem danh mục văn bản quy chế mới tại Bản tin">
             <span class="nav-btn-icon text-muted" aria-hidden="true">${icon('file', 'sm')}</span>
             <span class="nav-btn-text grow text-left">Văn bản mới</span>
@@ -21453,14 +22148,12 @@ function renderCrema(convIdParam) {
             ` : ''}
           </button>
 
-          <!-- Item 3: Liên hệ HR (with tooltip) -->
           <button type="button" class="crema-nav-btn" data-action="new-named-ticket" title="Lương, công, bảo hiểm và sự vụ cá nhân được tiếp nhận qua phiếu HR.">
             <span class="nav-btn-icon text-muted" aria-hidden="true">${icon('ticket', 'sm')}</span>
             <span class="nav-btn-text">Liên hệ HR</span>
           </button>
 
           ${isCremaAdmin(u) ? `
-            <!-- Item 4: Quản trị tri thức & FAQ (Chỉ Role C · Trưởng phòng HR) -->
             <button type="button" class="crema-nav-btn" data-action="open-crema-admin" title="Nạp tài liệu chính sách mới cho Crema AI và xử lý FAQ Backlog">
               <span class="nav-btn-icon text-muted" aria-hidden="true">${icon('database', 'sm')}</span>
               <span class="nav-btn-text grow text-left">Quản trị tri thức &amp; FAQ</span>
@@ -21471,7 +22164,7 @@ function renderCrema(convIdParam) {
 
         <div class="crema-sidebar-nav-divider"></div>
 
-        <!-- Scrollable Conversation List (Flat List) -->
+        <!-- Scrollable Conversation List -->
         <div class="crema-conv-scrollport" role="list" aria-label="Danh sách hội thoại">
           ${userConvs.length === 0 ? `
             <div class="crema-conv-empty muted">Chưa có hội thoại nào</div>
@@ -21492,11 +22185,23 @@ function renderCrema(convIdParam) {
             ` : ''}
           `}
         </div>
+
+        ${mobile ? `
+          <div class="m-crema-sidebar-foot">
+            <div class="m-crema-user-chip">
+              ${avatar(u.id, 'sm')}
+              <span class="text-truncate">${esc(userName)}</span>
+            </div>
+            <button type="button" class="m-crema-new-pill" data-action="new-crema-chat">
+              ${icon('plus', 'xs')}
+              <span>Cuộc trò chuyện mới</span>
+            </button>
+          </div>
+        ` : ''}
       </aside>
 
       <!-- 2. RIGHT CANVAS: CHAT EXPERIENCE (EMPTY OR CONVERSATION) -->
       <main class="crema-canvas" aria-label="Khung hội thoại trợ lý Crema">
-        <!-- Canvas Topbar (Single Toggle Button Controls Sidebar!) -->
         <header class="crema-canvas-topbar between items-center">
           <div class="row gap12 items-center">
             <button type="button" class="icon-btn sm canvas-sidebar-toggle" data-action="toggle-crema-sidebar" title="Mở / Đóng thanh bên lịch sử" aria-label="Thanh bên lịch sử">
@@ -21507,97 +22212,63 @@ function renderCrema(convIdParam) {
               <strong class="canvas-app-name">${S.nav.chatbot}</strong>
             </div>
           </div>
+          <button type="button" class="icon-btn sm canvas-new-chat-btn" data-action="new-crema-chat" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">
+            ${icon('compose', 'sm')}
+          </button>
         </header>
 
-        ${!hasMessages ? `
-          <!-- A. EMPTY STATE (CLAUDE-INSPIRED HERO CENTERED LANDING) -->
-          <div class="crema-canvas-body empty-canvas-state">
-            <div class="crema-hero-stage">
-              <!-- 1. Focal Brand Stack: Orbit Icon ABOVE Greeting, Vertically Centered -->
+        ${!hasMessages ? (mobile ? `
+          <!-- A1. MOBILE EMPTY STATE (CLAUDE-FIRST CLEAN + LAZY GEMINI HINTS) -->
+          <div class="crema-canvas-body empty-canvas-state m-crema-empty">
+            <div class="crema-hero-stage m-crema-hero-claude">
               <div class="crema-hero-brand-stack">
                 <div class="crema-hero-orbit-box">
                   ${coffeeBeanInlineOrbit()}
                 </div>
                 <div class="crema-hero-greeting-copy text-center">
-                  <h1 class="crema-greeting-main">Chào ${userName}</h1>
+                  <h1 class="crema-greeting-main">Chào ${esc(userName)}</h1>
+                </div>
+              </div>
+            </div>
+
+            <div class="crema-empty-bottom">
+              <div id="crema-idle-hints" class="crema-idle-hints" aria-hidden="true">
+                ${(S.crema.sampleQuestionPills || []).slice(0, 3).map((pill, i) => {
+                  const fullQuery = S.crema.sampleQuestions[i] || pill.short;
+                  return `
+                    <button type="button" class="crema-idle-hint-row" data-action="crema-suggestion" data-index="${i}" style="--hint-delay:${i * 75}ms" title="${esc(fullQuery)}" aria-label="${esc(fullQuery)}">
+                      <span class="pill-icon" aria-hidden="true">${icon(pill.icon || 'shield', 'xs')}</span>
+                      <span class="pill-text">${esc(pill.short)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="crema-bottom-dock m-crema-dock-clean">
+                <div class="crema-dock-inner">
+                  ${renderCremaComposerForm({ isMobile: true, isDock: true })}
+                </div>
+              </div>
+            </div>
+          </div>
+        ` : `
+          <!-- A2. DESKTOP EMPTY STATE -->
+          <div class="crema-canvas-body empty-canvas-state">
+            <div class="crema-hero-stage">
+              <div class="crema-hero-brand-stack">
+                <div class="crema-hero-orbit-box">
+                  ${coffeeBeanInlineOrbit()}
+                </div>
+                <div class="crema-hero-greeting-copy text-center">
+                  <h1 class="crema-greeting-main">Chào ${esc(userName)}</h1>
                   <p class="crema-greeting-sub">Bạn cần tra cứu quy định gì?</p>
                 </div>
               </div>
 
-              <!-- 2. Central Hero Input Box with Voice Mic, Attach Button & Hint Slot -->
               <div class="crema-hero-input-wrap">
-                <form id="crema-form" class="crema-hero-form ${cremaPendingAttachments.length ? 'has-attachments' : ''} ${cremaJustUsedVoice && !cremaVoiceEdited ? 'has-voice-review' : ''}" novalidate>
-                  <div class="crema-hero-input-inner">
-                    <!-- Hidden file inputs for attachment -->
-                    <input type="file" id="crema-file-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
-                    <input type="file" id="crema-camera-input" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none">
-
-                    <!-- Pending Attachments Thumbnail Preview Row -->
-                    <div id="crema-input-attachments" class="crema-input-attachments ${cremaPendingAttachments.length ? 'has-attachments' : ''}">
-                      ${renderCremaPendingAttachmentsHtml()}
-                    </div>
-
-                    ${isMobileShell() ? `
-                      <textarea
-                        name="question"
-                        id="crema-input"
-                        class="m-crema-input"
-                        rows="1"
-                        maxlength="500"
-                        enterkeyhint="send"
-                        placeholder="Hỏi quy định, ATLĐ..."
-                        aria-label="${S.crema.input}"
-                        autocomplete="off"
-                        ${state.chatBusy ? 'disabled' : ''}
-                      ></textarea>
-                    ` : `
-                      <input 
-                        type="text" 
-                        name="question" 
-                        id="crema-input" 
-                        maxlength="500" 
-                        placeholder="${S.crema.input}" 
-                        aria-label="${S.crema.input}" 
-                        autocomplete="off" 
-                        ${state.chatBusy ? 'disabled' : ''}
-                        autofocus
-                      >
-                    `}
-                    <div class="crema-hero-form-bar between items-center">
-                      <div class="crema-form-bar-left row gap8 items-center">
-                        <div class="crema-attach-wrap">
-                          <button 
-                            type="button" 
-                            class="btn icon-btn chat-plus-btn" 
-                            id="crema-plus-btn" 
-                            data-action="toggle-crema-attach-menu" 
-                            aria-label="${esc(S.crema.attachImage)}" 
-                            title="${esc(S.crema.attachImage)}" 
-                            aria-haspopup="true" 
-                            aria-expanded="${state.cremaAttachMenuOpen ? 'true' : 'false'}"
-                          >
-                            ${icon('plus', 'sm')}
-                          </button>
-                          ${state.cremaAttachMenuOpen ? renderCremaAttachPopover() : ''}
-                        </div>
-                        <span class="crema-input-hint-slot" id="crema-hint-slot" aria-live="polite">
-                          ${getCremaCurrentHintText()}
-                        </span>
-                      </div>
-                      <div class="crema-form-bar-right row gap8 items-center">
-                        <button type="button" class="btn icon-btn chat-mic-btn" id="crema-mic-btn" data-action="toggle-crema-speech" aria-label="${esc(S.crema.speechMic)}" title="${esc(S.crema.speechMic)}" aria-pressed="false">
-                          ${icon('mic', 'sm')}
-                        </button>
-                        <button type="submit" class="btn primary chat-send-btn" aria-label="${S.crema.send}" ${state.chatBusy ? 'disabled' : ''}>
-                          ${icon('send')}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </form>
+                ${renderCremaComposerForm({ isMobile: false, isDock: false })}
               </div>
 
-              <!-- 3. Suggestion Pills Row (Short 1-3 words, light gray background, no border, 1 row on >=1024px) -->
               <div class="crema-suggestion-pills">
                 ${(S.crema.sampleQuestionPills || []).map((pill, i) => {
                   const fullQuery = S.crema.sampleQuestions[i] || pill.short;
@@ -21610,9 +22281,8 @@ function renderCrema(convIdParam) {
                 }).join('')}
               </div>
             </div>
-
           </div>
-        ` : `
+        `) : `
           <!-- B. CONVERSATION STATE: SCROLLABLE CHAT MESSAGES + DOCKED INPUT -->
           <div class="crema-canvas-body conversation-canvas-state">
             <div id="chat-messages" class="crema-messages-scrollport" aria-live="polite">
@@ -21635,77 +22305,9 @@ function renderCrema(convIdParam) {
               </div>
             </div>
 
-            <!-- Bottom Docked Input Box -->
-            <div class="crema-bottom-dock">
+            <div class="crema-bottom-dock ${mobile ? 'm-crema-dock-clean' : ''}">
               <div class="crema-dock-inner">
-                <form id="crema-form" class="crema-dock-form ${cremaPendingAttachments.length ? 'has-attachments' : ''} ${cremaJustUsedVoice && !cremaVoiceEdited ? 'has-voice-review' : ''}" novalidate>
-                  <div class="crema-dock-input-inner">
-                    <!-- Hidden file inputs for attachment -->
-                    <input type="file" id="crema-file-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none">
-                    <input type="file" id="crema-camera-input" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none">
-
-                    <!-- Pending Attachments Thumbnail Preview Row -->
-                    <div id="crema-input-attachments" class="crema-input-attachments ${cremaPendingAttachments.length ? 'has-attachments' : ''}">
-                      ${renderCremaPendingAttachmentsHtml()}
-                    </div>
-
-                    ${isMobileShell() ? `
-                      <textarea
-                        name="question"
-                        id="crema-input"
-                        class="m-crema-input"
-                        rows="1"
-                        maxlength="500"
-                        enterkeyhint="send"
-                        placeholder="Hỏi quy định, ATLĐ..."
-                        aria-label="${S.crema.input}"
-                        autocomplete="off"
-                        ${state.chatBusy ? 'disabled' : ''}
-                      ></textarea>
-                    ` : `
-                      <input 
-                        type="text" 
-                        name="question" 
-                        id="crema-input" 
-                        maxlength="500" 
-                        placeholder="${S.crema.input}" 
-                        aria-label="${S.crema.input}" 
-                        autocomplete="off" 
-                        ${state.chatBusy ? 'disabled' : ''}
-                      >
-                    `}
-                    <div class="crema-dock-form-bar between items-center">
-                      <div class="crema-form-bar-left row gap8 items-center">
-                        <div class="crema-attach-wrap">
-                          <button 
-                            type="button" 
-                            class="btn icon-btn chat-plus-btn" 
-                            id="crema-dock-plus-btn" 
-                            data-action="toggle-crema-attach-menu" 
-                            aria-label="${esc(S.crema.attachImage)}" 
-                            title="${esc(S.crema.attachImage)}" 
-                            aria-haspopup="true" 
-                            aria-expanded="${state.cremaAttachMenuOpen ? 'true' : 'false'}"
-                          >
-                            ${icon('plus', 'sm')}
-                          </button>
-                          ${state.cremaAttachMenuOpen ? renderCremaAttachPopover() : ''}
-                        </div>
-                        <span class="crema-input-hint-slot" id="crema-hint-slot" aria-live="polite">
-                          ${getCremaCurrentHintText()}
-                        </span>
-                      </div>
-                      <div class="crema-form-bar-right row gap8 items-center">
-                        <button type="button" class="btn icon-btn chat-mic-btn" id="crema-dock-mic-btn" data-action="toggle-crema-speech" aria-label="${esc(S.crema.speechMic)}" title="${esc(S.crema.speechMic)}" aria-pressed="false">
-                          ${icon('mic', 'sm')}
-                        </button>
-                        <button type="submit" class="btn primary chat-send-btn" aria-label="${S.crema.send}" ${state.chatBusy ? 'disabled' : ''}>
-                          ${icon('send')}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </form>
+                ${renderCremaComposerForm({ isMobile: mobile, isDock: true })}
               </div>
             </div>
           </div>
@@ -21953,7 +22555,6 @@ function citationMarkup(d, c, isDocExpired = false) {
         </div>
         <button type="button" class="citation-clause-link text-link" data-action="read-document" data-id="${d.id}" data-clause="${c.id}">
           <span>${esc(c.title)}</span>
-          ${icon('right', 'xs')}
         </button>
       </div>
       <div class="citation-download">
@@ -21995,10 +22596,87 @@ function citationMarkup(d, c, isDocExpired = false) {
     return 'Nhấn Enter để gửi';
   }
 
-  function renderCremaAttachPopover() {
+  let _cremaIdleTimer = null;
+  function cancelCremaIdleHints() {
+    if (_cremaIdleTimer) {
+      clearTimeout(_cremaIdleTimer);
+      _cremaIdleTimer = null;
+    }
+  }
+
+  function hideCremaIdleHints() {
+    cancelCremaIdleHints();
+    const el = $('#crema-idle-hints');
+    if (el) {
+      el.classList.remove('is-visible');
+      el.setAttribute('aria-hidden', 'true');
+    }
+  }
+
+  function scheduleCremaIdleHints(delayMs = 2400) {
+    cancelCremaIdleHints();
+    const el = $('#crema-idle-hints');
+    if (!el || state.route !== 'chatbot') return;
+    const inp = $('#crema-input');
+    const ws = $('.crema-workspace');
+    const hasText = !!(inp && (inp.value || '').trim().length > 0);
+    const drawerOpen = !!(ws && !ws.classList.contains('sidebar-collapsed'));
+    if (hasText || cremaPendingAttachments.length > 0 || state.cremaAttachMenuOpen || drawerOpen || state.chatBusy) {
+      hideCremaIdleHints();
+      return;
+    }
+    _cremaIdleTimer = setTimeout(() => {
+      _cremaIdleTimer = null;
+      const target = $('#crema-idle-hints');
+      const curInp = $('#crema-input');
+      const curWs = $('.crema-workspace');
+      const curHasText = !!(curInp && (curInp.value || '').trim().length > 0);
+      const curDrawerOpen = !!(curWs && !curWs.classList.contains('sidebar-collapsed'));
+      if (!target || state.route !== 'chatbot' || curHasText || cremaPendingAttachments.length > 0 || state.cremaAttachMenuOpen || curDrawerOpen || state.chatBusy) return;
+      target.classList.add('is-visible');
+      target.setAttribute('aria-hidden', 'false');
+    }, delayMs);
+  }
+
+  function toggleCremaSidebarInPlace(forceCollapsed = null) {
+    const isNarrow = typeof window !== 'undefined' && window.innerWidth <= 1024;
+    const cur = state.cremaSidebarCollapsed == null ? isNarrow : !!state.cremaSidebarCollapsed;
+    const next = forceCollapsed == null ? !cur : !!forceCollapsed;
+    state.cremaSidebarCollapsed = next;
+    const ws = $('.crema-workspace');
+    if (!ws) {
+      renderPage(true);
+      return;
+    }
+    ws.classList.toggle('sidebar-collapsed', next);
+    const scrim = $('.crema-sidebar-scrim', ws);
+    const aside = $('#crema-sidebar', ws);
+    if (scrim) scrim.setAttribute('aria-hidden', next ? 'true' : 'false');
+    if (aside) aside.setAttribute('aria-hidden', (next && isNarrow) ? 'true' : 'false');
+    if (!next) hideCremaIdleHints();
+    else scheduleCremaIdleHints();
+  }
+
+  function toggleCremaAttachInPlace(forceOpen = null) {
+    const next = forceOpen == null ? !state.cremaAttachMenuOpen : !!forceOpen;
+    state.cremaAttachMenuOpen = next;
+    const pop = $('.crema-attach-popover');
+    const btn = $('#crema-plus-btn') || $('#crema-dock-plus-btn');
+    if (!pop) {
+      renderPage(true);
+      return;
+    }
+    pop.classList.toggle('is-open', next);
+    pop.setAttribute('aria-hidden', next ? 'false' : 'true');
+    if (btn) btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+    if (next) hideCremaIdleHints();
+    else scheduleCremaIdleHints();
+  }
+
+  function renderCremaAttachPopover(isOpen = false) {
     const isTouch = isMobileOrTouch();
     return `
-      <div class="crema-attach-popover" role="menu" aria-label="${esc(S.crema.attachImage)}">
+      <div class="crema-attach-popover ${isOpen ? 'is-open' : ''}" role="menu" aria-label="${esc(S.crema.attachImage)}" aria-hidden="${isOpen ? 'false' : 'true'}">
         <button type="button" class="crema-attach-menu-item" role="menuitem" data-action="crema-trigger-upload" title="${esc(S.crema.uploadImage)}">
           <span class="attach-item-icon text-muted" aria-hidden="true">${icon('upload', 'sm')}</span>
           <span class="attach-item-text">${esc(S.crema.uploadImage)}</span>
@@ -22044,6 +22722,8 @@ function citationMarkup(d, c, isDocExpired = false) {
     forms.forEach(f => {
       f.classList.toggle('has-attachments', cremaPendingAttachments.length > 0);
     });
+    if (cremaPendingAttachments.length > 0) hideCremaIdleHints();
+    else scheduleCremaIdleHints(2400);
   }
 
   function updateCremaHintSlot() {
@@ -22170,13 +22850,24 @@ function citationMarkup(d, c, isDocExpired = false) {
   function removeCremaPendingAttachment(id) {
     const idx = cremaPendingAttachments.findIndex(a => a.id === id);
     if (idx !== -1) {
-      const item = cremaPendingAttachments[idx];
-      if (item.previewUrl) {
-        try { URL.revokeObjectURL(item.previewUrl); } catch (e) {}
+      const thumbEl = $(`.crema-thumb-item[data-id="${id}"]`);
+      const finishRemove = () => {
+        const curIdx = cremaPendingAttachments.findIndex(a => a.id === id);
+        if (curIdx === -1) return;
+        const item = cremaPendingAttachments[curIdx];
+        if (item.previewUrl) {
+          try { URL.revokeObjectURL(item.previewUrl); } catch (e) {}
+        }
+        cremaPendingAttachments.splice(curIdx, 1);
+        updateCremaAttachmentsUi();
+        updateCremaHintSlot();
+      };
+      if (thumbEl && !isReducedMotion()) {
+        thumbEl.classList.add('is-leaving');
+        setTimeout(finishRemove, 150);
+      } else {
+        finishRemove();
       }
-      cremaPendingAttachments.splice(idx, 1);
-      updateCremaAttachmentsUi();
-      updateCremaHintSlot();
     }
   }
 
@@ -26120,32 +26811,31 @@ function renderSettingsPage(tabParam) {
               <h3 style="margin:0 0 4px 0">${esc(u.name)}</h3>
               <p class="small muted">${esc(generalRoleTitle(u))}</p>
             </div>
-            ${icon('right','sm')}
           </div>
         ` : ''}
         <div class="doc-library-grid">
           <div class="doc-card" data-action="navigate" data-route="recruitment">
-            <div class="row between items-center"><span class="badge st-violet">${icon('users','sm')} Tuyển dụng</span>${icon('right','sm')}</div>
+            <div class="row between items-center"><span class="badge st-violet">${icon('users','sm')} Tuyển dụng</span></div>
             <h4 class="doc-card-title">Cơ hội việc làm & Giới thiệu</h4>
             <p class="small muted">Xem các vị trí đang tuyển dụng, tự ứng tuyển hoặc giới thiệu ứng viên.</p>
           </div>
           <div class="doc-card" data-action="navigate" data-route="birthday">
-            <div class="row between items-center"><span class="badge st-amber">${icon('cake','sm')} Sinh nhật</span>${icon('right','sm')}</div>
+            <div class="row between items-center"><span class="badge st-amber">${icon('cake','sm')} Sinh nhật</span></div>
             <h4 class="doc-card-title">Lịch sinh nhật đồng nghiệp</h4>
             <p class="small muted">Gửi lời chúc ấm áp và chúc mừng sinh nhật bí mật trong ngày.</p>
           </div>
           <div class="doc-card" data-action="navigate" data-route="recognition">
-            <div class="row between items-center"><span class="badge st-green">${icon('award','sm')} Ghi nhận</span>${icon('right','sm')}</div>
+            <div class="row between items-center"><span class="badge st-green">${icon('award','sm')} Ghi nhận</span></div>
             <h4 class="doc-card-title">Tường tri ân & Gửi thiệp cảm ơn</h4>
             <p class="small muted">Vinh danh hành vi đóng góp, Kaizen, hỗ trợ an toàn đồng đội.</p>
           </div>
           <div class="doc-card" data-action="navigate" data-route="library">
-            <div class="row between items-center"><span class="badge st-blue">${icon('book','sm')} Thư viện</span>${icon('right','sm')}</div>
+            <div class="row between items-center"><span class="badge st-blue">${icon('book','sm')} Thư viện</span></div>
             <h4 class="doc-card-title">Thư viện quy chế & chính sách</h4>
             <p class="small muted">Tra cứu nội quy, an toàn lao động, văn bản quy chuẩn đang hiệu lực.</p>
           </div>
           <div class="doc-card" data-action="settings">
-            <div class="row between items-center"><span class="badge st-slate">${icon('settings','sm')} Cài đặt</span>${icon('right','sm')}</div>
+            <div class="row between items-center"><span class="badge st-slate">${icon('settings','sm')} Cài đặt</span></div>
             <h4 class="doc-card-title">Cài đặt hệ thống</h4>
             <p class="small muted">Giao diện, âm thanh, thông báo và dữ liệu.</p>
           </div>
@@ -26554,8 +27244,8 @@ function resetKioskTimer() {
     state_lastPointer=state.lastPointerType||state_lastPointer;
     // Auto-close Crema attach popover menu when clicking outside
     if (state.cremaAttachMenuOpen && !event.target.closest('.crema-attach-wrap')) {
-      state.cremaAttachMenuOpen = false;
-      renderPage(true);
+      if (typeof toggleCremaAttachInPlace === 'function') toggleCremaAttachInPlace(false);
+      else { state.cremaAttachMenuOpen = false; renderPage(true); }
     }
     if (state.recognitionSendMenuOpen && !event.target.closest('.dropdown-action-wrap')) {
       state.recognitionSendMenuOpen = false;
@@ -27548,23 +28238,32 @@ function resetKioskTimer() {
       case 'recruit-confirm-success':case 'confirm-trial':confirmTrial(id);break;
       case 'close-submodal':if(state.modal?.id)openApplication(state.modal.id);else closeModal();break;
       case 'toggle-crema-sidebar': {
-        const isNarrow = typeof window !== 'undefined' && window.innerWidth <= 1024;
-        const cur = state.cremaSidebarCollapsed == null ? isNarrow : !!state.cremaSidebarCollapsed;
-        state.cremaSidebarCollapsed = !cur;
-        renderPage(true);
+        if (typeof toggleCremaSidebarInPlace === 'function') toggleCremaSidebarInPlace();
+        else {
+          const isNarrow = typeof window !== 'undefined' && window.innerWidth <= 1024;
+          const cur = state.cremaSidebarCollapsed == null ? isNarrow : !!state.cremaSidebarCollapsed;
+          state.cremaSidebarCollapsed = !cur;
+          renderPage(true);
+        }
         break;
       }
       case 'close-crema-sidebar':
-        state.cremaSidebarCollapsed = true;
-        renderPage(true);
+        if (typeof toggleCremaSidebarInPlace === 'function') toggleCremaSidebarInPlace(true);
+        else {
+          state.cremaSidebarCollapsed = true;
+          renderPage(true);
+        }
         break;
       case 'toggle-crema-speech':
         if (typeof toggleCremaSpeech === 'function') toggleCremaSpeech();
         break;
       case 'toggle-crema-attach-menu': {
         event.stopPropagation();
-        state.cremaAttachMenuOpen = !state.cremaAttachMenuOpen;
-        renderPage(true);
+        if (typeof toggleCremaAttachInPlace === 'function') toggleCremaAttachInPlace();
+        else {
+          state.cremaAttachMenuOpen = !state.cremaAttachMenuOpen;
+          renderPage(true);
+        }
         if (state.cremaAttachMenuOpen) {
           later(() => $('.crema-attach-popover .crema-attach-menu-item')?.focus(), 25);
         } else {
@@ -27573,14 +28272,14 @@ function resetKioskTimer() {
         break;
       }
       case 'crema-trigger-upload': {
-        state.cremaAttachMenuOpen = false;
-        renderPage(true);
+        if (typeof toggleCremaAttachInPlace === 'function') toggleCremaAttachInPlace(false);
+        else { state.cremaAttachMenuOpen = false; renderPage(true); }
         later(() => $('#crema-file-input')?.click(), 30);
         break;
       }
       case 'crema-trigger-camera': {
-        state.cremaAttachMenuOpen = false;
-        renderPage(true);
+        if (typeof toggleCremaAttachInPlace === 'function') toggleCremaAttachInPlace(false);
+        else { state.cremaAttachMenuOpen = false; renderPage(true); }
         later(() => $('#crema-camera-input')?.click(), 30);
         break;
       }
@@ -27867,6 +28566,11 @@ function resetKioskTimer() {
         event.target.style.height = Math.min(event.target.scrollHeight, 120) + 'px';
       }
       cremaVoiceEdited = true;
+      if (val.length > 0) {
+        if (typeof hideCremaIdleHints === 'function') hideCremaIdleHints();
+      } else {
+        if (typeof scheduleCremaIdleHints === 'function') scheduleCremaIdleHints(2400);
+      }
       if (typeof updateCremaHintSlot === 'function') {
         updateCremaHintSlot();
       }
@@ -28011,8 +28715,8 @@ function resetKioskTimer() {
         return;
       }
       if(state.cremaAttachMenuOpen){
-        state.cremaAttachMenuOpen = false;
-        renderPage(true);
+        if (typeof toggleCremaAttachInPlace === 'function') toggleCremaAttachInPlace(false);
+        else { state.cremaAttachMenuOpen = false; renderPage(true); }
         later(() => ($('#crema-plus-btn') || $('#crema-dock-plus-btn'))?.focus(), 20);
         return;
       }
@@ -28276,6 +28980,12 @@ function resetKioskTimer() {
       state.standby ? renderStandby() : renderLogin();
       return;
     }
+    const prevRoute = state.route;
+    const dirHint = state._navDir || (typeof resolveNavDirection === 'function' ? resolveNavDirection(prevRoute, p.route) : null);
+    if (prevRoute && prevRoute !== p.route && typeof captureLeavingRouteSnapshot === 'function') {
+      captureLeavingRouteSnapshot(prevRoute, dirHint);
+    }
+    state._navDir = dirHint;
     state.route = p.route;
     state.routeParam = p.param;
     state.drawer = false;

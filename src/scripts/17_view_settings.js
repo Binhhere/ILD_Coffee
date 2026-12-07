@@ -1110,32 +1110,31 @@ function renderSettingsPage(tabParam) {
               <h3 style="margin:0 0 4px 0">${esc(u.name)}</h3>
               <p class="small muted">${esc(generalRoleTitle(u))}</p>
             </div>
-            ${icon('right','sm')}
           </div>
         ` : ''}
         <div class="doc-library-grid">
           <div class="doc-card" data-action="navigate" data-route="recruitment">
-            <div class="row between items-center"><span class="badge st-violet">${icon('users','sm')} Tuyển dụng</span>${icon('right','sm')}</div>
+            <div class="row between items-center"><span class="badge st-violet">${icon('users','sm')} Tuyển dụng</span></div>
             <h4 class="doc-card-title">Cơ hội việc làm & Giới thiệu</h4>
             <p class="small muted">Xem các vị trí đang tuyển dụng, tự ứng tuyển hoặc giới thiệu ứng viên.</p>
           </div>
           <div class="doc-card" data-action="navigate" data-route="birthday">
-            <div class="row between items-center"><span class="badge st-amber">${icon('cake','sm')} Sinh nhật</span>${icon('right','sm')}</div>
+            <div class="row between items-center"><span class="badge st-amber">${icon('cake','sm')} Sinh nhật</span></div>
             <h4 class="doc-card-title">Lịch sinh nhật đồng nghiệp</h4>
             <p class="small muted">Gửi lời chúc ấm áp và chúc mừng sinh nhật bí mật trong ngày.</p>
           </div>
           <div class="doc-card" data-action="navigate" data-route="recognition">
-            <div class="row between items-center"><span class="badge st-green">${icon('award','sm')} Ghi nhận</span>${icon('right','sm')}</div>
+            <div class="row between items-center"><span class="badge st-green">${icon('award','sm')} Ghi nhận</span></div>
             <h4 class="doc-card-title">Tường tri ân & Gửi thiệp cảm ơn</h4>
             <p class="small muted">Vinh danh hành vi đóng góp, Kaizen, hỗ trợ an toàn đồng đội.</p>
           </div>
           <div class="doc-card" data-action="navigate" data-route="library">
-            <div class="row between items-center"><span class="badge st-blue">${icon('book','sm')} Thư viện</span>${icon('right','sm')}</div>
+            <div class="row between items-center"><span class="badge st-blue">${icon('book','sm')} Thư viện</span></div>
             <h4 class="doc-card-title">Thư viện quy chế & chính sách</h4>
             <p class="small muted">Tra cứu nội quy, an toàn lao động, văn bản quy chuẩn đang hiệu lực.</p>
           </div>
           <div class="doc-card" data-action="settings">
-            <div class="row between items-center"><span class="badge st-slate">${icon('settings','sm')} Cài đặt</span>${icon('right','sm')}</div>
+            <div class="row between items-center"><span class="badge st-slate">${icon('settings','sm')} Cài đặt</span></div>
             <h4 class="doc-card-title">Cài đặt hệ thống</h4>
             <p class="small muted">Giao diện, âm thanh, thông báo và dữ liệu.</p>
           </div>

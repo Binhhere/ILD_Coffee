@@ -13,13 +13,45 @@ function parseRoute(hash = location.hash) {
     return { route, id: param, param, query };
   }
 
-  function go(route, param = null, replace = false) {
+  const TAB_TRANSITION_ORDER = ['tickets', 'news', 'home', 'chatbot', 'more'];
+  function resolveNavDirection(prevRoute, nextRoute, dirHint = null) {
+    if (dirHint) return dirHint;
+    if (!prevRoute || prevRoute === nextRoute) return 'fade';
+    const pi = TAB_TRANSITION_ORDER.indexOf(prevRoute);
+    const ni = TAB_TRANSITION_ORDER.indexOf(nextRoute);
+    if (pi !== -1 && ni !== -1) {
+      return ni > pi ? 'next' : 'prev';
+    }
+    if (typeof ROUTE_PARENTS !== 'undefined' && ROUTE_PARENTS[prevRoute] === nextRoute) {
+      return 'back';
+    }
+    return 'forward';
+  }
+
+  function captureLeavingRouteSnapshot(prevRoute = state.route, dirHint = state._navDir) {
+    if (typeof document === 'undefined' || !prevRoute || isReducedMotion()) return;
+    const root = $('#page');
+    const scroll = $('#content-scroll');
+    if (!root || !root.innerHTML.trim()) return;
+    state._leavingRouteSnapshot = {
+      prevRoute,
+      navDir: dirHint || resolveNavDirection(prevRoute, state.route),
+      html: root.innerHTML,
+      scrollTop: scroll ? (scroll.scrollTop || 0) : 0,
+      padTop: scroll ? getComputedStyle(scroll).paddingTop : '0px',
+    };
+  }
+
+  function go(route, param = null, replace = false, dirHint = null) {
     if (typeof stopCremaSpeech === 'function') stopCremaSpeech();
     if (!ALL_ROUTES.includes(route)) route = 'home';
     if (typeof saveCurrentRouteScroll === 'function') saveCurrentRouteScroll();
+    const prevRoute = state.route;
+    const navDir = resolveNavDirection(prevRoute, route, dirHint);
+    state._navDir = navDir;
     const hash = param ? `#${route}/${param}` : `#${route}`;
     if (typeof closeBottomSheet === 'function' && state.bottomSheet) closeBottomSheet(true);
-    closeModal(true, true, true);
+    closeModal(true, true, true, true);
     state.drawer = false;
     state.popover = false;
     state.searchOpen = false;
@@ -29,6 +61,7 @@ function parseRoute(hash = location.hash) {
       if (NAV_HISTORY.length > 50) NAV_HISTORY.shift();
     }
     if (location.hash === hash) {
+      if (prevRoute !== route) captureLeavingRouteSnapshot(prevRoute, navDir);
       state.route = route;
       state.routeParam = param;
       renderShell();
@@ -48,12 +81,12 @@ function parseRoute(hash = location.hash) {
     if (NAV_HISTORY.length > 0) {
       const prev = NAV_HISTORY.pop();
       if (prev && prev.route) {
-        go(prev.route, prev.param, true);
+        go(prev.route, prev.param, true, 'back');
         return;
       }
     }
     const defFallback = fallback || ROUTE_PARENTS[state.route] || 'home';
-    go(defFallback, null, true);
+    go(defFallback, null, true, 'back');
   }
 
   /* === SETTINGS MODULE === */
@@ -159,14 +192,59 @@ function renderPage(keepScroll=false) {
       'birthday-secret': renderBirthdaySecretPage,
       'plant-telemetry': renderPlantTelemetryPage
     };
-    const routeChanged = !keepScroll && state.lastRenderedRoute !== state.route;
+    const prevRoute = state.lastRenderedRoute;
+    const snap = state._leavingRouteSnapshot;
+    state._leavingRouteSnapshot = null;
+    const routeChanged = !keepScroll && prevRoute !== state.route;
     state.lastRenderedRoute = state.route;
-    root.classList.remove('entering');
+    if (window._routeGhostTimer) { clearTimeout(window._routeGhostTimer); window._routeGhostTimer = null; }
+    $$('.route-exit-ghost').forEach(el => el.remove());
+
+    const workspace = $('.workspace');
+    const liveHtml = root.innerHTML.trim();
+    const prevHtml = liveHtml ? root.innerHTML : (snap ? snap.html : '');
+    const prevScrollTop = liveHtml ? (scroll ? (scroll.scrollTop || 0) : 0) : (snap ? snap.scrollTop : 0);
+    const prevPadTop = liveHtml ? (scroll ? getComputedStyle(scroll).paddingTop : '0px') : (snap ? snap.padTop : '0px');
+    const ghostPrevRoute = snap?.prevRoute || prevRoute;
+    const navDir = state._navDir || snap?.navDir || (routeChanged ? resolveNavDirection(prevRoute, state.route) : 'fade');
+    state._navDir = null;
+    const shouldAnimateRoute = routeChanged && !!prevRoute && !isReducedMotion() && prevHtml.trim().length > 0;
+
+    if (shouldAnimateRoute && workspace && scroll) {
+      const ghost = document.createElement('div');
+      ghost.className = `route-exit-ghost dir-${navDir}`;
+      ghost.setAttribute('aria-hidden', 'true');
+      const inner = document.createElement('div');
+      inner.className = 'route-exit-inner';
+      inner.style.paddingTop = prevPadTop;
+      const clonePage = document.createElement('div');
+      clonePage.className = root.className.replace(/\b(entering|dir-\S+)\b/g, '').trim() || 'page';
+      if (ghostPrevRoute) clonePage.dataset.route = ghostPrevRoute;
+      clonePage.innerHTML = prevHtml;
+      clonePage.style.transform = prevScrollTop ? `translateY(-${prevScrollTop}px)` : '';
+      inner.appendChild(clonePage);
+      ghost.appendChild(inner);
+      workspace.appendChild(ghost);
+      requestAnimationFrame(() => requestAnimationFrame(() => ghost.classList.add('is-leaving')));
+      window._routeGhostTimer = setTimeout(() => {
+        window._routeGhostTimer = null;
+        $$('.route-exit-ghost').forEach(el => el.remove());
+        root.classList.remove('entering', 'dir-next', 'dir-prev', 'dir-forward', 'dir-back', 'dir-fade');
+      }, 300);
+    }
+
+    root.classList.remove('entering', 'dir-next', 'dir-prev', 'dir-forward', 'dir-back', 'dir-fade');
     const fn = renderers[state.route] || renderHome;
     root.innerHTML = fn(state.routeParam);
     if (routeChanged) {
       void root.offsetWidth;
-      root.classList.add('entering');
+      root.classList.add('entering', `dir-${navDir}`);
+      if (!shouldAnimateRoute) {
+        window._routeGhostTimer = setTimeout(() => {
+          window._routeGhostTimer = null;
+          root.classList.remove('entering', 'dir-next', 'dir-prev', 'dir-forward', 'dir-back', 'dir-fade');
+        }, 300);
+      }
     }
     scroll.scrollTop = top;
     if (top > 0 && typeof requestAnimationFrame === 'function') {
@@ -186,7 +264,12 @@ function renderPage(keepScroll=false) {
       $('#topnav')?.classList.remove('is-condensed');
     }
     $$('.thank-card.frosted .frost-content',root).forEach(el=>el.inert=true);
-    if(state.route==='chatbot')scrollChat();
+    if(state.route==='chatbot'){
+      scrollChat();
+      if (typeof scheduleCremaIdleHints === 'function') scheduleCremaIdleHints(2400);
+    } else if (typeof cancelCremaIdleHints === 'function') {
+      cancelCremaIdleHints();
+    }
     if(state.route==='ticket-new')renderTicketFiles();
     if(state.route==='card-new'||state.route==='birthday-new'||state.route==='birthday-secret'){
       if(cardDesignState.mode==='paint'||cardDesignState.mode==='freestyle'||cardDesignState.mode==='manual'){

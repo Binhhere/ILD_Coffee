@@ -1052,7 +1052,6 @@ function renderHome() {
         <button type="button" class="m-emg-strip" data-action="open-news" data-id="${esc(emgItem.id)}">
           <span class="badge st-red nowrap">KHẨN</span>
           <span class="m-emg-title">${esc(emgItem.title)}</span>
-          <span class="m-flat-chev" aria-hidden="true">${icon('right', 'xs')}</span>
         </button>
       ` : '';
 

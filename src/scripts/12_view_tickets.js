@@ -332,7 +332,6 @@ function statusBadge(t) {
               ${ticketStatusCellBadge(t)}
               <time class="num" datetime="${esc(t.created)}">${dateLabel(t.created)}</time>
             </span>
-            ${icon('right', 'sm')}
           </button>
         </li>`).join('')}
       </ul>` : empty(source.length ? 'Không có phiếu ở trạng thái này.' : 'Bạn chưa gửi phiếu nào.')}
@@ -751,7 +750,6 @@ function openTicketTimelineSheet(id) {
             <strong class="m-flat-title">Tiến trình: Bước ${stepIdx}/4 · ${esc(stepLabel)}</strong>
             <span class="m-flat-meta"><span>${esc(slaInlineMarkup(t, s).replace(/<[^>]+>/g, ''))}</span><span>Xem lịch sử</span></span>
           </span>
-          <span class="m-flat-chev">${icon('right', 'xs')}</span>
         </button>
 
         ${escInfo && escInfo.level >= 2 ? `<div class="m-pad" style="background:var(--st-red-bg);color:var(--st-red-fg);border-bottom:1px solid var(--st-red-bd)"><strong>${esc(escInfo.label)}:</strong> ${esc(escInfo.detail)}</div>` : ''}

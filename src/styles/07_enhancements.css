@@ -1792,49 +1792,90 @@
      Eliminating the "Cá Bụp" Abrupt Flash
      ========================================================================== */
 
-  /* 1. Page Transition (Cross-Fade & Spring Elevation) */
+  /* 1. Page & Overlay Transitions (Smooth Natural In & Out) */
+  .workspace {
+    position: relative;
+  }
   .page {
     position: relative;
     transition: opacity 0.22s ease;
   }
   .page.entering {
-    animation: pageEnter 0.16s cubic-bezier(0.2, 0, 0, 1) both;
+    animation: pageEnterFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
-  .page.exiting {
-    animation: pageExit 0.1s ease both;
+  .page.entering.dir-forward {
+    animation: pageEnterForward 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .page.entering.dir-back {
+    animation: pageEnterBack 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .page.entering.dir-next {
+    animation: pageEnterNext 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .page.entering.dir-prev {
+    animation: pageEnterPrev 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .route-exit-ghost {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    overflow: hidden;
     pointer-events: none;
+    background: var(--page);
+    will-change: transform, opacity;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease-out;
+  }
+  .route-exit-inner {
+    height: 100%;
+    overflow: hidden;
+  }
+  .route-exit-ghost.is-leaving {
+    opacity: 0;
+  }
+  .route-exit-ghost.dir-forward.is-leaving {
+    transform: translateX(-16px);
+  }
+  .route-exit-ghost.dir-back.is-leaving {
+    transform: translateX(24px);
+  }
+  .route-exit-ghost.dir-next.is-leaving {
+    transform: translateX(-18px);
+  }
+  .route-exit-ghost.dir-prev.is-leaving {
+    transform: translateX(18px);
   }
 
-  @keyframes pageEnter {
-    0% {
-      opacity: 0.88;
-      transform: translateY(4px);
-    }
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  @keyframes pageEnterFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pageEnterForward {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes pageEnterBack {
+    from { opacity: 0; transform: translateX(-16px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes pageEnterNext {
+    from { opacity: 0; transform: translateX(18px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes pageEnterPrev {
+    from { opacity: 0; transform: translateX(-18px); }
+    to { opacity: 1; transform: translateX(0); }
   }
 
-  @keyframes pageExit {
-    0% {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      filter: blur(0px);
-    }
-    100% {
-      opacity: 0;
-      transform: translateY(-8px) scale(0.99);
-      filter: blur(2px);
-    }
-  }
-
-  /* 3. Modal Layer Glass Backdrop & Spring Pop */
+  /* 3. Modal Layer Glass Backdrop & Smooth In / Out */
   .modal-layer {
     background: rgba(15, 23, 42, 0.48) !important;
     backdrop-filter: blur(18px) !important;
     -webkit-backdrop-filter: blur(18px) !important;
     animation: modalScrimIn 0.22s ease-out both !important;
+  }
+  .modal-layer.is-closing {
+    pointer-events: none !important;
+    animation: modalScrimOut 0.19s ease-out both !important;
   }
   .modal {
     background: var(--surface) !important;
@@ -1846,8 +1887,11 @@
       0 28px 64px -12px rgba(15, 23, 42, 0.24),
       0 10px 24px -4px rgba(15, 23, 42, 0.12),
       inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 1) !important;
-    animation: modalPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    animation: modalPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important;
     will-change: transform, opacity;
+  }
+  .modal-layer.is-closing .modal {
+    animation: modalPopOut 0.19s cubic-bezier(0.22, 1, 0.36, 1) both !important;
   }
   [data-night="true"] .modal {
     box-shadow: 
@@ -1859,18 +1903,32 @@
     from { opacity: 0; }
     to { opacity: 1; }
   }
+  @keyframes modalScrimOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
   @keyframes modalPopIn {
     0% {
       opacity: 0;
-      transform: scale(0.95) translateY(14px);
+      transform: scale(0.95) translateY(10px);
     }
     100% {
       opacity: 1;
       transform: scale(1) translateY(0);
     }
   }
+  @keyframes modalPopOut {
+    0% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.96) translateY(8px);
+    }
+  }
 
-  /* 4. Glass Toast Notifications (as in Settigation Video 2) */
+  /* 4. Glass Toast Notifications (Smooth In & Out) */
   .toast {
     background: rgba(15, 23, 42, 0.94) !important;
     color: #FFFFFF !important;
@@ -1879,25 +1937,41 @@
     border: 1px solid rgba(255, 255, 255, 0.18) !important;
     border-radius: 14px !important;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-    animation: toastGlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    animation: toastGlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  .toast.is-leaving {
+    pointer-events: none !important;
+    animation: toastGlideOut 0.2s cubic-bezier(0.22, 1, 0.36, 1) both !important;
   }
   .toast-content, .toast-close-btn { color: #FFFFFF !important; }
   @keyframes toastGlideIn {
     0% {
       opacity: 0;
-      transform: translateY(-16px) scale(0.96);
+      transform: translateY(-12px) scale(0.96);
     }
     100% {
       opacity: 1;
       transform: translateY(0) scale(1);
     }
   }
+  @keyframes toastGlideOut {
+    0% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.96);
+    }
+  }
 
   /* 5. Reduced Motion Standards Compliance */
   [data-motion="reduce"] .page.entering,
   [data-motion="reduce"] .page.exiting,
+  [data-motion="reduce"] .route-exit-ghost,
   [data-motion="reduce"] .dashboard-grid-v2 > *,
   [data-motion="reduce"] .modal,
+  [data-motion="reduce"] .modal-layer,
   [data-motion="reduce"] .toast {
     animation: none !important;
     transition: none !important;
@@ -2671,11 +2745,13 @@
     display: flex !important;
     flex-direction: column !important;
     height: 100% !important;
+    padding-bottom: 0 !important;
     overflow-y: hidden !important;
   }
   #page[data-route="chatbot"],
   body[data-route="chatbot"] .page {
     flex: 1 1 0% !important;
+    width: 100% !important;
     height: 100% !important;
     min-height: 0 !important;
     max-height: 100% !important;
@@ -2779,7 +2855,28 @@
     #page[data-route="chatbot"],
     body[data-route="chatbot"] .page {
       padding: 6px 10px 8px 10px !important;
+      margin: 0 !important;
+      max-width: 100% !important;
+      width: 100% !important;
     }
+  }
+  html[data-mobile="true"] #page[data-route="chatbot"],
+  html[data-mobile="true"] body[data-route="chatbot"] .page {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  html[data-mobile="true"] .crema-workspace {
+    height: 100% !important;
+    min-height: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  html[data-mobile="true"] .crema-bottom-dock {
+    padding: 6px 12px 8px !important;
+    border-top: none !important;
   }
 
   .crema-workspace {
@@ -3394,26 +3491,34 @@
     outline-offset: 1px !important;
   }
 
-  /* Popover Menu above Plus Button */
+  /* Popover Menu above Plus Button (Smooth In & Out) */
   .crema-attach-popover {
     position: absolute !important;
     bottom: calc(100% + 8px) !important;
     left: 0 !important;
-    min-width: 160px !important;
+    min-width: 168px !important;
     background: var(--surface) !important;
     border: 1px solid var(--line) !important;
-    border-radius: 10px !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14) !important;
     padding: 4px !important;
     z-index: 100 !important;
     display: flex !important;
     flex-direction: column !important;
     gap: 2px !important;
-    animation: attachMenuIn 0.15s ease-out !important;
+    transform-origin: bottom left !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateY(6px) scale(0.95) !important;
+    transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 0.18s !important;
   }
-  @keyframes attachMenuIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
+  .crema-attach-popover.is-open {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateY(0) scale(1) !important;
+    transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms !important;
   }
   .crema-attach-menu-item {
     display: flex !important;
@@ -4067,27 +4172,33 @@
     background: var(--surface) !important;
     padding: 12px 20px 10px !important;
   }
+  @media (max-width: 768px) {
+    .crema-bottom-dock {
+      padding: 8px 12px 10px !important;
+      border-top: none !important;
+    }
+  }
   .crema-dock-inner {
     max-width: 760px !important;
     margin: 0 auto !important;
     width: 100% !important;
   }
   .crema-dock-form {
-    border: 1px solid var(--line) !important;
-    border-radius: 12px !important;
-    background: var(--page) !important;
-    padding: 8px 14px 6px !important;
-    transition: all 0.15s ease !important;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--page);
+    padding: 8px 14px 6px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .crema-dock-form:focus-within {
-    background: var(--surface) !important;
-    border-color: var(--crema-500) !important;
-    box-shadow: 0 0 0 3px var(--crema-100) !important;
+    background: var(--surface);
+    border-color: var(--crema-500);
+    box-shadow: 0 0 0 3px var(--crema-100);
   }
   .crema-dock-input-inner {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 4px !important;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
   .crema-dock-input-inner input {
     width: 100% !important;
@@ -4122,14 +4233,33 @@
       top: 0 !important;
       bottom: 0 !important;
       left: 0 !important;
-      z-index: 50 !important;
-      width: 280px !important;
-      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15) !important;
+      z-index: 60 !important;
+      width: min(84vw, 316px) !important;
+      min-width: 0 !important;
+      max-width: 86vw !important;
+      padding: 12px 10px !important;
+      box-shadow: 8px 0 32px rgba(15, 23, 42, 0.18) !important;
       transform: translateX(-100%) !important;
       opacity: 1 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0ms linear 0.28s !important;
+    }
+    .crema-workspace.sidebar-collapsed .crema-left-sidebar {
+      width: min(84vw, 316px) !important;
+      min-width: 0 !important;
+      padding: 12px 10px !important;
+      border-right: 1px solid var(--line) !important;
+      transform: translateX(-100%) !important;
+      opacity: 1 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
     .crema-workspace:not(.sidebar-collapsed) .crema-left-sidebar {
       transform: translateX(0) !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+      transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0ms !important;
     }
   }
 
@@ -7051,7 +7181,17 @@
       position: absolute;
       inset: 0;
       background: rgba(15, 23, 42, 0.36);
-      z-index: 40;
+      z-index: 45;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.26s ease, visibility 0ms linear 0.26s;
+    }
+    .crema-workspace:not(.sidebar-collapsed) .crema-sidebar-scrim {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.26s ease, visibility 0ms;
     }
     .crema-admin-grid {
       grid-template-columns: 1fr;
@@ -7122,8 +7262,11 @@
       width: 100%;
     }
     .crema-workspace {
-      height: calc(100dvh - 58px - 72px - 16px) !important;
-      min-height: 420px !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
     }
     .zone-stat {
       flex-wrap: wrap;

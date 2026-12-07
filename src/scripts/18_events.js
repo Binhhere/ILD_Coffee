@@ -393,8 +393,8 @@ function resetKioskTimer() {
     state_lastPointer=state.lastPointerType||state_lastPointer;
     // Auto-close Crema attach popover menu when clicking outside
     if (state.cremaAttachMenuOpen && !event.target.closest('.crema-attach-wrap')) {
-      state.cremaAttachMenuOpen = false;
-      renderPage(true);
+      if (typeof toggleCremaAttachInPlace === 'function') toggleCremaAttachInPlace(false);
+      else { state.cremaAttachMenuOpen = false; renderPage(true); }
     }
     if (state.recognitionSendMenuOpen && !event.target.closest('.dropdown-action-wrap')) {
       state.recognitionSendMenuOpen = false;
@@ -1387,23 +1387,32 @@ function resetKioskTimer() {
       case 'recruit-confirm-success':case 'confirm-trial':confirmTrial(id);break;
       case 'close-submodal':if(state.modal?.id)openApplication(state.modal.id);else closeModal();break;
       case 'toggle-crema-sidebar': {
-        const isNarrow = typeof window !== 'undefined' && window.innerWidth <= 1024;
-        const cur = state.cremaSidebarCollapsed == null ? isNarrow : !!state.cremaSidebarCollapsed;
-        state.cremaSidebarCollapsed = !cur;
-        renderPage(true);
+        if (typeof toggleCremaSidebarInPlace === 'function') toggleCremaSidebarInPlace();
+        else {
+          const isNarrow = typeof window !== 'undefined' && window.innerWidth <= 1024;
+          const cur = state.cremaSidebarCollapsed == null ? isNarrow : !!state.cremaSidebarCollapsed;
+          state.cremaSidebarCollapsed = !cur;
+          renderPage(true);
+        }
         break;
       }
       case 'close-crema-sidebar':
-        state.cremaSidebarCollapsed = true;
-        renderPage(true);
+        if (typeof toggleCremaSidebarInPlace === 'function') toggleCremaSidebarInPlace(true);
+        else {
+          state.cremaSidebarCollapsed = true;
+          renderPage(true);
+        }
         break;
       case 'toggle-crema-speech':
         if (typeof toggleCremaSpeech === 'function') toggleCremaSpeech();
         break;
       case 'toggle-crema-attach-menu': {
         event.stopPropagation();
-        state.cremaAttachMenuOpen = !state.cremaAttachMenuOpen;
-        renderPage(true);
+        if (typeof toggleCremaAttachInPlace === 'function') toggleCremaAttachInPlace();
+        else {
+          state.cremaAttachMenuOpen = !state.cremaAttachMenuOpen;
+          renderPage(true);
+        }
         if (state.cremaAttachMenuOpen) {
           later(() => $('.crema-attach-popover .crema-attach-menu-item')?.focus(), 25);
         } else {
@@ -1412,14 +1421,14 @@ function resetKioskTimer() {
         break;
       }
       case 'crema-trigger-upload': {
-        state.cremaAttachMenuOpen = false;
-        renderPage(true);
+        if (typeof toggleCremaAttachInPlace === 'function') toggleCremaAttachInPlace(false);
+        else { state.cremaAttachMenuOpen = false; renderPage(true); }
         later(() => $('#crema-file-input')?.click(), 30);
         break;
       }
       case 'crema-trigger-camera': {
-        state.cremaAttachMenuOpen = false;
-        renderPage(true);
+        if (typeof toggleCremaAttachInPlace === 'function') toggleCremaAttachInPlace(false);
+        else { state.cremaAttachMenuOpen = false; renderPage(true); }
         later(() => $('#crema-camera-input')?.click(), 30);
         break;
       }
@@ -1706,6 +1715,11 @@ function resetKioskTimer() {
         event.target.style.height = Math.min(event.target.scrollHeight, 120) + 'px';
       }
       cremaVoiceEdited = true;
+      if (val.length > 0) {
+        if (typeof hideCremaIdleHints === 'function') hideCremaIdleHints();
+      } else {
+        if (typeof scheduleCremaIdleHints === 'function') scheduleCremaIdleHints(2400);
+      }
       if (typeof updateCremaHintSlot === 'function') {
         updateCremaHintSlot();
       }
@@ -1850,8 +1864,8 @@ function resetKioskTimer() {
         return;
       }
       if(state.cremaAttachMenuOpen){
-        state.cremaAttachMenuOpen = false;
-        renderPage(true);
+        if (typeof toggleCremaAttachInPlace === 'function') toggleCremaAttachInPlace(false);
+        else { state.cremaAttachMenuOpen = false; renderPage(true); }
         later(() => ($('#crema-plus-btn') || $('#crema-dock-plus-btn'))?.focus(), 20);
         return;
       }
@@ -2115,6 +2129,12 @@ function resetKioskTimer() {
       state.standby ? renderStandby() : renderLogin();
       return;
     }
+    const prevRoute = state.route;
+    const dirHint = state._navDir || (typeof resolveNavDirection === 'function' ? resolveNavDirection(prevRoute, p.route) : null);
+    if (prevRoute && prevRoute !== p.route && typeof captureLeavingRouteSnapshot === 'function') {
+      captureLeavingRouteSnapshot(prevRoute, dirHint);
+    }
+    state._navDir = dirHint;
     state.route = p.route;
     state.routeParam = p.param;
     state.drawer = false;

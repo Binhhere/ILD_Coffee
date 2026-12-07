@@ -80,11 +80,17 @@ function searchData(query,u=currentUser(),data=db) {
       <div class="toast-progress-bar"></div>
     `;
     if (actionText && onAction) {
-      el.querySelector('.toast-action-btn')?.addEventListener('click', () => { onAction(); el.remove(); });
+      el.querySelector('.toast-action-btn')?.addEventListener('click', () => { onAction(); dismissToast(); });
     }
-    el.querySelector('.toast-close-btn')?.addEventListener('click', () => el.remove());
+    function dismissToast() {
+      if (!el.parentNode || el.classList.contains('is-leaving')) return;
+      if (isReducedMotion()) { el.remove(); return; }
+      el.classList.add('is-leaving');
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 200);
+    }
+    el.querySelector('.toast-close-btn')?.addEventListener('click', dismissToast);
     root.append(el);
-    later(() => { if (el.parentNode) el.remove(); }, 3500);
+    later(dismissToast, 3500);
   }
   function isNotificationAllowed(type,route,userObj,isEmergency=false) {
     if(isEmergency) return true;
@@ -208,10 +214,20 @@ function searchData(query,u=currentUser(),data=db) {
       root.appendChild(overlay);
 
       function cleanup(val) {
+        if (overlay.classList.contains('is-closing')) return;
         document.removeEventListener('keydown', handleKey);
-        overlay.remove();
-        prevActive?.focus?.();
-        resolve(val);
+        if (isReducedMotion()) {
+          overlay.remove();
+          prevActive?.focus?.();
+          resolve(val);
+          return;
+        }
+        overlay.classList.add('is-closing');
+        setTimeout(() => {
+          overlay.remove();
+          prevActive?.focus?.();
+          resolve(val);
+        }, 190);
       }
 
       function handleKey(e) {
@@ -234,8 +250,10 @@ function searchData(query,u=currentUser(),data=db) {
   }
 
 // === MODALS & FORM UTILITIES ===
+let _modalCloseTimer = null;
 function setModal(title,body,{wide=false,type='generic',id=null,locked=false}={}) {
     stopCamera();
+    if (_modalCloseTimer) { clearTimeout(_modalCloseTimer); _modalCloseTimer = null; }
     if (typeof closeBottomSheet === 'function' && state.bottomSheet) closeBottomSheet(true);
     modalFocus=document.activeElement;state.modal={type,id,locked};
     if (!locked && typeof history !== 'undefined' && history.pushState && (!history.state || !history.state.__mModal)) {
@@ -245,17 +263,30 @@ function setModal(title,body,{wide=false,type='generic',id=null,locked=false}={}
     $('#modal-root').innerHTML=`<div class="modal-layer" data-action="modal-scrim"><section class="modal ${wide?'wide':''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><h2 id="modal-title">${esc(title)}</h2>${!locked?ibtn(S.common.close,'close-modal','close'):''}</header><div class="modal-body">${body}</div></section></div>`;
     later(()=>{const focus=$('[autofocus]', $('#modal-root'))||$('input:not([type="hidden"]),textarea,select,button', $('.modal-body'))||$('.modal-header button');focus?.focus({preventScroll:true});},40);
   }
-  function closeModal(force=false,preserveDraft=true,fromHistory=false) {
+  function closeModal(force=false,preserveDraft=true,fromHistory=false,instant=false) {
     if(state.modal?.locked&&!force)return;
     const hadModal = !!state.modal;
     if(preserveDraft&&state.modal?.type==='ticket-form')saveTicketDraft();
     stopCamera();state.modal=null;
     const sc = $('#content-scroll'); if (sc && !state.bottomSheet) sc.classList.remove('is-scroll-locked');
-    if (!state.bottomSheet) $('#modal-root').innerHTML='';
     state.ticketToken=null;
     const previous=modalFocus;modalFocus=null;previous?.focus?.({preventScroll:true});
     if (!fromHistory && hadModal && typeof history !== 'undefined' && history.state && history.state.__mModal) {
       try { history.back(); } catch (e) {}
+    }
+    if (!state.bottomSheet) {
+      const root = $('#modal-root');
+      const layer = root ? $('.modal-layer:not(.active-confirm-dialog)', root) : null;
+      if (layer && !instant && !fromHistory && !isReducedMotion()) {
+        layer.classList.add('is-closing');
+        if (_modalCloseTimer) clearTimeout(_modalCloseTimer);
+        _modalCloseTimer = setTimeout(() => {
+          _modalCloseTimer = null;
+          if (!state.modal && !state.bottomSheet && root) root.innerHTML = '';
+        }, 190);
+      } else if (root && !$('.active-confirm-dialog', root)) {
+        root.innerHTML = '';
+      }
     }
   }
   function formError(form,text) {let p=$('.form-error',form);if(!p){p=document.createElement('p');p.className='form-error mt16';p.setAttribute('role','alert');form.append(p);}p.textContent=text;}

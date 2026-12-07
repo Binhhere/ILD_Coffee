@@ -4117,10 +4117,10 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     overflow: hidden !important;
   }
   /* Lock viewport scroll on Canva Studio so only internal canvas pans/zooms (NO outer page scrollbar) */
-  #content-scroll[data-route="card-new"],
-  body[data-route="card-new"] #content-scroll,
-  #content-scroll[data-route="birthday-new"],
-  body[data-route="birthday-new"] #content-scroll {
+  #content-scroll[data-route="card-new"]:has(.studio-page-layout),
+  body[data-route="card-new"] #content-scroll:has(.studio-page-layout),
+  #content-scroll[data-route="birthday-new"]:has(.studio-page-layout),
+  body[data-route="birthday-new"] #content-scroll:has(.studio-page-layout) {
     display: flex !important;
     flex-direction: column !important;
     height: 100% !important;
@@ -4140,10 +4140,10 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     display: none !important;
   }
 
-  #page[data-route="birthday-new"],
-  body[data-route="birthday-new"] .page,
-  #page[data-route="card-new"],
-  body[data-route="card-new"] .page {
+  #page[data-route="birthday-new"]:has(.studio-page-layout),
+  body[data-route="birthday-new"] .page:has(.studio-page-layout),
+  #page[data-route="card-new"]:has(.studio-page-layout),
+  body[data-route="card-new"] .page:has(.studio-page-layout) {
     flex: 1 1 0% !important;
     height: 100% !important;
     min-height: 0 !important;
@@ -4173,10 +4173,10 @@ body { margin:0; min-height:100%; font-family:var(--font-sans); font-size:var(--
     cursor: pointer;
   }
   @media (max-width: 768px) {
-    #page[data-route="birthday-new"],
-    body[data-route="birthday-new"] .page,
-    #page[data-route="card-new"],
-    body[data-route="card-new"] .page {
+    #page[data-route="birthday-new"]:has(.studio-page-layout),
+    body[data-route="birthday-new"] .page:has(.studio-page-layout),
+    #page[data-route="card-new"]:has(.studio-page-layout),
+    body[data-route="card-new"] .page:has(.studio-page-layout) {
       padding: 64px 8px calc(68px + env(safe-area-inset-bottom, 0px)) 8px !important;
     }
     .studio-header-card {
@@ -11839,6 +11839,163 @@ html[data-mobile="true"] .crema-pill {
   min-height: 44px;
 }
 
+/* Batch 3 Mobile Views (Home, News, Recruitment, Social, More/Settings) */
+.m-emg-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--st-red-bg);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.m-emg-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.m-kpi-btn {
+  border-top: 0;
+  border-bottom: 0;
+  border-left: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.m-kpi-btn:active {
+  background: var(--soft);
+}
+.m-pill-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.m-pill-check:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--soft);
+  color: var(--primary);
+}
+.m-more-identity {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.m-more-role {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+}
+html[data-mobile="true"] .mobile-profile-shade {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.2) 0%, rgba(15, 23, 42, 0.84) 100%);
+}
+html[data-mobile="true"] .mobile-more-action {
+  min-height: 48px;
+}
+html[data-mobile="true"] #device .setting-switch {
+  box-sizing: border-box;
+  width: 48px;
+  height: 44px;
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 2px solid transparent;
+  border-right: 2px solid transparent;
+  background-clip: padding-box;
+  padding: 2px;
+  border-radius: 22px;
+}
+html[data-mobile="true"] #device .setting-control label.check {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+html[data-mobile="true"] .wall-grid {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+html[data-mobile="true"] .secret-cake-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+html[data-mobile="true"] .calendar {
+  padding: 0;
+  overflow: hidden;
+}
+html[data-mobile="true"] .calendar-head .icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+html[data-shell="mobile-portrait"] .shell.no-sidebar .tabbar > .tab-item {
+  padding-inline: 2px;
+}
+html[data-shell="mobile-portrait"] .shell.no-sidebar .tabbar > .tab-item.active > span {
+  font-size: 10.5px;
+  letter-spacing: -0.01em;
+  max-width: none;
+  overflow: visible;
+}
+html[data-shell="mobile-landscape"] .shell.no-sidebar .tabbar > .tab-item.active > span {
+  font-size: 9.5px;
+  letter-spacing: -0.02em;
+  max-width: none;
+  overflow: visible;
+}
+html[data-mobile="true"] #device .mode-tab {
+  min-height: 44px;
+}
+dl.m-kv-list,
+.m-kv-list {
+  margin: 0;
+  background: var(--surface);
+  overflow: hidden;
+}
+.m-kv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.m-kv-row:last-child {
+  border-bottom: 0;
+}
+.m-kv-row dt {
+  color: var(--muted);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.m-kv-row dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 0;
+  word-break: break-word;
+}
+
 /* Tablet Shell (768x1024): Clean 2-col layout + compact topnav, NO stretched phone tabbar */
 html[data-shell="tablet"] .shell.no-sidebar > #topnav {
   display: flex;
@@ -15624,6 +15781,189 @@ function renderHome() {
     </section>`;
     const engineer = role === 'EMPLOYEE_FACTORY' || role === 'ENGINEER';
     const openTickets = ticketRecords.filter(t => t.status !== 'done');
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const myApps = visibleApplications(u);
+      const pendingApps = myApps.filter(a => !['hired', 'rejected'].includes(getRecruitStatus(a).id));
+      const emgItem = (db.news || []).find(n => n.emergency && n.status === 'published' && canReadNews(n, u));
+      const emgHtml = emgItem ? `
+        <button type="button" class="m-emg-strip" data-action="open-news" data-id="${esc(emgItem.id)}">
+          <span class="badge st-red nowrap">KHẨN</span>
+          <span class="m-emg-title">${esc(emgItem.title)}</span>
+          <span class="m-flat-chev" aria-hidden="true">${icon('right', 'xs')}</span>
+        </button>
+      ` : '';
+
+      const overdueCount = openTickets.filter(t => ticketSla(t).overdue).length;
+      const newCount = openTickets.filter(t => t.status === 'new').length;
+      const pendingNews = (db.news || []).filter(n => n.status === 'published' && canReadNews(n, u) && !(n.readBy || []).includes(u.id));
+      const pendingApproveNews = (db.news || []).filter(n => n.status === 'pending' && canApproveNews(n, u));
+      const pendingCards = (db.cards || []).filter(c => canModerateCard(c, u));
+      const unreadBdays = weekBirthdays(u).length;
+
+      let kpis = [];
+      let secTitle = 'Việc cần xử lý';
+      let rowsHtml = '';
+
+      if (role === 'HR_HANDLER' || role === 'HR_MANAGER') {
+        kpis = [
+          { val: overdueCount, lbl: 'Phiếu quá hạn', danger: overdueCount > 0, route: 'tickets' },
+          { val: newCount, lbl: 'Chờ phân loại', route: 'tickets' },
+          { val: pendingApps.length, lbl: 'Hồ sơ UV', route: 'recruitment' }
+        ];
+        const sorted = openTickets.slice().sort((a, b) => ticketSla(a).remaining - ticketSla(b).remaining).slice(0, 5);
+        rowsHtml = sorted.map(t => {
+          const sla = ticketSla(t);
+          const rem = Math.min(sla.remaining, sla.hard);
+          const dueTxt = t.status === 'waiting' ? 'Đóng băng' : sla.overdue ? `Trễ ${Math.abs(rem)}d` : rem === 0 ? 'Hôm nay' : `Còn ${rem}d`;
+          return mFlatRow({
+            code: t.code,
+            title: t.title,
+            badgeHtml: statusBadge(t),
+            metaLeft: serviceTypeLabel(t),
+            metaRight: dueTxt,
+            urgent: sla.overdue,
+            secure: !!t.anonymous,
+            action: 'open-ticket',
+            id: t.id
+          });
+        }).join('');
+      } else if (role === 'GENERAL_DIRECTOR') {
+        const approveTotal = pendingApproveNews.length + pendingCards.length;
+        kpis = [
+          { val: approveTotal, lbl: 'Chờ phê duyệt', danger: approveTotal > 0, route: 'news' },
+          { val: overdueCount, lbl: 'Quá hạn SLA', danger: overdueCount > 0, route: 'tickets' },
+          { val: pendingApps.length, lbl: 'Hồ sơ UV', route: 'recruitment' }
+        ];
+        secTitle = 'Cần phê duyệt & giám sát';
+        rowsHtml = [
+          ...pendingApproveNews.slice(0, 3).map(n => mFlatRow({
+            code: n.emergency ? 'KHẨN' : 'BẢN TIN',
+            title: n.title,
+            badgeHtml: `<span class="badge st-amber">Chờ duyệt</span>`,
+            metaLeft: personName(n.author),
+            action: 'open-news',
+            id: n.id,
+            urgent: !!n.emergency
+          })),
+          ...openTickets.filter(t => ticketSla(t).overdue || t.anonymous).slice(0, 3).map(t => mFlatRow({
+            code: t.code,
+            title: t.title,
+            badgeHtml: statusBadge(t),
+            metaLeft: t.anonymous ? 'Báo cáo bảo mật' : serviceTypeLabel(t),
+            metaRight: ticketSla(t).overdue ? `Trễ ${Math.abs(ticketSla(t).remaining)}d` : '',
+            urgent: ticketSla(t).overdue,
+            secure: !!t.anonymous,
+            action: 'open-ticket',
+            id: t.id
+          }))
+        ].join('');
+      } else if (role === 'DIGITAL_ADMIN') {
+        const rejectedNews = (db.news || []).filter(n => n.status === 'rejected' && canReadNews(n, u));
+        kpis = [
+          { val: (db.news || []).filter(n => n.status === 'pending').length, lbl: 'Chờ duyệt', route: 'news' },
+          { val: rejectedNews.length, lbl: 'Cần sửa', danger: rejectedNews.length > 0, route: 'news' },
+          { val: (db.news || []).filter(n => n.status === 'published').length, lbl: 'Đã đăng', route: 'news' }
+        ];
+        secTitle = 'Bản tin cần theo dõi';
+        rowsHtml = [...rejectedNews, ...(db.news || []).filter(n => n.status === 'pending')].slice(0, 5).map(n => mFlatRow({
+          code: n.docNo || n.category || 'TIN',
+          title: n.title,
+          badgeHtml: `<span class="badge ${n.status === 'rejected' ? 'st-red' : 'st-amber'}">${n.status === 'rejected' ? 'Cần sửa' : 'Chờ duyệt'}</span>`,
+          metaLeft: dateLabel(n.published || n.effective),
+          action: 'open-news',
+          id: n.id
+        })).join('');
+      } else if (role === 'SUPER_ADMIN') {
+        const mustReset = (db.people || []).filter(p => p.mustChange);
+        kpis = [
+          { val: (db.people || []).length, lbl: 'Tài khoản', route: 'settings' },
+          { val: mustReset.length, lbl: 'Đổi mật khẩu', danger: mustReset.length > 0, route: 'settings' },
+          { val: (db.documents || []).length, lbl: 'Văn bản', route: 'library' }
+        ];
+        secTitle = 'Quản trị hệ thống';
+        rowsHtml = [
+          mFlatRow({ iconLeft: 'plus', title: 'Cấp tài khoản mới', metaLeft: 'Tạo tài khoản nhân sự & kỹ sư', action: 'provision' }),
+          mFlatRow({ iconLeft: 'shield', title: 'Phân quyền & Dữ liệu hệ thống', metaLeft: 'Kiểm tra RBAC và sao lưu nội bộ', action: 'settings' }),
+          ...mustReset.slice(0, 3).map(p => mFlatRow({
+            code: p.id,
+            title: p.name,
+            badgeHtml: `<span class="badge st-amber">Đổi MK</span>`,
+            metaLeft: generalRoleTitle(p),
+            action: 'settings'
+          }))
+        ].join('');
+      } else {
+        // EMPLOYEE_FACTORY, ENGINEER, DEPT_MANAGER
+        const approvals = role === 'DEPT_MANAGER' ? (pendingApproveNews.length + pendingCards.length) : 0;
+        kpis = [
+          { val: openTickets.length, lbl: 'Phiếu đang mở', route: 'tickets' },
+          role === 'DEPT_MANAGER'
+            ? { val: approvals, lbl: 'Chờ duyệt', danger: approvals > 0, route: 'news' }
+            : { val: pendingNews.length, lbl: 'Tin chưa đọc', route: 'news' },
+          { val: unreadBdays, lbl: 'Sinh nhật tuần', route: 'birthday' }
+        ];
+        secTitle = openTickets.length ? 'Phiếu & Tin mới nhất' : 'Cập nhật dành cho bạn';
+        rowsHtml = [
+          ...openTickets.slice(0, 3).map(t => {
+            const sla = ticketSla(t);
+            return mFlatRow({
+              code: t.code,
+              title: t.title,
+              badgeHtml: statusBadge(t),
+              metaLeft: serviceTypeLabel(t),
+              metaRight: sla.overdue ? `Trễ ${Math.abs(sla.remaining)}d` : `Còn ${Math.max(0, sla.remaining)}d`,
+              urgent: sla.overdue,
+              action: 'open-ticket',
+              id: t.id
+            });
+          }),
+          ...pendingApproveNews.slice(0, 2).map(n => mFlatRow({
+            code: 'CHỜ DUYỆT',
+            title: n.title,
+            badgeHtml: `<span class="badge st-amber">Duyệt tin</span>`,
+            metaLeft: personName(n.author),
+            action: 'open-news',
+            id: n.id
+          })),
+          ...pendingNews.filter(n => !n.emergency).slice(0, 2).map(n => mFlatRow({
+            code: n.category || 'BẢN TIN',
+            title: n.title,
+            metaLeft: dateLabel(n.published || n.effective),
+            action: 'open-news',
+            id: n.id
+          })),
+          mFlatRow({ iconLeft: 'coffee', title: 'Hỏi Crema AI về an toàn & PCCC', metaLeft: 'Tra cứu nhanh quy định nhà máy', action: 'navigate', extraAttr: 'data-route="chatbot"' })
+        ].join('');
+      }
+
+      const actionsHtml = [
+        engineer ? `<button type="button" class="m-icon-btn" data-action="navigate" data-route="plant-telemetry" aria-label="Phân xưởng">${icon('coffee', 'sm')}</button>` : '',
+        `<button type="button" class="m-icon-btn" data-action="new-ticket" aria-label="Gửi phiếu">${icon('plus', 'sm')}</button>`
+      ].filter(Boolean).join('');
+
+      return `
+        <div class="m-page">
+          ${mTopbar({ title: 'Tổng quan', actionsHtml })}
+          ${emgHtml}
+          <div class="m-kpi-strip">
+            ${kpis.map(k => `
+              <button type="button" class="m-kpi-cell m-kpi-btn" data-action="navigate" data-route="${esc(k.route)}">
+                <span class="m-kpi-val num ${k.danger ? 'is-danger' : ''}">${esc(String(k.val))}</span>
+                <span class="m-kpi-lbl">${esc(k.lbl)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="m-section-gap"></div>
+          <div class="m-section-head">
+            <h3>${esc(secTitle)}</h3>
+            <button type="button" class="text-link" data-action="navigate" data-route="${role === 'SUPER_ADMIN' ? 'settings' : (role === 'DIGITAL_ADMIN' ? 'news' : 'tickets')}">Xem tất cả</button>
+          </div>
+          <div class="m-flat-list">
+            ${rowsHtml || mEmptyState({ iconName: 'checkCircle', title: 'Mọi tác vụ đã hoàn tất' })}
+          </div>
+        </div>
+      `;
+    }
     const leadershipMetrics = role === 'GENERAL_DIRECTOR' ? [
       ['Tin thường & thiệp chờ duyệt', (db.news || []).filter(n => !n.emergency && canApproveNews(n, u)).length + (db.cards || []).filter(c => canModerateCard(c, u)).length],
       ['Phiếu đang mở', openTickets.length],
@@ -15681,6 +16021,39 @@ function renderHome() {
 
   /* === TRANG GIÁM SÁT PHÂN XƯỞNG & KỶ LỤC AN TOÀN (DEDICATED SUBPAGE, KHÔNG DÙNG POPUP) === */
   function renderPlantTelemetryPage() {
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({ title: 'Phân xưởng & An toàn', fallback: 'home' })}
+          <div class="m-sub-body stack gap12">
+            <div class="panel panel-pad">
+              <div class="between wrap gap8 items-center mb8">
+                <span class="badge st-green">SCADA TRỰC TUYẾN 100%</span>
+                <span class="badge st-amber num">Zero LTI: 842 ngày</span>
+              </div>
+              <h2 style="font-size:17px;margin:0 0 4px">iLD Coffee Việt Nam</h2>
+              <p class="small muted m0">KCN Quốc tế Protrade, Bến Cát, Bình Dương</p>
+            </div>
+            <section class="panel panel-pad">
+              <div class="between items-center gap8 mb8"><h3 style="font-size:15px;margin:0">01. Trích Ly & Cô Đặc</h3><span class="badge st-green">Chuẩn</span></div>
+              <dl class="m-kv-list"><div class="m-kv-row"><dt>Áp suất / Nhiệt độ</dt><dd class="num">2.4 bar · 85°C</dd></div><div class="m-kv-row"><dt>Nồng độ dịch</dt><dd class="num">45° Brix (EU)</dd></div></dl>
+            </section>
+            <section class="panel panel-pad">
+              <div class="between items-center gap8 mb8"><h3 style="font-size:15px;margin:0">02. Sấy Thăng Hoa</h3><span class="badge st-blue">Mẻ #FD-04</span></div>
+              <dl class="m-kv-list"><div class="m-kv-row"><dt>Chân không / Cấp đông</dt><dd class="num">0,5 mbar · -42°C</dd></div><div class="m-kv-row"><dt>Tiến độ / Giữ hương</dt><dd class="num">82% · 98.2%</dd></div></dl>
+            </section>
+            <section class="panel panel-pad">
+              <div class="between items-center gap8 mb8"><h3 style="font-size:15px;margin:0">03. Tháp Sấy Phun</h3><span class="badge st-green">Ổn định</span></div>
+              <dl class="m-kv-list"><div class="m-kv-row"><dt>Nhiệt độ / Lưu lượng</dt><dd class="num">208°C · 350 kg/h</dd></div><div class="m-kv-row"><dt>Độ ẩm thành phẩm</dt><dd class="num">2.9% (&lt;3.5%)</dd></div></dl>
+            </section>
+            <section class="panel panel-pad">
+              <div class="between items-center gap8 mb8"><h3 style="font-size:15px;margin:0">04. Silo & Đóng Gói N₂</h3><span class="badge st-green">ISO 45001</span></div>
+              <dl class="m-kv-list"><div class="m-kv-row"><dt>Độ ẩm / Khí trơ N₂</dt><dd class="num">11,8% · 99.8%</dd></div><div class="m-kv-row"><dt>Zero LTI</dt><dd class="num">842 ngày</dd></div></dl>
+            </section>
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow('Hệ Thống Giám Sát Phân Xưởng & Kỷ Lục An Toàn Nhà Máy', 'home')}
@@ -17855,6 +18228,64 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
     const pendingItems = canReviewQueue ? (db.news || []).filter(n => (n.status === 'pending' || n.status === 'rejected') && canReadNews(n, u)) : [];
     const pendingApproveCount = pendingItems.filter(n => canApproveNews(n, u)).length;
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const activeList = (db.news || []).filter(n =>
+        n.status === 'published' && (!n.expires || n.expires >= ENV.businessDate) && canReadNews(n, u)
+      );
+      const archiveList = (db.news || []).filter(n =>
+        n.status === 'published' && n.expires && n.expires < ENV.businessDate && canReadNews(n, u)
+      );
+      const emgItem = activeList.find(n => n.emergency);
+      let mobileList = view === 'pending' ? pendingItems : (view === 'archive' ? archiveList : activeList.filter(n => !n.emergency));
+      if (view === 'active' && filterKind !== 'ALL') {
+        mobileList = mobileList.filter(n => (n.kind || 'news') === filterKind);
+      }
+
+      const activeTabKey = view === 'pending' ? 'v_pending' : (view === 'archive' ? 'v_archive' : (filterKind === 'ALL' ? 'k_ALL' : 'k_' + filterKind));
+      const chips = [
+        { key: 'k_ALL', label: 'Tất cả', count: activeList.filter(n => !n.emergency).length },
+        { key: 'k_news', label: 'Tin tức' },
+        { key: 'k_action', label: 'Chỉ thị' },
+        { key: 'k_rule', label: 'Quy chế' },
+        { key: 'v_archive', label: 'Lưu trữ', count: archiveList.length },
+        ...(canReviewQueue ? [{ key: 'v_pending', label: 'Chờ duyệt', count: pendingItems.length, tone: pendingApproveCount > 0 ? 'danger' : '' }] : [])
+      ];
+      const topActions = canCompose
+        ? `<button type="button" class="m-icon-btn" data-action="compose-news" aria-label="Soạn bản tin">${icon('plus', 'sm')}</button>`
+        : '';
+
+      return `
+        <div class="m-page">
+          ${mTopbar({ title: 'Bản tin', actionsHtml: topActions })}
+          ${emgItem && view === 'active' ? `
+            <button type="button" class="m-emg-strip" data-action="open-news" data-id="${esc(emgItem.id)}">
+              <span class="badge st-red nowrap">KHẨN</span>
+              <span class="m-emg-title">${esc(emgItem.title)}</span>
+              <span class="m-flat-chev" aria-hidden="true">${icon('right', 'xs')}</span>
+            </button>
+          ` : ''}
+          <div class="m-chip-strip" role="tablist">
+            ${chips.map(ch => {
+              const active = ch.key === activeTabKey;
+              const isViewChip = ch.key.startsWith('v_');
+              const attr = isViewChip
+                ? `data-action="set-news-view" data-view="${ch.key.slice(2)}"`
+                : `data-action="m-news-kind" data-kind="${ch.key.slice(2)}"`;
+              return `
+                <button type="button" class="m-chip ${active ? 'is-active' : ''} ${ch.tone ? 'is-' + ch.tone : ''}" ${attr} aria-pressed="${active}">
+                  <span>${esc(ch.label)}</span>
+                  ${ch.count !== undefined ? `<span class="m-chip-count num">${ch.count}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="m-pad stack gap12">
+            ${mobileList.length ? mobileList.map(n => storyHTML(n)).join('') : mEmptyState({ iconName: 'news', title: 'Chưa có bản tin trong mục này' })}
+          </div>
+        </div>
+      `;
+    }
+
     let allNews = [];
     if (view === 'pending' && canReviewQueue) {
       allNews = pendingItems.slice();
@@ -18030,6 +18461,81 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
     const body2Val = old?.body2 ? old.body2.join('\n\n') : '';
     const tagsVal = old?.tags ? old.tags.join(', ') : '';
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: isEdit ? 'Sửa bản tin' : 'Soạn bản tin', fallback: 'news' })}
+          <div class="m-sub-body">
+            ${old?.status === 'rejected' && old?.rejectReason ? `
+              <div class="notice warning mb12">
+                <strong>Cần sửa (${esc(personName(old.rejectedBy) || 'Quản lý')}):</strong> ${esc(old.rejectReason)}
+              </div>
+            ` : ''}
+            <form id="compose-news-form" data-id="${isEdit ? old.id : ''}" class="stack gap14" novalidate>
+              <div class="field">
+                <label style="font-weight:700">Cấp độ thông báo</label>
+                <div class="stack gap8">
+                  <label class="check"><input type="radio" name="priority" value="normal" ${!old?.emergency ? 'checked' : ''}><span>Thông thường (Chuyên mục)</span></label>
+                  <label class="check"><input type="radio" name="priority" value="emergency" ${old?.emergency ? 'checked' : ''}><span>Khẩn cấp (Ghim đầu trang)</span></label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="news-kind">Loại hình văn bản *</label>
+                <select id="news-kind" name="kind" required>
+                  <option value="news" ${old?.kind === 'news' ? 'selected' : ''}>Tin tức &amp; Sự kiện</option>
+                  <option value="action" ${old?.kind === 'action' ? 'selected' : ''}>Chỉ thị &amp; Hành động</option>
+                  <option value="rule" ${old?.kind === 'rule' ? 'selected' : ''}>Quy chế &amp; Chính sách</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="news-category">Chuyên mục *</label>
+                <select id="news-category" name="category" required>
+                  ${categories.map(c => `<option value="${c}" ${old?.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="news-dept">Đơn vị phê duyệt *</label>
+                <select id="news-dept" name="dept" required>
+                  ${depts.map(d => `<option value="${d.key}" ${old?.dept === d.key ? 'selected' : ''}>${d.label}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="news-title">Tiêu đề bản tin *</label>
+                <input id="news-title" name="title" type="text" placeholder="Nhập tiêu đề rõ ràng..." value="${esc(old?.title || '')}" required minlength="6">
+              </div>
+              <div class="field">
+                <label for="news-lead">Tóm tắt ngắn *</label>
+                <textarea id="news-lead" name="lead" rows="2" placeholder="1–2 câu mở đầu..." required>${esc(old?.lead || old?.summary || '')}</textarea>
+              </div>
+              <div class="field">
+                <label for="news-image">Ảnh bìa *</label>
+                <select id="news-image" name="image" required>
+                  ${availablePhotos.map(p => `<option value="${p.key}" ${old?.image === p.key ? 'selected' : ''}>${p.label}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="news-body1">Nội dung chính *</label>
+                <textarea id="news-body1" name="body1" rows="5" placeholder="Nội dung chi tiết..." required>${esc(body1Val)}</textarea>
+              </div>
+              <details class="panel panel-pad">
+                <summary class="small" style="font-weight:700;cursor:pointer">Tùy chọn thêm (Mã VB, Trích dẫn, Thời hạn)</summary>
+                <div class="stack gap12 mt12">
+                  <div class="field"><label for="news-docNo">Mã số văn bản</label><input id="news-docNo" name="docNo" type="text" value="${esc(old?.docNo || '')}"></div>
+                  <div class="field"><label for="news-pull">Trích dẫn nổi bật</label><input id="news-pull" name="pull" type="text" value="${esc(old?.pull || old?.quote || '')}"></div>
+                  <div class="field"><label for="news-effective">Hiệu lực từ</label><input id="news-effective" name="effective" type="date" value="${old?.effective || ENV.businessDate}" required></div>
+                  <div class="field"><label for="news-expires">Hết hạn</label><input id="news-expires" name="expires" type="date" value="${old?.expires || '2026-12-31'}" required></div>
+                  <div class="field"><label for="news-signedBy">Người ký duyệt</label><input id="news-signedBy" name="signedBy" type="text" value="${esc(old?.signedBy || '')}"></div>
+                </div>
+              </details>
+            </form>
+          </div>
+          ${mStickyFooter(`
+            <button type="button" class="btn ghost" data-action="back-to-news">Hủy</button>
+            <button type="submit" form="compose-news-form" class="btn primary grow">${icon('send','sm')} ${isEdit ? 'Gửi duyệt lại' : 'Gửi phê duyệt'}</button>
+          `)}
+        </div>
+      `;
+    }
     return `
       <div class="news-article-page-wrap">
         <div class="row between items-center wrap gap12 mb20">
@@ -18513,6 +19019,74 @@ function renderNewsDetailPage(id) {
     const heroImg = n.image ? (photos[n.image] || n.image) : null;
     const img2 = n.image2 ? (photos[n.image2] || n.image2) : null;
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({
+            title: n.title,
+            fallback: 'news',
+            rightHtml: canEdit ? `<button type="button" class="m-icon-btn" data-action="edit-news" data-id="${esc(n.id)}" aria-label="Chỉnh sửa bài viết">${icon('file', 'sm')}</button>` : ''
+          })}
+          <div class="m-sub-body">
+            ${!published ? `
+              <div class="notice warning mb12">
+                ${n.status === 'pending' ? '<strong>Chờ phê duyệt:</strong> Chưa công bố toàn nhà máy.' : `<strong>Cần sửa:</strong> ${esc(n.rejectReason || '')}`}
+              </div>
+            ` : ''}
+            ${expired ? `<div class="notice warning mb12">Văn bản đã hết hiệu lực.</div>` : ''}
+            <div class="m-detail-meta">
+              <div class="between items-center gap8 mb8">
+                <span class="badge ${n.emergency ? 'st-red' : 'neutral'}">${esc(n.kicker || n.category || 'BẢN TIN')}</span>
+                <span class="badge ${expired ? 'st-red' : 'st-green'} nowrap">${expired ? 'Hết hạn' : 'Hiệu lực'}</span>
+              </div>
+              <h2 style="font-size:19px;line-height:1.35;margin:0 0 8px">${esc(n.title)}</h2>
+              <p class="small muted m0">${esc(personName(n.author) || n.author || 'Ban Giám đốc')} · ${dateLabel(n.published || n.effective)} · Hạn ${dateLabel(n.expires)}</p>
+            </div>
+            ${heroImg ? `<img src="${heroImg}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:12px" onerror="this.onerror=null;this.src='ild.png';">` : ''}
+            ${(n.lead || n.excerpt) ? `<p style="font-size:16px;font-weight:600;line-height:1.6;margin:0 0 12px">${esc(n.lead || n.excerpt)}</p>` : ''}
+            <div class="stack gap10" style="font-size:15.5px;line-height:1.65">
+              ${body1List.map(p => `<p class="m0">${esc(p)}</p>`).join('')}
+              ${(n.pull || n.quote) ? `<blockquote style="margin:6px 0;padding:10px 14px;border-left:3px solid #F59E0B;background:var(--soft);border-radius:6px;font-style:italic">${esc(n.pull || n.quote)}</blockquote>` : ''}
+              ${body2List.map(p => `<p class="m0">${esc(p)}</p>`).join('')}
+            </div>
+            ${n.docCode ? `
+              <div class="panel panel-pad mt14 between items-center gap8">
+                <strong class="small">${esc(n.docCode)}</strong>
+                <button type="button" class="btn ghost sm" onclick="toast('Đang tải ${esc(n.docCode)}.pdf...', false)">${icon('download','xs')} Tải PDF</button>
+              </div>
+            ` : ''}
+            ${published ? `
+              <div class="row gap8 wrap mt16">
+                ${reactionDefs.map(r => {
+                  const cnt = r.base + ((n.reactionsMap && n.reactionsMap[r.key]) ? n.reactionsMap[r.key].length : 0);
+                  const active = u && n.reactionsMap[r.key] && n.reactionsMap[r.key].includes(u.id);
+                  return `<button type="button" class="reaction-count-chip ${active ? 'active' : ''}" data-action="pick-reaction" data-id="${n.id}" data-key="${r.key}"><span class="rc-emoji">${r.emoji}</span><span class="rc-num">${cnt}</span></button>`;
+                }).join('')}
+              </div>
+            ` : ''}
+            ${canApprove ? `
+              <div class="panel panel-pad mt16">
+                <strong class="small" style="display:block;margin-bottom:10px">Phê duyệt bản tin</strong>
+                <div class="row gap8">
+                  <button type="button" class="btn danger ghost grow" data-action="toggle-news-reject" data-id="${n.id}">Từ chối</button>
+                  <button type="button" class="btn primary grow" data-action="approve-news" data-id="${n.id}">Phê duyệt</button>
+                </div>
+                ${inlineReject ? `
+                  <form id="reject-news-form" data-id="${n.id}" class="stack gap8 mt12" novalidate>
+                    <textarea name="reason" rows="2" placeholder="Lý do từ chối..." required></textarea>
+                    <button type="submit" class="btn danger">Xác nhận từ chối</button>
+                  </form>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+          ${published ? mStickyFooter(`
+            <button type="button" class="btn ${hasClapped ? 'primary' : 'ghost'}" data-action="pick-reaction" data-id="${n.id}" data-key="clap">👏 Đồng lòng</button>
+            <button type="button" class="btn ${isRead ? 'gold-btn' : 'primary'} grow" data-action="toggle-read-news" data-id="${n.id}">${icon('checkCircle','sm')} ${isRead ? 'Đã xác nhận đọc' : 'Đánh dấu đã đọc'}</button>
+          `) : ''}
+        </div>
+      `;
+    }
     return `
       <div class="news-article-page-wrap">
         <div class="mb16 row between items-center">
@@ -18901,6 +19475,47 @@ function rewardLabel(a) {
       </div>` : empty('Bạn chưa nộp hoặc giới thiệu hồ sơ nào.');
 
       const openJobs = jobs.map((j, i) => ({ j, i })).filter(({ j }) => j.status !== 'closed');
+      if (typeof isMobileShell === 'function' && isMobileShell()) {
+        return `
+          <div class="m-page">
+            ${mTopbar({ title: 'Tuyển dụng' })}
+            <div class="m-section-head"><h3>Vị trí đang tuyển (${openJobs.length})</h3></div>
+            <div class="m-pad stack gap10">
+              ${openJobs.length ? openJobs.map(({ j, i }) => `
+                <article class="panel panel-pad stack gap8">
+                  <div class="between items-center gap8">
+                    <span class="caption muted">${esc(j.department)}</span>
+                    <span class="badge st-green nowrap">${j.openings ? j.openings + ' chỉ tiêu' : S.recruitment.openings}</span>
+                  </div>
+                  <strong style="font-size:16px">${esc(j.title)}</strong>
+                  <p class="small muted m0">${esc(j.description)}</p>
+                  ${j.deadline ? `<span class="caption muted num">Hạn nộp: ${esc(j.deadline)}</span>` : ''}
+                  <div class="row gap8 mt4">
+                    <button type="button" class="btn primary grow" data-action="apply-job" data-index="${i}">Tự ứng tuyển</button>
+                    <button type="button" class="btn ghost grow" data-action="refer-job" data-index="${i}">Giới thiệu</button>
+                  </div>
+                </article>
+              `).join('') : mEmptyState({ iconName: 'briefcase', title: 'Chưa có vị trí đang mở' })}
+            </div>
+            <div class="m-section-gap"></div>
+            <div class="m-section-head"><h3>Hồ sơ của tôi (${myApps.length})</h3></div>
+            <div class="m-flat-list">
+              ${myApps.length ? myApps.map(a => {
+                const st = getRecruitStatus(a);
+                return mFlatRow({
+                  code: `#${a.id} · ${a.type === 'internal' ? 'Nội bộ' : 'Giới thiệu'}`,
+                  title: `${a.candidate} · ${jobs[a.job]?.title || ''}`,
+                  badgeHtml: `<span class="badge ${esc(st.cls)} nowrap">${esc(st.label)}</span>`,
+                  metaLeft: a.lastNotice || 'Đang theo dõi',
+                  metaRight: shortDate(a.date),
+                  action: 'open-application',
+                  id: a.id
+                });
+              }).join('') : mEmptyState({ iconName: 'inbox', title: 'Bạn chưa nộp hoặc giới thiệu hồ sơ nào' })}
+            </div>
+          </div>
+        `;
+      }
       return heading(S.nav.recruitment, S.recruitment.description) + `
         <div class="between wrap gap12 mb16">
           <span class="small muted">${openJobs.length} vị trí đang mở</span>
@@ -18927,6 +19542,66 @@ function rewardLabel(a) {
       if (q && !normalize(j.title + ' ' + j.department).includes(q)) return false;
       return true;
     });
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const probationApps = allApps.filter(a => canConfirmTrial(a));
+      const filterChips = [
+        { key: 'all', label: 'Tất cả', count: jobs.length },
+        { key: 'open', label: 'Đang mở', count: openCount },
+        { key: 'closed', label: 'Đã đóng', count: jobs.length - openCount }
+      ];
+      return `
+        <div class="m-page ${canPostJob ? 'm-has-fab' : ''}">
+          ${mTopbar({
+            title: 'Tuyển dụng',
+            actionsHtml: canPostJob ? `<button type="button" class="m-icon-btn" data-action="open-new-job" aria-label="Đăng tin tuyển dụng">${icon('plus', 'sm')}</button>` : ''
+          })}
+          <div class="m-kpi-strip">
+            <div class="m-kpi-cell"><span class="m-kpi-val num is-success">${openCount}</span><span class="m-kpi-lbl">Vị trí mở</span></div>
+            <div class="m-kpi-cell"><span class="m-kpi-val num">${allApps.length}</span><span class="m-kpi-lbl">Tổng hồ sơ</span></div>
+            <div class="m-kpi-cell"><span class="m-kpi-val num">${totalHired}/${totalOpenings}</span><span class="m-kpi-lbl">Chỉ tiêu (${fillPct}%)</span></div>
+          </div>
+          ${mChipStrip(filterChips, jobFilter, 'set-job-status-filter', 'data-status')}
+          <div class="m-pad" style="background:var(--surface);border-bottom:1px solid var(--line)">
+            <div class="m-search-box" style="margin-bottom:0">
+              <span class="m-search-ico">${icon('search', 'sm')}</span>
+              <input id="recruit-search" type="search" inputmode="search" placeholder="Tìm vị trí hoặc phân xưởng..." value="${esc(state.recruitFilter?.search || '')}" aria-label="Tìm vị trí tuyển dụng">
+            </div>
+          </div>
+          ${probationApps.length ? `
+            <div class="m-section-head"><h3>Chờ duyệt thử việc (${probationApps.length})</h3></div>
+            <div class="m-flat-list">
+              ${probationApps.slice(0, 3).map(a => mFlatRow({
+                code: `#${a.id} · Thử việc`,
+                title: `${a.candidate} · ${jobs[a.job]?.title || ''}`,
+                badgeHtml: `<span class="badge st-amber nowrap">Chờ xác nhận</span>`,
+                metaLeft: `GT: ${personName(a.owner)}`,
+                action: 'open-application',
+                id: a.id
+              })).join('')}
+            </div>
+            <div class="m-section-gap"></div>
+          ` : ''}
+          <div class="m-section-head"><h3>Danh sách vị trí (${filteredJobs.length})</h3></div>
+          <div class="m-flat-list">
+            ${filteredJobs.length ? filteredJobs.map(({ j, i }) => {
+              const jApps = allApps.filter(a => a.job === i);
+              const jHired = jApps.filter(a => getRecruitStatus(a).id === 'hired' || a.trialConfirmed).length;
+              const isClosed = j.status === 'closed';
+              return mFlatRow({
+                code: j.department,
+                title: j.title,
+                badgeHtml: `<span class="badge ${isClosed ? 'st-slate' : 'st-green'} nowrap">${isClosed ? 'Đã đóng' : 'Đang mở'}</span>`,
+                metaLeft: `Tuyển ${jHired}/${j.openings || 1} · Hạn ${j.deadline || '31/12/2026'}`,
+                metaRight: `${jApps.length} hồ sơ`,
+                action: 'open-job-detail',
+                extraAttr: `data-index="${i}"`
+              });
+            }).join('') : mEmptyState({ iconName: 'briefcase', title: 'Không tìm thấy vị trí phù hợp' })}
+          </div>
+          ${canPostJob ? mFab({ label: 'Đăng tin', iconName: 'plus', action: 'open-new-job' }) : ''}
+        </div>
+      `;
+    }
 
     const miniStages = [
       { id: 'received', label: 'Tiếp nhận', color: '#2563EB' },
@@ -19032,6 +19707,38 @@ function rewardLabel(a) {
     `;
   }
 
+  function openRecruitFilterSheet() {
+    const typeFilter = state.recruitFilter?.type || 'all';
+    const sortMode = state.recruitFilter?.sort || 'date-desc';
+    openBottomSheet({
+      id: 'recruit-filter',
+      title: 'Lọc & Sắp xếp hồ sơ',
+      bodyHtml: `
+        <div class="stack gap14">
+          <div class="field">
+            <label>Nguồn hồ sơ</label>
+            <div class="m-option-list">
+              <button type="button" class="m-option-btn ${typeFilter === 'all' ? 'is-active' : ''}" data-action="m-set-recruit-type" data-value="all"><span>Tất cả nguồn</span>${typeFilter === 'all' ? icon('check', 'sm') : ''}</button>
+              <button type="button" class="m-option-btn ${typeFilter === 'internal' ? 'is-active' : ''}" data-action="m-set-recruit-type" data-value="internal"><span>Ứng tuyển nội bộ</span>${typeFilter === 'internal' ? icon('check', 'sm') : ''}</button>
+              <button type="button" class="m-option-btn ${typeFilter === 'external' ? 'is-active' : ''}" data-action="m-set-recruit-type" data-value="external"><span>Giới thiệu ngoài</span>${typeFilter === 'external' ? icon('check', 'sm') : ''}</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Sắp xếp</label>
+            <div class="m-option-list">
+              <button type="button" class="m-option-btn ${sortMode === 'date-desc' ? 'is-active' : ''}" data-action="m-set-recruit-sort" data-value="date-desc"><span>Mới nhất trước</span>${sortMode === 'date-desc' ? icon('check', 'sm') : ''}</button>
+              <button type="button" class="m-option-btn ${sortMode === 'name-asc' ? 'is-active' : ''}" data-action="m-set-recruit-sort" data-value="name-asc"><span>Tên ứng viên A–Z</span>${sortMode === 'name-asc' ? icon('check', 'sm') : ''}</button>
+            </div>
+          </div>
+        </div>
+      `,
+      footerHtml: `
+        <button type="button" class="btn ghost grow" data-action="reset-job-filters">Đặt lại</button>
+        <button type="button" class="btn primary grow" data-action="close-bottom-sheet">Xong</button>
+      `
+    });
+  }
+
   function renderJobDetailPage(jobIdxParam) {
     const u = currentUser();
     const jobs = getJobs();
@@ -19130,6 +19837,76 @@ function rewardLabel(a) {
     const deadlineHint = deadlineDaysLeft !== null
       ? (deadlineDaysLeft < 0 ? 'Đã quá hạn nộp hồ sơ' : `Còn ${deadlineDaysLeft} ngày so với ngày hệ thống (${dateLabel(ENV.businessDate)})`)
       : 'Hạn nộp hồ sơ';
+
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const mFilterCount = typeFilter !== 'all' ? 1 : 0;
+      const stageItems = [
+        { key: 'all', label: 'Tất cả', count: allApps.length },
+        ...RECRUIT_STATUSES.map(st => ({ key: st.id, label: st.label, count: allApps.filter(a => getRecruitStatus(a).id === st.id).length }))
+      ];
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({
+            title: job.title,
+            fallback: 'recruitment',
+            rightHtml: recruiter(u) ? `<button type="button" class="m-icon-btn" data-action="refer-job" data-index="${idx}" aria-label="Thêm ứng viên">${icon('plus', 'sm')}</button>` : ''
+          })}
+          <div class="m-seg-wrap" role="tablist">
+            <button type="button" class="m-seg-btn ${tab === 'pipeline' ? 'is-active' : ''}" data-action="set-job-detail-tab" data-tab="pipeline">Hồ sơ (${allApps.length})</button>
+            <button type="button" class="m-seg-btn ${tab === 'info' ? 'is-active' : ''}" data-action="set-job-detail-tab" data-tab="info">Chi tiết vị trí</button>
+          </div>
+          ${tab === 'info' ? `
+            <div class="m-sub-body">
+              <div class="m-detail-meta">
+                <h2 style="font-size:17px;margin:0 0 6px">${esc(job.title)}</h2>
+                <p class="small muted m0">${esc(job.description)}</p>
+              </div>
+              <dl class="m-kv-list" style="border-radius:12px;border:1px solid var(--line)">
+                <div class="m-kv-row"><dt>Phân xưởng</dt><dd>${esc(job.department)}</dd></div>
+                <div class="m-kv-row"><dt>Thời gian</dt><dd>${esc(job.schedule)}</dd></div>
+                <div class="m-kv-row"><dt>Hạn nộp</dt><dd class="num">${esc(job.deadline || '31/12/2026')}</dd></div>
+                <div class="m-kv-row"><dt>Chỉ tiêu</dt><dd class="num">Đã tuyển ${hiredCount}/${openings}</dd></div>
+              </dl>
+            </div>
+          ` : `
+            ${mChipStrip(stageItems, stageFilter, 'set-job-stage-filter', 'data-stage')}
+            <div class="m-filter-bar">
+              <div class="m-filter-left">
+                <button type="button" class="m-filter-pill ${mFilterCount ? 'is-on' : ''}" data-action="open-recruit-filter-sheet">
+                  ${icon('filter', 'xs')} <span>Lọc</span>
+                  ${mFilterCount ? `<span class="m-filter-count num">${mFilterCount}</span>` : ''}
+                </button>
+                <span class="caption muted num">${apps.length}/${allApps.length} hồ sơ</span>
+              </div>
+              <button type="button" class="m-filter-pill" data-action="cycle-job-sort">
+                <span>${sortMode === 'name-asc' ? 'Tên A–Z' : 'Mới nhất'}</span>
+              </button>
+            </div>
+            <div class="m-flat-list">
+              ${apps.length ? apps.map(a => {
+                const st = getRecruitStatus(a);
+                const ownerName = personName(a.owner);
+                const lastDate = (a.history && a.history.length ? a.history[a.history.length - 1].at : null) || a.date || a.created;
+                return mFlatRow({
+                  code: `#${a.id} · ${a.type === 'internal' ? 'Nội bộ' : 'Giới thiệu'}`,
+                  title: a.candidate,
+                  badgeHtml: `<span class="badge ${esc(st.cls)} nowrap">${esc(st.label)}</span>`,
+                  metaLeft: `GT: ${ownerName}`,
+                  metaRight: shortDate(lastDate),
+                  action: 'open-application',
+                  id: a.id
+                });
+              }).join('') : mEmptyState({
+                iconName: 'users',
+                title: 'Không có hồ sơ phù hợp',
+                actionLabel: allApps.length ? 'Xóa bộ lọc' : '',
+                action: allApps.length ? 'reset-job-filters' : ''
+              })}
+            </div>
+          `}
+        </div>
+      `;
+    }
 
     const stageClass = stId => 'jb-st-' + (stId || 'received');
     const getLastDate = a => (a.history && a.history.length ? a.history[a.history.length - 1].at : null) || a.date || a.created;
@@ -19779,6 +20556,58 @@ function rewardLabel(a) {
     if (!u || !recruiter(u)) {
       return empty();
     }
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: 'Đăng tuyển dụng', fallback: 'recruitment' })}
+          <div class="m-sub-body">
+            <form id="new-job-form" class="stack gap14" novalidate>
+              <div class="field">
+                <label for="new-job-title">Tiêu đề vị trí *</label>
+                <input name="title" id="new-job-title" placeholder="VD: Kỹ sư vận hành máy sấy thăng hoa" maxlength="120" required>
+              </div>
+              <div class="field">
+                <label for="new-job-dept">Phân xưởng / Bộ phận</label>
+                <select name="department" id="new-job-dept">
+                  <option value="Sấy lạnh">Sấy lạnh</option>
+                  <option value="Đóng gói">Đóng gói</option>
+                  <option value="Trích ly">Trích ly</option>
+                  <option value="Kỹ thuật">Kỹ thuật &amp; Bảo trì</option>
+                  <option value="QA lab">QA lab</option>
+                  <option value="Kho vận">Kho &amp; Logistics</option>
+                  <option value="Nhân sự">Nhân sự &amp; HC</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="new-job-sched">Thời gian làm việc</label>
+                <select name="schedule" id="new-job-sched">
+                  <option value="Toàn thời gian · Khối Sản xuất">Toàn thời gian · Khối Sản xuất</option>
+                  <option value="Theo kế hoạch vận hành phân xưởng">Theo kế hoạch vận hành phân xưởng</option>
+                  <option value="Giờ hành chính (HC)">Giờ hành chính (HC)</option>
+                  <option value="Kế hoạch luân phiên xưởng">Kế hoạch luân phiên xưởng</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="new-job-deadline">Hạn nộp hồ sơ</label>
+                <input name="deadline" id="new-job-deadline" type="text" placeholder="VD: 31/12/2026" value="31/12/2026">
+              </div>
+              <div class="field">
+                <label for="new-job-openings">Số lượng chỉ tiêu</label>
+                <input name="openings" id="new-job-openings" type="number" inputmode="numeric" min="1" max="50" value="1">
+              </div>
+              <div class="field">
+                <label for="new-job-desc">Mô tả công việc *</label>
+                <textarea name="description" id="new-job-desc" rows="4" placeholder="Trách nhiệm, an toàn, yêu cầu kinh nghiệm..." maxlength="1000" required></textarea>
+              </div>
+            </form>
+          </div>
+          ${mStickyFooter(`
+            <button type="button" class="btn ghost" data-action="back-to-recruitment">${esc(S.common.cancel)}</button>
+            <button type="submit" form="new-job-form" class="btn primary grow">${icon('plus', 'sm')} Đăng thông báo</button>
+          `)}
+        </div>
+      `;
+    }
     return `<div class="form-page-wrap">
       <div class="nav-back-row">
         <div>
@@ -19880,6 +20709,34 @@ function renderApplicationFormPage() {
     const u=currentUser(),ctx=state.formContext||{jobIndex:0,type:'internal'},job=S.jobs[ctx.jobIndex];
     if(!u||!job)return empty();
     const type=ctx.type;
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: type==='internal'?S.recruitment.apply:S.recruitment.refer, fallback: 'recruitment' })}
+          <div class="m-sub-body">
+            <div class="m-detail-meta">
+              <strong style="display:block;font-size:15px">${esc(job.title)}</strong>
+              <span class="small muted">${esc(job.department)} · ${esc(S.recruitment.factory)}</span>
+            </div>
+            <form id="application-form" data-job="${ctx.jobIndex}" data-type="${type}" class="stack gap14" novalidate>
+              <div class="field"><label for="candidate-name">${S.recruitment.name}</label><input name="name" id="candidate-name" maxlength="100" value="${type==='internal'?esc(u.name):''}" ${type==='internal'?'readonly':''}></div>
+              ${type==='external'?`
+                <div class="field"><label for="candidate-phone">${S.recruitment.phone}</label><input name="phone" id="candidate-phone" type="tel" inputmode="tel" placeholder="${S.recruitment.phonePlaceholder}" maxlength="12"></div>
+                <div class="field"><label for="application-cv">${S.recruitment.cv}</label><input id="application-cv" name="cv" type="file" accept="application/pdf" class="sr-only"><button class="file-zone" type="button" data-action="choose-cv">${icon('upload')}<span><span id="application-cv-name">${S.recruitment.cv}</span><small class="muted" style="display:block">${S.recruitment.cvHelp}</small></span></button></div>
+                <label class="check"><input name="consent" type="checkbox"><span>${S.recruitment.consent}</span></label>
+              `:`
+                <div class="field"><label for="candidate-code">${S.login.employeeCode}</label><input id="candidate-code" value="${esc(u.id)}" readonly></div>
+                <p class="notice m0">${S.recruitment.autofill}</p>
+              `}
+            </form>
+          </div>
+          ${mStickyFooter(`
+            <button type="button" class="btn ghost" data-action="back-to-recruitment">${esc(S.common.cancel)}</button>
+            <button type="submit" form="application-form" class="btn primary grow">${icon('send', 'sm')} ${esc(S.recruitment.send)}</button>
+          `)}
+        </div>
+      `;
+    }
     return `<div class="form-page-wrap">
       <div class="nav-back-row">
         <div><h1>${type==='internal'?S.recruitment.apply:S.recruitment.refer}</h1><p class="small muted mt8">${esc(job.title)} · ${esc(job.department)} · ${S.recruitment.factory}</p></div>
@@ -20286,6 +21143,75 @@ async function submitApplication(form) {
       }
     }
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const fb = (isRec || hrStaff(u)) ? ('job-detail/' + a.job) : 'recruitment';
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: a.candidate, fallback: fb })}
+          <div class="m-sub-body">
+            <div class="m-detail-meta">
+              <div class="between items-center gap8 mb8">
+                ${applicationStatusBadge(a)}
+                <span class="caption muted num">#${esc(a.id)}</span>
+              </div>
+              <h2 style="font-size:18px;margin:0 0 4px">${esc(a.candidate)}</h2>
+              <p class="small muted m0">${esc(S.jobs[a.job]?.title || '')} · ${a.type==='internal'?S.recruitment.internal:S.recruitment.external}</p>
+            </div>
+            <dl class="m-kv-list mb14" style="border-radius:12px;border:1px solid var(--line)">
+              <div class="m-kv-row"><dt>${S.recruitment.referrer}</dt><dd>${esc(personName(a.owner))}</dd></div>
+              <div class="m-kv-row"><dt>${S.common.date}</dt><dd class="num">${dateLabel(a.date)}</dd></div>
+              ${a.type==='external' ? `<div class="m-kv-row"><dt>${S.recruitment.phone}</dt><dd class="num">${esc(a.phone)}</dd></div>` : ''}
+              ${a.type==='external' ? `<div class="m-kv-row"><dt>CV PDF</dt><dd>${a.cv?`<button type="button" class="btn ghost sm" data-action="download-cv" data-id="${a.id}">${icon('download','xs')} Tải CV</button>`:'<span class="badge st-red">Chưa có</span>'}</dd></div>` : ''}
+            </dl>
+            ${renderStageInfoCard(a, st)}
+            ${isRec ? `
+              <div class="m-section-head" style="padding:12px 0 6px;background:transparent"><h3>Lịch sử xử lý</h3></div>
+              <div class="m-flat-list" style="border-radius:12px;border:1px solid var(--line);overflow:hidden">
+                ${(a.history || []).map(h => {
+                  const toSt = RECRUIT_STATUSES.find(s => s.id === (h.to || h.step)) || { label: h.to, cls: 'st-slate' };
+                  return `
+                    <div class="m-flat-row" style="cursor:default">
+                      <div class="m-flat-body">
+                        <span class="m-flat-top"><span class="badge ${toSt.cls}">${esc(toSt.label)}</span><span class="caption muted num">${dateLabel(h.at || h.date)}</span></span>
+                        <strong class="m-flat-title">${esc(h.note || personName(h.by || 'Hệ thống'))}</strong>
+                        <span class="caption muted">${esc(personName(h.by || 'Hệ thống'))}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              ${!isTerminal ? `
+                <div class="row gap8 wrap mt14">
+                  <button type="button" class="btn ghost ${inlineMode==='info'?'active':''}" data-action="toggle-recruit-inline" data-mode="info">${icon('clock','xs')} Bổ sung</button>
+                  <button type="button" class="btn ghost ${inlineMode==='status'?'active':''}" data-action="toggle-recruit-inline" data-mode="status">${icon('arrow','xs')} Chuyển bước</button>
+                  <button type="button" class="btn danger ghost ${inlineMode==='reject'?'active':''}" data-action="toggle-recruit-inline" data-mode="reject">${icon('close','xs')} Từ chối</button>
+                </div>
+                ${inlineMode === 'status' ? `
+                  <form id="recruit-change-status-form" data-id="${a.id}" class="panel panel-pad stack gap10 mt12" novalidate>
+                    <div class="field"><label for="recruit-new-status">Trạng thái mới</label><select name="status" id="recruit-new-status">${RECRUIT_STATUSES.filter(s => ['start','active','waiting'].includes(s.type)).map(s => `<option value="${s.id}" ${s.id===st.id?'selected':''}>${s.label}</option>`).join('')}</select></div>
+                    <div class="field"><label for="recruit-status-note">Ghi chú</label><input name="note" id="recruit-status-note" placeholder="Lịch hẹn / đánh giá..."></div>
+                    <button type="submit" class="btn primary">Lưu cập nhật</button>
+                  </form>
+                ` : ''}
+                ${inlineMode === 'info' ? `
+                  <form id="recruit-req-info-form" data-id="${a.id}" class="panel panel-pad stack gap10 mt12" novalidate>
+                    <div class="field"><label for="recruit-info-note">Thông tin cần bổ sung</label><textarea name="note" id="recruit-info-note" rows="3" required></textarea></div>
+                    <button type="submit" class="btn primary">Gửi yêu cầu</button>
+                  </form>
+                ` : ''}
+                ${inlineMode === 'reject' ? `
+                  <form id="recruit-reject-form" data-id="${a.id}" class="panel panel-pad stack gap10 mt12" novalidate>
+                    <div class="field"><label for="recruit-reject-reason">Lý do từ chối *</label><textarea name="reason" id="recruit-reject-reason" rows="3" required></textarea></div>
+                    <button type="submit" class="btn danger">Xác nhận Từ chối</button>
+                  </form>
+                ` : ''}
+              ` : ''}
+            ` : ''}
+          </div>
+          ${primaryCta ? mStickyFooter(primaryCta.replace('class="btn primary"', 'class="btn primary grow"')) : ''}
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow(a.candidate + ' · ' + (S.jobs[a.job]?.title || 'Ứng viên'), (isRec || hrStaff(u)) ? ('job-detail/' + a.job) : 'recruitment')}
@@ -22713,6 +23639,66 @@ function renderBirthday() {
     const countSent = db.cards.filter(c => c.sender === u.id).length;
     const bdayCount = db.people.filter(p => p.birthday && (p.birthdayVisibility === 'public' || p.id === u.id)).length;
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const mQuickRec = db.people.find(p => p.id !== u.id)?.id;
+      return `
+        <div class="m-page m-has-fab">
+          ${mSubpageHeader({
+            title: 'Sinh nhật đồng nghiệp',
+            fallback: 'recognition',
+            rightHtml: `<button type="button" class="m-icon-btn" data-action="birthday-secret" aria-label="Chúc sinh nhật bí mật">${icon('lock', 'sm')}</button>`
+          })}
+          <div class="m-section-head">
+            <h3>${esc(selected ? fmt(S.birthday.onDate, { date: shortDate(selected) }) : S.birthday.week)} (${people.length})</h3>
+            ${selected ? `<button type="button" class="text-link" data-action="birthday-week">Xem tuần này</button>` : ''}
+          </div>
+          <div class="m-pad stack gap10">
+            ${people.length ? people.map(p => `
+              <div class="panel panel-pad row gap12 items-center">
+                ${avatar(p.id, 'lg')}
+                <div class="grow minw0">
+                  <strong style="display:block;font-size:15px">${esc(p.name)}</strong>
+                  <span class="small muted">${esc(generalRoleTitle(p))} · ${shortDate('2026-' + p.birthday)}</span>
+                </div>
+                <button type="button" class="btn primary sm" data-action="birthday-wish" data-id="${esc(p.id)}" ${p.id === state.userId ? 'disabled' : ''}>${icon('send', 'xs')} Chúc</button>
+              </div>
+            `).join('') : mEmptyState({ iconName: 'cake', title: 'Chưa có sinh nhật trong mục này' })}
+          </div>
+          <div class="m-section-gap"></div>
+          <div class="m-pad">
+            <section class="calendar">
+              <div class="calendar-head">
+                ${ibtn(S.birthday.prev, 'birthday-prev', 'left')}
+                <h3>${fmt(S.birthday.month, { month: month + 1, year })}</h3>
+                ${ibtn(S.birthday.next, 'birthday-next', 'right')}
+              </div>
+              <div class="calendar-grid">
+                ${S.birthday.weekdays.map(d => `<div class="day-name">${d}</div>`).join('')}
+                ${cells}
+              </div>
+            </section>
+          </div>
+          <div class="m-section-gap"></div>
+          <div class="m-section-head"><h3>${esc(S.birthday.history)} (${wishes.length})</h3></div>
+          <div class="m-flat-list">
+            ${wishes.length ? wishes.map(w => {
+              const recText = w.secret ? 'Đồng nghiệp bí mật' : personName(w.recipient);
+              const sendText = w.senderHidden ? 'Đồng nghiệp ẩn danh' : personName(w.sender);
+              return mFlatRow({
+                iconLeft: ['coffee', 'sprout', 'book'][w.gift] || 'cake',
+                code: `${sendText} → ${recText}`,
+                title: w.message,
+                metaRight: shortDate(w.date),
+                action: 'wish-detail',
+                id: w.id
+              });
+            }).join('') : mEmptyState({ iconName: 'mail', title: 'Chưa có lời chúc nào' })}
+          </div>
+          ${mQuickRec ? mFab({ label: 'Gửi lời chúc', iconName: 'cake', action: 'birthday-wish', extraAttr: `data-id="${esc(mQuickRec)}"` }) : ''}
+        </div>
+      `;
+    }
+
     return `
       <div class="recognition-top between wrap gap16 mb20">
         <div>
@@ -22808,6 +23794,38 @@ function renderBirthday() {
     const recName = recPerson ? recPerson.name : 'Kỹ sư đồng nghiệp';
     const recDept = recPerson ? recPerson.department : 'Phân xưởng sản xuất';
     const wishMsg = 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, sức khỏe dồi dào và gặt hái nhiều thắng lợi rực rỡ cùng đại gia đình iLD Coffee!';
+    if (typeof isMobileShell === 'function' && isMobileShell() && !state.mobileFullStudio) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: 'Gửi lời chúc sinh nhật', fallback: 'birthday' })}
+          <div class="m-sub-body">
+            <form id="birthday-form" data-mobile-quick="1" class="stack gap14" novalidate>
+              <div class="field">
+                <label for="wish-recipient">Người nhận *</label>
+                <select id="wish-recipient" name="recipient">
+                  ${db.people.filter(p => p.id !== u.id).map(p => `<option value="${p.id}" ${p.id === recipient ? 'selected' : ''}>${esc(p.name + S.common.dot + generalRoleTitle(p))}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="wish-gift">Quà tặng kèm</label>
+                <select id="wish-gift" name="gift">
+                  ${S.birthday.gifts.map((gift, i) => `<option value="${i}" ${i === 0 ? 'selected' : ''}>${esc(gift)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="wish-quick-message">Lời chúc *</label>
+                <textarea id="wish-quick-message" name="message" rows="4" maxlength="500" required>${esc(cardDesignState.wishMessage || wishMsg)}</textarea>
+              </div>
+              <button type="button" class="btn ghost" data-action="m-open-card-studio">🎨 Mở iLD Studio thiết kế thiệp</button>
+            </form>
+          </div>
+          ${mStickyFooter(`
+            <button type="button" class="btn ghost" data-action="back-to-birthday">${esc(S.common.cancel)}</button>
+            <button type="submit" form="birthday-form" class="btn primary grow">${icon('send', 'sm')} Gửi Lời Chúc</button>
+          `)}
+        </div>
+      `;
+    }
     const mobileOnlyFast = isMobileCardViewport();
     const editorMode = mobileOnlyFast ? 'fast' : (cardDesignState.editorMode || 'canva');
     let editorSrc = `./editor/index.html?kind=birthday&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(wishMsg)}`;
@@ -22900,9 +23918,13 @@ function renderBirthday() {
 
     const recPerson = person(recipient);
     const recipientName = cardDesignState.recipientName || recPerson?.name || 'Kỹ sư đồng nghiệp';
-    const wishMessage = cardDesignState.wishMessage || 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, sức khỏe dồi dào và gặt hái nhiều thắng lợi rực rỡ cùng đại gia đình iLD Coffee!';
+    const quickMsg = form.dataset.mobileQuick === '1' ? String(fd.get('message') || '').trim() : '';
+    if (form.dataset.mobileQuick === '1' && !validText(quickMsg, 5, 500)) {
+      return formError(form, S.common.required);
+    }
+    const wishMessage = quickMsg || cardDesignState.wishMessage || 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, sức khỏe dồi dào và gặt hái nhiều thắng lợi rực rỡ cùng đại gia đình iLD Coffee!';
 
-    if (!cardDesignState.exportedDataUrl) {
+    if (form.dataset.mobileQuick !== '1' && !cardDesignState.exportedDataUrl) {
       const iframe = document.getElementById('ild-canva-iframe');
       if (iframe && iframe.contentWindow) {
         toast('Đang kết xuất thiệp độ nét cao...');
@@ -22911,11 +23933,19 @@ function renderBirthday() {
       }
     }
 
-    let design = {
+    let design = (form.dataset.mobileQuick !== '1' && cardDesignState.exportedDataUrl) ? {
       mode: 'canva',
       dataUrl: cardDesignState.exportedDataUrl,
       canvasDataUrl: cardDesignState.exportedDataUrl,
       recipientName,
+      message: wishMessage,
+      senderName: u.name,
+      date: ENV.businessDate
+    } : {
+      mode: 'template',
+      templateId: cardDesignState.templateId || 'HP_1',
+      recipientName,
+      wishMessage,
       message: wishMessage,
       senderName: u.name,
       date: ENV.businessDate
@@ -22960,14 +23990,16 @@ async function submitBirthdaySecretWish(form) {
     const wishText = String(fd.get('designerWish') || cardDesignState.wishMessage || 'Chúc mừng sinh nhật bạn đồng nghiệp bí mật! Chúc bạn luôn an toàn và ngập tràn niềm vui!').trim();
     const recipientText = String(fd.get('designerRecipient') || 'Bạn đồng nghiệp bí mật').trim();
 
-    const iframe = document.getElementById('ild-canva-iframe');
-    if (iframe && iframe.contentWindow && !cardDesignState.exportedDataUrl) {
-      toast('Đang kết xuất thiệp độ nét cao...');
-      iframe.contentWindow.postMessage({ action: 'ILD_REQUEST_EXPORT' }, '*');
-      return;
+    if (form.dataset.mobileQuick !== '1') {
+      const iframe = document.getElementById('ild-canva-iframe');
+      if (iframe && iframe.contentWindow && !cardDesignState.exportedDataUrl) {
+        toast('Đang kết xuất thiệp độ nét cao...');
+        iframe.contentWindow.postMessage({ action: 'ILD_REQUEST_EXPORT' }, '*');
+        return;
+      }
     }
 
-    const design = cardDesignState.exportedDataUrl ? {
+    const design = (form.dataset.mobileQuick !== '1' && cardDesignState.exportedDataUrl) ? {
       mode: 'canva',
       dataUrl: cardDesignState.exportedDataUrl,
       canvasDataUrl: cardDesignState.exportedDataUrl,
@@ -23083,6 +24115,33 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     ];
     if (canMod) tabs.push(['pending', 'shield', 'Chờ duyệt', countPending]);
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const chipItems = tabs.map(([key, ico, lbl, total]) => ({ key, icon: ico, label: lbl, count: total }));
+      const recTopActions = [
+        isLeadOrHead(u) ? `<button type="button" class="m-icon-btn" data-action="recognition-report" aria-label="Báo cáo tri ân">${icon('chart', 'sm')}</button>` : '',
+        `<button type="button" class="m-icon-btn" data-action="navigate" data-route="birthday" aria-label="Lịch sinh nhật">${icon('cake', 'sm')}</button>`
+      ].filter(Boolean).join('');
+      return `
+        <div class="m-page m-has-fab">
+          ${mTopbar({ title: 'Gắn kết', actionsHtml: recTopActions })}
+          <div class="m-emg-strip" style="background:var(--soft);cursor:default">
+            <span class="badge st-amber nowrap">${count} hạt</span>
+            <span class="m-emg-title" style="font-weight:600">${esc(fmt(S.recognition.jar, { department: u.department }))}</span>
+          </div>
+          ${mChipStrip(chipItems, state.recognitionTab, 'recognition-tab', 'data-tab')}
+          <div class="m-pad" id="wall-cards">
+            ${list.length ? `<div class="wall-grid">${list.map(thankCard).join('')}</div>` : mEmptyState({
+              iconName: 'heart',
+              title: state.recognitionTab === 'pending' ? 'Không có thiệp chờ duyệt' : 'Chưa có thiệp trong mục này',
+              actionLabel: 'Gửi thiệp ngay',
+              action: 'new-card'
+            })}
+          </div>
+          ${mFab({ label: 'Gửi thiệp', iconName: 'plus', action: 'new-card' })}
+        </div>
+      `;
+    }
+
     return `
       <section class="engagement-wall" aria-labelledby="wall-title">
         <header class="wall-masthead">
@@ -23197,6 +24256,47 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     const recName = recPerson ? recPerson.name : 'Kỹ sư đồng nghiệp';
     const recDept = recPerson ? recPerson.department : 'Phân xưởng sản xuất';
     const cardMsg = 'Cảm ơn sự đóng góp bền bỉ và những sáng kiến Kaizen quý báu của bạn trong việc nâng tầm chất lượng mẻ cà phê sấy thăng hoa!';
+    if (typeof isMobileShell === 'function' && isMobileShell() && !state.mobileFullStudio) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: 'Gửi thiệp tri ân', fallback: 'recognition' })}
+          <div class="m-sub-body">
+            <form id="card-form" data-mobile-quick="1" class="stack gap14" novalidate>
+              <div class="field">
+                <label for="card-recipient">Người nhận *</label>
+                <select id="card-recipient" name="recipient">
+                  ${db.people.filter(p => p.id !== u.id).map(p => `<option value="${p.id}" ${p.id === recipient ? 'selected' : ''}>${esc(p.name + S.common.dot + generalRoleTitle(p))}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="card-visibility">Phạm vi hiển thị</label>
+                <select id="card-visibility" name="visibility">
+                  <option value="private" ${state.formContext?.visibility !== 'public' ? 'selected' : ''}>🔒 Riêng tư</option>
+                  <option value="public" ${state.formContext?.visibility === 'public' ? 'selected' : ''}>🌐 Tường công khai (chờ duyệt)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Giá trị cốt lõi</label>
+                <div class="row gap8 wrap">
+                  ${(S.recognition.values || []).map((val, vi) => `
+                    <label class="m-pill-check"><input type="radio" name="value" value="${vi}" ${vi === 0 ? 'checked' : ''}><span>${esc(val)}</span></label>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="field">
+                <label for="card-quick-msg">Lời cảm ơn *</label>
+                <textarea id="card-quick-msg" name="message" rows="4" maxlength="500" required>${esc(cardDesignState.wishMessage || cardMsg)}</textarea>
+              </div>
+              <button type="button" class="btn ghost" data-action="m-open-card-studio">🎨 Mở iLD Studio thiết kế thiệp</button>
+            </form>
+          </div>
+          ${mStickyFooter(`
+            <button type="button" class="btn ghost" data-action="back-to-recognition">${esc(S.common.cancel)}</button>
+            <button type="submit" form="card-form" class="btn primary grow">${icon('send', 'sm')} Gửi Thiệp Tri Ân</button>
+          `)}
+        </div>
+      `;
+    }
     const mobileOnlyFast = isMobileCardViewport();
     const editorMode = mobileOnlyFast ? 'fast' : (cardDesignState.editorMode || 'canva');
     let editorSrc = `./editor/index.html?kind=thanks&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(cardMsg)}`;
@@ -23347,15 +24447,25 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     if (!['private', 'public'].includes(visibility)) return formError(form, S.common.required);
 
     const mode = form.dataset.editorMode;
+    const isQuickMob = form.dataset.mobileQuick === '1';
     const frame = form.querySelector('#ild-canva-iframe');
-    if (!frame?.contentWindow) return formError(form, S.common.error);
+    if (!isQuickMob && !frame?.contentWindow) return formError(form, S.common.error);
     const design = {
       recipientName: recPerson.name,
       message: cardDesignState.wishMessage || 'Cảm ơn bạn đã đồng hành và hỗ trợ.',
       senderName: u.name,
       date: ENV.businessDate
     };
-    if (recognitionInteractiveUrl(mode, recPerson.name)) {
+    let cardValue = 0;
+    if (isQuickMob) {
+      const quickMsg = String(fd.get('message') || '').trim();
+      if (!validText(quickMsg, 5, 500)) return formError(form, S.common.required);
+      cardValue = Number(fd.get('value') || 0) || 0;
+      design.mode = 'template';
+      design.templateId = 'TY_1';
+      design.message = quickMsg;
+      design.wishMessage = quickMsg;
+    } else if (recognitionInteractiveUrl(mode, recPerson.name)) {
       design.mode = 'interactive';
       design.templateId = mode;
     } else {
@@ -23397,7 +24507,7 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
       id: uid('C'),
       sender: u.id,
       recipient,
-      value: 0,
+      value: cardValue,
       message: design.message,
       visibility,
       status: isPublicPending ? 'pending' : 'approved',
@@ -23526,6 +24636,47 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
         </div>`).join('')}
       </div>
     </div>`;
+
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const nonZeroDepts = depts.filter(d => (d.sent + d.received) > 0);
+      const topDepts = nonZeroDepts.length ? nonZeroDepts : depts.slice(0, 4);
+      const deptMax = Math.max(1, ...topDepts.map(d => d.sent + d.received));
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({
+            title: 'Báo cáo Tri ân',
+            fallback: 'recognition',
+            rightHtml: `<button type="button" class="m-icon-btn" data-action="export-recognition-csv" aria-label="Xuất CSV">${icon('download', 'sm')}</button>`
+          })}
+          <div class="m-kpi-strip">
+            <div class="m-kpi-cell"><span class="m-kpi-val num">${sentCount}</span><span class="m-kpi-lbl">Tổng thiệp</span></div>
+            <div class="m-kpi-cell"><span class="m-kpi-val num is-success">${publicCount}</span><span class="m-kpi-lbl">Công khai</span></div>
+            <div class="m-kpi-cell"><span class="m-kpi-val num">${privateCount}</span><span class="m-kpi-lbl">Riêng tư</span></div>
+          </div>
+          <div class="m-sub-body stack gap14">
+            <section class="panel panel-pad">
+              <h3 style="font-size:15px;margin:0 0 12px">Thiệp theo Phòng ban</h3>
+              <div class="stack gap10">
+                ${topDepts.map(d => {
+                  const tot = d.sent + d.received;
+                  const pct = Math.round((tot / deptMax) * 100);
+                  return `
+                    <div>
+                      <div class="between small mb4"><strong>${esc(d.dept)}</strong><span class="num muted">${tot} (${d.sent} gửi / ${d.received} nhận)</span></div>
+                      <div style="height:8px;border-radius:99px;background:var(--soft);overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--primary)"></div></div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+            <section class="panel panel-pad">
+              <h3 style="font-size:15px;margin:0 0 12px">Theo Giá trị cốt lõi</h3>
+              ${donutSvg}
+            </section>
+          </div>
+        </div>
+      `;
+    }
 
     return `<div class="form-page-wrap" style="max-width:1080px">
       <div class="nav-back-row">
@@ -23719,6 +24870,27 @@ function renderWishDetailPage(id) {
     const recipientText = isSecret ? 'Đồng nghiệp bí mật' : personName(w.recipient);
     const senderText = w.senderHidden ? 'Đồng nghiệp ẩn danh' : personName(w.sender);
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({ title: 'Lời chúc sinh nhật', fallback: 'birthday' })}
+          <div class="m-sub-body">
+            <div class="panel panel-pad stack gap14">
+              <div class="between items-center gap8">
+                <span class="caption muted num">${dateLabel(w.date)}</span>
+                ${isSecret ? '<span class="badge st-amber">Sinh nhật bí mật</span>' : ''}
+              </div>
+              <div class="row gap12 items-center">
+                ${avatar(w.sender)}
+                <div><strong>${esc(senderText)}</strong><div class="small muted">gửi tới ${esc(recipientText)}</div></div>
+              </div>
+              <div class="message"><p class="m0">${esc(w.message)}</p></div>
+              ${w.design ? `<div>${renderCardArtwork(w.design)}</div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow('Chi tiết lời chúc sinh nhật', 'birthday')}
@@ -23754,6 +24926,36 @@ function renderWishDetailPage(id) {
     const mmdd = today.slice(5);
     const secretPeople = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && (p.birthday || p.birthdate || '').slice(-5) === mmdd);
 
+    if (typeof isMobileShell === 'function' && isMobileShell() && !state.mobileFullStudio) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: 'Sinh nhật bí mật', fallback: 'birthday' })}
+          <div class="m-sub-body">
+            <div class="notice mb14">
+              ${icon('cake','sm')} <strong>Hôm nay có ${secretPeople.length || 1} đồng nghiệp sinh nhật!</strong>
+            </div>
+            <form id="birthday-secret-form" data-mobile-quick="1" class="stack gap14" novalidate>
+              <div class="m-detail-meta">
+                <span class="caption muted">Người nhận</span>
+                <div class="row gap8 items-center mt4">
+                  ${icon('lock', 'sm')} <strong>Bạn đồng nghiệp bí mật</strong>
+                </div>
+              </div>
+              <div class="field">
+                <label for="secret-wish-msg">Lời chúc *</label>
+                <textarea id="secret-wish-msg" name="designerWish" rows="4" maxlength="500" required>Chúc mừng sinh nhật bạn đồng nghiệp bí mật! Chúc bạn luôn an toàn và ngập tràn niềm vui!</textarea>
+              </div>
+              <label class="check"><input type="checkbox" name="senderHidden"><span><strong>Gửi ẩn danh</strong></span></label>
+              <button type="button" class="btn ghost" data-action="m-open-card-studio">🎨 Mở iLD Studio thiết kế thiệp</button>
+            </form>
+          </div>
+          ${mStickyFooter(`
+            <button type="button" class="btn ghost" data-action="go-back" data-fallback="birthday">${esc(S.common.cancel)}</button>
+            <button type="submit" form="birthday-secret-form" class="btn primary grow">${icon('send','sm')} Gửi lời chúc</button>
+          `)}
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow('Gửi lời chúc sinh nhật bí mật', 'birthday')}
@@ -24326,6 +25528,7 @@ function renderSettingsPage(tabParam) {
     ];
 
     const currentTabObj = navItems.find(n => n.id === tab) || navItems[0];
+    const isMob = typeof isMobileShell === 'function' && isMobileShell();
 
     const renderGroupContent = (groupId) => {
       switch(groupId) {
@@ -24517,7 +25720,7 @@ function renderSettingsPage(tabParam) {
                 <dt>Họ và tên</dt><dd><strong>${esc(u.name)}</strong></dd>
                 <dt>Mã nhân viên</dt><dd class="num">${esc(u.id)}</dd>
                 <dt>Chức danh</dt><dd>${esc(generalRoleTitle(u))}</dd>
-                <dt>Phân quyền</dt><dd><span class="badge st-blue">${esc(u.role)}</span></dd>
+                ${isMob ? '' : `<dt>Phân quyền</dt><dd><span class="badge st-blue">${esc(u.role)}</span></dd>`}
                 <dt>Phiên đăng nhập</dt><dd class="small muted">${dateLabel(ENV.businessDate)}</dd>
               </dl>
 
@@ -24663,6 +25866,16 @@ function renderSettingsPage(tabParam) {
       }
     };
 
+    if (isMob) {
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({ title: currentTabObj.label, fallback: 'more' })}
+          <div class="m-sub-body">
+            ${renderGroupContent(currentTabObj.id)}
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow('Cài đặt hệ thống', 'home')}
@@ -24685,6 +25898,14 @@ function renderSettingsPage(tabParam) {
 
   /* === PRIVACY PAGE === */
   function renderPrivacyPage() {
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({ title: S.help.privacyTitle, fallback: 'more' })}
+          <div class="m-sub-body"><div class="panel panel-pad stack gap14"><p>${S.help.privacyBody}</p><div class="notice"><strong>Bảo vệ ẩn danh:</strong> ${S.help.privacyAnon}</div><p class="m0">${S.help.privacyKiosk}</p></div></div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow(S.help.privacyTitle, 'home')}
@@ -24701,6 +25922,14 @@ function renderSettingsPage(tabParam) {
 
   /* === FORGOT PASSWORD / IT HELPDESK === */
   function renderForgotPage() {
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({ title: S.login.forgotTitle, fallback: 'home' })}
+          <div class="m-sub-body"><div class="panel panel-pad stack gap14"><p>${S.login.forgotBody}</p><div class="notice"><strong>IT &amp; An ninh Thông tin:</strong> Tòa nhà văn phòng iLD Coffee Việt Nam, KCN VSIP II-A, Bình Dương.</div></div></div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow(S.login.forgotTitle, 'home')}
@@ -24718,6 +25947,33 @@ function renderSettingsPage(tabParam) {
   function renderAccountPage() {
     const u = currentUser();
     if (!u) { go('home'); return ''; }
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({ title: S.common.account, fallback: 'more' })}
+          <div class="m-sub-body stack gap14">
+            <div class="panel panel-pad row gap14 items-center">
+              ${avatar(u.id, 'lg')}
+              <div>
+                <strong style="font-size:17px;display:block">${esc(u.name)}</strong>
+                <span class="small muted">${esc(generalRoleTitle(u))}</span>
+              </div>
+            </div>
+            <dl class="m-kv-list" style="border-radius:12px;border:1px solid var(--line)">
+              <div class="m-kv-row"><dt>Mã nhân viên</dt><dd class="num">${esc(u.id)}</dd></div>
+              <div class="m-kv-row"><dt>Tài khoản</dt><dd class="num">${esc(u.username)}</dd></div>
+              <div class="m-kv-row"><dt>Ngày sinh</dt><dd><span class="badge ${u.birthdayVisibility==='secret'?'st-amber':(u.birthdayVisibility==='hidden'?'st-slate':'st-green')}">${u.birthdayVisibility==='secret'?'Bí mật':(u.birthdayVisibility==='hidden'?'Ẩn hoàn toàn':'Công khai')}</span></dd></div>
+              <div class="m-kv-row"><dt>Mật khẩu</dt><dd>${u.mustChange?'<span class="badge st-red">Cần đổi MK</span>':'<span class="badge st-green">An toàn</span>'}</dd></div>
+            </dl>
+            <div class="stack gap10">
+              <button type="button" class="btn primary" data-action="change-password">${icon('lock','sm')} Đổi mật khẩu</button>
+              <button type="button" class="btn ghost" data-action="settings" data-tab="privacy-set">${icon('settings','sm')} Cài đặt quyền riêng tư</button>
+              <button type="button" class="btn ghost danger" data-action="logout">${icon('door','sm')} ${S.common.logout}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow(S.common.account, 'home')}
@@ -24783,6 +26039,44 @@ function renderSettingsPage(tabParam) {
   /* === MORE PAGE (MOBILE) === */
   function renderMorePage() {
     const u = currentUser();
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page">
+          <section class="mobile-more" aria-labelledby="mobile-more-title">
+            <header class="mobile-profile-hero" id="mobile-more-title" ${u ? 'data-action="account"' : ''}>
+              <img class="mobile-profile-cover" src="ild.png" alt="" onerror="this.onerror=null;this.src='04_Assets/images/ild.png';">
+              <div class="mobile-profile-shade"></div>
+              ${u ? `
+                ${avatar(u.id, 'lg')}
+                <div class="m-more-identity">
+                  <strong class="mobile-profile-name">${esc(u.name)}</strong>
+                  <span class="m-more-role">${esc(generalRoleTitle(u))} · ${esc(u.id)}</span>
+                </div>
+              ` : `<strong class="mobile-profile-name">${S.mobile.more}</strong>`}
+            </header>
+            <div class="mobile-more-group">
+              ${btn(S.nav.birthday, 'navigate', 'cake', 'mobile-more-action', 'data-route="birthday"')}
+              ${btn('Gắn kết', 'navigate', 'heart', 'mobile-more-action', 'data-route="recognition"')}
+              ${btn('Tuyển dụng', 'navigate', 'users', 'mobile-more-action', 'data-route="recruitment"')}
+              ${btn('Thư viện quy chế', 'navigate', 'file', 'mobile-more-action', 'data-route="library"')}
+            </div>
+            <div class="mobile-more-group">
+              ${btn('Tài khoản và bảo mật', 'settings', 'user', 'mobile-more-action', 'data-tab="account-set"')}
+              ${btn('Quyền riêng tư', 'settings', 'lock', 'mobile-more-action', 'data-tab="privacy-set"')}
+              ${btn('Thông báo', 'settings', 'bell', 'mobile-more-action', 'data-tab="sound"')}
+            </div>
+            <div class="mobile-more-group">
+              ${btn('Phân quyền', 'settings', 'shield', 'mobile-more-action', 'data-tab="rbac"')}
+              ${btn('Dữ liệu trên máy', 'settings', 'database', 'mobile-more-action', 'data-tab="demo-data"')}
+              ${btn('Thông tin về hệ thống', 'settings', 'info', 'mobile-more-action', 'data-tab="about"')}
+            </div>
+            <div class="mobile-more-group mobile-more-logout">
+              ${btn(S.common.logout, 'logout', 'door', 'mobile-more-action')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         <section class="mobile-more" aria-labelledby="mobile-more-title">
@@ -26115,6 +27409,25 @@ function resetKioskTimer() {
       case 'reset-job-filters': {
         state.jobStageFilter = 'all';
         state.recruitFilter = { job: 'all', type: 'all', status: 'all', search: '', sort: 'date-desc' };
+        if (state.bottomSheet && typeof closeBottomSheet === 'function') closeBottomSheet();
+        renderPage(true);
+        break;
+      }
+      case 'open-recruit-filter-sheet': {
+        if (typeof openRecruitFilterSheet === 'function') openRecruitFilterSheet();
+        break;
+      }
+      case 'm-set-recruit-type': {
+        if (!state.recruitFilter) state.recruitFilter = { job: 'all', type: 'all', status: 'all', search: '', sort: 'date-desc' };
+        state.recruitFilter.type = control.dataset.value || 'all';
+        renderPage(true);
+        if (state.bottomSheet?.id === 'recruit-filter' && typeof openRecruitFilterSheet === 'function') openRecruitFilterSheet();
+        break;
+      }
+      case 'm-set-recruit-sort': {
+        if (!state.recruitFilter) state.recruitFilter = { job: 'all', type: 'all', status: 'all', search: '', sort: 'date-desc' };
+        state.recruitFilter.sort = control.dataset.value === 'name-asc' ? 'name-asc' : 'date-desc';
+        if (typeof closeBottomSheet === 'function') closeBottomSheet();
         renderPage(true);
         break;
       }
@@ -26385,6 +27698,12 @@ function resetKioskTimer() {
         showBrew('Đang lọc thể loại', '1013 → 0,5 mbar');
         setTimeout(() => { hideBrew(); renderPage(); }, 180);
         break;
+      case 'm-news-kind': {
+        state.newsView = 'active';
+        state.newsKind = control.dataset.kind || 'ALL';
+        renderPage(true);
+        break;
+      }
       case 'set-news-view':
         state.newsView = ['active', 'pending', 'archive'].includes(control.dataset.view) ? control.dataset.view : 'active';
         renderPage();
@@ -26409,7 +27728,7 @@ function resetKioskTimer() {
       case 'birthday-prev':case 'birthday-next':{const date=new Date(Date.UTC(state.calendarYear,state.calendarMonth+(action==='birthday-next'?1:-1),1));state.calendarYear=date.getUTCFullYear();state.calendarMonth=date.getUTCMonth();state.calendarDay=null;renderPage(true);break;}
       case 'birthday-day':state.calendarDay=control.dataset.date;renderPage(true);break;
       case 'birthday-week':state.calendarDay=null;renderPage(true);break;
-      case 'birthday-wish':openBirthdayWish(id);break;
+      case 'birthday-wish':state.mobileFullStudio=false;openBirthdayWish(id);break;
       case 'wish-detail':openWishDetail(id);break;
       case 'recognition-tab':
         if(control.dataset.tab==='birthday-link'){go('birthday');break;}
@@ -26425,7 +27744,8 @@ function resetKioskTimer() {
       case 'navigate-birthday':go('birthday');break;
       case 'nav-recognition-mine':state.recognitionTab='mine';go('recognition');break;
       case 'nav-recognition-sent':state.recognitionTab='sent';go('recognition');break;
-      case 'new-card':state.recognitionSendMenuOpen=false;openCardForm();break;
+      case 'new-card':state.recognitionSendMenuOpen=false;state.mobileFullStudio=false;openCardForm();break;
+      case 'm-open-card-studio':state.mobileFullStudio=true;renderPage(true);break;
       case 'react-card':reactCard(id,control.dataset.kind);break;
       case 'reveal-card':revealCard(id);break;
       case 'home-primary':if(moderator(currentUser())){state.newsView='pending';state.newsTab='pending';go('news');}else go('tickets');break;
@@ -26433,8 +27753,8 @@ function resetKioskTimer() {
       case 'back-to-tickets':go('tickets');break;
       case 'back-to-recruitment':go('recruitment');break;
       case 'back-to-news':go('news');break;
-      case 'back-to-recognition':go('recognition');break;
-      case 'back-to-birthday':go('birthday');break;
+      case 'back-to-recognition':state.mobileFullStudio=false;go('recognition');break;
+      case 'back-to-birthday':state.mobileFullStudio=false;go('birthday');break;
       case 'back-to-home':go('home');break;
       case 'recognition-report':go('recognition-report');break;
       case 'export-recognition-csv':exportRecognitionCsv();break;

@@ -524,6 +524,7 @@ function renderSettingsPage(tabParam) {
     ];
 
     const currentTabObj = navItems.find(n => n.id === tab) || navItems[0];
+    const isMob = typeof isMobileShell === 'function' && isMobileShell();
 
     const renderGroupContent = (groupId) => {
       switch(groupId) {
@@ -715,7 +716,7 @@ function renderSettingsPage(tabParam) {
                 <dt>Họ và tên</dt><dd><strong>${esc(u.name)}</strong></dd>
                 <dt>Mã nhân viên</dt><dd class="num">${esc(u.id)}</dd>
                 <dt>Chức danh</dt><dd>${esc(generalRoleTitle(u))}</dd>
-                <dt>Phân quyền</dt><dd><span class="badge st-blue">${esc(u.role)}</span></dd>
+                ${isMob ? '' : `<dt>Phân quyền</dt><dd><span class="badge st-blue">${esc(u.role)}</span></dd>`}
                 <dt>Phiên đăng nhập</dt><dd class="small muted">${dateLabel(ENV.businessDate)}</dd>
               </dl>
 
@@ -861,6 +862,16 @@ function renderSettingsPage(tabParam) {
       }
     };
 
+    if (isMob) {
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({ title: currentTabObj.label, fallback: 'more' })}
+          <div class="m-sub-body">
+            ${renderGroupContent(currentTabObj.id)}
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow('Cài đặt hệ thống', 'home')}
@@ -883,6 +894,14 @@ function renderSettingsPage(tabParam) {
 
   /* === PRIVACY PAGE === */
   function renderPrivacyPage() {
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({ title: S.help.privacyTitle, fallback: 'more' })}
+          <div class="m-sub-body"><div class="panel panel-pad stack gap14"><p>${S.help.privacyBody}</p><div class="notice"><strong>Bảo vệ ẩn danh:</strong> ${S.help.privacyAnon}</div><p class="m0">${S.help.privacyKiosk}</p></div></div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow(S.help.privacyTitle, 'home')}
@@ -899,6 +918,14 @@ function renderSettingsPage(tabParam) {
 
   /* === FORGOT PASSWORD / IT HELPDESK === */
   function renderForgotPage() {
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({ title: S.login.forgotTitle, fallback: 'home' })}
+          <div class="m-sub-body"><div class="panel panel-pad stack gap14"><p>${S.login.forgotBody}</p><div class="notice"><strong>IT &amp; An ninh Thông tin:</strong> Tòa nhà văn phòng iLD Coffee Việt Nam, KCN VSIP II-A, Bình Dương.</div></div></div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow(S.login.forgotTitle, 'home')}
@@ -916,6 +943,33 @@ function renderSettingsPage(tabParam) {
   function renderAccountPage() {
     const u = currentUser();
     if (!u) { go('home'); return ''; }
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({ title: S.common.account, fallback: 'more' })}
+          <div class="m-sub-body stack gap14">
+            <div class="panel panel-pad row gap14 items-center">
+              ${avatar(u.id, 'lg')}
+              <div>
+                <strong style="font-size:17px;display:block">${esc(u.name)}</strong>
+                <span class="small muted">${esc(generalRoleTitle(u))}</span>
+              </div>
+            </div>
+            <dl class="m-kv-list" style="border-radius:12px;border:1px solid var(--line)">
+              <div class="m-kv-row"><dt>Mã nhân viên</dt><dd class="num">${esc(u.id)}</dd></div>
+              <div class="m-kv-row"><dt>Tài khoản</dt><dd class="num">${esc(u.username)}</dd></div>
+              <div class="m-kv-row"><dt>Ngày sinh</dt><dd><span class="badge ${u.birthdayVisibility==='secret'?'st-amber':(u.birthdayVisibility==='hidden'?'st-slate':'st-green')}">${u.birthdayVisibility==='secret'?'Bí mật':(u.birthdayVisibility==='hidden'?'Ẩn hoàn toàn':'Công khai')}</span></dd></div>
+              <div class="m-kv-row"><dt>Mật khẩu</dt><dd>${u.mustChange?'<span class="badge st-red">Cần đổi MK</span>':'<span class="badge st-green">An toàn</span>'}</dd></div>
+            </dl>
+            <div class="stack gap10">
+              <button type="button" class="btn primary" data-action="change-password">${icon('lock','sm')} Đổi mật khẩu</button>
+              <button type="button" class="btn ghost" data-action="settings" data-tab="privacy-set">${icon('settings','sm')} Cài đặt quyền riêng tư</button>
+              <button type="button" class="btn ghost danger" data-action="logout">${icon('door','sm')} ${S.common.logout}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow(S.common.account, 'home')}
@@ -981,6 +1035,44 @@ function renderSettingsPage(tabParam) {
   /* === MORE PAGE (MOBILE) === */
   function renderMorePage() {
     const u = currentUser();
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page">
+          <section class="mobile-more" aria-labelledby="mobile-more-title">
+            <header class="mobile-profile-hero" id="mobile-more-title" ${u ? 'data-action="account"' : ''}>
+              <img class="mobile-profile-cover" src="ild.png" alt="" onerror="this.onerror=null;this.src='04_Assets/images/ild.png';">
+              <div class="mobile-profile-shade"></div>
+              ${u ? `
+                ${avatar(u.id, 'lg')}
+                <div class="m-more-identity">
+                  <strong class="mobile-profile-name">${esc(u.name)}</strong>
+                  <span class="m-more-role">${esc(generalRoleTitle(u))} · ${esc(u.id)}</span>
+                </div>
+              ` : `<strong class="mobile-profile-name">${S.mobile.more}</strong>`}
+            </header>
+            <div class="mobile-more-group">
+              ${btn(S.nav.birthday, 'navigate', 'cake', 'mobile-more-action', 'data-route="birthday"')}
+              ${btn('Gắn kết', 'navigate', 'heart', 'mobile-more-action', 'data-route="recognition"')}
+              ${btn('Tuyển dụng', 'navigate', 'users', 'mobile-more-action', 'data-route="recruitment"')}
+              ${btn('Thư viện quy chế', 'navigate', 'file', 'mobile-more-action', 'data-route="library"')}
+            </div>
+            <div class="mobile-more-group">
+              ${btn('Tài khoản và bảo mật', 'settings', 'user', 'mobile-more-action', 'data-tab="account-set"')}
+              ${btn('Quyền riêng tư', 'settings', 'lock', 'mobile-more-action', 'data-tab="privacy-set"')}
+              ${btn('Thông báo', 'settings', 'bell', 'mobile-more-action', 'data-tab="sound"')}
+            </div>
+            <div class="mobile-more-group">
+              ${btn('Phân quyền', 'settings', 'shield', 'mobile-more-action', 'data-tab="rbac"')}
+              ${btn('Dữ liệu trên máy', 'settings', 'database', 'mobile-more-action', 'data-tab="demo-data"')}
+              ${btn('Thông tin về hệ thống', 'settings', 'info', 'mobile-more-action', 'data-tab="about"')}
+            </div>
+            <div class="mobile-more-group mobile-more-logout">
+              ${btn(S.common.logout, 'logout', 'door', 'mobile-more-action')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         <section class="mobile-more" aria-labelledby="mobile-more-title">

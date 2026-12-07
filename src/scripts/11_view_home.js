@@ -1044,6 +1044,189 @@ function renderHome() {
     </section>`;
     const engineer = role === 'EMPLOYEE_FACTORY' || role === 'ENGINEER';
     const openTickets = ticketRecords.filter(t => t.status !== 'done');
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const myApps = visibleApplications(u);
+      const pendingApps = myApps.filter(a => !['hired', 'rejected'].includes(getRecruitStatus(a).id));
+      const emgItem = (db.news || []).find(n => n.emergency && n.status === 'published' && canReadNews(n, u));
+      const emgHtml = emgItem ? `
+        <button type="button" class="m-emg-strip" data-action="open-news" data-id="${esc(emgItem.id)}">
+          <span class="badge st-red nowrap">KHẨN</span>
+          <span class="m-emg-title">${esc(emgItem.title)}</span>
+          <span class="m-flat-chev" aria-hidden="true">${icon('right', 'xs')}</span>
+        </button>
+      ` : '';
+
+      const overdueCount = openTickets.filter(t => ticketSla(t).overdue).length;
+      const newCount = openTickets.filter(t => t.status === 'new').length;
+      const pendingNews = (db.news || []).filter(n => n.status === 'published' && canReadNews(n, u) && !(n.readBy || []).includes(u.id));
+      const pendingApproveNews = (db.news || []).filter(n => n.status === 'pending' && canApproveNews(n, u));
+      const pendingCards = (db.cards || []).filter(c => canModerateCard(c, u));
+      const unreadBdays = weekBirthdays(u).length;
+
+      let kpis = [];
+      let secTitle = 'Việc cần xử lý';
+      let rowsHtml = '';
+
+      if (role === 'HR_HANDLER' || role === 'HR_MANAGER') {
+        kpis = [
+          { val: overdueCount, lbl: 'Phiếu quá hạn', danger: overdueCount > 0, route: 'tickets' },
+          { val: newCount, lbl: 'Chờ phân loại', route: 'tickets' },
+          { val: pendingApps.length, lbl: 'Hồ sơ UV', route: 'recruitment' }
+        ];
+        const sorted = openTickets.slice().sort((a, b) => ticketSla(a).remaining - ticketSla(b).remaining).slice(0, 5);
+        rowsHtml = sorted.map(t => {
+          const sla = ticketSla(t);
+          const rem = Math.min(sla.remaining, sla.hard);
+          const dueTxt = t.status === 'waiting' ? 'Đóng băng' : sla.overdue ? `Trễ ${Math.abs(rem)}d` : rem === 0 ? 'Hôm nay' : `Còn ${rem}d`;
+          return mFlatRow({
+            code: t.code,
+            title: t.title,
+            badgeHtml: statusBadge(t),
+            metaLeft: serviceTypeLabel(t),
+            metaRight: dueTxt,
+            urgent: sla.overdue,
+            secure: !!t.anonymous,
+            action: 'open-ticket',
+            id: t.id
+          });
+        }).join('');
+      } else if (role === 'GENERAL_DIRECTOR') {
+        const approveTotal = pendingApproveNews.length + pendingCards.length;
+        kpis = [
+          { val: approveTotal, lbl: 'Chờ phê duyệt', danger: approveTotal > 0, route: 'news' },
+          { val: overdueCount, lbl: 'Quá hạn SLA', danger: overdueCount > 0, route: 'tickets' },
+          { val: pendingApps.length, lbl: 'Hồ sơ UV', route: 'recruitment' }
+        ];
+        secTitle = 'Cần phê duyệt & giám sát';
+        rowsHtml = [
+          ...pendingApproveNews.slice(0, 3).map(n => mFlatRow({
+            code: n.emergency ? 'KHẨN' : 'BẢN TIN',
+            title: n.title,
+            badgeHtml: `<span class="badge st-amber">Chờ duyệt</span>`,
+            metaLeft: personName(n.author),
+            action: 'open-news',
+            id: n.id,
+            urgent: !!n.emergency
+          })),
+          ...openTickets.filter(t => ticketSla(t).overdue || t.anonymous).slice(0, 3).map(t => mFlatRow({
+            code: t.code,
+            title: t.title,
+            badgeHtml: statusBadge(t),
+            metaLeft: t.anonymous ? 'Báo cáo bảo mật' : serviceTypeLabel(t),
+            metaRight: ticketSla(t).overdue ? `Trễ ${Math.abs(ticketSla(t).remaining)}d` : '',
+            urgent: ticketSla(t).overdue,
+            secure: !!t.anonymous,
+            action: 'open-ticket',
+            id: t.id
+          }))
+        ].join('');
+      } else if (role === 'DIGITAL_ADMIN') {
+        const rejectedNews = (db.news || []).filter(n => n.status === 'rejected' && canReadNews(n, u));
+        kpis = [
+          { val: (db.news || []).filter(n => n.status === 'pending').length, lbl: 'Chờ duyệt', route: 'news' },
+          { val: rejectedNews.length, lbl: 'Cần sửa', danger: rejectedNews.length > 0, route: 'news' },
+          { val: (db.news || []).filter(n => n.status === 'published').length, lbl: 'Đã đăng', route: 'news' }
+        ];
+        secTitle = 'Bản tin cần theo dõi';
+        rowsHtml = [...rejectedNews, ...(db.news || []).filter(n => n.status === 'pending')].slice(0, 5).map(n => mFlatRow({
+          code: n.docNo || n.category || 'TIN',
+          title: n.title,
+          badgeHtml: `<span class="badge ${n.status === 'rejected' ? 'st-red' : 'st-amber'}">${n.status === 'rejected' ? 'Cần sửa' : 'Chờ duyệt'}</span>`,
+          metaLeft: dateLabel(n.published || n.effective),
+          action: 'open-news',
+          id: n.id
+        })).join('');
+      } else if (role === 'SUPER_ADMIN') {
+        const mustReset = (db.people || []).filter(p => p.mustChange);
+        kpis = [
+          { val: (db.people || []).length, lbl: 'Tài khoản', route: 'settings' },
+          { val: mustReset.length, lbl: 'Đổi mật khẩu', danger: mustReset.length > 0, route: 'settings' },
+          { val: (db.documents || []).length, lbl: 'Văn bản', route: 'library' }
+        ];
+        secTitle = 'Quản trị hệ thống';
+        rowsHtml = [
+          mFlatRow({ iconLeft: 'plus', title: 'Cấp tài khoản mới', metaLeft: 'Tạo tài khoản nhân sự & kỹ sư', action: 'provision' }),
+          mFlatRow({ iconLeft: 'shield', title: 'Phân quyền & Dữ liệu hệ thống', metaLeft: 'Kiểm tra RBAC và sao lưu nội bộ', action: 'settings' }),
+          ...mustReset.slice(0, 3).map(p => mFlatRow({
+            code: p.id,
+            title: p.name,
+            badgeHtml: `<span class="badge st-amber">Đổi MK</span>`,
+            metaLeft: generalRoleTitle(p),
+            action: 'settings'
+          }))
+        ].join('');
+      } else {
+        // EMPLOYEE_FACTORY, ENGINEER, DEPT_MANAGER
+        const approvals = role === 'DEPT_MANAGER' ? (pendingApproveNews.length + pendingCards.length) : 0;
+        kpis = [
+          { val: openTickets.length, lbl: 'Phiếu đang mở', route: 'tickets' },
+          role === 'DEPT_MANAGER'
+            ? { val: approvals, lbl: 'Chờ duyệt', danger: approvals > 0, route: 'news' }
+            : { val: pendingNews.length, lbl: 'Tin chưa đọc', route: 'news' },
+          { val: unreadBdays, lbl: 'Sinh nhật tuần', route: 'birthday' }
+        ];
+        secTitle = openTickets.length ? 'Phiếu & Tin mới nhất' : 'Cập nhật dành cho bạn';
+        rowsHtml = [
+          ...openTickets.slice(0, 3).map(t => {
+            const sla = ticketSla(t);
+            return mFlatRow({
+              code: t.code,
+              title: t.title,
+              badgeHtml: statusBadge(t),
+              metaLeft: serviceTypeLabel(t),
+              metaRight: sla.overdue ? `Trễ ${Math.abs(sla.remaining)}d` : `Còn ${Math.max(0, sla.remaining)}d`,
+              urgent: sla.overdue,
+              action: 'open-ticket',
+              id: t.id
+            });
+          }),
+          ...pendingApproveNews.slice(0, 2).map(n => mFlatRow({
+            code: 'CHỜ DUYỆT',
+            title: n.title,
+            badgeHtml: `<span class="badge st-amber">Duyệt tin</span>`,
+            metaLeft: personName(n.author),
+            action: 'open-news',
+            id: n.id
+          })),
+          ...pendingNews.filter(n => !n.emergency).slice(0, 2).map(n => mFlatRow({
+            code: n.category || 'BẢN TIN',
+            title: n.title,
+            metaLeft: dateLabel(n.published || n.effective),
+            action: 'open-news',
+            id: n.id
+          })),
+          mFlatRow({ iconLeft: 'coffee', title: 'Hỏi Crema AI về an toàn & PCCC', metaLeft: 'Tra cứu nhanh quy định nhà máy', action: 'navigate', extraAttr: 'data-route="chatbot"' })
+        ].join('');
+      }
+
+      const actionsHtml = [
+        engineer ? `<button type="button" class="m-icon-btn" data-action="navigate" data-route="plant-telemetry" aria-label="Phân xưởng">${icon('coffee', 'sm')}</button>` : '',
+        `<button type="button" class="m-icon-btn" data-action="new-ticket" aria-label="Gửi phiếu">${icon('plus', 'sm')}</button>`
+      ].filter(Boolean).join('');
+
+      return `
+        <div class="m-page">
+          ${mTopbar({ title: 'Tổng quan', actionsHtml })}
+          ${emgHtml}
+          <div class="m-kpi-strip">
+            ${kpis.map(k => `
+              <button type="button" class="m-kpi-cell m-kpi-btn" data-action="navigate" data-route="${esc(k.route)}">
+                <span class="m-kpi-val num ${k.danger ? 'is-danger' : ''}">${esc(String(k.val))}</span>
+                <span class="m-kpi-lbl">${esc(k.lbl)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="m-section-gap"></div>
+          <div class="m-section-head">
+            <h3>${esc(secTitle)}</h3>
+            <button type="button" class="text-link" data-action="navigate" data-route="${role === 'SUPER_ADMIN' ? 'settings' : (role === 'DIGITAL_ADMIN' ? 'news' : 'tickets')}">Xem tất cả</button>
+          </div>
+          <div class="m-flat-list">
+            ${rowsHtml || mEmptyState({ iconName: 'checkCircle', title: 'Mọi tác vụ đã hoàn tất' })}
+          </div>
+        </div>
+      `;
+    }
     const leadershipMetrics = role === 'GENERAL_DIRECTOR' ? [
       ['Tin thường & thiệp chờ duyệt', (db.news || []).filter(n => !n.emergency && canApproveNews(n, u)).length + (db.cards || []).filter(c => canModerateCard(c, u)).length],
       ['Phiếu đang mở', openTickets.length],
@@ -1101,6 +1284,39 @@ function renderHome() {
 
   /* === TRANG GIÁM SÁT PHÂN XƯỞNG & KỶ LỤC AN TOÀN (DEDICATED SUBPAGE, KHÔNG DÙNG POPUP) === */
   function renderPlantTelemetryPage() {
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({ title: 'Phân xưởng & An toàn', fallback: 'home' })}
+          <div class="m-sub-body stack gap12">
+            <div class="panel panel-pad">
+              <div class="between wrap gap8 items-center mb8">
+                <span class="badge st-green">SCADA TRỰC TUYẾN 100%</span>
+                <span class="badge st-amber num">Zero LTI: 842 ngày</span>
+              </div>
+              <h2 style="font-size:17px;margin:0 0 4px">iLD Coffee Việt Nam</h2>
+              <p class="small muted m0">KCN Quốc tế Protrade, Bến Cát, Bình Dương</p>
+            </div>
+            <section class="panel panel-pad">
+              <div class="between items-center gap8 mb8"><h3 style="font-size:15px;margin:0">01. Trích Ly & Cô Đặc</h3><span class="badge st-green">Chuẩn</span></div>
+              <dl class="m-kv-list"><div class="m-kv-row"><dt>Áp suất / Nhiệt độ</dt><dd class="num">2.4 bar · 85°C</dd></div><div class="m-kv-row"><dt>Nồng độ dịch</dt><dd class="num">45° Brix (EU)</dd></div></dl>
+            </section>
+            <section class="panel panel-pad">
+              <div class="between items-center gap8 mb8"><h3 style="font-size:15px;margin:0">02. Sấy Thăng Hoa</h3><span class="badge st-blue">Mẻ #FD-04</span></div>
+              <dl class="m-kv-list"><div class="m-kv-row"><dt>Chân không / Cấp đông</dt><dd class="num">0,5 mbar · -42°C</dd></div><div class="m-kv-row"><dt>Tiến độ / Giữ hương</dt><dd class="num">82% · 98.2%</dd></div></dl>
+            </section>
+            <section class="panel panel-pad">
+              <div class="between items-center gap8 mb8"><h3 style="font-size:15px;margin:0">03. Tháp Sấy Phun</h3><span class="badge st-green">Ổn định</span></div>
+              <dl class="m-kv-list"><div class="m-kv-row"><dt>Nhiệt độ / Lưu lượng</dt><dd class="num">208°C · 350 kg/h</dd></div><div class="m-kv-row"><dt>Độ ẩm thành phẩm</dt><dd class="num">2.9% (&lt;3.5%)</dd></div></dl>
+            </section>
+            <section class="panel panel-pad">
+              <div class="between items-center gap8 mb8"><h3 style="font-size:15px;margin:0">04. Silo & Đóng Gói N₂</h3><span class="badge st-green">ISO 45001</span></div>
+              <dl class="m-kv-list"><div class="m-kv-row"><dt>Độ ẩm / Khí trơ N₂</dt><dd class="num">11,8% · 99.8%</dd></div><div class="m-kv-row"><dt>Zero LTI</dt><dd class="num">842 ngày</dd></div></dl>
+            </section>
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow('Hệ Thống Giám Sát Phân Xưởng & Kỷ Lục An Toàn Nhà Máy', 'home')}

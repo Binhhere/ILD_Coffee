@@ -1254,6 +1254,25 @@ function resetKioskTimer() {
       case 'reset-job-filters': {
         state.jobStageFilter = 'all';
         state.recruitFilter = { job: 'all', type: 'all', status: 'all', search: '', sort: 'date-desc' };
+        if (state.bottomSheet && typeof closeBottomSheet === 'function') closeBottomSheet();
+        renderPage(true);
+        break;
+      }
+      case 'open-recruit-filter-sheet': {
+        if (typeof openRecruitFilterSheet === 'function') openRecruitFilterSheet();
+        break;
+      }
+      case 'm-set-recruit-type': {
+        if (!state.recruitFilter) state.recruitFilter = { job: 'all', type: 'all', status: 'all', search: '', sort: 'date-desc' };
+        state.recruitFilter.type = control.dataset.value || 'all';
+        renderPage(true);
+        if (state.bottomSheet?.id === 'recruit-filter' && typeof openRecruitFilterSheet === 'function') openRecruitFilterSheet();
+        break;
+      }
+      case 'm-set-recruit-sort': {
+        if (!state.recruitFilter) state.recruitFilter = { job: 'all', type: 'all', status: 'all', search: '', sort: 'date-desc' };
+        state.recruitFilter.sort = control.dataset.value === 'name-asc' ? 'name-asc' : 'date-desc';
+        if (typeof closeBottomSheet === 'function') closeBottomSheet();
         renderPage(true);
         break;
       }
@@ -1524,6 +1543,12 @@ function resetKioskTimer() {
         showBrew('Đang lọc thể loại', '1013 → 0,5 mbar');
         setTimeout(() => { hideBrew(); renderPage(); }, 180);
         break;
+      case 'm-news-kind': {
+        state.newsView = 'active';
+        state.newsKind = control.dataset.kind || 'ALL';
+        renderPage(true);
+        break;
+      }
       case 'set-news-view':
         state.newsView = ['active', 'pending', 'archive'].includes(control.dataset.view) ? control.dataset.view : 'active';
         renderPage();
@@ -1548,7 +1573,7 @@ function resetKioskTimer() {
       case 'birthday-prev':case 'birthday-next':{const date=new Date(Date.UTC(state.calendarYear,state.calendarMonth+(action==='birthday-next'?1:-1),1));state.calendarYear=date.getUTCFullYear();state.calendarMonth=date.getUTCMonth();state.calendarDay=null;renderPage(true);break;}
       case 'birthday-day':state.calendarDay=control.dataset.date;renderPage(true);break;
       case 'birthday-week':state.calendarDay=null;renderPage(true);break;
-      case 'birthday-wish':openBirthdayWish(id);break;
+      case 'birthday-wish':state.mobileFullStudio=false;openBirthdayWish(id);break;
       case 'wish-detail':openWishDetail(id);break;
       case 'recognition-tab':
         if(control.dataset.tab==='birthday-link'){go('birthday');break;}
@@ -1564,7 +1589,8 @@ function resetKioskTimer() {
       case 'navigate-birthday':go('birthday');break;
       case 'nav-recognition-mine':state.recognitionTab='mine';go('recognition');break;
       case 'nav-recognition-sent':state.recognitionTab='sent';go('recognition');break;
-      case 'new-card':state.recognitionSendMenuOpen=false;openCardForm();break;
+      case 'new-card':state.recognitionSendMenuOpen=false;state.mobileFullStudio=false;openCardForm();break;
+      case 'm-open-card-studio':state.mobileFullStudio=true;renderPage(true);break;
       case 'react-card':reactCard(id,control.dataset.kind);break;
       case 'reveal-card':revealCard(id);break;
       case 'home-primary':if(moderator(currentUser())){state.newsView='pending';state.newsTab='pending';go('news');}else go('tickets');break;
@@ -1572,8 +1598,8 @@ function resetKioskTimer() {
       case 'back-to-tickets':go('tickets');break;
       case 'back-to-recruitment':go('recruitment');break;
       case 'back-to-news':go('news');break;
-      case 'back-to-recognition':go('recognition');break;
-      case 'back-to-birthday':go('birthday');break;
+      case 'back-to-recognition':state.mobileFullStudio=false;go('recognition');break;
+      case 'back-to-birthday':state.mobileFullStudio=false;go('birthday');break;
       case 'back-to-home':go('home');break;
       case 'recognition-report':go('recognition-report');break;
       case 'export-recognition-csv':exportRecognitionCsv();break;

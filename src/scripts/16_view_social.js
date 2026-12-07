@@ -380,6 +380,66 @@ function renderBirthday() {
     const countSent = db.cards.filter(c => c.sender === u.id).length;
     const bdayCount = db.people.filter(p => p.birthday && (p.birthdayVisibility === 'public' || p.id === u.id)).length;
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const mQuickRec = db.people.find(p => p.id !== u.id)?.id;
+      return `
+        <div class="m-page m-has-fab">
+          ${mSubpageHeader({
+            title: 'Sinh nhật đồng nghiệp',
+            fallback: 'recognition',
+            rightHtml: `<button type="button" class="m-icon-btn" data-action="birthday-secret" aria-label="Chúc sinh nhật bí mật">${icon('lock', 'sm')}</button>`
+          })}
+          <div class="m-section-head">
+            <h3>${esc(selected ? fmt(S.birthday.onDate, { date: shortDate(selected) }) : S.birthday.week)} (${people.length})</h3>
+            ${selected ? `<button type="button" class="text-link" data-action="birthday-week">Xem tuần này</button>` : ''}
+          </div>
+          <div class="m-pad stack gap10">
+            ${people.length ? people.map(p => `
+              <div class="panel panel-pad row gap12 items-center">
+                ${avatar(p.id, 'lg')}
+                <div class="grow minw0">
+                  <strong style="display:block;font-size:15px">${esc(p.name)}</strong>
+                  <span class="small muted">${esc(generalRoleTitle(p))} · ${shortDate('2026-' + p.birthday)}</span>
+                </div>
+                <button type="button" class="btn primary sm" data-action="birthday-wish" data-id="${esc(p.id)}" ${p.id === state.userId ? 'disabled' : ''}>${icon('send', 'xs')} Chúc</button>
+              </div>
+            `).join('') : mEmptyState({ iconName: 'cake', title: 'Chưa có sinh nhật trong mục này' })}
+          </div>
+          <div class="m-section-gap"></div>
+          <div class="m-pad">
+            <section class="calendar">
+              <div class="calendar-head">
+                ${ibtn(S.birthday.prev, 'birthday-prev', 'left')}
+                <h3>${fmt(S.birthday.month, { month: month + 1, year })}</h3>
+                ${ibtn(S.birthday.next, 'birthday-next', 'right')}
+              </div>
+              <div class="calendar-grid">
+                ${S.birthday.weekdays.map(d => `<div class="day-name">${d}</div>`).join('')}
+                ${cells}
+              </div>
+            </section>
+          </div>
+          <div class="m-section-gap"></div>
+          <div class="m-section-head"><h3>${esc(S.birthday.history)} (${wishes.length})</h3></div>
+          <div class="m-flat-list">
+            ${wishes.length ? wishes.map(w => {
+              const recText = w.secret ? 'Đồng nghiệp bí mật' : personName(w.recipient);
+              const sendText = w.senderHidden ? 'Đồng nghiệp ẩn danh' : personName(w.sender);
+              return mFlatRow({
+                iconLeft: ['coffee', 'sprout', 'book'][w.gift] || 'cake',
+                code: `${sendText} → ${recText}`,
+                title: w.message,
+                metaRight: shortDate(w.date),
+                action: 'wish-detail',
+                id: w.id
+              });
+            }).join('') : mEmptyState({ iconName: 'mail', title: 'Chưa có lời chúc nào' })}
+          </div>
+          ${mQuickRec ? mFab({ label: 'Gửi lời chúc', iconName: 'cake', action: 'birthday-wish', extraAttr: `data-id="${esc(mQuickRec)}"` }) : ''}
+        </div>
+      `;
+    }
+
     return `
       <div class="recognition-top between wrap gap16 mb20">
         <div>
@@ -475,6 +535,38 @@ function renderBirthday() {
     const recName = recPerson ? recPerson.name : 'Kỹ sư đồng nghiệp';
     const recDept = recPerson ? recPerson.department : 'Phân xưởng sản xuất';
     const wishMsg = 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, sức khỏe dồi dào và gặt hái nhiều thắng lợi rực rỡ cùng đại gia đình iLD Coffee!';
+    if (typeof isMobileShell === 'function' && isMobileShell() && !state.mobileFullStudio) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: 'Gửi lời chúc sinh nhật', fallback: 'birthday' })}
+          <div class="m-sub-body">
+            <form id="birthday-form" data-mobile-quick="1" class="stack gap14" novalidate>
+              <div class="field">
+                <label for="wish-recipient">Người nhận *</label>
+                <select id="wish-recipient" name="recipient">
+                  ${db.people.filter(p => p.id !== u.id).map(p => `<option value="${p.id}" ${p.id === recipient ? 'selected' : ''}>${esc(p.name + S.common.dot + generalRoleTitle(p))}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="wish-gift">Quà tặng kèm</label>
+                <select id="wish-gift" name="gift">
+                  ${S.birthday.gifts.map((gift, i) => `<option value="${i}" ${i === 0 ? 'selected' : ''}>${esc(gift)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="wish-quick-message">Lời chúc *</label>
+                <textarea id="wish-quick-message" name="message" rows="4" maxlength="500" required>${esc(cardDesignState.wishMessage || wishMsg)}</textarea>
+              </div>
+              <button type="button" class="btn ghost" data-action="m-open-card-studio">🎨 Mở iLD Studio thiết kế thiệp</button>
+            </form>
+          </div>
+          ${mStickyFooter(`
+            <button type="button" class="btn ghost" data-action="back-to-birthday">${esc(S.common.cancel)}</button>
+            <button type="submit" form="birthday-form" class="btn primary grow">${icon('send', 'sm')} Gửi Lời Chúc</button>
+          `)}
+        </div>
+      `;
+    }
     const mobileOnlyFast = isMobileCardViewport();
     const editorMode = mobileOnlyFast ? 'fast' : (cardDesignState.editorMode || 'canva');
     let editorSrc = `./editor/index.html?kind=birthday&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(wishMsg)}`;
@@ -567,9 +659,13 @@ function renderBirthday() {
 
     const recPerson = person(recipient);
     const recipientName = cardDesignState.recipientName || recPerson?.name || 'Kỹ sư đồng nghiệp';
-    const wishMessage = cardDesignState.wishMessage || 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, sức khỏe dồi dào và gặt hái nhiều thắng lợi rực rỡ cùng đại gia đình iLD Coffee!';
+    const quickMsg = form.dataset.mobileQuick === '1' ? String(fd.get('message') || '').trim() : '';
+    if (form.dataset.mobileQuick === '1' && !validText(quickMsg, 5, 500)) {
+      return formError(form, S.common.required);
+    }
+    const wishMessage = quickMsg || cardDesignState.wishMessage || 'Chúc bạn tuổi mới luôn ngập tràn nhiệt huyết, sức khỏe dồi dào và gặt hái nhiều thắng lợi rực rỡ cùng đại gia đình iLD Coffee!';
 
-    if (!cardDesignState.exportedDataUrl) {
+    if (form.dataset.mobileQuick !== '1' && !cardDesignState.exportedDataUrl) {
       const iframe = document.getElementById('ild-canva-iframe');
       if (iframe && iframe.contentWindow) {
         toast('Đang kết xuất thiệp độ nét cao...');
@@ -578,11 +674,19 @@ function renderBirthday() {
       }
     }
 
-    let design = {
+    let design = (form.dataset.mobileQuick !== '1' && cardDesignState.exportedDataUrl) ? {
       mode: 'canva',
       dataUrl: cardDesignState.exportedDataUrl,
       canvasDataUrl: cardDesignState.exportedDataUrl,
       recipientName,
+      message: wishMessage,
+      senderName: u.name,
+      date: ENV.businessDate
+    } : {
+      mode: 'template',
+      templateId: cardDesignState.templateId || 'HP_1',
+      recipientName,
+      wishMessage,
       message: wishMessage,
       senderName: u.name,
       date: ENV.businessDate
@@ -627,14 +731,16 @@ async function submitBirthdaySecretWish(form) {
     const wishText = String(fd.get('designerWish') || cardDesignState.wishMessage || 'Chúc mừng sinh nhật bạn đồng nghiệp bí mật! Chúc bạn luôn an toàn và ngập tràn niềm vui!').trim();
     const recipientText = String(fd.get('designerRecipient') || 'Bạn đồng nghiệp bí mật').trim();
 
-    const iframe = document.getElementById('ild-canva-iframe');
-    if (iframe && iframe.contentWindow && !cardDesignState.exportedDataUrl) {
-      toast('Đang kết xuất thiệp độ nét cao...');
-      iframe.contentWindow.postMessage({ action: 'ILD_REQUEST_EXPORT' }, '*');
-      return;
+    if (form.dataset.mobileQuick !== '1') {
+      const iframe = document.getElementById('ild-canva-iframe');
+      if (iframe && iframe.contentWindow && !cardDesignState.exportedDataUrl) {
+        toast('Đang kết xuất thiệp độ nét cao...');
+        iframe.contentWindow.postMessage({ action: 'ILD_REQUEST_EXPORT' }, '*');
+        return;
+      }
     }
 
-    const design = cardDesignState.exportedDataUrl ? {
+    const design = (form.dataset.mobileQuick !== '1' && cardDesignState.exportedDataUrl) ? {
       mode: 'canva',
       dataUrl: cardDesignState.exportedDataUrl,
       canvasDataUrl: cardDesignState.exportedDataUrl,
@@ -750,6 +856,33 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     ];
     if (canMod) tabs.push(['pending', 'shield', 'Chờ duyệt', countPending]);
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const chipItems = tabs.map(([key, ico, lbl, total]) => ({ key, icon: ico, label: lbl, count: total }));
+      const recTopActions = [
+        isLeadOrHead(u) ? `<button type="button" class="m-icon-btn" data-action="recognition-report" aria-label="Báo cáo tri ân">${icon('chart', 'sm')}</button>` : '',
+        `<button type="button" class="m-icon-btn" data-action="navigate" data-route="birthday" aria-label="Lịch sinh nhật">${icon('cake', 'sm')}</button>`
+      ].filter(Boolean).join('');
+      return `
+        <div class="m-page m-has-fab">
+          ${mTopbar({ title: 'Gắn kết', actionsHtml: recTopActions })}
+          <div class="m-emg-strip" style="background:var(--soft);cursor:default">
+            <span class="badge st-amber nowrap">${count} hạt</span>
+            <span class="m-emg-title" style="font-weight:600">${esc(fmt(S.recognition.jar, { department: u.department }))}</span>
+          </div>
+          ${mChipStrip(chipItems, state.recognitionTab, 'recognition-tab', 'data-tab')}
+          <div class="m-pad" id="wall-cards">
+            ${list.length ? `<div class="wall-grid">${list.map(thankCard).join('')}</div>` : mEmptyState({
+              iconName: 'heart',
+              title: state.recognitionTab === 'pending' ? 'Không có thiệp chờ duyệt' : 'Chưa có thiệp trong mục này',
+              actionLabel: 'Gửi thiệp ngay',
+              action: 'new-card'
+            })}
+          </div>
+          ${mFab({ label: 'Gửi thiệp', iconName: 'plus', action: 'new-card' })}
+        </div>
+      `;
+    }
+
     return `
       <section class="engagement-wall" aria-labelledby="wall-title">
         <header class="wall-masthead">
@@ -864,6 +997,47 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     const recName = recPerson ? recPerson.name : 'Kỹ sư đồng nghiệp';
     const recDept = recPerson ? recPerson.department : 'Phân xưởng sản xuất';
     const cardMsg = 'Cảm ơn sự đóng góp bền bỉ và những sáng kiến Kaizen quý báu của bạn trong việc nâng tầm chất lượng mẻ cà phê sấy thăng hoa!';
+    if (typeof isMobileShell === 'function' && isMobileShell() && !state.mobileFullStudio) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: 'Gửi thiệp tri ân', fallback: 'recognition' })}
+          <div class="m-sub-body">
+            <form id="card-form" data-mobile-quick="1" class="stack gap14" novalidate>
+              <div class="field">
+                <label for="card-recipient">Người nhận *</label>
+                <select id="card-recipient" name="recipient">
+                  ${db.people.filter(p => p.id !== u.id).map(p => `<option value="${p.id}" ${p.id === recipient ? 'selected' : ''}>${esc(p.name + S.common.dot + generalRoleTitle(p))}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="card-visibility">Phạm vi hiển thị</label>
+                <select id="card-visibility" name="visibility">
+                  <option value="private" ${state.formContext?.visibility !== 'public' ? 'selected' : ''}>🔒 Riêng tư</option>
+                  <option value="public" ${state.formContext?.visibility === 'public' ? 'selected' : ''}>🌐 Tường công khai (chờ duyệt)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Giá trị cốt lõi</label>
+                <div class="row gap8 wrap">
+                  ${(S.recognition.values || []).map((val, vi) => `
+                    <label class="m-pill-check"><input type="radio" name="value" value="${vi}" ${vi === 0 ? 'checked' : ''}><span>${esc(val)}</span></label>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="field">
+                <label for="card-quick-msg">Lời cảm ơn *</label>
+                <textarea id="card-quick-msg" name="message" rows="4" maxlength="500" required>${esc(cardDesignState.wishMessage || cardMsg)}</textarea>
+              </div>
+              <button type="button" class="btn ghost" data-action="m-open-card-studio">🎨 Mở iLD Studio thiết kế thiệp</button>
+            </form>
+          </div>
+          ${mStickyFooter(`
+            <button type="button" class="btn ghost" data-action="back-to-recognition">${esc(S.common.cancel)}</button>
+            <button type="submit" form="card-form" class="btn primary grow">${icon('send', 'sm')} Gửi Thiệp Tri Ân</button>
+          `)}
+        </div>
+      `;
+    }
     const mobileOnlyFast = isMobileCardViewport();
     const editorMode = mobileOnlyFast ? 'fast' : (cardDesignState.editorMode || 'canva');
     let editorSrc = `./editor/index.html?kind=thanks&recipient=${encodeURIComponent(recName)}&department=${encodeURIComponent(recDept)}&message=${encodeURIComponent(cardMsg)}`;
@@ -1014,15 +1188,25 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
     if (!['private', 'public'].includes(visibility)) return formError(form, S.common.required);
 
     const mode = form.dataset.editorMode;
+    const isQuickMob = form.dataset.mobileQuick === '1';
     const frame = form.querySelector('#ild-canva-iframe');
-    if (!frame?.contentWindow) return formError(form, S.common.error);
+    if (!isQuickMob && !frame?.contentWindow) return formError(form, S.common.error);
     const design = {
       recipientName: recPerson.name,
       message: cardDesignState.wishMessage || 'Cảm ơn bạn đã đồng hành và hỗ trợ.',
       senderName: u.name,
       date: ENV.businessDate
     };
-    if (recognitionInteractiveUrl(mode, recPerson.name)) {
+    let cardValue = 0;
+    if (isQuickMob) {
+      const quickMsg = String(fd.get('message') || '').trim();
+      if (!validText(quickMsg, 5, 500)) return formError(form, S.common.required);
+      cardValue = Number(fd.get('value') || 0) || 0;
+      design.mode = 'template';
+      design.templateId = 'TY_1';
+      design.message = quickMsg;
+      design.wishMessage = quickMsg;
+    } else if (recognitionInteractiveUrl(mode, recPerson.name)) {
       design.mode = 'interactive';
       design.templateId = mode;
     } else {
@@ -1064,7 +1248,7 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
       id: uid('C'),
       sender: u.id,
       recipient,
-      value: 0,
+      value: cardValue,
       message: design.message,
       visibility,
       status: isPublicPending ? 'pending' : 'approved',
@@ -1193,6 +1377,47 @@ function jarMarkup(count) {const beans=Math.min(40,count);return `<svg viewBox="
         </div>`).join('')}
       </div>
     </div>`;
+
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const nonZeroDepts = depts.filter(d => (d.sent + d.received) > 0);
+      const topDepts = nonZeroDepts.length ? nonZeroDepts : depts.slice(0, 4);
+      const deptMax = Math.max(1, ...topDepts.map(d => d.sent + d.received));
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({
+            title: 'Báo cáo Tri ân',
+            fallback: 'recognition',
+            rightHtml: `<button type="button" class="m-icon-btn" data-action="export-recognition-csv" aria-label="Xuất CSV">${icon('download', 'sm')}</button>`
+          })}
+          <div class="m-kpi-strip">
+            <div class="m-kpi-cell"><span class="m-kpi-val num">${sentCount}</span><span class="m-kpi-lbl">Tổng thiệp</span></div>
+            <div class="m-kpi-cell"><span class="m-kpi-val num is-success">${publicCount}</span><span class="m-kpi-lbl">Công khai</span></div>
+            <div class="m-kpi-cell"><span class="m-kpi-val num">${privateCount}</span><span class="m-kpi-lbl">Riêng tư</span></div>
+          </div>
+          <div class="m-sub-body stack gap14">
+            <section class="panel panel-pad">
+              <h3 style="font-size:15px;margin:0 0 12px">Thiệp theo Phòng ban</h3>
+              <div class="stack gap10">
+                ${topDepts.map(d => {
+                  const tot = d.sent + d.received;
+                  const pct = Math.round((tot / deptMax) * 100);
+                  return `
+                    <div>
+                      <div class="between small mb4"><strong>${esc(d.dept)}</strong><span class="num muted">${tot} (${d.sent} gửi / ${d.received} nhận)</span></div>
+                      <div style="height:8px;border-radius:99px;background:var(--soft);overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--primary)"></div></div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+            <section class="panel panel-pad">
+              <h3 style="font-size:15px;margin:0 0 12px">Theo Giá trị cốt lõi</h3>
+              ${donutSvg}
+            </section>
+          </div>
+        </div>
+      `;
+    }
 
     return `<div class="form-page-wrap" style="max-width:1080px">
       <div class="nav-back-row">
@@ -1386,6 +1611,27 @@ function renderWishDetailPage(id) {
     const recipientText = isSecret ? 'Đồng nghiệp bí mật' : personName(w.recipient);
     const senderText = w.senderHidden ? 'Đồng nghiệp ẩn danh' : personName(w.sender);
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({ title: 'Lời chúc sinh nhật', fallback: 'birthday' })}
+          <div class="m-sub-body">
+            <div class="panel panel-pad stack gap14">
+              <div class="between items-center gap8">
+                <span class="caption muted num">${dateLabel(w.date)}</span>
+                ${isSecret ? '<span class="badge st-amber">Sinh nhật bí mật</span>' : ''}
+              </div>
+              <div class="row gap12 items-center">
+                ${avatar(w.sender)}
+                <div><strong>${esc(senderText)}</strong><div class="small muted">gửi tới ${esc(recipientText)}</div></div>
+              </div>
+              <div class="message"><p class="m0">${esc(w.message)}</p></div>
+              ${w.design ? `<div>${renderCardArtwork(w.design)}</div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow('Chi tiết lời chúc sinh nhật', 'birthday')}
@@ -1421,6 +1667,36 @@ function renderWishDetailPage(id) {
     const mmdd = today.slice(5);
     const secretPeople = (db.people || []).filter(p => p.birthdayVisibility === 'secret' && (p.birthday || p.birthdate || '').slice(-5) === mmdd);
 
+    if (typeof isMobileShell === 'function' && isMobileShell() && !state.mobileFullStudio) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: 'Sinh nhật bí mật', fallback: 'birthday' })}
+          <div class="m-sub-body">
+            <div class="notice mb14">
+              ${icon('cake','sm')} <strong>Hôm nay có ${secretPeople.length || 1} đồng nghiệp sinh nhật!</strong>
+            </div>
+            <form id="birthday-secret-form" data-mobile-quick="1" class="stack gap14" novalidate>
+              <div class="m-detail-meta">
+                <span class="caption muted">Người nhận</span>
+                <div class="row gap8 items-center mt4">
+                  ${icon('lock', 'sm')} <strong>Bạn đồng nghiệp bí mật</strong>
+                </div>
+              </div>
+              <div class="field">
+                <label for="secret-wish-msg">Lời chúc *</label>
+                <textarea id="secret-wish-msg" name="designerWish" rows="4" maxlength="500" required>Chúc mừng sinh nhật bạn đồng nghiệp bí mật! Chúc bạn luôn an toàn và ngập tràn niềm vui!</textarea>
+              </div>
+              <label class="check"><input type="checkbox" name="senderHidden"><span><strong>Gửi ẩn danh</strong></span></label>
+              <button type="button" class="btn ghost" data-action="m-open-card-studio">🎨 Mở iLD Studio thiết kế thiệp</button>
+            </form>
+          </div>
+          ${mStickyFooter(`
+            <button type="button" class="btn ghost" data-action="go-back" data-fallback="birthday">${esc(S.common.cancel)}</button>
+            <button type="submit" form="birthday-secret-form" class="btn primary grow">${icon('send','sm')} Gửi lời chúc</button>
+          `)}
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow('Gửi lời chúc sinh nhật bí mật', 'birthday')}

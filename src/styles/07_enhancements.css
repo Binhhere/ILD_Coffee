@@ -2686,10 +2686,10 @@
     overflow: hidden !important;
   }
   /* Lock viewport scroll on Canva Studio so only internal canvas pans/zooms (NO outer page scrollbar) */
-  #content-scroll[data-route="card-new"],
-  body[data-route="card-new"] #content-scroll,
-  #content-scroll[data-route="birthday-new"],
-  body[data-route="birthday-new"] #content-scroll {
+  #content-scroll[data-route="card-new"]:has(.studio-page-layout),
+  body[data-route="card-new"] #content-scroll:has(.studio-page-layout),
+  #content-scroll[data-route="birthday-new"]:has(.studio-page-layout),
+  body[data-route="birthday-new"] #content-scroll:has(.studio-page-layout) {
     display: flex !important;
     flex-direction: column !important;
     height: 100% !important;
@@ -2709,10 +2709,10 @@
     display: none !important;
   }
 
-  #page[data-route="birthday-new"],
-  body[data-route="birthday-new"] .page,
-  #page[data-route="card-new"],
-  body[data-route="card-new"] .page {
+  #page[data-route="birthday-new"]:has(.studio-page-layout),
+  body[data-route="birthday-new"] .page:has(.studio-page-layout),
+  #page[data-route="card-new"]:has(.studio-page-layout),
+  body[data-route="card-new"] .page:has(.studio-page-layout) {
     flex: 1 1 0% !important;
     height: 100% !important;
     min-height: 0 !important;
@@ -2742,10 +2742,10 @@
     cursor: pointer;
   }
   @media (max-width: 768px) {
-    #page[data-route="birthday-new"],
-    body[data-route="birthday-new"] .page,
-    #page[data-route="card-new"],
-    body[data-route="card-new"] .page {
+    #page[data-route="birthday-new"]:has(.studio-page-layout),
+    body[data-route="birthday-new"] .page:has(.studio-page-layout),
+    #page[data-route="card-new"]:has(.studio-page-layout),
+    body[data-route="card-new"] .page:has(.studio-page-layout) {
       padding: 64px 8px calc(68px + env(safe-area-inset-bottom, 0px)) 8px !important;
     }
     .studio-header-card {

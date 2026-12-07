@@ -26,6 +26,64 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
     const pendingItems = canReviewQueue ? (db.news || []).filter(n => (n.status === 'pending' || n.status === 'rejected') && canReadNews(n, u)) : [];
     const pendingApproveCount = pendingItems.filter(n => canApproveNews(n, u)).length;
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const activeList = (db.news || []).filter(n =>
+        n.status === 'published' && (!n.expires || n.expires >= ENV.businessDate) && canReadNews(n, u)
+      );
+      const archiveList = (db.news || []).filter(n =>
+        n.status === 'published' && n.expires && n.expires < ENV.businessDate && canReadNews(n, u)
+      );
+      const emgItem = activeList.find(n => n.emergency);
+      let mobileList = view === 'pending' ? pendingItems : (view === 'archive' ? archiveList : activeList.filter(n => !n.emergency));
+      if (view === 'active' && filterKind !== 'ALL') {
+        mobileList = mobileList.filter(n => (n.kind || 'news') === filterKind);
+      }
+
+      const activeTabKey = view === 'pending' ? 'v_pending' : (view === 'archive' ? 'v_archive' : (filterKind === 'ALL' ? 'k_ALL' : 'k_' + filterKind));
+      const chips = [
+        { key: 'k_ALL', label: 'Tất cả', count: activeList.filter(n => !n.emergency).length },
+        { key: 'k_news', label: 'Tin tức' },
+        { key: 'k_action', label: 'Chỉ thị' },
+        { key: 'k_rule', label: 'Quy chế' },
+        { key: 'v_archive', label: 'Lưu trữ', count: archiveList.length },
+        ...(canReviewQueue ? [{ key: 'v_pending', label: 'Chờ duyệt', count: pendingItems.length, tone: pendingApproveCount > 0 ? 'danger' : '' }] : [])
+      ];
+      const topActions = canCompose
+        ? `<button type="button" class="m-icon-btn" data-action="compose-news" aria-label="Soạn bản tin">${icon('plus', 'sm')}</button>`
+        : '';
+
+      return `
+        <div class="m-page">
+          ${mTopbar({ title: 'Bản tin', actionsHtml: topActions })}
+          ${emgItem && view === 'active' ? `
+            <button type="button" class="m-emg-strip" data-action="open-news" data-id="${esc(emgItem.id)}">
+              <span class="badge st-red nowrap">KHẨN</span>
+              <span class="m-emg-title">${esc(emgItem.title)}</span>
+              <span class="m-flat-chev" aria-hidden="true">${icon('right', 'xs')}</span>
+            </button>
+          ` : ''}
+          <div class="m-chip-strip" role="tablist">
+            ${chips.map(ch => {
+              const active = ch.key === activeTabKey;
+              const isViewChip = ch.key.startsWith('v_');
+              const attr = isViewChip
+                ? `data-action="set-news-view" data-view="${ch.key.slice(2)}"`
+                : `data-action="m-news-kind" data-kind="${ch.key.slice(2)}"`;
+              return `
+                <button type="button" class="m-chip ${active ? 'is-active' : ''} ${ch.tone ? 'is-' + ch.tone : ''}" ${attr} aria-pressed="${active}">
+                  <span>${esc(ch.label)}</span>
+                  ${ch.count !== undefined ? `<span class="m-chip-count num">${ch.count}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="m-pad stack gap12">
+            ${mobileList.length ? mobileList.map(n => storyHTML(n)).join('') : mEmptyState({ iconName: 'news', title: 'Chưa có bản tin trong mục này' })}
+          </div>
+        </div>
+      `;
+    }
+
     let allNews = [];
     if (view === 'pending' && canReviewQueue) {
       allNews = pendingItems.slice();
@@ -201,6 +259,81 @@ function newsListForTab(tab) {return visibleNews().filter(n=>tab==='archive'?eff
     const body2Val = old?.body2 ? old.body2.join('\n\n') : '';
     const tagsVal = old?.tags ? old.tags.join(', ') : '';
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: isEdit ? 'Sửa bản tin' : 'Soạn bản tin', fallback: 'news' })}
+          <div class="m-sub-body">
+            ${old?.status === 'rejected' && old?.rejectReason ? `
+              <div class="notice warning mb12">
+                <strong>Cần sửa (${esc(personName(old.rejectedBy) || 'Quản lý')}):</strong> ${esc(old.rejectReason)}
+              </div>
+            ` : ''}
+            <form id="compose-news-form" data-id="${isEdit ? old.id : ''}" class="stack gap14" novalidate>
+              <div class="field">
+                <label style="font-weight:700">Cấp độ thông báo</label>
+                <div class="stack gap8">
+                  <label class="check"><input type="radio" name="priority" value="normal" ${!old?.emergency ? 'checked' : ''}><span>Thông thường (Chuyên mục)</span></label>
+                  <label class="check"><input type="radio" name="priority" value="emergency" ${old?.emergency ? 'checked' : ''}><span>Khẩn cấp (Ghim đầu trang)</span></label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="news-kind">Loại hình văn bản *</label>
+                <select id="news-kind" name="kind" required>
+                  <option value="news" ${old?.kind === 'news' ? 'selected' : ''}>Tin tức &amp; Sự kiện</option>
+                  <option value="action" ${old?.kind === 'action' ? 'selected' : ''}>Chỉ thị &amp; Hành động</option>
+                  <option value="rule" ${old?.kind === 'rule' ? 'selected' : ''}>Quy chế &amp; Chính sách</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="news-category">Chuyên mục *</label>
+                <select id="news-category" name="category" required>
+                  ${categories.map(c => `<option value="${c}" ${old?.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="news-dept">Đơn vị phê duyệt *</label>
+                <select id="news-dept" name="dept" required>
+                  ${depts.map(d => `<option value="${d.key}" ${old?.dept === d.key ? 'selected' : ''}>${d.label}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="news-title">Tiêu đề bản tin *</label>
+                <input id="news-title" name="title" type="text" placeholder="Nhập tiêu đề rõ ràng..." value="${esc(old?.title || '')}" required minlength="6">
+              </div>
+              <div class="field">
+                <label for="news-lead">Tóm tắt ngắn *</label>
+                <textarea id="news-lead" name="lead" rows="2" placeholder="1–2 câu mở đầu..." required>${esc(old?.lead || old?.summary || '')}</textarea>
+              </div>
+              <div class="field">
+                <label for="news-image">Ảnh bìa *</label>
+                <select id="news-image" name="image" required>
+                  ${availablePhotos.map(p => `<option value="${p.key}" ${old?.image === p.key ? 'selected' : ''}>${p.label}</option>`).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label for="news-body1">Nội dung chính *</label>
+                <textarea id="news-body1" name="body1" rows="5" placeholder="Nội dung chi tiết..." required>${esc(body1Val)}</textarea>
+              </div>
+              <details class="panel panel-pad">
+                <summary class="small" style="font-weight:700;cursor:pointer">Tùy chọn thêm (Mã VB, Trích dẫn, Thời hạn)</summary>
+                <div class="stack gap12 mt12">
+                  <div class="field"><label for="news-docNo">Mã số văn bản</label><input id="news-docNo" name="docNo" type="text" value="${esc(old?.docNo || '')}"></div>
+                  <div class="field"><label for="news-pull">Trích dẫn nổi bật</label><input id="news-pull" name="pull" type="text" value="${esc(old?.pull || old?.quote || '')}"></div>
+                  <div class="field"><label for="news-effective">Hiệu lực từ</label><input id="news-effective" name="effective" type="date" value="${old?.effective || ENV.businessDate}" required></div>
+                  <div class="field"><label for="news-expires">Hết hạn</label><input id="news-expires" name="expires" type="date" value="${old?.expires || '2026-12-31'}" required></div>
+                  <div class="field"><label for="news-signedBy">Người ký duyệt</label><input id="news-signedBy" name="signedBy" type="text" value="${esc(old?.signedBy || '')}"></div>
+                </div>
+              </details>
+            </form>
+          </div>
+          ${mStickyFooter(`
+            <button type="button" class="btn ghost" data-action="back-to-news">Hủy</button>
+            <button type="submit" form="compose-news-form" class="btn primary grow">${icon('send','sm')} ${isEdit ? 'Gửi duyệt lại' : 'Gửi phê duyệt'}</button>
+          `)}
+        </div>
+      `;
+    }
     return `
       <div class="news-article-page-wrap">
         <div class="row between items-center wrap gap12 mb20">
@@ -684,6 +817,74 @@ function renderNewsDetailPage(id) {
     const heroImg = n.image ? (photos[n.image] || n.image) : null;
     const img2 = n.image2 ? (photos[n.image2] || n.image2) : null;
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({
+            title: n.title,
+            fallback: 'news',
+            rightHtml: canEdit ? `<button type="button" class="m-icon-btn" data-action="edit-news" data-id="${esc(n.id)}" aria-label="Chỉnh sửa bài viết">${icon('file', 'sm')}</button>` : ''
+          })}
+          <div class="m-sub-body">
+            ${!published ? `
+              <div class="notice warning mb12">
+                ${n.status === 'pending' ? '<strong>Chờ phê duyệt:</strong> Chưa công bố toàn nhà máy.' : `<strong>Cần sửa:</strong> ${esc(n.rejectReason || '')}`}
+              </div>
+            ` : ''}
+            ${expired ? `<div class="notice warning mb12">Văn bản đã hết hiệu lực.</div>` : ''}
+            <div class="m-detail-meta">
+              <div class="between items-center gap8 mb8">
+                <span class="badge ${n.emergency ? 'st-red' : 'neutral'}">${esc(n.kicker || n.category || 'BẢN TIN')}</span>
+                <span class="badge ${expired ? 'st-red' : 'st-green'} nowrap">${expired ? 'Hết hạn' : 'Hiệu lực'}</span>
+              </div>
+              <h2 style="font-size:19px;line-height:1.35;margin:0 0 8px">${esc(n.title)}</h2>
+              <p class="small muted m0">${esc(personName(n.author) || n.author || 'Ban Giám đốc')} · ${dateLabel(n.published || n.effective)} · Hạn ${dateLabel(n.expires)}</p>
+            </div>
+            ${heroImg ? `<img src="${heroImg}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:12px" onerror="this.onerror=null;this.src='ild.png';">` : ''}
+            ${(n.lead || n.excerpt) ? `<p style="font-size:16px;font-weight:600;line-height:1.6;margin:0 0 12px">${esc(n.lead || n.excerpt)}</p>` : ''}
+            <div class="stack gap10" style="font-size:15.5px;line-height:1.65">
+              ${body1List.map(p => `<p class="m0">${esc(p)}</p>`).join('')}
+              ${(n.pull || n.quote) ? `<blockquote style="margin:6px 0;padding:10px 14px;border-left:3px solid #F59E0B;background:var(--soft);border-radius:6px;font-style:italic">${esc(n.pull || n.quote)}</blockquote>` : ''}
+              ${body2List.map(p => `<p class="m0">${esc(p)}</p>`).join('')}
+            </div>
+            ${n.docCode ? `
+              <div class="panel panel-pad mt14 between items-center gap8">
+                <strong class="small">${esc(n.docCode)}</strong>
+                <button type="button" class="btn ghost sm" onclick="toast('Đang tải ${esc(n.docCode)}.pdf...', false)">${icon('download','xs')} Tải PDF</button>
+              </div>
+            ` : ''}
+            ${published ? `
+              <div class="row gap8 wrap mt16">
+                ${reactionDefs.map(r => {
+                  const cnt = r.base + ((n.reactionsMap && n.reactionsMap[r.key]) ? n.reactionsMap[r.key].length : 0);
+                  const active = u && n.reactionsMap[r.key] && n.reactionsMap[r.key].includes(u.id);
+                  return `<button type="button" class="reaction-count-chip ${active ? 'active' : ''}" data-action="pick-reaction" data-id="${n.id}" data-key="${r.key}"><span class="rc-emoji">${r.emoji}</span><span class="rc-num">${cnt}</span></button>`;
+                }).join('')}
+              </div>
+            ` : ''}
+            ${canApprove ? `
+              <div class="panel panel-pad mt16">
+                <strong class="small" style="display:block;margin-bottom:10px">Phê duyệt bản tin</strong>
+                <div class="row gap8">
+                  <button type="button" class="btn danger ghost grow" data-action="toggle-news-reject" data-id="${n.id}">Từ chối</button>
+                  <button type="button" class="btn primary grow" data-action="approve-news" data-id="${n.id}">Phê duyệt</button>
+                </div>
+                ${inlineReject ? `
+                  <form id="reject-news-form" data-id="${n.id}" class="stack gap8 mt12" novalidate>
+                    <textarea name="reason" rows="2" placeholder="Lý do từ chối..." required></textarea>
+                    <button type="submit" class="btn danger">Xác nhận từ chối</button>
+                  </form>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+          ${published ? mStickyFooter(`
+            <button type="button" class="btn ${hasClapped ? 'primary' : 'ghost'}" data-action="pick-reaction" data-id="${n.id}" data-key="clap">👏 Đồng lòng</button>
+            <button type="button" class="btn ${isRead ? 'gold-btn' : 'primary'} grow" data-action="toggle-read-news" data-id="${n.id}">${icon('checkCircle','sm')} ${isRead ? 'Đã xác nhận đọc' : 'Đánh dấu đã đọc'}</button>
+          `) : ''}
+        </div>
+      `;
+    }
     return `
       <div class="news-article-page-wrap">
         <div class="mb16 row between items-center">

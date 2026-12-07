@@ -179,6 +179,47 @@ function rewardLabel(a) {
       </div>` : empty('Bạn chưa nộp hoặc giới thiệu hồ sơ nào.');
 
       const openJobs = jobs.map((j, i) => ({ j, i })).filter(({ j }) => j.status !== 'closed');
+      if (typeof isMobileShell === 'function' && isMobileShell()) {
+        return `
+          <div class="m-page">
+            ${mTopbar({ title: 'Tuyển dụng' })}
+            <div class="m-section-head"><h3>Vị trí đang tuyển (${openJobs.length})</h3></div>
+            <div class="m-pad stack gap10">
+              ${openJobs.length ? openJobs.map(({ j, i }) => `
+                <article class="panel panel-pad stack gap8">
+                  <div class="between items-center gap8">
+                    <span class="caption muted">${esc(j.department)}</span>
+                    <span class="badge st-green nowrap">${j.openings ? j.openings + ' chỉ tiêu' : S.recruitment.openings}</span>
+                  </div>
+                  <strong style="font-size:16px">${esc(j.title)}</strong>
+                  <p class="small muted m0">${esc(j.description)}</p>
+                  ${j.deadline ? `<span class="caption muted num">Hạn nộp: ${esc(j.deadline)}</span>` : ''}
+                  <div class="row gap8 mt4">
+                    <button type="button" class="btn primary grow" data-action="apply-job" data-index="${i}">Tự ứng tuyển</button>
+                    <button type="button" class="btn ghost grow" data-action="refer-job" data-index="${i}">Giới thiệu</button>
+                  </div>
+                </article>
+              `).join('') : mEmptyState({ iconName: 'briefcase', title: 'Chưa có vị trí đang mở' })}
+            </div>
+            <div class="m-section-gap"></div>
+            <div class="m-section-head"><h3>Hồ sơ của tôi (${myApps.length})</h3></div>
+            <div class="m-flat-list">
+              ${myApps.length ? myApps.map(a => {
+                const st = getRecruitStatus(a);
+                return mFlatRow({
+                  code: `#${a.id} · ${a.type === 'internal' ? 'Nội bộ' : 'Giới thiệu'}`,
+                  title: `${a.candidate} · ${jobs[a.job]?.title || ''}`,
+                  badgeHtml: `<span class="badge ${esc(st.cls)} nowrap">${esc(st.label)}</span>`,
+                  metaLeft: a.lastNotice || 'Đang theo dõi',
+                  metaRight: shortDate(a.date),
+                  action: 'open-application',
+                  id: a.id
+                });
+              }).join('') : mEmptyState({ iconName: 'inbox', title: 'Bạn chưa nộp hoặc giới thiệu hồ sơ nào' })}
+            </div>
+          </div>
+        `;
+      }
       return heading(S.nav.recruitment, S.recruitment.description) + `
         <div class="between wrap gap12 mb16">
           <span class="small muted">${openJobs.length} vị trí đang mở</span>
@@ -205,6 +246,66 @@ function rewardLabel(a) {
       if (q && !normalize(j.title + ' ' + j.department).includes(q)) return false;
       return true;
     });
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const probationApps = allApps.filter(a => canConfirmTrial(a));
+      const filterChips = [
+        { key: 'all', label: 'Tất cả', count: jobs.length },
+        { key: 'open', label: 'Đang mở', count: openCount },
+        { key: 'closed', label: 'Đã đóng', count: jobs.length - openCount }
+      ];
+      return `
+        <div class="m-page ${canPostJob ? 'm-has-fab' : ''}">
+          ${mTopbar({
+            title: 'Tuyển dụng',
+            actionsHtml: canPostJob ? `<button type="button" class="m-icon-btn" data-action="open-new-job" aria-label="Đăng tin tuyển dụng">${icon('plus', 'sm')}</button>` : ''
+          })}
+          <div class="m-kpi-strip">
+            <div class="m-kpi-cell"><span class="m-kpi-val num is-success">${openCount}</span><span class="m-kpi-lbl">Vị trí mở</span></div>
+            <div class="m-kpi-cell"><span class="m-kpi-val num">${allApps.length}</span><span class="m-kpi-lbl">Tổng hồ sơ</span></div>
+            <div class="m-kpi-cell"><span class="m-kpi-val num">${totalHired}/${totalOpenings}</span><span class="m-kpi-lbl">Chỉ tiêu (${fillPct}%)</span></div>
+          </div>
+          ${mChipStrip(filterChips, jobFilter, 'set-job-status-filter', 'data-status')}
+          <div class="m-pad" style="background:var(--surface);border-bottom:1px solid var(--line)">
+            <div class="m-search-box" style="margin-bottom:0">
+              <span class="m-search-ico">${icon('search', 'sm')}</span>
+              <input id="recruit-search" type="search" inputmode="search" placeholder="Tìm vị trí hoặc phân xưởng..." value="${esc(state.recruitFilter?.search || '')}" aria-label="Tìm vị trí tuyển dụng">
+            </div>
+          </div>
+          ${probationApps.length ? `
+            <div class="m-section-head"><h3>Chờ duyệt thử việc (${probationApps.length})</h3></div>
+            <div class="m-flat-list">
+              ${probationApps.slice(0, 3).map(a => mFlatRow({
+                code: `#${a.id} · Thử việc`,
+                title: `${a.candidate} · ${jobs[a.job]?.title || ''}`,
+                badgeHtml: `<span class="badge st-amber nowrap">Chờ xác nhận</span>`,
+                metaLeft: `GT: ${personName(a.owner)}`,
+                action: 'open-application',
+                id: a.id
+              })).join('')}
+            </div>
+            <div class="m-section-gap"></div>
+          ` : ''}
+          <div class="m-section-head"><h3>Danh sách vị trí (${filteredJobs.length})</h3></div>
+          <div class="m-flat-list">
+            ${filteredJobs.length ? filteredJobs.map(({ j, i }) => {
+              const jApps = allApps.filter(a => a.job === i);
+              const jHired = jApps.filter(a => getRecruitStatus(a).id === 'hired' || a.trialConfirmed).length;
+              const isClosed = j.status === 'closed';
+              return mFlatRow({
+                code: j.department,
+                title: j.title,
+                badgeHtml: `<span class="badge ${isClosed ? 'st-slate' : 'st-green'} nowrap">${isClosed ? 'Đã đóng' : 'Đang mở'}</span>`,
+                metaLeft: `Tuyển ${jHired}/${j.openings || 1} · Hạn ${j.deadline || '31/12/2026'}`,
+                metaRight: `${jApps.length} hồ sơ`,
+                action: 'open-job-detail',
+                extraAttr: `data-index="${i}"`
+              });
+            }).join('') : mEmptyState({ iconName: 'briefcase', title: 'Không tìm thấy vị trí phù hợp' })}
+          </div>
+          ${canPostJob ? mFab({ label: 'Đăng tin', iconName: 'plus', action: 'open-new-job' }) : ''}
+        </div>
+      `;
+    }
 
     const miniStages = [
       { id: 'received', label: 'Tiếp nhận', color: '#2563EB' },
@@ -310,6 +411,38 @@ function rewardLabel(a) {
     `;
   }
 
+  function openRecruitFilterSheet() {
+    const typeFilter = state.recruitFilter?.type || 'all';
+    const sortMode = state.recruitFilter?.sort || 'date-desc';
+    openBottomSheet({
+      id: 'recruit-filter',
+      title: 'Lọc & Sắp xếp hồ sơ',
+      bodyHtml: `
+        <div class="stack gap14">
+          <div class="field">
+            <label>Nguồn hồ sơ</label>
+            <div class="m-option-list">
+              <button type="button" class="m-option-btn ${typeFilter === 'all' ? 'is-active' : ''}" data-action="m-set-recruit-type" data-value="all"><span>Tất cả nguồn</span>${typeFilter === 'all' ? icon('check', 'sm') : ''}</button>
+              <button type="button" class="m-option-btn ${typeFilter === 'internal' ? 'is-active' : ''}" data-action="m-set-recruit-type" data-value="internal"><span>Ứng tuyển nội bộ</span>${typeFilter === 'internal' ? icon('check', 'sm') : ''}</button>
+              <button type="button" class="m-option-btn ${typeFilter === 'external' ? 'is-active' : ''}" data-action="m-set-recruit-type" data-value="external"><span>Giới thiệu ngoài</span>${typeFilter === 'external' ? icon('check', 'sm') : ''}</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Sắp xếp</label>
+            <div class="m-option-list">
+              <button type="button" class="m-option-btn ${sortMode === 'date-desc' ? 'is-active' : ''}" data-action="m-set-recruit-sort" data-value="date-desc"><span>Mới nhất trước</span>${sortMode === 'date-desc' ? icon('check', 'sm') : ''}</button>
+              <button type="button" class="m-option-btn ${sortMode === 'name-asc' ? 'is-active' : ''}" data-action="m-set-recruit-sort" data-value="name-asc"><span>Tên ứng viên A–Z</span>${sortMode === 'name-asc' ? icon('check', 'sm') : ''}</button>
+            </div>
+          </div>
+        </div>
+      `,
+      footerHtml: `
+        <button type="button" class="btn ghost grow" data-action="reset-job-filters">Đặt lại</button>
+        <button type="button" class="btn primary grow" data-action="close-bottom-sheet">Xong</button>
+      `
+    });
+  }
+
   function renderJobDetailPage(jobIdxParam) {
     const u = currentUser();
     const jobs = getJobs();
@@ -408,6 +541,76 @@ function rewardLabel(a) {
     const deadlineHint = deadlineDaysLeft !== null
       ? (deadlineDaysLeft < 0 ? 'Đã quá hạn nộp hồ sơ' : `Còn ${deadlineDaysLeft} ngày so với ngày hệ thống (${dateLabel(ENV.businessDate)})`)
       : 'Hạn nộp hồ sơ';
+
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const mFilterCount = typeFilter !== 'all' ? 1 : 0;
+      const stageItems = [
+        { key: 'all', label: 'Tất cả', count: allApps.length },
+        ...RECRUIT_STATUSES.map(st => ({ key: st.id, label: st.label, count: allApps.filter(a => getRecruitStatus(a).id === st.id).length }))
+      ];
+      return `
+        <div class="m-page">
+          ${mSubpageHeader({
+            title: job.title,
+            fallback: 'recruitment',
+            rightHtml: recruiter(u) ? `<button type="button" class="m-icon-btn" data-action="refer-job" data-index="${idx}" aria-label="Thêm ứng viên">${icon('plus', 'sm')}</button>` : ''
+          })}
+          <div class="m-seg-wrap" role="tablist">
+            <button type="button" class="m-seg-btn ${tab === 'pipeline' ? 'is-active' : ''}" data-action="set-job-detail-tab" data-tab="pipeline">Hồ sơ (${allApps.length})</button>
+            <button type="button" class="m-seg-btn ${tab === 'info' ? 'is-active' : ''}" data-action="set-job-detail-tab" data-tab="info">Chi tiết vị trí</button>
+          </div>
+          ${tab === 'info' ? `
+            <div class="m-sub-body">
+              <div class="m-detail-meta">
+                <h2 style="font-size:17px;margin:0 0 6px">${esc(job.title)}</h2>
+                <p class="small muted m0">${esc(job.description)}</p>
+              </div>
+              <dl class="m-kv-list" style="border-radius:12px;border:1px solid var(--line)">
+                <div class="m-kv-row"><dt>Phân xưởng</dt><dd>${esc(job.department)}</dd></div>
+                <div class="m-kv-row"><dt>Thời gian</dt><dd>${esc(job.schedule)}</dd></div>
+                <div class="m-kv-row"><dt>Hạn nộp</dt><dd class="num">${esc(job.deadline || '31/12/2026')}</dd></div>
+                <div class="m-kv-row"><dt>Chỉ tiêu</dt><dd class="num">Đã tuyển ${hiredCount}/${openings}</dd></div>
+              </dl>
+            </div>
+          ` : `
+            ${mChipStrip(stageItems, stageFilter, 'set-job-stage-filter', 'data-stage')}
+            <div class="m-filter-bar">
+              <div class="m-filter-left">
+                <button type="button" class="m-filter-pill ${mFilterCount ? 'is-on' : ''}" data-action="open-recruit-filter-sheet">
+                  ${icon('filter', 'xs')} <span>Lọc</span>
+                  ${mFilterCount ? `<span class="m-filter-count num">${mFilterCount}</span>` : ''}
+                </button>
+                <span class="caption muted num">${apps.length}/${allApps.length} hồ sơ</span>
+              </div>
+              <button type="button" class="m-filter-pill" data-action="cycle-job-sort">
+                <span>${sortMode === 'name-asc' ? 'Tên A–Z' : 'Mới nhất'}</span>
+              </button>
+            </div>
+            <div class="m-flat-list">
+              ${apps.length ? apps.map(a => {
+                const st = getRecruitStatus(a);
+                const ownerName = personName(a.owner);
+                const lastDate = (a.history && a.history.length ? a.history[a.history.length - 1].at : null) || a.date || a.created;
+                return mFlatRow({
+                  code: `#${a.id} · ${a.type === 'internal' ? 'Nội bộ' : 'Giới thiệu'}`,
+                  title: a.candidate,
+                  badgeHtml: `<span class="badge ${esc(st.cls)} nowrap">${esc(st.label)}</span>`,
+                  metaLeft: `GT: ${ownerName}`,
+                  metaRight: shortDate(lastDate),
+                  action: 'open-application',
+                  id: a.id
+                });
+              }).join('') : mEmptyState({
+                iconName: 'users',
+                title: 'Không có hồ sơ phù hợp',
+                actionLabel: allApps.length ? 'Xóa bộ lọc' : '',
+                action: allApps.length ? 'reset-job-filters' : ''
+              })}
+            </div>
+          `}
+        </div>
+      `;
+    }
 
     const stageClass = stId => 'jb-st-' + (stId || 'received');
     const getLastDate = a => (a.history && a.history.length ? a.history[a.history.length - 1].at : null) || a.date || a.created;
@@ -1057,6 +1260,58 @@ function rewardLabel(a) {
     if (!u || !recruiter(u)) {
       return empty();
     }
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: 'Đăng tuyển dụng', fallback: 'recruitment' })}
+          <div class="m-sub-body">
+            <form id="new-job-form" class="stack gap14" novalidate>
+              <div class="field">
+                <label for="new-job-title">Tiêu đề vị trí *</label>
+                <input name="title" id="new-job-title" placeholder="VD: Kỹ sư vận hành máy sấy thăng hoa" maxlength="120" required>
+              </div>
+              <div class="field">
+                <label for="new-job-dept">Phân xưởng / Bộ phận</label>
+                <select name="department" id="new-job-dept">
+                  <option value="Sấy lạnh">Sấy lạnh</option>
+                  <option value="Đóng gói">Đóng gói</option>
+                  <option value="Trích ly">Trích ly</option>
+                  <option value="Kỹ thuật">Kỹ thuật &amp; Bảo trì</option>
+                  <option value="QA lab">QA lab</option>
+                  <option value="Kho vận">Kho &amp; Logistics</option>
+                  <option value="Nhân sự">Nhân sự &amp; HC</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="new-job-sched">Thời gian làm việc</label>
+                <select name="schedule" id="new-job-sched">
+                  <option value="Toàn thời gian · Khối Sản xuất">Toàn thời gian · Khối Sản xuất</option>
+                  <option value="Theo kế hoạch vận hành phân xưởng">Theo kế hoạch vận hành phân xưởng</option>
+                  <option value="Giờ hành chính (HC)">Giờ hành chính (HC)</option>
+                  <option value="Kế hoạch luân phiên xưởng">Kế hoạch luân phiên xưởng</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="new-job-deadline">Hạn nộp hồ sơ</label>
+                <input name="deadline" id="new-job-deadline" type="text" placeholder="VD: 31/12/2026" value="31/12/2026">
+              </div>
+              <div class="field">
+                <label for="new-job-openings">Số lượng chỉ tiêu</label>
+                <input name="openings" id="new-job-openings" type="number" inputmode="numeric" min="1" max="50" value="1">
+              </div>
+              <div class="field">
+                <label for="new-job-desc">Mô tả công việc *</label>
+                <textarea name="description" id="new-job-desc" rows="4" placeholder="Trách nhiệm, an toàn, yêu cầu kinh nghiệm..." maxlength="1000" required></textarea>
+              </div>
+            </form>
+          </div>
+          ${mStickyFooter(`
+            <button type="button" class="btn ghost" data-action="back-to-recruitment">${esc(S.common.cancel)}</button>
+            <button type="submit" form="new-job-form" class="btn primary grow">${icon('plus', 'sm')} Đăng thông báo</button>
+          `)}
+        </div>
+      `;
+    }
     return `<div class="form-page-wrap">
       <div class="nav-back-row">
         <div>
@@ -1158,6 +1413,34 @@ function renderApplicationFormPage() {
     const u=currentUser(),ctx=state.formContext||{jobIndex:0,type:'internal'},job=S.jobs[ctx.jobIndex];
     if(!u||!job)return empty();
     const type=ctx.type;
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: type==='internal'?S.recruitment.apply:S.recruitment.refer, fallback: 'recruitment' })}
+          <div class="m-sub-body">
+            <div class="m-detail-meta">
+              <strong style="display:block;font-size:15px">${esc(job.title)}</strong>
+              <span class="small muted">${esc(job.department)} · ${esc(S.recruitment.factory)}</span>
+            </div>
+            <form id="application-form" data-job="${ctx.jobIndex}" data-type="${type}" class="stack gap14" novalidate>
+              <div class="field"><label for="candidate-name">${S.recruitment.name}</label><input name="name" id="candidate-name" maxlength="100" value="${type==='internal'?esc(u.name):''}" ${type==='internal'?'readonly':''}></div>
+              ${type==='external'?`
+                <div class="field"><label for="candidate-phone">${S.recruitment.phone}</label><input name="phone" id="candidate-phone" type="tel" inputmode="tel" placeholder="${S.recruitment.phonePlaceholder}" maxlength="12"></div>
+                <div class="field"><label for="application-cv">${S.recruitment.cv}</label><input id="application-cv" name="cv" type="file" accept="application/pdf" class="sr-only"><button class="file-zone" type="button" data-action="choose-cv">${icon('upload')}<span><span id="application-cv-name">${S.recruitment.cv}</span><small class="muted" style="display:block">${S.recruitment.cvHelp}</small></span></button></div>
+                <label class="check"><input name="consent" type="checkbox"><span>${S.recruitment.consent}</span></label>
+              `:`
+                <div class="field"><label for="candidate-code">${S.login.employeeCode}</label><input id="candidate-code" value="${esc(u.id)}" readonly></div>
+                <p class="notice m0">${S.recruitment.autofill}</p>
+              `}
+            </form>
+          </div>
+          ${mStickyFooter(`
+            <button type="button" class="btn ghost" data-action="back-to-recruitment">${esc(S.common.cancel)}</button>
+            <button type="submit" form="application-form" class="btn primary grow">${icon('send', 'sm')} ${esc(S.recruitment.send)}</button>
+          `)}
+        </div>
+      `;
+    }
     return `<div class="form-page-wrap">
       <div class="nav-back-row">
         <div><h1>${type==='internal'?S.recruitment.apply:S.recruitment.refer}</h1><p class="small muted mt8">${esc(job.title)} · ${esc(job.department)} · ${S.recruitment.factory}</p></div>
@@ -1564,6 +1847,75 @@ async function submitApplication(form) {
       }
     }
 
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      const fb = (isRec || hrStaff(u)) ? ('job-detail/' + a.job) : 'recruitment';
+      return `
+        <div class="m-page m-has-sticky-footer">
+          ${mSubpageHeader({ title: a.candidate, fallback: fb })}
+          <div class="m-sub-body">
+            <div class="m-detail-meta">
+              <div class="between items-center gap8 mb8">
+                ${applicationStatusBadge(a)}
+                <span class="caption muted num">#${esc(a.id)}</span>
+              </div>
+              <h2 style="font-size:18px;margin:0 0 4px">${esc(a.candidate)}</h2>
+              <p class="small muted m0">${esc(S.jobs[a.job]?.title || '')} · ${a.type==='internal'?S.recruitment.internal:S.recruitment.external}</p>
+            </div>
+            <dl class="m-kv-list mb14" style="border-radius:12px;border:1px solid var(--line)">
+              <div class="m-kv-row"><dt>${S.recruitment.referrer}</dt><dd>${esc(personName(a.owner))}</dd></div>
+              <div class="m-kv-row"><dt>${S.common.date}</dt><dd class="num">${dateLabel(a.date)}</dd></div>
+              ${a.type==='external' ? `<div class="m-kv-row"><dt>${S.recruitment.phone}</dt><dd class="num">${esc(a.phone)}</dd></div>` : ''}
+              ${a.type==='external' ? `<div class="m-kv-row"><dt>CV PDF</dt><dd>${a.cv?`<button type="button" class="btn ghost sm" data-action="download-cv" data-id="${a.id}">${icon('download','xs')} Tải CV</button>`:'<span class="badge st-red">Chưa có</span>'}</dd></div>` : ''}
+            </dl>
+            ${renderStageInfoCard(a, st)}
+            ${isRec ? `
+              <div class="m-section-head" style="padding:12px 0 6px;background:transparent"><h3>Lịch sử xử lý</h3></div>
+              <div class="m-flat-list" style="border-radius:12px;border:1px solid var(--line);overflow:hidden">
+                ${(a.history || []).map(h => {
+                  const toSt = RECRUIT_STATUSES.find(s => s.id === (h.to || h.step)) || { label: h.to, cls: 'st-slate' };
+                  return `
+                    <div class="m-flat-row" style="cursor:default">
+                      <div class="m-flat-body">
+                        <span class="m-flat-top"><span class="badge ${toSt.cls}">${esc(toSt.label)}</span><span class="caption muted num">${dateLabel(h.at || h.date)}</span></span>
+                        <strong class="m-flat-title">${esc(h.note || personName(h.by || 'Hệ thống'))}</strong>
+                        <span class="caption muted">${esc(personName(h.by || 'Hệ thống'))}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              ${!isTerminal ? `
+                <div class="row gap8 wrap mt14">
+                  <button type="button" class="btn ghost ${inlineMode==='info'?'active':''}" data-action="toggle-recruit-inline" data-mode="info">${icon('clock','xs')} Bổ sung</button>
+                  <button type="button" class="btn ghost ${inlineMode==='status'?'active':''}" data-action="toggle-recruit-inline" data-mode="status">${icon('arrow','xs')} Chuyển bước</button>
+                  <button type="button" class="btn danger ghost ${inlineMode==='reject'?'active':''}" data-action="toggle-recruit-inline" data-mode="reject">${icon('close','xs')} Từ chối</button>
+                </div>
+                ${inlineMode === 'status' ? `
+                  <form id="recruit-change-status-form" data-id="${a.id}" class="panel panel-pad stack gap10 mt12" novalidate>
+                    <div class="field"><label for="recruit-new-status">Trạng thái mới</label><select name="status" id="recruit-new-status">${RECRUIT_STATUSES.filter(s => ['start','active','waiting'].includes(s.type)).map(s => `<option value="${s.id}" ${s.id===st.id?'selected':''}>${s.label}</option>`).join('')}</select></div>
+                    <div class="field"><label for="recruit-status-note">Ghi chú</label><input name="note" id="recruit-status-note" placeholder="Lịch hẹn / đánh giá..."></div>
+                    <button type="submit" class="btn primary">Lưu cập nhật</button>
+                  </form>
+                ` : ''}
+                ${inlineMode === 'info' ? `
+                  <form id="recruit-req-info-form" data-id="${a.id}" class="panel panel-pad stack gap10 mt12" novalidate>
+                    <div class="field"><label for="recruit-info-note">Thông tin cần bổ sung</label><textarea name="note" id="recruit-info-note" rows="3" required></textarea></div>
+                    <button type="submit" class="btn primary">Gửi yêu cầu</button>
+                  </form>
+                ` : ''}
+                ${inlineMode === 'reject' ? `
+                  <form id="recruit-reject-form" data-id="${a.id}" class="panel panel-pad stack gap10 mt12" novalidate>
+                    <div class="field"><label for="recruit-reject-reason">Lý do từ chối *</label><textarea name="reason" id="recruit-reject-reason" rows="3" required></textarea></div>
+                    <button type="submit" class="btn danger">Xác nhận Từ chối</button>
+                  </form>
+                ` : ''}
+              ` : ''}
+            ` : ''}
+          </div>
+          ${primaryCta ? mStickyFooter(primaryCta.replace('class="btn primary"', 'class="btn primary grow"')) : ''}
+        </div>
+      `;
+    }
     return `
       <div class="subpage-container">
         ${backRow(a.candidate + ' · ' + (S.jobs[a.job]?.title || 'Ứng viên'), (isRec || hrStaff(u)) ? ('job-detail/' + a.job) : 'recruitment')}

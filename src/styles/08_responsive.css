@@ -188,7 +188,9 @@
     body.previewing #app { height:calc(100% - 32px); }
     body.previewing .preview-exit { display:flex; position:fixed; right:24px; top:24px; z-index:200; gap:8px; }
     body.previewing .modal-layer { border-radius:0; }
-    .toast-stack { position:absolute; bottom:24px; right:24px; z-index:160; display:flex; flex-direction:column; gap:8px; max-width:420px; pointer-events:none; }
+    .toast-stack { position:fixed; bottom:24px; right:24px; z-index:260; display:flex; flex-direction:column; gap:8px; max-width:420px; pointer-events:none; }
+    html[data-mobile="true"] .toast-stack { left:12px; right:12px; bottom:calc(80px + env(safe-area-inset-bottom,0px)); max-width:none; }
+    html[data-shell="mobile-landscape"] .toast-stack { left:72px; right:16px; bottom:16px; max-width:420px; }
     .toast { display:flex; align-items:flex-start; gap:12px; padding:16px 20px; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--success); border-radius:var(--r-input); font-size:14px; line-height:1.8; pointer-events:auto; }
     .toast.error { border-left-color:var(--danger); }
     .toast .icon { margin-top:2px; color:var(--success); }

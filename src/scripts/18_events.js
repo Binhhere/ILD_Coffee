@@ -427,6 +427,7 @@ function resetKioskTimer() {
     if(action==='rest-lock'){event.preventDefault();animateAndTriggerRestLock(control);return;}
     if(DEMO_LOCK&&DEMO_BLOCKED_ACTIONS.has(action)){event.preventDefault();toast(S.common.denied);return;}
     if(action==='modal-scrim'){if(event.target===control)closeModal();return;}
+    if(action==='close-bottom-sheet'){if(control.id==='m-sheet-backdrop'&&event.target!==control)return;if(typeof closeBottomSheet==='function')closeBottomSheet();return;}
     if(!['checkbox','radio','range'].includes(control.type)) event.preventDefault();
     switch(action){
       case 'close-drag-shelf': {
@@ -862,9 +863,12 @@ function resetKioskTimer() {
         break;
       }
       case 'logout-pill':{const wrap=control.closest('.logout-wrap');if(event.detail!==0&&(state_lastPointer==='touch'||state_lastPointer==='pen')&&!wrap.classList.contains('hint'))wrap.classList.add('hint');else startLogout();break;}
-      case 'search':openSearch();break;
+      case 'search':if(typeof isMobileShell==='function'&&isMobileShell()&&typeof openMobileSearch==='function')openMobileSearch();else openSearch();break;
+      case 'open-mobile-search':if(typeof openMobileSearch==='function')openMobileSearch();else openSearch();break;
+      case 'open-mobile-notifications':if(typeof openMobileNotifications==='function')openMobileNotifications();break;
       case 'search-result':
-        closeModal();
+        if(typeof closeBottomSheet==='function'&&state.bottomSheet)closeBottomSheet(true);
+        closeModal(true,true,true);
         if(control.dataset.kind==='module') go(id);
         else if(control.dataset.kind==='ticket') openTicket(id);
         else if(control.dataset.kind==='news') openNewsArticle(id);
@@ -877,7 +881,7 @@ function resetKioskTimer() {
         }
         break;
       case 'notifications':state.popover=!state.popover;if(state.popover){state.profileMenuOpen=false;state.dragShelfOpen=false;}renderHeader();break;
-      case 'notifications-read':db.notifications.filter(n=>n.to===state.userId).forEach(n=>n.read=true);persist();renderHeader();toast(S.notifications.allRead);break;
+      case 'notifications-read':db.notifications.filter(n=>n.to===state.userId).forEach(n=>n.read=true);persist();renderHeader();if(state.bottomSheet?.id==='mobile-notifications'&&typeof openMobileNotifications==='function')openMobileNotifications();toast(S.notifications.allRead);break;
       case 'open-notification':openNotification(id);break;
       case 'new-ticket':openTicketForm();break;
       case 'new-service-ticket':openTicketForm(control.dataset.anonymous==='true', control.dataset.service||null, control.dataset.ticketType||'request');break;
@@ -1780,6 +1784,7 @@ function resetKioskTimer() {
       if(state.dragShelfOpen){state.dragShelfOpen=false;renderHeader();return;}
       if(state.profileMenuOpen){state.profileMenuOpen=false;renderHeader();}
       if(state.topnavMoreOpen){state.topnavMoreOpen=false;renderHeader();}
+      if(state.bottomSheet&&typeof closeBottomSheet==='function'){closeBottomSheet();return;}
       if(state.modal)closeModal();
       else if(state.popover){state.popover=false;renderHeader();}
       else if(state.drawer){state.drawer=false;$('#sidebar')?.classList.remove('drawer-open');$('.drawer-scrim')?.classList.remove('open');}
@@ -2007,6 +2012,8 @@ function resetKioskTimer() {
   ['pointerdown','pointerup','pointermove','pointercancel','pointerover','pointerout','keydown','keyup'].forEach(type=>document.addEventListener(type,kioskActivity,{capture:true,passive:true}));
   document.addEventListener('visibilitychange',checkKioskOnReturn);window.addEventListener('focus',checkKioskOnReturn);
   window.addEventListener('hashchange',()=>{
+    if (state.bottomSheet && typeof closeBottomSheet === 'function') closeBottomSheet(true);
+    if (state.modal) closeModal(true, true, true);
     const p = parseRoute(location.hash);
     const guestAllowed = ['settings','privacy','forgot'].includes(p.route);
     if (!currentUser() && !guestAllowed) {
@@ -2017,12 +2024,19 @@ function resetKioskTimer() {
     state.routeParam = p.param;
     state.drawer = false;
     state.popover = false;
-    closeModal(true);
     if (currentUser()) {
       renderShell();
       showRouteBrew();
     } else {
       renderShell();
+    }
+  });
+  window.addEventListener('popstate',()=>{
+    if (state.bottomSheet && !(history.state && history.state.__mSheet) && typeof closeBottomSheet === 'function') {
+      closeBottomSheet(true);
+    }
+    if (state.modal && !(history.state && history.state.__mModal)) {
+      closeModal(true, true, true);
     }
   });
   let lastMinute='';

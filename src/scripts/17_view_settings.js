@@ -53,7 +53,7 @@ const Settings = {
       this.save();
       this.applyTheme();
       clearTimeout(window.__settingsDebounce);
-      window.__settingsDebounce = setTimeout(() => { toast('Đã lưu cài đặt', false, 1200); }, 800);
+      window.__settingsDebounce = setTimeout(() => { toast('Đã lưu cài đặt'); }, 800);
     },
     save() {
       if (state.kiosk) return;
@@ -87,12 +87,16 @@ const Settings = {
     },
     applyTheme() {
       const dark = this.isDark();
+      const shellMode = typeof getShellMode === 'function' ? getShellMode() : 'desktop';
+      const mobileActive = shellMode === 'mobile-portrait' || shellMode === 'mobile-landscape';
       document.documentElement.setAttribute('data-night', dark ? 'true' : 'false');
       document.documentElement.setAttribute('data-concept', 'espresso');
-      document.documentElement.setAttribute('data-density', this.data.density);
+      document.documentElement.setAttribute('data-shell', shellMode);
+      document.documentElement.setAttribute('data-mobile', mobileActive ? 'true' : 'false');
+      document.documentElement.setAttribute('data-density', mobileActive ? 'comfortable' : this.data.density);
       document.documentElement.setAttribute('data-motion', this.data.motion);
       const fontSizes = ['15px', '16px', '18px'];
-      const chosenFs = fontSizes[this.data.fontScale] || '16px';
+      const chosenFs = mobileActive ? '16px' : (fontSizes[this.data.fontScale] || '16px');
       document.documentElement.style.setProperty('--root-fs', chosenFs);
       document.documentElement.style.fontSize = chosenFs;
       document.documentElement.setAttribute('data-nav', 'top');
@@ -106,6 +110,12 @@ const Settings = {
         const isPhone = this.data.deviceMode === 'phone' && window.innerWidth >= 900;
         device.classList.toggle('is-phone', isPhone);
       }
+      if (this._lastShellMode && this._lastShellMode !== shellMode && typeof currentUser === 'function' && currentUser() && typeof renderShell === 'function') {
+        this._lastShellMode = shellMode;
+        renderShell();
+        return;
+      }
+      this._lastShellMode = shellMode;
     }
   };
 
@@ -493,7 +503,7 @@ function openAccount() { go("account"); return;
   function resetPasswordFlag() {if(!hasRole(currentUser(),'SUPER_ADMIN'))return toast(S.common.denied,true);const u=person($('#reset-account')?.value);if(!u?.username)return;u.mustChange=true;u.passwordChanged=false;persist();toast(S.account.reset);}
   function openMore() { go("more"); return; }
   function openPrivacy() { go("privacy"); return; }
-  function openNotification(id) {const u=currentUser(),n=db.notifications.find(n=>n.id===id&&n.to===u?.id);if(!n)return;n.read=true;persist();state.popover=false;renderHeader();if(n.type==='wish')return openWishDetail(n.target);if(n.type==='ticket'||n.type==='closure')return openTicket(n.target);if(n.type==='news')return openNewsArticle(n.target);if(n.type==='application')return openApplication(n.target);if(n.type==='card'){const c=db.cards.find(c=>c.id===n.target&&canReadCard(c,u));state.recognitionTab=c?.sender===u.id?'sent':canModerateCard(c,u)?'pending':c?.recipient===u.id?'mine':'wall';go('recognition');}else go(n.route);}
+  function openNotification(id) {const u=currentUser(),n=db.notifications.find(n=>n.id===id&&n.to===u?.id);if(!n)return;n.read=true;persist();state.popover=false;if(typeof closeBottomSheet==='function'&&state.bottomSheet)closeBottomSheet(true);renderHeader();if(n.type==='wish')return openWishDetail(n.target);if(n.type==='ticket'||n.type==='closure')return openTicket(n.target);if(n.type==='news')return openNewsArticle(n.target);if(n.type==='application')return openApplication(n.target);if(n.type==='card'){const c=db.cards.find(c=>c.id===n.target&&canReadCard(c,u));state.recognitionTab=c?.sender===u.id?'sent':canModerateCard(c,u)?'pending':c?.recipient===u.id?'mine':'wall';go('recognition');}else go(n.route);}
 
 function renderSettingsPage(tabParam) {
     const u = currentUser();

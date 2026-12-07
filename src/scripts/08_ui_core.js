@@ -235,11 +235,29 @@ function searchData(query,u=currentUser(),data=db) {
 
 // === MODALS & FORM UTILITIES ===
 function setModal(title,body,{wide=false,type='generic',id=null,locked=false}={}) {
-    stopCamera();modalFocus=document.activeElement;state.modal={type,id,locked};
+    stopCamera();
+    if (typeof closeBottomSheet === 'function' && state.bottomSheet) closeBottomSheet(true);
+    modalFocus=document.activeElement;state.modal={type,id,locked};
+    if (!locked && typeof history !== 'undefined' && history.pushState && (!history.state || !history.state.__mModal)) {
+      try { history.pushState({ ...(history.state || {}), __mModal: true }, ''); } catch (e) {}
+    }
+    const sc = $('#content-scroll'); if (sc) sc.classList.add('is-scroll-locked');
     $('#modal-root').innerHTML=`<div class="modal-layer" data-action="modal-scrim"><section class="modal ${wide?'wide':''}" role="dialog" aria-modal="true" aria-labelledby="modal-title"><header class="modal-header"><h2 id="modal-title">${esc(title)}</h2>${!locked?ibtn(S.common.close,'close-modal','close'):''}</header><div class="modal-body">${body}</div></section></div>`;
     later(()=>{const focus=$('[autofocus]', $('#modal-root'))||$('input:not([type="hidden"]),textarea,select,button', $('.modal-body'))||$('.modal-header button');focus?.focus({preventScroll:true});},40);
   }
-  function closeModal(force=false,preserveDraft=true) {if(state.modal?.locked&&!force)return;if(preserveDraft&&state.modal?.type==='ticket-form')saveTicketDraft();stopCamera();state.modal=null;$('#modal-root').innerHTML='';state.ticketToken=null;const previous=modalFocus;modalFocus=null;previous?.focus?.({preventScroll:true});}
+  function closeModal(force=false,preserveDraft=true,fromHistory=false) {
+    if(state.modal?.locked&&!force)return;
+    const hadModal = !!state.modal;
+    if(preserveDraft&&state.modal?.type==='ticket-form')saveTicketDraft();
+    stopCamera();state.modal=null;
+    const sc = $('#content-scroll'); if (sc && !state.bottomSheet) sc.classList.remove('is-scroll-locked');
+    if (!state.bottomSheet) $('#modal-root').innerHTML='';
+    state.ticketToken=null;
+    const previous=modalFocus;modalFocus=null;previous?.focus?.({preventScroll:true});
+    if (!fromHistory && hadModal && typeof history !== 'undefined' && history.state && history.state.__mModal) {
+      try { history.back(); } catch (e) {}
+    }
+  }
   function formError(form,text) {let p=$('.form-error',form);if(!p){p=document.createElement('p');p.className='form-error mt16';p.setAttribute('role','alert');form.append(p);}p.textContent=text;}
   function clearError(form) {$('.form-error',form)?.remove();}
   function validText(value,min=1,max=4000) {return typeof value==='string'&&value.trim().length>=min&&value.trim().length<=max;}

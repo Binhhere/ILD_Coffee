@@ -125,6 +125,12 @@ function renderDemo() {
   function renderTopnav(n) {
     const root = $('#topnav'), u = currentUser();
     if (!root) return;
+    if (typeof isMobileShell === 'function' && isMobileShell()) {
+      root.innerHTML = '';
+      root.hidden = true;
+      return;
+    }
+    root.hidden = false;
     if (!u) {
       root.innerHTML = `<a class="topnav-brand" href="#home" aria-label="${esc(S.app)}">${wordmark(24)}<span class="topnav-brand-text"><span class="brand-company">${S.brand.company}</span><span class="brand-vn">${S.brand.vn}</span></span></a>`;
       return;
@@ -278,6 +284,9 @@ function renderDemo() {
   }
 
   function tabbarMarkup() {
+    if (typeof isMobileShell === 'function' && isMobileShell() && typeof MOBILE_HIDE_TABBAR_ROUTES !== 'undefined' && MOBILE_HIDE_TABBAR_ROUTES.has(state.route)) {
+      return '';
+    }
     const sections = ['tickets', 'news', 'home', 'chatbot', 'more'];
     const solidIcons = {
       tickets: '<path d="M4 5h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6V6a1 1 0 0 1 1-1Z"/><path class="nav-cut" d="M14 8v2m0 4v2"/>',
@@ -286,14 +295,21 @@ function renderDemo() {
       chatbot: '<path d="M18.5 4.2c4 3.5 2.6 10-1.5 14s-9.7 4.6-13 1.3S2.1 9.7 6.1 5.7s8.9-4.5 12.4-1.5Z"/><path class="nav-cut" d="M17.8 4.6c-6.5 1.3-3.5 10.6-12.6 14.5"/>',
       more: '<circle cx="12" cy="7.5" r="4.2"/><path d="M4 20a8 8 0 0 1 16 0v1H4Z"/>'
     };
-    const activeRoute = sections.includes(state.route) ? state.route : 'more';
+    const parent = ROUTE_PARENTS[state.route];
+    const activeRoute = sections.includes(state.route) ? state.route : (sections.includes(parent) ? parent : 'more');
     const labels = { tickets: 'Phiếu', news: S.nav.news, home: S.nav.home, chatbot: S.nav.chatbot, more: 'Cá nhân' };
+    const openTicketCount = (typeof visibleTickets === 'function' && currentUser())
+      ? visibleTickets().filter(t => t.status !== 'done').length
+      : 0;
     return `
       <nav class="tabbar" aria-label="${S.menu}" data-active-index="${sections.indexOf(activeRoute)}">
         ${sections.map(route => {
           const active = activeRoute === route;
           const glyph = active ? `<svg class="icon nav-solid" viewBox="0 0 24 24" aria-hidden="true">${solidIcons[route]}</svg>` : icon(route === 'more' ? 'user' : NAV_ICONS[route], 'sm');
-          return `<a class="tab-item${active ? ' active' : ''}" href="#${route}" aria-label="${esc(labels[route])}"${active ? ' aria-current="page"' : ''}>${glyph}<span>${esc(labels[route])}</span></a>`;
+          const badgeHtml = route === 'tickets' && openTicketCount > 0
+            ? `<span class="tab-badge num" aria-label="${openTicketCount} phiếu mở">${openTicketCount > 99 ? '99+' : openTicketCount}</span>`
+            : '';
+          return `<a class="tab-item${active ? ' active' : ''}" href="#${route}" aria-label="${esc(labels[route])}"${active ? ' aria-current="page"' : ''}>${glyph}${badgeHtml}<span>${esc(labels[route])}</span></a>`;
         }).join('')}
       </nav>
     `;

@@ -72,5 +72,23 @@ const clone = value => JSON.parse(JSON.stringify(value));
     return map[role] || 'Nhân sự iLD Coffee';
   }
   function isCompactOrTouch() {
-    return typeof window !== 'undefined' && (window.innerWidth <= 768 || (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches));
+    return typeof window !== 'undefined' && typeof window.innerWidth === 'number' && (window.innerWidth <= 768 || (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches));
+  }
+  function getShellMode() {
+    if (typeof window === 'undefined' || typeof window.innerWidth !== 'number') return 'desktop';
+    const w = window.innerWidth;
+    const h = typeof window.innerHeight === 'number' ? window.innerHeight : 900;
+    const forcedPhone = typeof Settings !== 'undefined' && Settings.get && Settings.get('deviceMode') === 'phone';
+    if (forcedPhone) return h <= 500 && w > h ? 'mobile-landscape' : 'mobile-portrait';
+    if (h <= 500 && w <= 960) return 'mobile-landscape';
+    if (w < 768) return 'mobile-portrait';
+    if (w < 1024) return 'tablet';
+    return 'desktop';
+  }
+  function isMobileShell() {
+    const m = getShellMode();
+    return m === 'mobile-portrait' || m === 'mobile-landscape';
+  }
+  function isTabletShell() {
+    return getShellMode() === 'tablet';
   }

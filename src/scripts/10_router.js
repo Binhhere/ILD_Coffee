@@ -16,8 +16,10 @@ function parseRoute(hash = location.hash) {
   function go(route, param = null, replace = false) {
     if (typeof stopCremaSpeech === 'function') stopCremaSpeech();
     if (!ALL_ROUTES.includes(route)) route = 'home';
+    if (typeof saveCurrentRouteScroll === 'function') saveCurrentRouteScroll();
     const hash = param ? `#${route}/${param}` : `#${route}`;
-    closeModal(true);
+    if (typeof closeBottomSheet === 'function' && state.bottomSheet) closeBottomSheet(true);
+    closeModal(true, true, true);
     state.drawer = false;
     state.popover = false;
     state.searchOpen = false;
@@ -40,7 +42,9 @@ function parseRoute(hash = location.hash) {
   }
 
   function goBack(fallback = null) {
+    if (typeof closeBottomSheet === 'function' && state.bottomSheet) { closeBottomSheet(); return; }
     closeModal(true);
+    state._restoreScrollOnRender = true;
     if (NAV_HISTORY.length > 0) {
       const prev = NAV_HISTORY.pop();
       if (prev && prev.route) {
@@ -79,26 +83,39 @@ function renderPage(keepScroll=false) {
     const u = currentUser();
     if (!u && !['settings','privacy','forgot'].includes(state.route)) return;
     const root = $('#page'); if (!root) return;
-    const scroll = $('#content-scroll'), top = keepScroll ? scroll.scrollTop : 0;
-    document.body.dataset.route = state.route;
+    const scroll = $('#content-scroll');
+    const savedPos = (state._restoreScrollOnRender && typeof ROUTE_SCROLL_POS !== 'undefined')
+      ? (ROUTE_SCROLL_POS.get(currentScrollKey()) || 0)
+      : 0;
+    state._restoreScrollOnRender = false;
+    const top = keepScroll ? (scroll ? scroll.scrollTop : 0) : savedPos;
+    if (document.body) document.body.dataset.route = state.route;
     if (scroll) scroll.dataset.route = state.route;
     root.dataset.route = state.route;
     if (scroll) {
       let scrollTicking = false;
+      let lastScrollY = top;
       scroll.onscroll = () => {
         if (scrollTicking) return;
         scrollTicking = true;
         requestAnimationFrame(() => {
           scrollTicking = false;
-          const condensed = scroll.scrollTop > 36;
+          const curY = scroll.scrollTop;
+          const condensed = curY > 36;
           if (state.headerCondensed !== condensed) {
             state.headerCondensed = condensed;
             const navEl = $('#topnav');
             if (navEl) navEl.classList.toggle('is-condensed', condensed);
           }
+          const mTop = $('#m-topbar');
+          if (mTop && mTop.classList.contains('m-topbar')) {
+            if (curY > 72 && curY > lastScrollY + 6) mTop.classList.add('is-hidden');
+            else if (curY < lastScrollY - 4 || curY <= 36) mTop.classList.remove('is-hidden');
+          }
+          lastScrollY = curY;
           const topBtn = $('#scroll-top-btn');
           if (topBtn) {
-            const showTop = scroll.scrollTop > 180;
+            const showTop = curY > 180;
             topBtn.hidden = !showTop;
             topBtn.classList.toggle('is-visible', showTop);
           }

@@ -14713,6 +14713,12 @@ function renderPage(keepScroll=false) {
       root.classList.add('entering');
     }
     scroll.scrollTop = top;
+    if (top > 0 && typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        const scNow = $('#content-scroll');
+        if (scNow) scNow.scrollTop = top;
+      });
+    }
     const topBtnInit = $('#scroll-top-btn');
     if (topBtnInit) {
       const showTopInit = scroll.scrollTop > 180;
@@ -26729,11 +26735,8 @@ function resetKioskTimer() {
       }
       case 'go-back': {
         const fallback = control.dataset.fallback || 'home';
-        if (window.history.length > 1) {
-          window.history.back();
-        } else {
-          go(fallback);
-        }
+        if (typeof goBack === 'function') goBack(fallback);
+        else go(fallback, null, true);
         break;
       }
       case 'birthday-secret': {
@@ -28287,10 +28290,13 @@ function resetKioskTimer() {
   window.addEventListener('popstate',()=>{
     if (state.bottomSheet && !(history.state && history.state.__mSheet) && typeof closeBottomSheet === 'function') {
       closeBottomSheet(true);
+      return;
     }
     if (state.modal && !(history.state && history.state.__mModal)) {
       closeModal(true, true, true);
+      return;
     }
+    state._restoreScrollOnRender = true;
   });
   let lastMinute='';
   setInterval(()=>{const minute=new Date().toTimeString().slice(0,5);if(minute!==lastMinute){lastMinute=minute;updateStatusbar();}},1000);

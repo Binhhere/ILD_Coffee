@@ -169,6 +169,12 @@ function renderPage(keepScroll=false) {
       root.classList.add('entering');
     }
     scroll.scrollTop = top;
+    if (top > 0 && typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        const scNow = $('#content-scroll');
+        if (scNow) scNow.scrollTop = top;
+      });
+    }
     const topBtnInit = $('#scroll-top-btn');
     if (topBtnInit) {
       const showTopInit = scroll.scrollTop > 180;

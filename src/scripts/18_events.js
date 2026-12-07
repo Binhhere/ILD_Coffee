@@ -1005,8 +1005,9 @@ function resetKioskTimer() {
       case 'export-all-tickets':exportAllTickets();break;
       case 'export-recruitment-csv':exportRecruitmentCsv();break;
       case 'open-new-job':go('job-new');break;
-      case 'open-talent-pool-new':go('talent-pool-new');break;
-      case 'edit-talent-pool':go('talent-pool-new', id);break;
+      case 'open-talent-pool-new':openTalentPoolForm();break;
+      case 'edit-talent-pool':openTalentPoolForm(id);break;
+      case 'set-recruit-subtab':state.recruitSubTab=control.dataset.tab||'jobs';renderPage(true);break;
       case 'delete-talent-pool':deleteTalentPoolEntry(id);break;
       case 'download-talent-pool-cv':downloadTalentPoolCv(id);break;
       case 'choose-talent-cv':$('#talent-pool-cv')?.click();break;

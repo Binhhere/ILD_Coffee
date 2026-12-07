@@ -138,7 +138,7 @@ function runLogicTests(data = db) {
         const j4 = data.jobs.find(j => j.id === 'J4');
         return !!j1 && !isJobExpired(j1) && !!j4 && isJobExpired(j4) && parseJobDeadlineIso('25/10/2026') === '2026-10-25';
       },
-      // 20. Kho CV dự bị: chuẩn hóa SĐT (1 SĐT = 1 CV), định mức 1 cá nhân + 3 giới thiệu & quyền HR READ-DELETE
+      // 20. Kho hồ sơ: chuẩn hóa SĐT (1 SĐT = 1 CV), định mức 1 cá nhân + 3 giới thiệu & quyền HR READ-DELETE
       () => {
         const normOk = normalizePhoneKey('+84 988.111.222') === '0988111222' && normalizePhoneKey('0977333444') === '0977333444' && normalizePhoneKey('12345') === '';
         const qEmp = talentPoolQuotaStatus('ILD-001', data);
@@ -176,7 +176,7 @@ function runLogicTests(data = db) {
       'Tùy chọn thông báo đồng bộ theo từng tài khoản và không tắt được thông báo khẩn cấp',
       'Chuyển cấp quá hạn SLA 3 tầng (Cấp 2/Cấp 3) và bảo vệ quyền Quản trị tri thức Crema AI',
       'Tin tuyển dụng quá hạn tự động khóa ứng tuyển & giới thiệu ngoài',
-      'Kho CV dự bị chuẩn hóa 1 SĐT = 1 CV, định mức 1+3 và HR READ-DELETE',
+      'Kho hồ sơ chuẩn hóa 1 SĐT = 1 CV, định mức 1+3 và HR READ-DELETE',
       'Tiêu chí tuyển dụng (3 trường) và tính điểm Fit Scorecard (1–5)',
       'Giao diện sáng mặc định và xuất dữ liệu tôn trọng bảo mật phiếu ẩn danh'
     ];

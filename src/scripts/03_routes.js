@@ -50,7 +50,7 @@ const MAIN_ROUTES = ['home', 'tickets', 'recruitment', 'chatbot', 'news', 'recog
     'sla-report': 'Báo cáo hiệu suất SLA',
     'application-new': 'Nộp hồ sơ tuyển dụng',
     'application': 'Chi tiết hồ sơ ứng viên',
-    'talent-pool-new': 'Gửi CV vào kho dự bị',
+    'talent-pool-new': 'Gửi hồ sơ vào kho',
     'news-compose': 'Soạn bản tin',
     'news-article': 'Chi tiết bản tin',
     'card-new': 'Tạo thiệp cảm ơn',

@@ -68,15 +68,15 @@ function addOverviewSamples(data) {
     }
 
     const applicationSamples = [
-      {id:'A-DEMO-01', jobId:'J1', owner:'ILD-001', candidate:'Ứng viên mẫu 01', date:'2026-11-02',
+      {id:'A-DEMO-01', jobId:'J1', owner:'ILD-009', candidate:'Ứng viên mẫu 01', date:'2026-11-02',
         specialty:'Vận hành thiết bị sấy', status:'received', step:0},
       {id:'A-DEMO-02', jobId:'J2', owner:'ILD-007', date:'2026-10-28',
         specialty:'Bảo trì thiết bị cơ điện', status:'screening', step:1,
         updates:[['2026-10-29','change_status','screening','Đang đối chiếu kinh nghiệm bảo trì với yêu cầu vị trí.']]},
-      {id:'A-DEMO-03', jobId:'J3', owner:'ILD-001', candidate:'Ứng viên mẫu 03', date:'2026-10-29',
+      {id:'A-DEMO-03', jobId:'J3', owner:'ILD-010', candidate:'Ứng viên mẫu 03', date:'2026-10-29',
         specialty:'Kiểm nghiệm chất lượng mẫu', status:'waiting', step:1,
         updates:[['2026-10-30','request_info','waiting','Yêu cầu bổ sung CV PDF.']]},
-      {id:'A-DEMO-04', jobId:'J1', owner:'ILD-001', candidate:'Ứng viên mẫu 04', date:'2026-10-26',
+      {id:'A-DEMO-04', jobId:'J1', owner:'ILD-011', candidate:'Ứng viên mẫu 04', date:'2026-10-26',
         specialty:'Theo dõi thông số dây chuyền sấy', status:'interview', step:2,
         interviewDate:'04/11/2026 · 09:00', interviewLocation:'Phòng họp Kỹ thuật', interviewFormat:'Phỏng vấn chuyên môn',
         updates:[
@@ -504,7 +504,7 @@ function addOverviewSamples(data) {
     } catch { return 'list'; }
   };
   let db=migrateData(readStored(STORAGE.data));
-  let state={userId:null,route:'home',kiosk:false,standby:false,drawer:false,popover:false,modal:null,pendingUserId:null,rememberAfterChange:false,settingsTab:'appearance',searchOpen:false,profileMenuOpen:false,headerCondensed:false,dragShelfOpen:false,ticketFilter:'all',ticketTypeFilter:'all',ticketPriorityFilter:'all',ticketSort:'sla',ticketDetailTab:'public',deptCoordOpen:false,justCreatedTicket:null,recognitionSendMenuOpen:false,ticketMine:false,ticketToken:null,currentTicket:null,ticketFiles:[],sendingTicket:false,newsTab:'current',recognitionTab:'wall',chatBusy:false,calendarMonth:10,calendarYear:2026,calendarDay:null,draft:null,tests:null,formContext:null,cardMode:'template',cardTemplate:'t1',drawColor:'#5D4037',drawWidth:4,drawHistory:[],manualBg:'bg1',manualStickers:[],recruitFilter:{search:'',job:'all',type:'all',status:'all',sort:'date-desc'},recruitDeptFilter:'all',newsSearch:'',selectedJob:0,jobDetailTab:'pipeline',jobStageFilter:'all',recruitViewMode:readRecruitView(),jobStatusFilter:'all',appDecisions:{},selectedApps:[],bulkActionMode:'advance',bulkTargetStatus:'next',bulkNotifyUnselected:false,jobSwitcherOpen:false,kanbanHideEmptyAux:false,advancingAppId:null};
+  let state={userId:null,route:'home',kiosk:false,standby:false,drawer:false,popover:false,modal:null,pendingUserId:null,rememberAfterChange:false,settingsTab:'appearance',searchOpen:false,profileMenuOpen:false,headerCondensed:false,dragShelfOpen:false,ticketFilter:'all',ticketTypeFilter:'all',ticketPriorityFilter:'all',ticketSort:'sla',ticketDetailTab:'public',deptCoordOpen:false,justCreatedTicket:null,recognitionSendMenuOpen:false,ticketMine:false,ticketToken:null,currentTicket:null,ticketFiles:[],sendingTicket:false,newsTab:'current',recognitionTab:'wall',chatBusy:false,calendarMonth:10,calendarYear:2026,calendarDay:null,draft:null,tests:null,formContext:null,cardMode:'template',cardTemplate:'t1',drawColor:'#5D4037',drawWidth:4,drawHistory:[],manualBg:'bg1',manualStickers:[],recruitFilter:{search:'',job:'all',type:'all',status:'all',sort:'date-desc'},recruitDeptFilter:'all',recruitSubTab:null,newsSearch:'',selectedJob:0,jobDetailTab:'pipeline',jobStageFilter:'all',recruitViewMode:readRecruitView(),jobStatusFilter:'all',appDecisions:{},selectedApps:[],bulkActionMode:'advance',bulkTargetStatus:'next',bulkNotifyUnselected:false,jobSwitcherOpen:false,kanbanHideEmptyAux:false,advancingAppId:null};
   let epoch=0, audioContext=null, kioskTimer=null, cameraStream=null, cameraTimer=null, particleFrame=null, modalFocus=null, brandTimer=null;
   const timers=new Set();
   const blobUrls=new Set();

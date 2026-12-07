@@ -84,13 +84,18 @@ function mFlatRow({ code = '', title = '', metaLeft = '', metaRight = '', badgeH
             ${action ? `data-action="${esc(action)}"` : ''} ${id ? `data-id="${esc(id)}"` : ''} ${extraAttr}>
       ${iconLeft ? `<span class="m-flat-ico">${icon(iconLeft, 'sm')}</span>` : ''}
       <span class="m-flat-body">
-        ${(code || badgeHtml) ? `
+        ${code ? `
           <span class="m-flat-top">
-            ${code ? `<span class="m-flat-code num">${esc(code)}</span>` : '<span></span>'}
+            <span class="m-flat-code num">${esc(code)}</span>
             ${badgeHtml}
           </span>
-        ` : ''}
-        <strong class="m-flat-title">${esc(title)}</strong>
+          <strong class="m-flat-title">${esc(title)}</strong>
+        ` : (badgeHtml ? `
+          <span class="m-flat-inline-head">
+            <strong class="m-flat-title">${esc(title)}</strong>
+            ${badgeHtml}
+          </span>
+        ` : `<strong class="m-flat-title">${esc(title)}</strong>`)}
         ${(metaLeft || metaRight) ? `
           <span class="m-flat-meta">
             <span class="m-flat-meta-l">${metaLeft}</span>

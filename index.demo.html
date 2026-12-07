@@ -20443,7 +20443,7 @@ function rewardLabel(a) {
                 ${canDeleteTalentPool(tp, u) ? `<button type="button" class="btn danger ghost sm" data-action="delete-talent-pool" data-id="${esc(tp.id)}">${icon('close', 'xs')} Xóa</button>` : ''}
               </div>
             </article>
-          `).join('') : mEmptyState({ iconName: 'folder', title: S.recruitment.talentPoolEmpty })}
+          `).join('') : mEmptyState({ iconName: 'inbox', title: S.recruitment.talentPoolEmpty })}
         </div>
       `;
     }
@@ -20480,7 +20480,7 @@ function rewardLabel(a) {
                     <td data-label="Loại"><span class="badge ${tp.kind === 'self' ? 'st-blue' : 'st-violet'}">${tp.kind === 'self' ? esc(S.recruitment.talentPoolSelf) : esc(S.recruitment.talentPoolReferral)}</span><div class="caption muted mt4">${esc(personName(tp.owner))}</div></td>
                     <td data-label="Cập nhật" class="num small muted">${shortDate(tp.updatedAt || tp.createdAt)}</td>
                     <td data-label="Thao tác">
-                      <div class="row gap8 wrap">
+                      <div class="row gap8" style="flex-wrap:nowrap;white-space:nowrap">
                         <button type="button" class="btn ghost sm" data-action="download-talent-pool-cv" data-id="${esc(tp.id)}">${icon('download', 'xs')} CV</button>
                         <button type="button" class="btn ghost sm" data-action="copy-text" data-text="${esc(tp.phone)}">${icon('copy', 'xs')} SĐT</button>
                         ${!isHr && tp.owner === u?.id ? `<button type="button" class="btn ghost sm" data-action="edit-talent-pool" data-id="${esc(tp.id)}">${icon('edit', 'xs')} Sửa</button>` : ''}
@@ -20517,7 +20517,7 @@ function rewardLabel(a) {
   function renderRecruitSubnav(u, isManager, activeTab, isMobile) {
     const tabs = [
       { key: 'jobs', label: S.recruitment.talentPoolTabJobs, mobileLabel: S.recruitment.talentPoolTabJobs, icon: 'briefcase' },
-      { key: 'pool', label: S.recruitment.talentPool, mobileLabel: S.recruitment.talentPool, icon: 'folder' },
+      { key: 'pool', label: S.recruitment.talentPool, mobileLabel: S.recruitment.talentPool, icon: 'inbox' },
       ...(isManager ? [{ key: 'manage', label: S.recruitment.talentPoolTabManage, mobileLabel: 'Quản lý', icon: 'chart' }] : [])
     ];
     if (isMobile) {
